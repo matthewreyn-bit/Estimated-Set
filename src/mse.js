@@ -6,6 +6,8 @@
 // with the padding cut away using the encoder's own numbers from the file's LAME header,
 // so the music flows exactly as it was recorded.
 
+import { openings, resolved } from './prefetch.js';
+
 const MS = typeof window !== 'undefined' ? window.ManagedMediaSource || window.MediaSource : null;
 
 /**
@@ -159,9 +161,29 @@ export class MseStream {
     }
   }
 
+  /** Fetch from the address the Archive redirected to last time, else the original. */
+  async get(url, headers = {}) {
+    const alt = resolved.get(url);
+    if (alt) {
+      try {
+        const r = await fetch(alt, { headers });
+        if (r.ok) return r;
+      } catch {}
+      resolved.delete(url);
+    }
+    const r = await fetch(url, { headers });
+    if (r.ok && r.url && r.url !== url) resolved.set(url, r.url);
+    return r;
+  }
+
   async head(url) {
     if (heads.has(url)) return heads.get(url);
-    const r = await fetch(url, { headers: { Range: `bytes=0-${HEAD_BYTES - 1}` } });
+    const op = openings.get(url);
+    if (op) {
+      const h = parseMp3Head(op.bytes);
+      if (h) { heads.set(url, h); return h; }
+    }
+    const r = await this.get(url, { Range: `bytes=0-${HEAD_BYTES - 1}` });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const h = parseMp3Head(new Uint8Array(await r.arrayBuffer()));
     heads.set(url, h);
@@ -186,9 +208,7 @@ export class MseStream {
         offset = h.audioStart + Math.floor(frac * h.bytes);
         headers = { Range: `bytes=${offset}-` };
       }
-      const res = await fetch(url, { headers });
-      if (!res.ok && res.status !== 206) throw new Error(`HTTP ${res.status}`);
-      this.reader = res.body.getReader();
+      const op = seekIn ? null : openings.get(url); // the opening, fetched ahead of time
 
       let first = null; // bytes held back until the header can be read
       let placed = false;
@@ -217,11 +237,35 @@ export class MseStream {
         placed = true;
       };
 
-      for (;;) {
+      let res = null;
+      let skip = 0;
+      if (op) {
+        // start from memory right away, then stream the rest
+        place(op.bytes);
+        await this.room();
+        await this.append(op.bytes);
+        if (this.closed) return;
+        if (!op.complete) {
+          res = await this.get(url, { Range: `bytes=${op.bytes.length}-` });
+          if (res.status === 200) skip = op.bytes.length; // range ignored: drop what we have
+        }
+      } else {
+        res = await this.get(url, headers);
+      }
+      if (res && !res.ok) throw new Error(`HTTP ${res.status}`);
+      this.reader = res ? res.body.getReader() : null;
+
+      while (this.reader) {
         const { value, done } = await this.reader.read();
         if (this.closed) return;
         if (done) break;
         let chunk = value;
+        if (skip) {
+          const drop = Math.min(skip, chunk.length);
+          skip -= drop;
+          chunk = chunk.subarray(drop);
+          if (!chunk.length) continue;
+        }
         if (!placed) {
           first = first ? concat(first, chunk) : chunk;
           const ready = seekIn || parseMp3Head(first) || first.length > HEAD_BYTES;

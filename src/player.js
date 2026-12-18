@@ -9,11 +9,16 @@
 //  - Without it, or if streaming fails, each file is its own unit and same-tape files are
 //    joined with a straight cut a few hundredths of a second early.
 // Between units from different nights the next deck starts ~2 s early and the two are
-// crossfaded. iPhones and iPads don't let a web page change an <audio> element's volume,
-// so there that change is a straight gapless cut instead.
+// crossfaded.
+// When streaming works, both decks are routed through Web Audio: a gain per deck does the
+// crossfade (iPhones don't let a page change an <audio> element's volume, so this is the only
+// way to fade there) and a second gain evens out the level between tapes (prefetch.js). If
+// that routing turns out silent on some device, the player drops it for good and falls back
+// to element volume (or straight cuts on iOS).
 // If timers are slowed in the background, the 'ended' event still moves on.
 
 import { MseStream, mseSupported } from './mse.js';
+import { createPrefetcher, levels } from './prefetch.js';
 
 const CROSSFADE = 2.0; // seconds, between different nights
 const JOIN_LEAD = 0.06; // seconds early to start the next file on the same tape (plain mode)
@@ -31,12 +36,11 @@ function canFadeVolume() {
   }
 }
 
+const LS_NO_WEBAUDIO = 'estimated-setlist:no-webaudio';
+const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
+
 export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onLoading, seamless = true } = {}) {
-  const decks = [0, 1].map(() => {
-    const el = document.createElement('audio');
-    el.preload = 'auto';
-    return { el, unit: -1, stream: null, failed: false };
-  });
+  const decks = [0, 1].map(() => ({ el: null, unit: -1, stream: null, failed: false, g: null }));
   let active = decks[0];
   let standby = decks[1];
   let segs = []; // [{ entry, file, url, rec, unit, j }]
@@ -50,6 +54,12 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   let unlocked = false;
   let useMse = seamless && mseSupported();
   const fade = canFadeVolume();
+  // Web Audio routing (crossfades everywhere + level matching); needs streamed (same-origin) audio
+  let ctx = null;
+  let graphOff = !AC || (() => { try { return localStorage.getItem(LS_NO_WEBAUDIO) === '1'; } catch { return false; } })();
+  let heard = false; // has the Web Audio route produced sound yet?
+  let silentFrom = null;
+  const graphWanted = () => useMse && !graphOff;
 
   const setLoading = (v) => {
     if (loading !== v) {
@@ -57,6 +67,139 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       onLoading?.(v);
     }
   };
+
+
+  // -- elements and the Web Audio route ---------------------------------------
+  function makeEl(d) {
+    const el = document.createElement('audio');
+    el.preload = 'auto';
+    d.el = el;
+    d.g = null;
+    el.addEventListener('ended', () => onEnded(d));
+    el.addEventListener('error', () => {
+      if (d.el !== el || !el.getAttribute('src')) return;
+      if (d.stream) return streamFailed(d);
+      d.failed = true;
+      if (d === active && playing) {
+        setLoading(false);
+        onError?.(segs[cur]?.entry);
+      }
+    });
+    el.addEventListener('timeupdate', () => {
+      if (d !== active || d.el !== el) return;
+      if (playing && cur >= 0) {
+        const k = segAt(d);
+        if (k !== cur) setCur(k);
+      }
+      onTime?.();
+    });
+    el.addEventListener('loadedmetadata', () => {
+      if (d.startAt) { el.currentTime = d.startAt; d.startAt = null; }
+      if (d === active) onTime?.();
+    });
+    el.addEventListener('waiting', () => d === active && playing && setLoading(true));
+    el.addEventListener('playing', () => d === active && setLoading(false));
+    // lock-screen / headphone controls pause the element directly
+    el.addEventListener('pause', () => {
+      if (d.el === el && d === active && playing && !el.ended && !transitioning && !fading) setPlaying(false);
+    });
+  }
+
+  /** Route both decks through Web Audio. Must run inside a tap (browsers require it). */
+  function ensureGraph() {
+    if (!graphWanted()) return;
+    try {
+      if (!ctx) {
+        ctx = new AC({ latencyHint: 'playback' });
+        // iOS: keep playing with the silent switch on and with the screen locked
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      }
+      for (const d of decks) {
+        if (d.g) continue;
+        const src = ctx.createMediaElementSource(d.el);
+        const fadeG = ctx.createGain();
+        const level = ctx.createGain();
+        const an = ctx.createAnalyser();
+        an.fftSize = 512;
+        src.connect(fadeG).connect(level).connect(ctx.destination);
+        src.connect(an); // listens before the fade, so a deck fading in isn't taken for silence
+        d.g = { fade: fadeG, level, an, buf: new Float32Array(512) };
+        level.gain.value = levelOf(d.unit);
+      }
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    } catch {
+      dropGraph();
+    }
+  }
+
+  /** The Web Audio route doesn't work here: new plain elements, and never try again on this device. */
+  function dropGraph() {
+    graphOff = true;
+    try { localStorage.setItem(LS_NO_WEBAUDIO, '1'); } catch {}
+    if (!decks.some((d) => d.g)) return;
+    const k = cur;
+    const t = k >= 0 ? api.time().t : 0;
+    const wasPlaying = playing;
+    for (const d of decks) {
+      release(d);
+      d.el.removeAttribute('src');
+      makeEl(d);
+      d.unit = -1;
+    }
+    fading = null;
+    if (k >= 0 && wasPlaying) playSeg(k, t);
+    else if (units.length) load(active, k >= 0 ? segs[k].unit : 0);
+  }
+
+  /** Watch for a route that plays but makes no sound (seen on some browsers with streamed audio). */
+  function checkSilence() {
+    if (heard || !active.g || !playing || loading || document.visibilityState !== 'visible') return;
+    if (ctx.state !== 'running') { ctx.resume().catch(() => {}); return; }
+    const { an, buf } = active.g;
+    an.getFloatTimeDomainData(buf);
+    if (buf.some((v) => Math.abs(v) > 1e-5)) { heard = true; return; }
+    const t = active.el.currentTime;
+    if (silentFrom == null || t < silentFrom) silentFrom = t;
+    else if (t - silentFrom > 3) dropGraph();
+  }
+
+  const canBlend = () => fade || !!(ctx && decks.every((d) => d.g));
+  function setVol(deck, v) {
+    if (deck.g) deck.g.fade.gain.value = v;
+    else if (fade) deck.el.volume = v;
+  }
+  /** Gain that evens out this unit's tape with the others (1 until measured). */
+  function levelOf(u) {
+    const unit = units[u];
+    return unit ? levels.get(segs[unit.segs[0]].url) ?? 1 : 1;
+  }
+  function setLevel(deck, v, glide) {
+    if (!deck.g) return;
+    const p = deck.g.level.gain;
+    p.cancelScheduledValues(ctx.currentTime);
+    if (glide) p.setTargetAtTime(v, ctx.currentTime, 0.8);
+    else p.value = v;
+  }
+
+  // background loading of song openings and tape levels
+  const prefetcher = createPrefetcher({
+    want() {
+      if (!useMse || !segs.length) return [];
+      const from = Math.max(0, cur);
+      const order = [];
+      const firstOfUnit = new Set(units.map((u) => u.segs[0]));
+      const add = (k) => segs[k].file === 0 && order.push({ url: segs[k].url, level: graphWanted() && firstOfUnit.has(k) });
+      for (let k = from; k < segs.length; k++) add(k);
+      for (let k = from - 1; k >= 0; k--) add(k);
+      return order;
+    },
+    busy: () => loading,
+    onLevel(url) {
+      for (const d of decks) {
+        if (d.unit >= 0 && segs[units[d.unit].segs[0]].url === url) setLevel(d, levels.get(url), d === active && playing);
+      }
+    },
+  });
 
   // -- units -----------------------------------------------------------------
   function buildUnits() {
@@ -69,7 +212,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       s.j = units[units.length - 1].segs.length - 1;
     });
   }
-  const streamed = (u) => useMse && units[u].segs.length > 1;
+  const streamed = () => useMse;
 
   /** Where seg j of the deck's unit sits on the deck's timeline. */
   function bound(deck, j) {
@@ -104,7 +247,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     release(deck);
     deck.unit = u;
     deck.failed = false;
-    deck.el.volume = 1;
+    setVol(deck, 1);
+    setLevel(deck, levelOf(u), false);
     const unit = units[u];
     if (streamed(u)) {
       deck.stream = new MseStream(deck.el, unit.segs.map((k) => segs[k].url), {
@@ -127,7 +271,14 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     useMse = false;
     const k = deck === active && cur >= 0 ? cur : -1;
     const wasPlaying = playing;
-    for (const d of decks) { release(d); d.unit = -1; }
+    const routed = decks.some((d) => d.g);
+    for (const d of decks) {
+      release(d);
+      d.unit = -1;
+      // routed elements can't play the Archive's files directly (cross-origin): start fresh
+      if (routed) { d.el.removeAttribute('src'); makeEl(d); }
+    }
+    fading = null;
     buildUnits();
     if (k >= 0 && wasPlaying) playSeg(k);
     else if (units.length) load(active, k >= 0 ? segs[k].unit : 0);
@@ -163,7 +314,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (!fading) return;
     release(fading.from);
     fading.from.unit = -1;
-    fading.to.el.volume = 1;
+    setVol(fading.to, 1);
     fading = null;
     preloadNext();
   }
@@ -178,7 +329,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const u = segs[cur].unit;
     const next = units[u + 1];
     if (!next) return null;
-    return next.rec === units[u].rec ? 'join' : fade ? 'blend' : 'cut';
+    return next.rec === units[u].rec ? 'join' : canBlend() ? 'blend' : 'cut';
   }
 
   /** Start the standby deck (holding the next unit) and hand over to it. */
@@ -186,7 +337,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const next = standby;
     transitioning = true;
     if (!next.stream) next.el.currentTime = 0;
-    next.el.volume = kind === 'blend' ? 0 : 1;
+    setVol(next, kind === 'blend' ? 0 : 1);
     next.el.play().catch(() => {});
     const old = active;
     active = next;
@@ -206,11 +357,12 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (fading) {
       const x = Math.min(1, (performance.now() - fading.start) / fading.dur);
       // equal-power curves keep the loudness steady through the blend
-      fading.to.el.volume = Math.sin((x * Math.PI) / 2);
-      fading.from.el.volume = Math.cos((x * Math.PI) / 2);
+      setVol(fading.to, Math.sin((x * Math.PI) / 2));
+      setVol(fading.from, Math.cos((x * Math.PI) / 2));
       if (x >= 1) finishFade();
     }
     if (!playing || cur < 0) return onTime?.();
+    checkSilence();
     const k = segAt(active);
     if (k !== cur) setCur(k);
     onTime?.();
@@ -237,41 +389,17 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     else playSeg(units[u + 1].segs[0]);
   }
 
-  for (const d of decks) {
-    d.el.addEventListener('ended', () => onEnded(d));
-    d.el.addEventListener('error', () => {
-      if (!d.el.getAttribute('src')) return;
-      if (d.stream) return streamFailed(d);
-      d.failed = true;
-      if (d === active && playing) {
-        setLoading(false);
-        onError?.(segs[cur]?.entry);
-      }
-    });
-    d.el.addEventListener('timeupdate', () => {
-      if (d !== active) return;
-      if (playing && cur >= 0) {
-        const k = segAt(d);
-        if (k !== cur) setCur(k);
-      }
-      onTime?.();
-    });
-    d.el.addEventListener('loadedmetadata', () => {
-      if (d.startAt) { d.el.currentTime = d.startAt; d.startAt = null; }
-      if (d === active) onTime?.();
-    });
-    d.el.addEventListener('waiting', () => d === active && playing && setLoading(true));
-    d.el.addEventListener('playing', () => d === active && setLoading(false));
-    // lock-screen / headphone controls pause the element directly
-    d.el.addEventListener('pause', () => {
-      if (d === active && playing && !d.el.ended && !transitioning && !fading) setPlaying(false);
-    });
-  }
+  for (const d of decks) makeEl(d);
 
   function startActive() {
     if (active.el.readyState < 3) setLoading(true);
-    active.el.play().catch(() => {});
+    const el = active.el;
+    el.play().catch((e) => {
+      // not allowed to start without a tap (e.g. after the route was rebuilt): show as paused
+      if (e?.name === 'NotAllowedError' && active.el === el) setPlaying(false);
+    });
     setPlaying(true);
+    prefetcher.kick();
   }
 
   function isBuffered(deck, t) {
@@ -302,7 +430,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       standby.unit = -1;
       load(active, s.unit, s.j, at);
     }
-    active.el.volume = 1;
+    setVol(active, 1);
     cur = -1;
     setCur(k);
     startActive();
@@ -310,8 +438,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     unlock(standby);
   }
 
-  return {
-    get canCrossfade() { return fade; },
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (ctx && playing && ctx.state !== 'running') ctx.resume().catch(() => {});
+    });
+  }
+
+  const api = {
+    get canCrossfade() { return fade || (graphWanted() && !!AC); },
+    get levelMatching() { return graphWanted(); },
     get seamless() { return useMse; },
     /** queue: entries from playQueue(); each entry has urls[] and id (recording). */
     setQueue(queue) {
@@ -322,12 +457,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       for (const d of decks) { release(d); d.unit = -1; d.el.removeAttribute('src'); d.el.load(); }
       // start fetching the opening of the show now, so Play starts right away
       if (units.length) load(active, 0);
+      prefetcher.kick();
     },
     play(i, f = 0) {
+      ensureGraph();
       const k = segs.findIndex((s) => s.entry === i && s.file === f);
       if (k >= 0) playSeg(k);
     },
     toggle() {
+      ensureGraph();
       if (cur < 0) return playSeg(0);
       if (playing) {
         finishFade();
@@ -371,5 +509,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     get loading() { return loading; },
     get current() { return cur >= 0 ? { entry: segs[cur].entry, file: segs[cur].file } : null; },
     _decks: decks, // for tests
+    _levels: levels,
+    get _route() { return ctx ? { state: ctx.state, heard, off: graphOff } : { off: graphOff }; },
   };
+  return api;
 }

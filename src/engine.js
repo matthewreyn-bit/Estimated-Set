@@ -68,12 +68,28 @@ function playsRunAt(show, p, names) {
   return cleanAudio(show, p, names.length);
 }
 
-/** All {show, p} where another show of the era played `names` back to back. */
-function runCandidates(era, template, names) {
-  const out = [];
+/** Sound quality tier of a night's recording: 0 soundboard or matrix, 1 good audience tape, 2 rough. */
+export function soundGrade(show) {
+  const r = show.rec;
+  if (!r) return 3;
+  if (r.grade) return { sbd: 0, aud: 1, rough: 2 }[r.grade] ?? 1;
+  return r.sbd || r.kind === 'mtx' ? 0 : 1;
+}
+
+/**
+ * All {show, p} where another show of the era played `names` back to back.
+ * With bestSound (the owner's "best sound" choice), only nights in the best sound tier that
+ * has the run are kept: an audience tape is used only when no soundboard night played it.
+ */
+function runCandidates(era, template, names, bestSound = false) {
+  let out = [];
   for (const show of era.shows) {
     if (show === template || !show.rec) continue;
     for (let p = 0; p < show.flat.length; p++) if (playsRunAt(show, p, names)) out.push({ show, p });
+  }
+  if (bestSound && out.length) {
+    const best = Math.min(...out.map((c) => soundGrade(c.show)));
+    out = out.filter((c) => soundGrade(c.show) === best);
   }
   // Prefer nights where the run was also played as a continuous segue, if there are any.
   const segued = out.filter(({ show, p }) =>
@@ -102,7 +118,7 @@ export function blocksOf(show) {
  *   { name, setLabel, segue, kind, date, srcPos, runId, runIndex, runLen }
  * kind: 'run' (segue block from one night), 'single', 'drums', 'reprise', 'own', or 'none' (no audio).
  */
-export function buildGhostShow(era, template, seed = Date.now()) {
+export function buildGhostShow(era, template, seed = Date.now(), { bestSound = true } = {}) {
   prepareEra(era);
   const rng = makeRng(seed);
   const T = template.flat;
@@ -140,7 +156,7 @@ export function buildGhostShow(era, template, seed = Date.now()) {
   /** Candidates for template positions a..a+len-1, respecting reprise pins. Null if blocked. */
   function candidatesFor(a, len) {
     const names = T.slice(a, a + len).map((s) => s.name);
-    let cands = matchHalves(runCandidates(era, template, names), a, len);
+    let cands = matchHalves(runCandidates(era, template, names, bestSound), a, len);
     for (let i = a; i < a + len; i++) {
       const pin = reprisePin(i);
       if (!pin) continue;
@@ -196,7 +212,7 @@ export function buildGhostShow(era, template, seed = Date.now()) {
       }
     }
     // rule 5: random other night, avoiding the previous song's night when possible
-    let cands = matchHalves(runCandidates(era, template, [name]), i, 1);
+    let cands = matchHalves(runCandidates(era, template, [name], bestSound), i, 1);
     const pd = prevDate(i);
     const notPrev = cands.filter((c) => c.show.date !== pd);
     if (notPrev.length) cands = notPrev;
@@ -238,7 +254,7 @@ export function buildGhostShow(era, template, seed = Date.now()) {
   }
 
   for (const block of blocksOf(template)) resolve(block[0], block[block.length - 1]);
-  return { era: era.era, template: template.date, seed, items };
+  return { era: era.era, template: template.date, seed, bestSound, items };
 }
 
 /** Distinct nights a rebuilt show uses. */

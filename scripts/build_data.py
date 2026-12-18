@@ -70,8 +70,9 @@ def search_recordings(date):
     url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
         [("q", q), ("fl[]", "identifier"), ("fl[]", "downloads"), ("fl[]", "source"),
          ("fl[]", "title"), ("fl[]", "taper"), ("fl[]", "transferer"), ("fl[]", "lineage"),
+         ("fl[]", "avg_rating"), ("fl[]", "num_reviews"),
          ("rows", "100"), ("output", "json")])
-    return cached(url, f"search2-{date}.json", lambda d: d["response"]["docs"])
+    return cached(url, f"search3-{date}.json", lambda d: d["response"]["docs"])
 
 
 def item_files(identifier):
@@ -343,12 +344,33 @@ def is_miller(doc):
 KIND_ORDER = {"sbd": 0, "mtx": 1, "aud": 2}
 
 
+def grade(doc, kind):
+    """Sound quality tier for the app: 'sbd' (soundboard or matrix), 'aud' (an audience tape
+    listeners rate well) or 'rough' (other audience tapes). Listener ratings on the Archive
+    are the only quality signal available without hearing the tape."""
+    if kind != "aud":
+        return "sbd"
+    rating = float(doc.get("avg_rating") or 0)
+    reviews = int(doc.get("num_reviews") or 0)
+    return "aud" if (rating >= 4.0 and reviews >= 2) or is_miller(doc) else "rough"
+
+
+def aud_score(doc):
+    """Rank audience tapes: ratings (pulled toward 3.5 when there are few reviews), then plays."""
+    r, n = float(doc.get("avg_rating") or 0), int(doc.get("num_reviews") or 0)
+    return (3.5 * 3 + r * n) / (3 + n)
+
+
 def candidates(date):
     """Recordings in preference order: soundboard, matrix, then audience; within each,
     Charlie Miller's transfers first, then the most played."""
     docs = search_recordings(date)
     docs = [d for d in docs if d["identifier"].lower().startswith(("gd", "gratefuldead"))] or docs
-    return sorted(docs, key=lambda d: (KIND_ORDER[rec_kind(d)], not is_miller(d), -(d.get("downloads") or 0)))
+    def key(d):
+        k = rec_kind(d)
+        quality = -aud_score(d) if k == "aud" else 0
+        return (KIND_ORDER[k], not is_miller(d), round(quality, 1), -(d.get("downloads") or 0))
+    return sorted(docs, key=key)
 
 
 def track_no(f):
@@ -487,7 +509,7 @@ def build_year(year):
             tried.append((doc["identifier"], cov))
             kind = rec_kind(doc)
             cand = {"id": doc["identifier"], "sbd": kind == "sbd", "kind": kind, "miller": is_miller(doc),
-                    "tracks": tracks, "coverage": cov, "notes": notes}
+                    "grade": grade(doc, kind), "tracks": tracks, "coverage": cov, "notes": notes}
             if best is None or cov > best["coverage"] + 1e-9:
                 best = cand
             if cov >= GOOD_COVERAGE:
@@ -499,10 +521,11 @@ def build_year(year):
             report.append("**No usable recording.** Tried: " + ", ".join(f"{i} ({c:.0%})" for i, c in tried))
             show["rec"] = None
         else:
-            report.append(f"Using `{best['id']}` ({best['kind'].upper()}{', Miller' if best['miller'] else ''}), "
+            report.append(f"Using `{best['id']}` ({best['kind'].upper()}{', Miller' if best['miller'] else ''}, quality: {best['grade']}), "
                           f"audio for {best['coverage']:.0%} of {len(setlist)} songs")
             report += [f"- {n}" for n in best["notes"]]
             show["rec"] = {"id": best["id"], "sbd": best["sbd"], "kind": best["kind"], "miller": best["miller"],
+                           "grade": best["grade"],
                            "tracks": best["tracks"]}
         report.append("")
         print(f"{show['date']}: {best['id'] if best else '-'} {best['coverage'] if best else 0:.0%}", file=sys.stderr)

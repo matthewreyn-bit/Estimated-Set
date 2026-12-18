@@ -1,0 +1,174 @@
+// Background loading, so songs start fast and sound even.
+//
+// 1. Openings: the first ~15 s of every song in the queue is fetched ahead of time and kept in
+//    memory. Skipping to a song then starts from memory while the rest streams in (mse.js).
+//    The address the Archive redirects to is remembered too, which saves a round trip.
+// 2. Levels: tapes were recorded and transferred at very different volumes. A 10 s sample
+//    from the middle of each tape's first song is decoded and measured, and the player turns
+//    that tape up or down toward a common level (within limits, and never into clipping).
+
+import { parseMp3Head } from './mse.js';
+
+export const HEAD = 384 * 1024; // bytes of each song's opening to keep (~15 s)
+const SAMPLE = 256 * 1024; // bytes sampled from the middle of a tape to measure its level (~10 s)
+const TARGET_DB = -16; // level the loud parts of every tape are brought toward
+const STRENGTH = 0.75; // how much of the difference to correct (full correction flattens ballads)
+const MAX_CUT_DB = -6;
+const MAX_BOOST_DB = 6;
+
+/** url -> { bytes: Uint8Array, url: final address, complete: bool } */
+export const openings = new Map();
+/** url -> final address after the Archive's redirect */
+export const resolved = new Map();
+/** url -> linear gain for the tape that url starts */
+export const levels = new Map();
+
+/**
+ * Loudness of decoded audio: the 90th-percentile RMS of 400 ms windows (the loud parts,
+ * ignoring pauses and crowd lulls), in dBFS, and the peak sample.
+ */
+export function measureLevel(channels, sampleRate) {
+  const n = channels[0].length;
+  const win = Math.max(1, Math.floor(sampleRate * 0.4));
+  const rms = [];
+  let peak = 0;
+  for (let s = 0; s + win <= n; s += win) {
+    let sum = 0;
+    for (let i = s; i < s + win; i++) {
+      let v = 0;
+      for (const c of channels) v += c[i];
+      v /= channels.length;
+      sum += v * v;
+      for (const c of channels) peak = Math.max(peak, Math.abs(c[i]));
+    }
+    rms.push(Math.sqrt(sum / win));
+  }
+  if (!rms.length) return null;
+  rms.sort((a, b) => a - b);
+  const loud = rms[Math.min(rms.length - 1, Math.floor(rms.length * 0.9))];
+  if (loud < 1e-5) return null; // silence: nothing to go on
+  return { loudDb: 20 * Math.log10(loud), peak };
+}
+
+/** Linear gain that brings a tape with this measurement toward the common level. */
+export function gainFor(m) {
+  if (!m) return 1;
+  let db = STRENGTH * (TARGET_DB - m.loudDb);
+  db = Math.max(MAX_CUT_DB, Math.min(MAX_BOOST_DB, db));
+  if (db > 0 && m.peak > 0) db = Math.min(db, Math.max(0, 20 * Math.log10(0.97 / m.peak)));
+  return 10 ** (db / 20);
+}
+
+let decoder = null;
+async function decode(bytes) {
+  const Ctx = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
+  if (!Ctx) return null;
+  decoder ||= new Ctx(1, 1, 44100);
+  const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  const audio = await new Promise((res, rej) => {
+    const p = decoder.decodeAudioData(buf, res, rej);
+    if (p?.then) p.then(res, rej);
+  });
+  const ch = [];
+  for (let c = 0; c < Math.min(2, audio.numberOfChannels); c++) ch.push(audio.getChannelData(c));
+  return measureLevel(ch, audio.sampleRate);
+}
+
+async function readAll(res, limit) {
+  const reader = res.body.getReader();
+  const parts = [];
+  let len = 0;
+  while (len < limit) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    len += value.length;
+  }
+  reader.cancel().catch(() => {});
+  const out = new Uint8Array(Math.min(len, limit));
+  let o = 0;
+  for (const p of parts) {
+    const take = Math.min(p.length, out.length - o);
+    out.set(p.subarray(0, take), o);
+    o += take;
+    if (o >= out.length) break;
+  }
+  return out;
+}
+
+/** Fetch the opening of `url` into `openings`. */
+async function fetchOpening(url) {
+  const res = await fetch(url, { headers: { Range: `bytes=0-${HEAD - 1}` } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (res.url && res.url !== url) resolved.set(url, res.url);
+  const bytes = await readAll(res, HEAD);
+  const h = parseMp3Head(bytes);
+  const total = h?.bytes ? h.audioStart + h.bytes : null;
+  openings.set(url, { bytes, url: res.url || url, complete: bytes.length < HEAD || (total != null && bytes.length >= total) });
+  return h;
+}
+
+async function fetchLevel(url, h) {
+  if (!h?.bytes) return;
+  const from = h.audioStart + Math.floor(h.bytes * 0.45);
+  const to = Math.min(h.audioStart + h.bytes - 1, from + SAMPLE - 1);
+  if (to - from < 32 * 1024) return;
+  const res = await fetch(resolved.get(url) || url, { headers: { Range: `bytes=${from}-${to}` } });
+  if (res.status !== 206) return; // the server ignored the range: don't pull a whole song for this
+  const m = await decode(await readAll(res, SAMPLE));
+  levels.set(url, gainFor(m));
+}
+
+/**
+ * Works through a list of jobs one at a time, in priority order. `want` returns the current
+ * list: [{ url, level: bool }], most urgent first. `busy()` pauses it (while the playing song
+ * is still buffering). `onLevel(url)` is called when a tape's level is known.
+ */
+export function createPrefetcher({ want, busy, onLevel }) {
+  let running = 0;
+  let stopped = false;
+  const WORKERS = 2;
+  const inflight = new Set();
+  const failed = new Set();
+  const measured = new Set();
+
+  async function loop() {
+    running++;
+    try {
+      while (!stopped) {
+        if (busy()) {
+          await new Promise((r) => setTimeout(r, 500));
+          continue;
+        }
+        const job = want().find((j) => !failed.has(j.url) && !inflight.has(j.url) &&
+          (!openings.has(j.url) || (j.level && !measured.has(j.url))));
+        if (!job) break;
+        inflight.add(job.url);
+        try {
+          let h = null;
+          if (!openings.has(job.url)) h = await fetchOpening(job.url);
+          else h = parseMp3Head(openings.get(job.url).bytes);
+          if (job.level && !measured.has(job.url)) {
+            measured.add(job.url);
+            await fetchLevel(job.url, h).catch(() => {});
+            if (levels.has(job.url)) onLevel?.(job.url);
+          }
+        } catch {
+          failed.add(job.url);
+        } finally {
+          inflight.delete(job.url);
+        }
+      }
+    } finally {
+      running--;
+    }
+  }
+
+  return {
+    kick() {
+      stopped = false;
+      for (let n = running; n < WORKERS; n++) loop();
+    },
+    stop() { stopped = true; },
+  };
+}

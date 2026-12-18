@@ -35,7 +35,9 @@ npm run build      # static site in dist/; upload it to any static host (GitHub 
 ### Data
 
 - **Setlists** come from [gdshowsdb](https://github.com/jefmsmit/gdshowsdb) (MIT licence): 60 shows from 1977 and 81 from 1978, with segue marks.
-- **Recordings:** for each night, the builder tries the Internet Archive's soundboards first (most played first), then audience tapes. It keeps the first recording whose MP3 track list covers at least 90% of the setlist.
+- **Recordings:** for each night, the builder tries soundboards first (Charlie Miller's transfers, then most played), then matrix mixes, then audience tapes (best rated). It keeps the first recording whose MP3 track list covers at least 90% of the setlist.
+- **Best sound (on by default):** songs come from soundboard nights; an audience tape is used only when no soundboard night has the song.
+- **Playback:** song openings load in the background for fast skips; crossfades between nights and tape levels are evened out through Web Audio where the browser allows.
 - **Matching track names** (the risky part): titles are cleaned up ("Playin' In The Band >", "Scarlet", "E: U.S. Blues"…) and matched through an alias table. Then they are lined up against that night's setlist in order. Tuning tracks, stories and filler from other shows are ignored. A song split across a tape flip is played as one. Drums or Space that the setlist leaves out stays attached to the song before it.
 - **Result:** 98% of setlist songs have audio (1210/1233 in 1977, 1546/1584 in 1978). Only 11/11/78 (a TV studio appearance) has no usable recording, so it can't be chosen and its songs are never picked.
 - **Rebuild the data:** `npm run data`. It needs `pip install pyyaml` and network access to archive.org. Responses are cached in `data/cache/`.

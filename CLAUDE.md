@@ -16,15 +16,26 @@ song taken from a different night of the same year. Audio streams from the Inter
 
 Done:
 - Setlists for 1977 (60 shows) and 1978 (81 shows) with segues, from gdshowsdb.
-- Each night matched to one Internet Archive recording: soundboard first (Charlie Miller's transfers, then most played), then matrix, then the most-played audience tape.
+- Each night matched to one Internet Archive recording: soundboard first (Charlie Miller's transfers, then most played), then matrix, then audience (Miller, then best rated). A mislabelled track ('tmp') sitting exactly where one song is missing is used for that song.
   98% of setlist songs have audio. Only 11/11/78 has none.
-- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 13 passing).
+- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 17 passing).
 - Screens: Tonight, Now playing, Mystery mode, Shows (choose a show), Saved, and the About sheet.
 - **Song sources are hidden by default** (the owner's request, so the show feels like one night). The
   "Show sources" button (Tonight card and the Now playing setlist header) or the switch in the About (gear) screen turns them back on: dates, venues, the
   "Segue kept" notes and the "rebuilt from N nights" counts. It is stored per device in localStorage.
   Testers need it on to report wrong songs.
-- **Defaults:** Mystery mode on ("Lift the curtain" reveals the show) and sources hidden.
+- **Defaults:** Mystery mode on ("Lift the curtain" reveals the show), sources hidden, Best sound on.
+- **Best sound** (owner's request, a deliberate addition to rules 3 and 5): each recording has a `grade`
+  (`sbd` = soundboard or matrix, `aud` = audience tape rated 4+ by listeners or a Miller transfer, `rough`).
+  The engine picks at random among nights of the best grade that has the song, so audience tapes are used only
+  when no soundboard night has it (about 2–3% of songs instead of 11–18%). Switch in the About screen.
+- **Playback quality** (`src/prefetch.js`): the first ~384 KB of every song in the queue is fetched in the
+  background (2 at a time) so skips start from memory; a 256 KB sample from 45% into each tape's first
+  song is decoded to measure its level. When streaming works, both decks go through Web Audio: one gain does
+  the 2 s crossfade (this is what makes crossfades work on iPhone) and one evens out tape levels (±6 dB,
+  75% of the difference, never past the peak). If the Web Audio route plays silence for 3 s, the player
+  drops it and remembers that for the device (`estimated-setlist:no-webaudio` in localStorage).
+  Not yet heard on a real iPhone: check lock-screen playback and phone-call interruptions.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
@@ -56,7 +67,8 @@ from the brief still applies. Open decisions belong to the owner (brief section 
 | Song-picking engine, rules 1–8 | `src/engine.js` |
 | Engine tests (one or more per rule, plus every real show) | `test/engine.test.js` |
 | UI: all screens, Mystery, Saved | `src/main.js`, `src/style.css`, `src/icons.js` |
-| Player: two decks, crossfades, fallback | `src/player.js` |
+| Player: two decks, crossfades, Web Audio route, fallback | `src/player.js` |
+| Background loading of song openings, tape level measurement | `src/prefetch.js` (tests: `test/level.test.js`) |
 | Seamless streaming of same-tape runs (MP3 header reader) | `src/mse.js` (tests: `test/mse.test.js`) |
 | App data loaded by the browser | `public/data/era-1977.json`, `era-1978.json` |
 | Data builder (setlists + Internet Archive matching) | `scripts/build_data.py` |

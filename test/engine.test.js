@@ -171,3 +171,34 @@ for (const year of ['1977', '1978']) {
     console.log(`  ${year}: ${total} songs placed, ${own} own versions, ${none} without audio`);
   });
 }
+
+test('best sound: soundboard nights are chosen over audience tapes when they have the song', () => {
+  const tpl = show('1977-01-01', ['A', 'B>C']);
+  const sbd = show('1977-01-02', ['A', 'B>C']);
+  const aud = show('1977-01-03', ['A', 'B>C', 'Q']);
+  aud.rec.sbd = false; aud.rec.kind = 'aud'; aud.rec.grade = 'aud';
+  const onlyAud = show('1977-01-04', ['Q']);
+  onlyAud.rec.sbd = false; onlyAud.rec.grade = 'rough';
+  const e = era(tpl, sbd, aud, onlyAud);
+  runs(30, (seed) => {
+    const g = buildGhostShow(e, tpl, seed);
+    assert.ok(g.items.every((it) => it.date === '1977-01-02'), 'all from the soundboard night');
+  });
+  // with it off, the audience night gets picked sometimes
+  const seen = new Set();
+  runs(30, (seed) => seen.add(buildGhostShow(e, tpl, seed, { bestSound: false }).items[0].date));
+  assert.ok(seen.has('1977-01-03'));
+  // an audience tape is still used when it is the only other source; good audience beats rough
+  const tpl2 = show('1977-02-01', ['Q']);
+  const e2 = era(tpl2, aud, onlyAud);
+  runs(20, (seed) => assert.equal(buildGhostShow(e2, tpl2, seed).items[0].date, '1977-01-03'));
+});
+
+test('play queue skips a song whose track is missing from the data', () => {
+  const tpl = show('1977-01-01', ['A', 'B']);
+  const x = show('1977-01-02', ['A', 'B']);
+  const e = era(tpl, x);
+  const g = buildGhostShow(e, tpl, 1);
+  g.items[1].srcPos = 99;
+  assert.equal(playQueue(e, g).length, 1);
+});

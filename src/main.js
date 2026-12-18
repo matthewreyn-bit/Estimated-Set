@@ -19,6 +19,7 @@ const LS_STATE = 'ghost-setlist:state';
 const LS_SAVED = 'ghost-setlist:saved';
 // new key: everyone starts with sources hidden again after the rename
 const LS_SOURCES = 'estimated-setlist:show-sources';
+const LS_BEST = 'estimated-setlist:best-sound';
 
 // ------------------------------------------------------------------- state ---
 const state = {
@@ -38,6 +39,7 @@ const state = {
   browseKey: null, // era shown on the Shows tab
   saved: load(LS_SAVED, []),
   showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
+  bestSound: load(LS_BEST, true), // soundboard nights first; audience tapes only when needed
 };
 const eras = {};
 const $ = (sel) => document.querySelector(sel);
@@ -113,7 +115,7 @@ function setGhost(ghost, { keepMystery = false } = {}) {
 }
 
 function rebuild(templateDate) {
-  setGhost(buildGhostShow(state.era, state.era.byDate[templateDate], (Math.random() * 2 ** 32) >>> 0));
+  setGhost(buildGhostShow(state.era, state.era.byDate[templateDate], (Math.random() * 2 ** 32) >>> 0, { bestSound: state.bestSound }));
 }
 
 function surprise() {
@@ -428,7 +430,7 @@ function playingView() {
   ${state.mystery ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <h2 class="np-title">${esc(names)}</h2>
-  ${state.showSources ? `<p class="np-src">${srcLine}${src.rec ? ` <span class="rec-kind">${src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
+  ${state.showSources ? `<p class="np-src">${srcLine}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
   ${src.rec && !(it.kind === 'own' && hidden()) ? `<p class="np-link"><a href="https://archive.org/details/${encodeURIComponent(src.rec.id)}" target="_blank" rel="noopener">Hear the whole night on the Internet Archive ↗</a></p>` : ''}
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
   <p id="loading-note" class="loading-note" ${busy() ? '' : 'hidden'}>Loading from the Internet Archive…</p>
@@ -558,8 +560,12 @@ function settingsView() {
       <div><b>Show where each song came from</b><small>The date and venue of each song's night. Off keeps the illusion of one show.</small></div>
       <label class="switch"><input type="checkbox" data-action="sources" ${state.showSources ? 'checked' : ''} aria-label="Show where each song came from"><span></span></label>
     </div>
-    <p class="fine playback-mode">Playback on this device: ${player.seamless ? 'seamless segues' : 'standard (segues may have tiny gaps)'}${player.canCrossfade ? ', with crossfades between nights' : ''}.</p>
-    <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards come first (Charlie Miller's transfers when there is one, then the most played), then matrix mixes, then the most-played audience tape. Nothing is downloaded.</p>
+    <div class="setting">
+      <div><b>Best sound</b><small>Pick songs from soundboard recordings. Audience tapes are used only when no soundboard has the song. Applies from the next reshuffle.</small></div>
+      <label class="switch"><input type="checkbox" data-action="best-sound" ${state.bestSound ? 'checked' : ''} aria-label="Best sound"><span></span></label>
+    </div>
+    <p class="fine playback-mode">Playback on this device: ${player.seamless ? 'seamless segues' : 'standard (segues may have tiny gaps)'}${player.canCrossfade ? ', with crossfades between nights' : ''}${player.levelMatching ? ', and tapes evened out in volume' : ''}.</p>
+    <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards come first (Charlie Miller's transfers when there is one, then the most played), then matrix mixes, then the best-rated audience tape. The opening seconds of upcoming songs load in the background so skips start fast; nothing is saved to your device.</p>
     <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
     <p class="fine">Estimated Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
   </div>`;
@@ -584,7 +590,7 @@ document.addEventListener('click', async (ev) => {
       if (state.cur < 0) playEntry(0);
       return go('playing');
     case 'reshuffle':
-      setGhost(buildGhostShow(state.era, template(), (Math.random() * 2 ** 32) >>> 0), { keepMystery: false });
+      setGhost(buildGhostShow(state.era, template(), (Math.random() * 2 ** 32) >>> 0, { bestSound: state.bestSound }), { keepMystery: false });
       toast('Rebuilt from a new set of nights.');
       return render();
     case 'surprise': surprise(); return render();
@@ -627,6 +633,11 @@ document.addEventListener('click', async (ev) => {
 
 document.addEventListener('change', (ev) => {
   if (ev.target.dataset.action === 'sources') return setSources(ev.target.checked);
+  if (ev.target.dataset.action === 'best-sound') {
+    state.bestSound = ev.target.checked;
+    try { localStorage.setItem(LS_BEST, JSON.stringify(state.bestSound)); } catch {}
+    return;
+  }
   if (ev.target.dataset.action === 'mystery') {
     state.mystery = ev.target.checked;
     state.revealed = false;
