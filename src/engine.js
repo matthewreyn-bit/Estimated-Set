@@ -256,7 +256,10 @@ export function playQueue(era, ghost) {
   ghost.items.forEach((it, i) => {
     if (it.kind === 'none') return;
     const show = era.byDate[it.date];
-    const ti = show.trackAt[it.srcPos];
+    const ti = show?.rec ? show.trackAt[it.srcPos] : undefined;
+    // A saved rebuild can outlive the data it was made from (a different recording chosen later):
+    // skip the song rather than crash.
+    if (ti == null || !show.rec.tracks[ti]) return;
     const last = q[q.length - 1];
     if (last && last.date === it.date && last.track === ti) {
       last.items.push(i);

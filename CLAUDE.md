@@ -16,9 +16,9 @@ song taken from a different night of the same year. Audio streams from the Inter
 
 Done:
 - Setlists for 1977 (60 shows) and 1978 (81 shows) with segues, from gdshowsdb.
-- Each night matched to one Internet Archive recording: soundboard first, then the most-played audience tape.
+- Each night matched to one Internet Archive recording: soundboard first (Charlie Miller's transfers, then most played), then matrix, then the most-played audience tape.
   98% of setlist songs have audio. Only 11/11/78 has none.
-- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 11 passing).
+- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 13 passing).
 - Screens: Tonight, Now playing, Mystery mode, Shows (choose a show), Saved, and the About sheet.
 - **Song sources are hidden by default** (the owner's request, so the show feels like one night). The
   "Show sources" button (Tonight card and the Now playing setlist header) or the switch in the About (gear) screen turns them back on: dates, venues, the

@@ -25,7 +25,8 @@ CACHE.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 
 GOOD_COVERAGE = 0.9   # accept the first recording that has audio for 90%+ of the setlist
-MAX_CANDIDATES = 6    # recordings tried per show
+MAX_CANDIDATES = 6    # recordings tried per show before settling for the best partial one
+MAX_SEARCH = 20       # if none of those reaches GOOD_COVERAGE, keep looking this far down the list
 
 # ---------------------------------------------------------------- network ---
 _ctx = ssl.create_default_context()
@@ -68,8 +69,9 @@ def search_recordings(date):
     q = f"collection:GratefulDead AND date:{date}"
     url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
         [("q", q), ("fl[]", "identifier"), ("fl[]", "downloads"), ("fl[]", "source"),
-         ("fl[]", "title"), ("rows", "100"), ("output", "json")])
-    return cached(url, f"search-{date}.json", lambda d: d["response"]["docs"])
+         ("fl[]", "title"), ("fl[]", "taper"), ("fl[]", "transferer"), ("fl[]", "lineage"),
+         ("rows", "100"), ("output", "json")])
+    return cached(url, f"search2-{date}.json", lambda d: d["response"]["docs"])
 
 
 def item_files(identifier):
@@ -311,10 +313,42 @@ def is_soundboard(doc):
     return "sbd" in ident or "soundboard" in src or re.search(r"\bsbd\b", src) is not None
 
 
+def _text(doc, *fields):
+    out = []
+    for f in fields:
+        v = doc.get(f)
+        out += v if isinstance(v, list) else [v or ""]
+    return " ".join(str(x) for x in out).lower()
+
+
+def rec_kind(doc):
+    """'sbd' (soundboard), 'mtx' (matrix: soundboard mixed with audience) or 'aud' (audience)."""
+    ident = doc["identifier"].lower()
+    src = _text(doc, "source", "lineage")
+    if re.search(r"mtx|matrix|sbd-aud|aud-sbd|sbd\+aud|aud\+sbd", ident) or "matrix" in src:
+        return "mtx"
+    tokens = set(re.split(r"[.\-_ ]+", ident))
+    if "aud" in tokens and "sbd" not in tokens:
+        return "aud"   # the identifier says audience, whatever the notes claim
+    if "composite" in src and "audience" in src and ("soundboard" in src or "sbd" in src):
+        return "mtx"
+    return "sbd" if is_soundboard(doc) else "aud"
+
+
+def is_miller(doc):
+    """Charlie Miller's transfers (identifier or credits mention him)."""
+    return "miller" in doc["identifier"].lower() or "charlie miller" in _text(doc, "source", "lineage", "taper", "transferer")
+
+
+KIND_ORDER = {"sbd": 0, "mtx": 1, "aud": 2}
+
+
 def candidates(date):
+    """Recordings in preference order: soundboard, matrix, then audience; within each,
+    Charlie Miller's transfers first, then the most played."""
     docs = search_recordings(date)
     docs = [d for d in docs if d["identifier"].lower().startswith(("gd", "gratefuldead"))] or docs
-    return sorted(docs, key=lambda d: (not is_soundboard(d), -(d.get("downloads") or 0)))
+    return sorted(docs, key=lambda d: (KIND_ORDER[rec_kind(d)], not is_miller(d), -(d.get("downloads") or 0)))
 
 
 def track_no(f):
@@ -355,11 +389,13 @@ def match_recording(setlist, files, namer):
         names = namer.track(title)
         if names is None:
             notes.append(f"unknown track `{f['name']}` titled {title!r}")
+            # kept as a blank: it can still fill a single gap between two matched songs (below)
+            items.append({"files": [f], "names": [], "opts": [], "title": title, "blank": True})
             continue
         if names == ["NOISE"]:
             continue
         # continuation of the previous song across a tape flip
-        if items and len(names) == 1 and items[-1]["names"][-1] == names[0] and (
+        if items and items[-1]["names"] and len(names) == 1 and items[-1]["names"][-1] == names[0] and (
                 title.strip().startswith("//") or items[-1]["title"].rstrip(" >-").endswith("//")):
             items[-1]["files"].append(f)
             continue
@@ -388,7 +424,7 @@ def match_recording(setlist, files, namer):
                 lens = [parse_len(f.get("length")) for f in fs]
                 tracks.append({"f": [f["name"] for f in fs],
                                "len": sum(lens) if all(lens) else None,
-                               "pos": list(range(j, j + len(o)))})
+                               "pos": list(range(j, j + len(o))), "_item": i})
                 covered.update(range(j, j + len(o)))
                 last_used = i
                 i, j, done = i + 1, j + len(o), True
@@ -396,7 +432,7 @@ def match_recording(setlist, files, namer):
         if done:
             continue
         if best[i][j] == best[i + 1][j]:
-            if last_used == i - 1 and set(items[i]["names"]) <= TAIL_PIECES:
+            if last_used == i - 1 and items[i]["names"] and set(items[i]["names"]) <= TAIL_PIECES:
                 # an unlisted jam (or Sunshine Daydream) right after a song: keep it with that song
                 tracks[-1]["f"] += [f["name"] for f in items[i]["files"]]
                 tracks[-1]["len"] = None if tracks[-1]["len"] is None else (
@@ -405,10 +441,28 @@ def match_recording(setlist, files, namer):
                 last_used = i
                 i += 1
                 continue
-            notes.append(f"track `{items[i]['files'][0]['name']}` ({items[i]['title']!r}) not used")
+            if not items[i].get("blank"):
+                notes.append(f"track `{items[i]['files'][0]['name']}` ({items[i]['title']!r}) not used")
             i += 1
         else:
             j += 1
+    # A mislabelled track ('tmp', './-') sitting exactly where one song is missing, between the
+    # songs just before and after it, is that song.
+    by_item = {t["_item"]: k for k, t in enumerate(tracks)}
+    for b, it in enumerate(items):
+        if not it.get("blank") or (b - 1) not in by_item or (b + 1) not in by_item:
+            continue
+        prev, nxt = tracks[by_item[b - 1]], tracks[by_item[b + 1]]
+        gap = prev["pos"][-1] + 1
+        if nxt["pos"][0] == gap + 1 and gap not in covered and not prev.get("extra"):
+            lens = [parse_len(f.get("length")) for f in it["files"]]
+            tracks.append({"f": [f["name"] for f in it["files"]], "len": sum(lens) if all(lens) else None,
+                           "pos": [gap], "_item": b})
+            covered.add(gap)
+            notes.append(f"track `{it['files'][0]['name']}` ({it['title']!r}) taken as {setlist[gap]}, by position")
+    tracks.sort(key=lambda t: t["pos"][0])
+    for t in tracks:
+        t.pop("_item", None)
     missing = [setlist[k] for k in range(m) if k not in covered]
     if missing:
         notes.append("no audio for: " + ", ".join(missing))
@@ -424,13 +478,16 @@ def build_year(year):
         setlist = flat_songs(show)
         best = None
         tried = []
-        for doc in candidates(show["date"])[:MAX_CANDIDATES]:
+        for n, doc in enumerate(candidates(show["date"])[:MAX_SEARCH]):
+            if n >= MAX_CANDIDATES and best and best["coverage"] >= 0.75:
+                break
             files = item_files(doc["identifier"])
             tracks, covered, notes = match_recording(setlist, files, namer)
             cov = len(covered) / len(setlist)
             tried.append((doc["identifier"], cov))
-            cand = {"id": doc["identifier"], "sbd": is_soundboard(doc), "tracks": tracks,
-                    "coverage": cov, "notes": notes}
+            kind = rec_kind(doc)
+            cand = {"id": doc["identifier"], "sbd": kind == "sbd", "kind": kind, "miller": is_miller(doc),
+                    "tracks": tracks, "coverage": cov, "notes": notes}
             if best is None or cov > best["coverage"] + 1e-9:
                 best = cand
             if cov >= GOOD_COVERAGE:
@@ -442,10 +499,11 @@ def build_year(year):
             report.append("**No usable recording.** Tried: " + ", ".join(f"{i} ({c:.0%})" for i, c in tried))
             show["rec"] = None
         else:
-            report.append(f"Using `{best['id']}` ({'SBD' if best['sbd'] else 'AUD'}), "
+            report.append(f"Using `{best['id']}` ({best['kind'].upper()}{', Miller' if best['miller'] else ''}), "
                           f"audio for {best['coverage']:.0%} of {len(setlist)} songs")
             report += [f"- {n}" for n in best["notes"]]
-            show["rec"] = {"id": best["id"], "sbd": best["sbd"], "tracks": best["tracks"]}
+            show["rec"] = {"id": best["id"], "sbd": best["sbd"], "kind": best["kind"], "miller": best["miller"],
+                           "tracks": best["tracks"]}
         report.append("")
         print(f"{show['date']}: {best['id'] if best else '-'} {best['coverage'] if best else 0:.0%}", file=sys.stderr)
     if namer.fuzzy_used:

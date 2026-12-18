@@ -1,6 +1,6 @@
 # Estimated Setlist
 
-Same setlist. Different nights. Phase 1 of the build brief: a phone-friendly web app that rebuilds a real
+Same show. Different nights. Phase 1 of the build brief: a phone-friendly web app that rebuilds a real
 1977 or 1978 setlist with every song taken from a different night of that year. The songs stream from the
 Internet Archive.
 

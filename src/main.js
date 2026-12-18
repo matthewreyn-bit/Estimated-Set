@@ -356,7 +356,7 @@ function tonightView() {
   <header class="top">
     <div>
       <h1 class="brand">Estimated Setlist</h1>
-      <p class="tagline">Same setlist. Different nights.</p>
+      <p class="tagline">Same show. Different nights.</p>
     </div>
     <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
   </header>
@@ -559,7 +559,7 @@ function settingsView() {
       <label class="switch"><input type="checkbox" data-action="sources" ${state.showSources ? 'checked' : ''} aria-label="Show where each song came from"><span></span></label>
     </div>
     <p class="fine playback-mode">Playback on this device: ${player.seamless ? 'seamless segues' : 'standard (segues may have tiny gaps)'}${player.canCrossfade ? ', with crossfades between nights' : ''}.</p>
-    <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards are preferred, then the most-played audience tape. Nothing is downloaded.</p>
+    <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards come first (Charlie Miller's transfers when there is one, then the most played), then matrix mixes, then the most-played audience tape. Nothing is downloaded.</p>
     <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
     <p class="fine">Estimated Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
   </div>`;
@@ -663,7 +663,8 @@ document.addEventListener('input', (ev) => {
   }
   const g = saved.ghost;
   const valid = g && g.era === state.eraKey && state.era.byDate[g.template] &&
-    g.items.every((it) => it.kind === 'none' || state.era.byDate[it.date]?.flat[it.srcPos]?.name === it.name);
+    g.items.every((it) => it.kind === 'none' || state.era.byDate[it.date]?.flat[it.srcPos]?.name === it.name &&
+      state.era.byDate[it.date].trackAt?.[it.srcPos] != null);
   if (valid) {
     setGhost(g, { keepMystery: true });
     state.revealed = !!saved.revealed;
