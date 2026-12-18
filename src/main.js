@@ -104,6 +104,7 @@ async function loadEra(key) {
 function setGhost(ghost, { keepMystery = false } = {}) {
   stop();
   state.ghost = ghost;
+  state.showAll = false;
   state.queue = playQueue(state.era, ghost);
   player.setQueue(state.queue);
   state.cur = -1;
@@ -353,7 +354,12 @@ function tonightView() {
   const tpl = template();
   const g = state.ghost;
   const n = g.items.length;
-  const preview = g.items.slice(0, 3).map((it, i) => songRow(it, i, { compact: true })).join('');
+  const preview = state.showAll
+    ? setlistGroups((it, i) => songRow(it, i, { compact: true }))
+    : g.items.slice(0, 3).map((it, i) => songRow(it, i, { compact: true })).join('');
+  const moreBtn = n <= 3 ? '<span></span>'
+    : state.showAll ? '<button class="more" data-action="show-all" aria-expanded="true">Show less</button>'
+    : `<button class="more" data-action="show-all" aria-expanded="false">+ ${n - 3} more · see the whole setlist</button>`;
   const title = hidden() ? 'A mystery show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
   const sub = hidden()
     ? `${state.eraKey} · ${n} songs${rebuilt(g)}`
@@ -371,11 +377,12 @@ function tonightView() {
     <h2 class="show-title">${title}</h2>
     <p class="show-sub">${sub}</p>
     ${hidden() ? `<button class="lift-btn" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>` : ''}
-    <div class="preview">${preview}<div class="more-row">${n > 3 ? `<span class="more">+ ${n - 3} more</span>` : '<span></span>'}${sourcesButton('small')}</div></div>
+    <div class="preview">${preview}<div class="more-row">${moreBtn}${sourcesButton('small')}</div></div>
     <div class="card-actions">
       <button class="btn-play" data-action="play-show">${icon('play')}<span>${state.cur >= 0 ? 'Back to the show' : 'Play this show'}</span></button>
-      <button class="round outline" data-action="reshuffle" aria-label="Reshuffle: rebuild from new nights">${icon('shuffle')}</button>
+      <button class="reshuffle-btn" data-action="reshuffle" aria-label="Reshuffle: same setlist, new nights">${icon('shuffle')}<span>Reshuffle</span></button>
     </div>
+    <p class="fine reshuffle-hint">Reshuffle keeps this setlist and picks new nights for every song.</p>
   </section>
   <section class="panel">
     <div>
@@ -640,6 +647,7 @@ document.addEventListener('click', async (ev) => {
       return render();
     case 'mystery-open': overlay = 'mystery'; return render();
     case 'settings': overlay = 'settings'; return render();
+    case 'show-all': state.showAll = !state.showAll; return render();
     case 'copy-log': {
       const text = player.log.join('\n') + '\n' + navigator.userAgent;
       try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into a message to Claude.'); }

@@ -255,3 +255,14 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + 10px); }
 .play-log summary { cursor: pointer; padding: 6px 0; }
 .play-log pre { white-space: pre-wrap; word-break: break-word; background: #f2f4f8; color: #333; border-radius: 10px; padding: 10px; max-height: 240px; overflow: auto; font-size: 11px; -webkit-user-select: text; user-select: text; }
 .np-actions { display: flex; gap: 8px; justify-content: flex-end; }
+button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.reshuffle-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 50px; padding: 0 16px; border-radius: 25px;
+  border: 1.5px solid #c9ced8; background: #fff; color: var(--ink); font: 600 15px var(--body, inherit); cursor: pointer; flex: none;
+}
+.reshuffle-btn svg { width: 18px; height: 18px; }
+.reshuffle-btn:active { transform: scale(0.97); }
+.reshuffle-hint { margin: 10px 0 0; }
+.card .reshuffle-hint { color: var(--muted); text-align: left; font-size: 13px; }
+.card-actions .btn-play { gap: 8px; font-size: 17px; min-width: 0; white-space: nowrap; }
+@media (max-width: 380px) { .reshuffle-btn { padding: 0 12px; } .card-actions .btn-play { font-size: 16px; } }
