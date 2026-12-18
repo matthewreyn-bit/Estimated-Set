@@ -695,6 +695,28 @@ document.addEventListener('input', (ev) => {
 });
 
 // -------------------------------------------------------------------- boot ---
+/**
+ * If this page is an old saved copy (an old tab, or a Home Screen icon), load the newest one.
+ * Tries once per build, so a failing check can never cause a reload loop.
+ */
+async function checkForUpdate() {
+  if (typeof __BUILD__ === 'undefined' || location.hostname === 'localhost') return;
+  try {
+    const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const { build } = await r.json();
+    if (!build || build === __BUILD__) return;
+    const key = 'estimated-setlist:updated-to';
+    if (sessionStorage.getItem(key) === build) return;
+    sessionStorage.setItem(key, build);
+    const u = new URL(location.href);
+    u.searchParams.set('v', build);
+    location.replace(u.toString());
+  } catch {}
+}
+checkForUpdate();
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && !state.playing && checkForUpdate());
+
 (async function boot() {
   const saved = load(LS_STATE, {});
   state.mystery = saved.mysteryOn ?? true; // Mystery mode is the default
