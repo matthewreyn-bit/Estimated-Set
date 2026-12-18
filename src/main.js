@@ -586,7 +586,8 @@ function settingsView() {
     <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards come first (Charlie Miller's transfers when there is one, then the most played), then matrix mixes, then the best-rated audience tape. The opening seconds of upcoming songs load in the background so skips start fast; nothing is saved to your device.</p>
     <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
     <details class="play-log"><summary>Playback log (for troubleshooting)</summary>
-      <pre>${esc((player.log.join('\n') || 'Nothing yet. Press play first.') + '\n' + navigator.userAgent)}</pre>
+      <p>Newest first.</p>
+      <pre>${esc((player.log.slice(-50).reverse().join('\n') || 'Nothing yet. Press play first.') + '\n' + navigator.userAgent)}</pre>
       <button class="btn-outline" data-action="copy-log">Copy the log</button>
     </details>
     <p class="fine">Estimated Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>

@@ -64,6 +64,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   };
   note(`--- page loaded, enhanced ${enhanced ? 'on' : 'off'}, streaming ${seamless && mseSupported() ? 'yes' : 'no'}`);
   let startReq = null; // watchdog: the play request we're waiting to hear
+  let endWatch = null; // watchdog: a song sitting at its very end without moving on
   const decks = [0, 1].map(() => ({ el: null, unit: -1, stream: null, failed: false, g: null }));
   let active = decks[0];
   let standby = decks[1];
@@ -370,6 +371,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   /** Start the standby deck (holding the next unit) and hand over to it. */
   function handOver(kind) {
     const next = standby;
+    note(`next song: ${kind}, next ready ${next.el.readyState}`);
     transitioning = true;
     if (!next.stream) next.el.currentTime = 0;
     setVol(next, kind === 'blend' ? 0 : 1);
@@ -408,6 +410,18 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const left = unitEnd(active) - active.el.currentTime;
     if (!Number.isFinite(left)) return;
     const u = segs[cur].unit;
+    // A song stuck at its end (seen on iPhone with streamed songs, where 'ended' never came):
+    // after 3 s, move on as if it had ended.
+    if (left < 1.5) {
+      const t = active.el.currentTime;
+      if (!endWatch || endWatch.el !== active.el || Math.abs(t - endWatch.t) > 0.05) {
+        endWatch = { el: active.el, t, since: performance.now() };
+      } else if (performance.now() - endWatch.since > 3000) {
+        endWatch = null;
+        note(`stuck at the end of song ${segs[cur].entry + 1} (next ready ${standby.el.readyState}): moving on`);
+        return playSeg(units[u + 1].segs[0]);
+      }
+    }
     if (standby.unit !== u + 1) preloadNext();
     const ready = standby.unit === u + 1 && !standby.failed && standby.el.readyState >= 3;
     if (ready && left <= (kind === 'blend' ? CROSSFADE : JOIN_LEAD)) handOver(kind);
@@ -432,8 +446,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     }
   }
 
+
   function onEnded(deck) {
     if (deck !== active || !playing) return;
+    note(`song ${segs[cur]?.entry + 1} ended`);
     const u = segs[cur].unit;
     if (u + 1 >= units.length) {
       setPlaying(false);
