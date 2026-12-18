@@ -35,7 +35,12 @@ Done:
   the 2 s crossfade (this is what makes crossfades work on iPhone) and one evens out tape levels (±6 dB,
   75% of the difference, never past the peak). If the Web Audio route plays silence for 3 s, the player
   drops it and remembers that for the device (`estimated-setlist:no-webaudio` in localStorage).
-  Not yet heard on a real iPhone: check lock-screen playback and phone-call interruptions.
+  **On the owner's iPhone this stopped songs from playing at all** (Dec 18, cause not pinned down: either
+  streaming single songs through ManagedMediaSource or the Web Audio route). So "Enhanced playback" (all of
+  the above) is now off by default on Apple's engine (`appleWebKit()` in player.js) and on elsewhere; there
+  iPhones play exactly as before (plain playback, streaming only for segue runs, straight cuts between
+  nights). A switch in the About screen overrides it per device. A 10 s watchdog falls back from a stalled
+  stream to plain playback, and the About screen has a copyable playback log: ask the owner for it.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

@@ -36,10 +36,30 @@ function canFadeVolume() {
   }
 }
 
+/** Safari, and every browser on iPhone/iPad (they all use Apple's engine). */
+export function appleWebKit() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  const iOS = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return iOS || (/Safari\//.test(ua) && !/Chrome|Chromium|Edg|Android/.test(ua));
+}
+
 const LS_NO_WEBAUDIO = 'estimated-setlist:no-webaudio';
 const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
 
-export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onLoading, seamless = true } = {}) {
+/**
+ * enhanced: stream every song (fast skips from preloaded openings) and route the sound through
+ * Web Audio (crossfades on iPhone, even tape levels). Off by default on Apple's engine, where
+ * it stopped songs from playing on the owner's iPhone (Dec 2026); there songs play the way that
+ * is known to work (plain playback, with streaming only for segue runs).
+ */
+export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onLoading, onBlocked, seamless = true, enhanced = !appleWebKit() } = {}) {
+  const log = [];
+  const note = (m) => {
+    log.push(`${new Date().toISOString().slice(11, 19)} ${m}`);
+    if (log.length > 80) log.shift();
+  };
+  let startReq = null; // watchdog: the play request we're waiting to hear
   const decks = [0, 1].map(() => ({ el: null, unit: -1, stream: null, failed: false, g: null }));
   let active = decks[0];
   let standby = decks[1];
@@ -59,7 +79,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   let graphOff = !AC || (() => { try { return localStorage.getItem(LS_NO_WEBAUDIO) === '1'; } catch { return false; } })();
   let heard = false; // has the Web Audio route produced sound yet?
   let silentFrom = null;
-  const graphWanted = () => useMse && !graphOff;
+  const graphWanted = () => enhanced && useMse && !graphOff;
 
   const setLoading = (v) => {
     if (loading !== v) {
@@ -78,7 +98,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     el.addEventListener('ended', () => onEnded(d));
     el.addEventListener('error', () => {
       if (d.el !== el || !el.getAttribute('src')) return;
-      if (d.stream) return streamFailed(d);
+      note(`audio error ${el.error?.code || ''} ${el.error?.message || ''}`);
+      if (d.stream) return streamFailed(d, 'audio error');
       d.failed = true;
       if (d === active && playing) {
         setLoading(false);
@@ -98,10 +119,14 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (d === active) onTime?.();
     });
     el.addEventListener('waiting', () => d === active && playing && setLoading(true));
+    el.addEventListener('stalled', () => d === active && note('stalled'));
     el.addEventListener('playing', () => d === active && setLoading(false));
     // lock-screen / headphone controls pause the element directly
     el.addEventListener('pause', () => {
-      if (d.el === el && d === active && playing && !el.ended && !transitioning && !fading) setPlaying(false);
+      if (d.el === el && d === active && playing && !el.ended && !transitioning && !fading) {
+        note('paused by the system or lock screen');
+        setPlaying(false);
+      }
     });
   }
 
@@ -134,6 +159,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
 
   /** The Web Audio route doesn't work here: new plain elements, and never try again on this device. */
   function dropGraph() {
+    note('Web Audio route silent: dropped');
     graphOff = true;
     try { localStorage.setItem(LS_NO_WEBAUDIO, '1'); } catch {}
     if (!decks.some((d) => d.g)) return;
@@ -184,7 +210,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   // background loading of song openings and tape levels
   const prefetcher = createPrefetcher({
     want() {
-      if (!useMse || !segs.length) return [];
+      if (!enhanced || !useMse || !segs.length) return [];
       const from = Math.max(0, cur);
       const order = [];
       const firstOfUnit = new Set(units.map((u) => u.segs[0]));
@@ -212,7 +238,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       s.j = units[units.length - 1].segs.length - 1;
     });
   }
-  const streamed = () => useMse;
+  const streamed = (u) => useMse && (enhanced || units[u].segs.length > 1);
 
   /** Where seg j of the deck's unit sits on the deck's timeline. */
   function bound(deck, j) {
@@ -254,7 +280,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       deck.stream = new MseStream(deck.el, unit.segs.map((k) => segs[k].url), {
         start: j,
         at,
-        onFail: () => streamFailed(deck),
+        onFail: (e) => streamFailed(deck, e),
         onBounds: () => deck === active && onTime?.(),
       });
       deck.startAt = null;
@@ -266,8 +292,9 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   }
 
   /** Streaming didn't work (e.g. no CORS): switch to plain playback for good. */
-  function streamFailed(deck) {
+  function streamFailed(deck, why) {
     if (!useMse) return;
+    note(`streaming off: ${why?.message || why || 'failed'}`);
     useMse = false;
     const k = deck === active && cur >= 0 ? cur : -1;
     const wasPlaying = playing;
@@ -362,6 +389,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (x >= 1) finishFade();
     }
     if (!playing || cur < 0) return onTime?.();
+    watchdog();
     checkSilence();
     const k = segAt(active);
     if (k !== cur) setCur(k);
@@ -375,6 +403,23 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (standby.unit !== u + 1) preloadNext();
     const ready = standby.unit === u + 1 && !standby.failed && standby.el.readyState >= 3;
     if (ready && left <= (kind === 'blend' ? CROSSFADE : JOIN_LEAD)) handOver(kind);
+  }
+
+  /** A streamed song that hasn't started 10 s after Play: give up on streaming, play it plainly. */
+  function watchdog() {
+    const w = startReq;
+    if (!w) return;
+    if (active.el !== w.el) { startReq = null; return; }
+    if (w.el.currentTime > w.ct + 0.1) {
+      note(`started after ${((performance.now() - w.t) / 1000).toFixed(1)} s`);
+      startReq = null;
+      return;
+    }
+    if (performance.now() - w.t > 10000) {
+      startReq = null;
+      note(`no sound after 10 s (ready ${w.el.readyState}, network ${w.el.networkState})`);
+      if (active.stream) streamFailed(active, 'stalled');
+    }
   }
 
   function onEnded(deck) {
@@ -394,9 +439,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   function startActive() {
     if (active.el.readyState < 3) setLoading(true);
     const el = active.el;
+    startReq = { el, t: performance.now(), ct: el.currentTime };
+    note(`play: song ${segs[cur]?.entry + 1}, ${active.stream ? 'streamed' : 'plain'}, ready ${el.readyState}`);
     el.play().catch((e) => {
+      note(`play() refused: ${e?.name} ${e?.message || ''}`);
       // not allowed to start without a tap (e.g. after the route was rebuilt): show as paused
-      if (e?.name === 'NotAllowedError' && active.el === el) setPlaying(false);
+      if (e?.name === 'NotAllowedError' && active.el === el) {
+        setPlaying(false);
+        onBlocked?.();
+      }
     });
     setPlaying(true);
     prefetcher.kick();
@@ -447,6 +498,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   const api = {
     get canCrossfade() { return fade || (graphWanted() && !!AC); },
     get levelMatching() { return graphWanted(); },
+    get enhanced() { return enhanced; },
+    get log() { return log.slice(); },
     get seamless() { return useMse; },
     /** queue: entries from playQueue(); each entry has urls[] and id (recording). */
     setQueue(queue) {

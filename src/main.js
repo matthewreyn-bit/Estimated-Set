@@ -5,7 +5,7 @@ import '@fontsource/inter/700.css';
 import './style.css';
 import { prepareEra, buildGhostShow, playQueue, nightsUsed, makeRng } from './engine.js';
 import { icon } from './icons.js';
-import { createPlayer } from './player.js';
+import { createPlayer, appleWebKit } from './player.js';
 
 // ------------------------------------------------------------------ config ---
 const ERAS = [
@@ -20,6 +20,7 @@ const LS_SAVED = 'ghost-setlist:saved';
 // new key: everyone starts with sources hidden again after the rename
 const LS_SOURCES = 'estimated-setlist:show-sources';
 const LS_BEST = 'estimated-setlist:best-sound';
+const LS_ENHANCED = 'estimated-setlist:enhanced'; // unset: automatic (off on iPhone and Safari)
 
 // ------------------------------------------------------------------- state ---
 const state = {
@@ -143,7 +144,10 @@ async function switchEra(key) {
 }
 
 // ------------------------------------------------------------------- audio ---
+const enhancedPref = load(LS_ENHANCED, null);
 const player = createPlayer({
+  enhanced: enhancedPref ?? !appleWebKit(),
+  onBlocked: () => toast('Tap play to start.'),
   onTrack(entry, file) {
     state.cur = entry;
     state.fileIdx = file;
@@ -564,9 +568,17 @@ function settingsView() {
       <div><b>Best sound</b><small>Pick songs from soundboard recordings. Audience tapes are used only when no soundboard has the song. Applies from the next reshuffle.</small></div>
       <label class="switch"><input type="checkbox" data-action="best-sound" ${state.bestSound ? 'checked' : ''} aria-label="Best sound"><span></span></label>
     </div>
+    <div class="setting">
+      <div><b>Enhanced playback</b><small>Crossfades between nights, even volume between tapes and faster skips. Off on iPhone for now: it stopped songs playing there. Turning it on or off reloads the page.</small></div>
+      <label class="switch"><input type="checkbox" data-action="enhanced" ${player.enhanced ? 'checked' : ''} aria-label="Enhanced playback"><span></span></label>
+    </div>
     <p class="fine playback-mode">Playback on this device: ${player.seamless ? 'seamless segues' : 'standard (segues may have tiny gaps)'}${player.canCrossfade ? ', with crossfades between nights' : ''}${player.levelMatching ? ', and tapes evened out in volume' : ''}.</p>
     <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards come first (Charlie Miller's transfers when there is one, then the most played), then matrix mixes, then the best-rated audience tape. The opening seconds of upcoming songs load in the background so skips start fast; nothing is saved to your device.</p>
     <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
+    <details class="play-log"><summary>Playback log (for troubleshooting)</summary>
+      <pre>${esc((player.log.join('\n') || 'Nothing yet. Press play first.') + '\n' + navigator.userAgent)}</pre>
+      <button class="btn-outline" data-action="copy-log">Copy the log</button>
+    </details>
     <p class="fine">Estimated Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
   </div>`;
 }
@@ -625,6 +637,12 @@ document.addEventListener('click', async (ev) => {
       return render();
     case 'mystery-open': overlay = 'mystery'; return render();
     case 'settings': overlay = 'settings'; return render();
+    case 'copy-log': {
+      const text = player.log.join('\n') + '\n' + navigator.userAgent;
+      try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into a message to Claude.'); }
+      catch { toast('Copy didn\'t work: press and hold the log text to copy it.'); }
+      return;
+    }
     case 'close-overlay': overlay = null; return render();
     case 'guess': state.guess = el.dataset.date; persist(); return render();
     case 'reveal': return reveal();
@@ -633,6 +651,11 @@ document.addEventListener('click', async (ev) => {
 
 document.addEventListener('change', (ev) => {
   if (ev.target.dataset.action === 'sources') return setSources(ev.target.checked);
+  if (ev.target.dataset.action === 'enhanced') {
+    try { localStorage.setItem(LS_ENHANCED, JSON.stringify(ev.target.checked)); } catch {}
+    persist();
+    return location.reload();
+  }
   if (ev.target.dataset.action === 'best-sound') {
     state.bestSound = ev.target.checked;
     try { localStorage.setItem(LS_BEST, JSON.stringify(state.bestSound)); } catch {}
