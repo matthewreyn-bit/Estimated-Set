@@ -153,6 +153,10 @@ const player = createPlayer({
     state.playing = p;
     renderPlayButtons();
   },
+  onLoading(v) {
+    state.loading = v;
+    renderPlayButtons();
+  },
   onError() {
     toast("Couldn't load this recording — skipping to the next song.");
     setTimeout(next, 1200);
@@ -197,11 +201,17 @@ function updateProgress() {
   $('#t-total').textContent = fmtTime(d);
 }
 
+const busy = () => state.playing && state.loading;
+const playIcon = () => icon(busy() ? 'spinner' : state.playing ? 'pause' : 'play');
+const playLabel = () => (busy() ? 'Loading — tap to pause' : state.playing ? 'Pause' : 'Play');
+
 function renderPlayButtons() {
   document.querySelectorAll('[data-action="toggle"]').forEach((b) => {
-    b.innerHTML = icon(state.playing ? 'pause' : 'play');
-    b.setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
+    b.innerHTML = playIcon();
+    b.setAttribute('aria-label', playLabel());
   });
+  const note = $('#loading-note');
+  if (note) note.hidden = !busy();
 }
 
 function updateMediaSession() {
@@ -294,6 +304,13 @@ function render() {
   updateProgress();
 }
 
+/** With sources on: the venue and city of the night a song came from. */
+function venueLine(it) {
+  if (!state.showSources || it.kind === 'none' || (it.kind === 'own' && hidden())) return '';
+  const src = state.era.byDate[it.date];
+  return `<span class="song-venue">${esc(src.venue)}, ${esc(place(src))}</span>`;
+}
+
 function songRow(it, i, { compact = false } = {}) {
   const ci = curEntry()?.items || [];
   const isCur = ci.includes(i);
@@ -301,7 +318,10 @@ function songRow(it, i, { compact = false } = {}) {
   const cls = ['song', isCur && 'current', past && 'past', it.kind === 'none' && 'missing'].filter(Boolean).join(' ');
   const tag = compact ? 'div' : 'button';
   return `<${tag} class="${cls}" ${compact ? '' : `data-action="jump" data-i="${i}"`}>
-    <span class="song-name">${esc(it.name)}${it.segue ? '<span class="arrow" aria-label="segues into">›</span>' : ''}</span>
+    <span class="song-main">
+      <span class="song-name">${esc(it.name)}${it.segue ? '<span class="arrow" aria-label="segues into">›</span>' : ''}</span>
+      ${venueLine(it)}
+    </span>
     ${state.showSources ? `<span class="song-src">${esc(sourceLabel(it))}</span>` : ''}
   </${tag}>`;
 }
@@ -404,12 +424,14 @@ function playingView() {
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <h2 class="np-title">${esc(names)}</h2>
   ${state.showSources ? `<p class="np-src">${srcLine}${src.rec ? ` <span class="rec-kind">${src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
+  ${src.rec && !(it.kind === 'own' && hidden()) ? `<p class="np-link"><a href="https://archive.org/details/${encodeURIComponent(src.rec.id)}" target="_blank" rel="noopener">Hear the whole night on the Internet Archive ↗</a></p>` : ''}
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
+  <p id="loading-note" class="loading-note" ${busy() ? '' : 'hidden'}>Loading from the Internet Archive…</p>
   <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
   <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
   <div class="controls">
     <button class="ctl" data-action="prev" aria-label="Previous song">${icon('prev')}</button>
-    <button class="ctl big" data-action="toggle" aria-label="${state.playing ? 'Pause' : 'Play'}">${icon(state.playing ? 'pause' : 'play')}</button>
+    <button class="ctl big" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
     <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
   </div>
   <section class="sheet">
@@ -427,7 +449,7 @@ function miniView() {
       <b>${esc(e.items.map((k) => state.ghost.items[k].name).join(' > '))}</b>
       <span>${esc(state.showSources ? sourceLabel(it) : hidden() ? 'Mystery show' : showName(template()))}</span>
     </button>
-    <button class="ctl mini-toggle" data-action="toggle" aria-label="${state.playing ? 'Pause' : 'Play'}">${icon(state.playing ? 'pause' : 'play')}</button>`;
+    <button class="ctl mini-toggle" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>`;
 }
 
 function showsView() {

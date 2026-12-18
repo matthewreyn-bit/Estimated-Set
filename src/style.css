@@ -232,3 +232,14 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + 10px); }
 .sheet-head { align-items: center; }
 .sheet-hint { font-size: 13px; color: #555; margin: -4px 0 6px; }
 .sheet-head .src-btn span { color: inherit; font-size: inherit; }
+
+.song-main { display: flex; flex-direction: column; min-width: 0; }
+.song-venue { font-size: 12px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+.song.past .song-venue { color: #a9aeb7; }
+.np-link { margin: -4px 0 14px; font-size: 14px; }
+.np-link a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.loading-note { font-size: 13px; margin: 0 0 10px; opacity: 0.9; }
+.loading-note[hidden] { display: none; }
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }

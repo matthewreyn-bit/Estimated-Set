@@ -47,6 +47,8 @@ npm run build      # static site in dist/; upload it to any static host (GitHub 
 - The 1972–74, 1989–90 and "Any era" chips from the mockup are shown but marked *soon*.
 - Where each song came from is hidden by default, to keep the illusion of one show. A "Show sources" button on Tonight and Now playing (or a switch in the About screen) shows them again.
 - Playback is gapless: the next song loads while the current one plays. Songs from the same tape join with a straight cut; a change of night gets a 2-second crossfade (a straight cut on iPhone and iPad).
+- The opening song starts loading as soon as a show appears, so Play starts right away. A spinner shows while a song loads from the Internet Archive.
+- With sources on, each song shows its venue and city, and Now playing links to that night's full recording on the Internet Archive.
 - Saved rebuilds are kept in the browser (localStorage) on that device.
 
 ## Not affiliated

@@ -26,7 +26,7 @@ function canFadeVolume() {
   }
 }
 
-export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd } = {}) {
+export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onLoading } = {}) {
   const decks = [0, 1].map(() => {
     const el = document.createElement('audio');
     el.preload = 'auto';
@@ -42,6 +42,13 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd } = 
   let timer = null;
   const fade = canFadeVolume();
   let unlocked = false;
+  let loading = false;
+  const setLoading = (v) => {
+    if (loading !== v) {
+      loading = v;
+      onLoading?.(v);
+    }
+  };
 
   // -- helpers ---------------------------------------------------------------
   const kindAfter = (k) => {
@@ -67,6 +74,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd } = 
   }
 
   function setPlaying(p) {
+    if (!p) setLoading(false);
     if (playing !== p) {
       playing = p;
       onPlayState?.(p);
@@ -155,9 +163,14 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd } = 
     d.el.addEventListener('error', () => {
       if (!d.el.getAttribute('src')) return;
       d.failed = true;
-      if (d === active && playing) onError?.(segs[cur]?.entry);
+      if (d === active && playing) {
+        setLoading(false);
+        onError?.(segs[cur]?.entry);
+      }
     });
     d.el.addEventListener('timeupdate', () => d === active && onTime?.());
+    d.el.addEventListener('waiting', () => d === active && playing && setLoading(true));
+    d.el.addEventListener('playing', () => d === active && setLoading(false));
     d.el.addEventListener('loadedmetadata', () => d === active && onTime?.());
     // the lock-screen / headphone controls pause the element directly
     d.el.addEventListener('pause', () => {
@@ -174,13 +187,14 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd } = 
       const old = active;
       active = standby;
       standby = old;
-    } else {
+    } else if (active.seg !== k || active.failed) {
       load(active, k);
     }
     standby.el.pause();
     cur = k;
     active.el.currentTime = 0;
     active.el.volume = 1;
+    if (active.el.readyState < 3) setLoading(true);
     active.el.play().catch(() => {});
     setPlaying(true);
     onTrack?.(segs[k].entry, segs[k].file);
@@ -196,6 +210,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd } = 
       segs = queue.flatMap((e, entry) => e.urls.map((url, file) => ({ entry, file, url, rec: e.id })));
       cur = -1;
       for (const d of decks) { d.seg = -1; d.el.removeAttribute('src'); d.el.load(); }
+      // start fetching the opening song now, so Play starts right away
+      if (segs.length) load(active, 0);
     },
     /** Play queue entry i (from its first file, or file f). */
     play(i, f = 0) {
@@ -209,11 +225,13 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd } = 
         active.el.pause();
         setPlaying(false);
       } else {
+        if (active.el.readyState < 3) setLoading(true);
         active.el.play().catch(() => {});
         setPlaying(true);
       }
     },
     stop() {
+      setLoading(false);
       finishFade();
       for (const d of decks) d.el.pause();
       transitioning = false;
@@ -228,6 +246,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd } = 
       return { t: active.el.currentTime || 0, d: active.el.duration };
     },
     get playing() { return playing; },
+    get loading() { return loading; },
     get current() { return cur >= 0 ? { entry: segs[cur].entry, file: segs[cur].file } : null; },
     // for tests
     _decks: decks,
