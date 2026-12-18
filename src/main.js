@@ -429,7 +429,10 @@ function playingView() {
       <span>${hidden() ? 'Playing a mystery show' : 'Playing the setlist of'}</span>
       <b>${hidden() ? `${state.eraKey} · can you name it?` : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`}</b>
     </div>
-    <button class="round ghost-btn ${isSaved() ? 'saved' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove from Saved' : 'Save this rebuild'}">${icon(isSaved() ? 'heartFill' : 'heart')}</button>
+    <div class="np-actions">
+      <button class="round ghost-btn ${isSaved() ? 'saved' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove from Saved' : 'Save this rebuild'}">${icon(isSaved() ? 'heartFill' : 'heart')}</button>
+      <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
+    </div>
   </header>
   ${state.mystery ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>

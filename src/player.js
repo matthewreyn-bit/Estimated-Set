@@ -54,11 +54,15 @@ const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitA
  * is known to work (plain playback, with streaming only for segue runs).
  */
 export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onLoading, onBlocked, seamless = true, enhanced = !appleWebKit() } = {}) {
-  const log = [];
+  // kept across page reloads (turning Enhanced playback on reloads the page)
+  const LS_LOG = 'estimated-setlist:log';
+  const log = (() => { try { return JSON.parse(localStorage.getItem(LS_LOG)) || []; } catch { return []; } })();
   const note = (m) => {
     log.push(`${new Date().toISOString().slice(11, 19)} ${m}`);
-    if (log.length > 80) log.shift();
+    while (log.length > 80) log.shift();
+    try { localStorage.setItem(LS_LOG, JSON.stringify(log)); } catch {}
   };
+  note(`--- page loaded, enhanced ${enhanced ? 'on' : 'off'}, streaming ${seamless && mseSupported() ? 'yes' : 'no'}`);
   let startReq = null; // watchdog: the play request we're waiting to hear
   const decks = [0, 1].map(() => ({ el: null, unit: -1, stream: null, failed: false, g: null }));
   let active = decks[0];
@@ -138,6 +142,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         ctx = new AC({ latencyHint: 'playback' });
         // iOS: keep playing with the silent switch on and with the screen locked
         if (navigator.audioSession) navigator.audioSession.type = 'playback';
+        note(`Web Audio on (${ctx.state})`);
+        ctx.addEventListener?.('statechange', () => note(`audio engine ${ctx.state}`));
       }
       for (const d of decks) {
         if (d.g) continue;
@@ -152,7 +158,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         level.gain.value = levelOf(d.unit);
       }
       if (ctx.state !== 'running') ctx.resume().catch(() => {});
-    } catch {
+    } catch (e) {
+      note(`Web Audio failed: ${e?.name} ${e?.message || ''}`);
       dropGraph();
     }
   }
@@ -281,6 +288,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         start: j,
         at,
         onFail: (e) => streamFailed(deck, e),
+        onLog: (m) => deck === active && note(m),
         onBounds: () => deck === active && onTime?.(),
       });
       deck.startAt = null;
@@ -417,7 +425,9 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     }
     if (performance.now() - w.t > 10000) {
       startReq = null;
-      note(`no sound after 10 s (ready ${w.el.readyState}, network ${w.el.networkState})`);
+      const b = w.el.buffered;
+      note(`no sound after 10 s (ready ${w.el.readyState}, network ${w.el.networkState}, buffered ${b.length ? b.end(b.length - 1).toFixed(1) : 0} s, ` +
+        `audio engine ${ctx ? ctx.state : 'off'}, stream ${active.stream ? (active.stream.ms.streaming === false ? 'waiting for system' : active.stream.ms.readyState) : '-'})`);
       if (active.stream) streamFailed(active, 'stalled');
     }
   }

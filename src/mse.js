@@ -93,7 +93,8 @@ const heads = new Map(); // url -> header, so a seek can reuse it
  * fall back to plain playback.
  */
 export class MseStream {
-  constructor(el, urls, { start = 0, at = 0, onFail, onBounds } = {}) {
+  constructor(el, urls, { start = 0, at = 0, onFail, onBounds, onLog } = {}) {
+    this.log = onLog || (() => {});
     this.el = el;
     this.urls = urls;
     this.bounds = urls.map(() => null);
@@ -105,11 +106,17 @@ export class MseStream {
     if ('disableRemotePlayback' in el) el.disableRemotePlayback = true; // required by ManagedMediaSource on iOS
     this.url = URL.createObjectURL(this.ms);
     el.src = this.url;
-    this.ms.addEventListener('sourceopen', () => this.run(start, at).catch((e) => this.fail(e)), { once: true });
+    this.ms.addEventListener('sourceopen', () => {
+      this.log(`stream open (${MS === window.ManagedMediaSource ? 'managed' : 'standard'}, system wants data: ${this.ms.streaming !== false})`);
+      this.run(start, at).catch((e) => this.fail(e));
+    }, { once: true });
+    this.ms.addEventListener('startstreaming', () => this.log('system asks for data'));
+    this.ms.addEventListener('endstreaming', () => this.log('system has enough data'));
   }
 
   fail(e) {
     if (this.closed) return;
+    this.log(`stream error: ${e?.name || ''} ${e?.message || e}`);
     this.closed = true;
     this.onFail?.(e);
   }
@@ -244,6 +251,7 @@ export class MseStream {
         place(op.bytes);
         await this.room();
         await this.append(op.bytes);
+        this.log(`file ${i + 1}: opening from memory (${Math.round(op.bytes.length / 1024)} KB)`);
         if (this.closed) return;
         if (!op.complete) {
           res = await this.get(url, { Range: `bytes=${op.bytes.length}-` });
@@ -253,6 +261,7 @@ export class MseStream {
         res = await this.get(url, headers);
       }
       if (res && !res.ok) throw new Error(`HTTP ${res.status}`);
+      if (res) this.log(`file ${i + 1}: download ${res.status}`);
       this.reader = res ? res.body.getReader() : null;
 
       while (this.reader) {

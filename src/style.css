@@ -131,7 +131,7 @@ svg { display: block; }
 
 /* ---------- now playing ---------- */
 body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + 10px); }
-.np-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; margin: 8px 0 18px; }
+.np-top { display: grid; grid-template-columns: 44px 1fr 96px; align-items: center; gap: 8px; margin: 8px 0 18px; }
 .np-top .ghost-btn { border: 0; background: rgba(255, 255, 255, 0.12); }
 .np-of { text-align: center; display: flex; flex-direction: column; font-size: 13px; }
 .np-of b { font-size: 15px; }
@@ -254,3 +254,4 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + 10px); }
 .play-log { margin: 14px 0; font-size: 13px; color: var(--muted); }
 .play-log summary { cursor: pointer; padding: 6px 0; }
 .play-log pre { white-space: pre-wrap; word-break: break-word; background: #f2f4f8; color: #333; border-radius: 10px; padding: 10px; max-height: 240px; overflow: auto; font-size: 11px; -webkit-user-select: text; user-select: text; }
+.np-actions { display: flex; gap: 8px; justify-content: flex-end; }
