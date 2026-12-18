@@ -1,0 +1,36 @@
+name: Analyse track starts and ends
+
+# Run by hand (Actions tab > this workflow > Run workflow). Decodes the start and end of every
+# track from the Internet Archive and commits public/data/trims-*.json and data/trim-report-*.md
+# to the "trims" branch, for review before merging into main.
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: Years to analyse
+        default: "1977 1978"
+
+permissions:
+  contents: write
+
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install numpy
+      - run: python -m unittest test/test_trims.py
+      - run: python scripts/analyze_trims.py ${{ inputs.years }}
+      - name: Commit results to the trims branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B trims
+          git add public/data/trims-*.json data/trim-report-*.md
+          git commit -m "Track start/end analysis for ${{ inputs.years }}"
+          git push -f origin trims
