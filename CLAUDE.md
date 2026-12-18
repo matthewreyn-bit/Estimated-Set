@@ -35,7 +35,11 @@ Done:
   the 2 s crossfade (this is what makes crossfades work on iPhone) and one evens out tape levels (±6 dB,
   75% of the difference, never past the peak). If the Web Audio route plays silence for 3 s, the player
   drops it and remembers that for the device (`estimated-setlist:no-webaudio` in localStorage).
-  **On the owner's iPhone this stopped songs from playing at all** (Dec 18, cause not pinned down: either
+  **Media Source streaming does not work on iPhone Safari** (owner's log, Dec 18: data appended, "buffered
+  0 s" after 10 s), so `useMse` is off on Apple's engine: iPhones always play plain elements, and segues
+  there join with a straight cut 0.06 s early. Enhanced playback on iPhone now means plain elements loaded
+  with CORS (`crossOrigin`) and routed through Web Audio (crossfades + levels); awaiting the owner's test.
+  Earlier: **on the owner's iPhone enhanced playback stopped songs from playing at all** (Dec 18, cause not pinned down: either
   streaming single songs through ManagedMediaSource or the Web Audio route). So "Enhanced playback" (all of
   the above) is now off by default on Apple's engine (`appleWebKit()` in player.js) and on elsewhere; there
   iPhones play exactly as before (plain playback, streaming only for segue runs, straight cuts between

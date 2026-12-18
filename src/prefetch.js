@@ -108,6 +108,14 @@ async function fetchOpening(url) {
   return h;
 }
 
+/** Just the header of `url` (enough to find the middle of the file), when openings aren't kept. */
+async function fetchHead(url) {
+  const res = await fetch(resolved.get(url) || url, { headers: { Range: 'bytes=0-65535' } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (res.url && res.url !== url) resolved.set(url, res.url);
+  return parseMp3Head(await readAll(res, 65536));
+}
+
 async function fetchLevel(url, h) {
   if (!h?.bytes) return;
   const from = h.audioStart + Math.floor(h.bytes * 0.45);
@@ -141,13 +149,14 @@ export function createPrefetcher({ want, busy, onLevel }) {
           continue;
         }
         const job = want().find((j) => !failed.has(j.url) && !inflight.has(j.url) &&
-          (!openings.has(j.url) || (j.level && !measured.has(j.url))));
+          ((j.opening !== false && !openings.has(j.url)) || (j.level && !measured.has(j.url))));
         if (!job) break;
         inflight.add(job.url);
         try {
           let h = null;
-          if (!openings.has(job.url)) h = await fetchOpening(job.url);
-          else h = parseMp3Head(openings.get(job.url).bytes);
+          if (openings.has(job.url)) h = parseMp3Head(openings.get(job.url).bytes);
+          else if (job.opening !== false) h = await fetchOpening(job.url);
+          else h = await fetchHead(job.url);
           if (job.level && !measured.has(job.url)) {
             measured.add(job.url);
             await fetchLevel(job.url, h).catch(() => {});

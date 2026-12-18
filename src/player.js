@@ -62,7 +62,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     while (log.length > 80) log.shift();
     try { localStorage.setItem(LS_LOG, JSON.stringify(log)); } catch {}
   };
-  note(`--- page loaded, enhanced ${enhanced ? 'on' : 'off'}, streaming ${seamless && mseSupported() ? 'yes' : 'no'}`);
+  note(`--- page loaded, enhanced ${enhanced ? 'on' : 'off'}, streaming ${seamless && mseSupported() && !appleWebKit() ? 'yes' : 'no'}`);
   let startReq = null; // watchdog: the play request we're waiting to hear
   let endWatch = null; // watchdog: a song sitting at its very end without moving on
   const decks = [0, 1].map(() => ({ el: null, unit: -1, stream: null, failed: false, g: null }));
@@ -77,14 +77,17 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   let timer = null;
   let loading = false;
   let unlocked = false;
-  let useMse = seamless && mseSupported();
+  // Media Source streaming accepts the MP3 data on iPhone Safari but buffers no audio from it
+  // (owner's playback log, Dec 2026: "buffered 0 s" after 10 s), so Apple's engine plays plainly.
+  let useMse = seamless && mseSupported() && !appleWebKit();
   const fade = canFadeVolume();
   // Web Audio routing (crossfades everywhere + level matching); needs streamed (same-origin) audio
   let ctx = null;
   let graphOff = !AC || (() => { try { return localStorage.getItem(LS_NO_WEBAUDIO) === '1'; } catch { return false; } })();
   let heard = false; // has the Web Audio route produced sound yet?
   let silentFrom = null;
-  const graphWanted = () => enhanced && useMse && !graphOff;
+  // Streamed audio is same-origin; plain elements load with CORS (crossOrigin) so Web Audio can hear them.
+  const graphWanted = () => enhanced && !graphOff;
 
   const setLoading = (v) => {
     if (loading !== v) {
@@ -98,6 +101,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   function makeEl(d) {
     const el = document.createElement('audio');
     el.preload = 'auto';
+    if (graphWanted()) el.crossOrigin = 'anonymous';
     d.el = el;
     d.g = null;
     el.addEventListener('ended', () => onEnded(d));
@@ -218,11 +222,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   // background loading of song openings and tape levels
   const prefetcher = createPrefetcher({
     want() {
-      if (!enhanced || !useMse || !segs.length) return [];
+      if (!enhanced || !segs.length) return [];
       const from = Math.max(0, cur);
       const order = [];
       const firstOfUnit = new Set(units.map((u) => u.segs[0]));
-      const add = (k) => segs[k].file === 0 && order.push({ url: segs[k].url, level: graphWanted() && firstOfUnit.has(k) });
+      const add = (k) => {
+        if (segs[k].file !== 0) return;
+        const level = graphWanted() && firstOfUnit.has(k);
+        if (useMse || level) order.push({ url: segs[k].url, opening: useMse, level });
+      };
       for (let k = from; k < segs.length; k++) add(k);
       for (let k = from - 1; k >= 0; k--) add(k);
       return order;
@@ -312,7 +320,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       release(d);
       d.unit = -1;
       // routed elements can't play the Archive's files directly (cross-origin): start fresh
-      if (routed) { d.el.removeAttribute('src'); makeEl(d); }
+      if (routed && !d.el.crossOrigin) { d.el.removeAttribute('src'); makeEl(d); }
     }
     fading = null;
     buildUnits();

@@ -579,10 +579,10 @@ function settingsView() {
       <label class="switch"><input type="checkbox" data-action="best-sound" ${state.bestSound ? 'checked' : ''} aria-label="Best sound"><span></span></label>
     </div>
     <div class="setting">
-      <div><b>Enhanced playback</b><small>Crossfades between nights, even volume between tapes and faster skips. Off on iPhone for now: it stopped songs playing there. Turning it on or off reloads the page.</small></div>
+      <div><b>Enhanced playback</b><small>Crossfades between nights, even volume between tapes and faster skips. Still being tested on iPhone: if songs don't start, turn it off. Turning it on or off reloads the page.</small></div>
       <label class="switch"><input type="checkbox" data-action="enhanced" ${player.enhanced ? 'checked' : ''} aria-label="Enhanced playback"><span></span></label>
     </div>
-    <p class="fine playback-mode">Playback on this device: ${player.seamless ? 'seamless segues' : 'standard (segues may have tiny gaps)'}${player.canCrossfade ? ', with crossfades between nights' : ''}${player.levelMatching ? ', and tapes evened out in volume' : ''}.</p>
+    <p class="fine playback-mode">Playback on this device: ${player.seamless ? 'seamless segues' : 'standard (segues may have a tiny gap)'}${player.canCrossfade ? ', with crossfades between nights' : ''}${player.levelMatching ? ', and tapes evened out in volume' : ''}.</p>
     <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards come first (Charlie Miller's transfers when there is one, then the most played), then matrix mixes, then the best-rated audience tape. The opening seconds of upcoming songs load in the background so skips start fast; nothing is saved to your device.</p>
     <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
     <details class="play-log"><summary>Playback log (for troubleshooting)</summary>
