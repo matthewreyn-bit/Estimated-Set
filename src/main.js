@@ -1,0 +1,631 @@
+import '@fontsource/righteous/400.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import './style.css';
+import { prepareEra, buildGhostShow, playQueue, nightsUsed, makeRng } from './engine.js';
+import { icon } from './icons.js';
+
+// ------------------------------------------------------------------ config ---
+const ERAS = [
+  { key: '1977', label: '1977', ready: true },
+  { key: '1978', label: '1978', ready: true },
+  { key: '1972-74', label: '1972–74', ready: false },
+  { key: '1989-90', label: '1989–90', ready: false },
+  { key: 'any', label: 'Any era', ready: false },
+];
+const LS_STATE = 'ghost-setlist:state';
+const LS_SAVED = 'ghost-setlist:saved';
+
+// ------------------------------------------------------------------- state ---
+const state = {
+  view: 'tonight',
+  eraKey: '1977',
+  era: null,
+  ghost: null, // { era, template, seed, items }
+  queue: [],
+  cur: -1, // queue index
+  fileIdx: 0,
+  playing: false,
+  mystery: false,
+  revealed: false,
+  guess: null,
+  guesses: [],
+  showsQuery: '',
+  browseKey: null, // era shown on the Shows tab
+  saved: load(LS_SAVED, []),
+};
+const eras = {};
+const audio = document.getElementById('audio');
+const $ = (sel) => document.querySelector(sel);
+
+function load(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function persist() {
+  const { eraKey, mystery, ghost, revealed, guess } = state;
+  localStorage.setItem(LS_STATE, JSON.stringify({ eraKey, mystery, ghost, revealed, guess }));
+}
+
+// ----------------------------------------------------------------- helpers ---
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export function fmtDate(iso) {
+  const [y, m, d] = iso.split('-');
+  return `${+m}/${+d}/${y.slice(2)}`;
+}
+const shortVenue = (v) => (v.includes(',') ? v.split(',').pop().trim() : v);
+const place = (s) => [s.city, s.state && s.state !== 'Unknown' ? s.state : s.country].filter(Boolean).join(', ');
+const fmtTime = (t) => (Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00');
+const template = () => state.era?.byDate[state.ghost?.template];
+const hidden = () => state.mystery && !state.revealed;
+const curEntry = () => state.queue[state.cur];
+const curItemIndex = () => (curEntry() ? curEntry().items[0] : -1);
+
+function sourceLabel(it) {
+  if (it.kind === 'none') return 'no recording';
+  if (it.kind === 'own' && hidden()) return '??/??/??';
+  const d = fmtDate(it.date);
+  if (it.kind === 'own') return `${d} · own`;
+  if (it.kind === 'reprise') return `${d} · reprise`;
+  return d;
+}
+
+let toastTimer;
+function toast(msg, ms = 3500) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.hidden = true), ms);
+}
+
+// -------------------------------------------------------------------- data ---
+async function loadEra(key) {
+  if (!eras[key]) {
+    const res = await fetch(`data/era-${key}.json`);
+    if (!res.ok) throw new Error(`Couldn't load ${key} data`);
+    eras[key] = prepareEra(await res.json());
+  }
+  return eras[key];
+}
+
+function setGhost(ghost, { keepMystery = false } = {}) {
+  stop();
+  state.ghost = ghost;
+  state.queue = playQueue(state.era, ghost);
+  state.cur = -1;
+  if (!keepMystery) {
+    state.revealed = false;
+    state.guess = null;
+  }
+  state.guesses = pickGuesses();
+  persist();
+}
+
+function rebuild(templateDate) {
+  setGhost(buildGhostShow(state.era, state.era.byDate[templateDate], (Math.random() * 2 ** 32) >>> 0));
+}
+
+function surprise() {
+  const choices = state.era.shows.filter((s) => s.rec && s.date !== state.ghost?.template);
+  rebuild(makeRng((Math.random() * 2 ** 32) >>> 0).pick(choices).date);
+}
+
+function pickGuesses() {
+  const tpl = template();
+  if (!tpl) return [];
+  const rng = makeRng(state.ghost.seed ^ 0x9e3779b9);
+  const others = state.era.shows.filter((s) => s !== tpl && s.rec);
+  const out = new Set([tpl.date]);
+  while (out.size < Math.min(4, others.length + 1)) out.add(rng.pick(others).date);
+  return [...out].sort();
+}
+
+async function switchEra(key) {
+  const e = ERAS.find((x) => x.key === key);
+  if (!e?.ready) return toast(`${e.label} is coming soon, once its recordings have been checked.`);
+  state.eraKey = key;
+  state.era = await loadEra(key);
+  surprise();
+  render();
+}
+
+// ------------------------------------------------------------------- audio ---
+function playEntry(i, fileIdx = 0) {
+  const e = state.queue[i];
+  if (!e) return stop();
+  state.cur = i;
+  state.fileIdx = fileIdx;
+  audio.src = e.urls[fileIdx];
+  audio.play().catch(() => {});
+  state.playing = true;
+  maybeAutoReveal();
+  updateMediaSession();
+  render();
+}
+
+function stop() {
+  audio.pause();
+  state.playing = false;
+}
+
+function togglePlay() {
+  if (state.cur < 0) return playEntry(0);
+  if (audio.paused) {
+    audio.play().catch(() => {});
+    state.playing = true;
+  } else {
+    audio.pause();
+    state.playing = false;
+  }
+  render();
+}
+
+const next = () => (state.cur + 1 < state.queue.length ? playEntry(state.cur + 1) : endOfShow());
+const prev = () => (audio.currentTime > 4 || state.cur <= 0 ? playEntry(Math.max(state.cur, 0)) : playEntry(state.cur - 1));
+
+function endOfShow() {
+  stop();
+  if (hidden()) reveal(true);
+  toast("That's the show. Reshuffle for a new set of nights, or Surprise me for a new show.", 5000);
+  render();
+}
+
+audio.addEventListener('ended', () => {
+  const e = curEntry();
+  if (e && state.fileIdx + 1 < e.urls.length) playEntry(state.cur, state.fileIdx + 1);
+  else next();
+});
+audio.addEventListener('error', () => {
+  if (state.cur < 0 || !audio.src) return;
+  toast("Couldn't load this recording — skipping to the next song.");
+  setTimeout(next, 1200);
+});
+audio.addEventListener('timeupdate', updateProgress);
+audio.addEventListener('loadedmetadata', updateProgress);
+audio.addEventListener('play', () => { state.playing = true; renderPlayButtons(); });
+audio.addEventListener('pause', () => { state.playing = false; renderPlayButtons(); });
+
+function updateProgress() {
+  const bar = $('#progress');
+  if (!bar) return;
+  const d = audio.duration;
+  const t = audio.currentTime;
+  bar.max = Number.isFinite(d) ? d : 1;
+  bar.value = t;
+  bar.style.setProperty('--pct', `${Number.isFinite(d) && d ? (t / d) * 100 : 0}%`);
+  $('#t-now').textContent = fmtTime(t);
+  $('#t-total').textContent = fmtTime(d);
+}
+
+function renderPlayButtons() {
+  document.querySelectorAll('[data-action="toggle"]').forEach((b) => {
+    b.innerHTML = icon(state.playing ? 'pause' : 'play');
+    b.setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
+  });
+}
+
+function updateMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  const e = curEntry();
+  if (!e) return;
+  const it = state.ghost.items[e.items[0]];
+  const src = state.era.byDate[e.date];
+  const tpl = template();
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: e.items.map((i) => state.ghost.items[i].name).join(' > '),
+    artist: it.kind === 'own' && hidden() ? 'Grateful Dead · mystery night' : `Grateful Dead · ${fmtDate(src.date)} ${src.city}`,
+    album: hidden() ? `Ghost Setlist · mystery ${state.eraKey} show` : `Ghost Setlist · ${fmtDate(tpl.date)} ${shortVenue(tpl.venue)}`,
+  });
+  navigator.mediaSession.setActionHandler('play', togglePlay);
+  navigator.mediaSession.setActionHandler('pause', togglePlay);
+  navigator.mediaSession.setActionHandler('nexttrack', next);
+  navigator.mediaSession.setActionHandler('previoustrack', prev);
+}
+
+// ----------------------------------------------------------------- mystery ---
+function maybeAutoReveal() {
+  const it = state.ghost.items[curItemIndex()];
+  if (hidden() && it?.setLabel === 'Encore') reveal(true);
+}
+
+function reveal(auto = false) {
+  state.revealed = true;
+  persist();
+  const tpl = template();
+  const name = `${fmtDate(tpl.date)} ${shortVenue(tpl.venue)}`;
+  if (auto) toast(`Encore! Tonight's setlist was ${name}.`, 6000);
+  render();
+  $('#overlay').scrollTop = 0;
+}
+
+// ------------------------------------------------------------------ saving ---
+function isSaved() {
+  const g = state.ghost;
+  return state.saved.some((s) => s.ghost.template === g.template && s.ghost.seed === g.seed);
+}
+function toggleSave() {
+  const g = state.ghost;
+  if (isSaved()) {
+    state.saved = state.saved.filter((s) => !(s.ghost.template === g.template && s.ghost.seed === g.seed));
+    toast('Removed from Saved.');
+  } else {
+    state.saved.unshift({ eraKey: state.eraKey, ghost: g, savedAt: Date.now() });
+    toast('Saved. Find it in the Saved tab.');
+  }
+  localStorage.setItem(LS_SAVED, JSON.stringify(state.saved));
+  render();
+}
+async function openSaved(i) {
+  const s = state.saved[i];
+  state.eraKey = s.eraKey;
+  state.era = await loadEra(s.eraKey);
+  setGhost(s.ghost);
+  go('tonight');
+}
+
+// ----------------------------------------------------------------- render ---
+function go(view) {
+  state.view = view;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  if (!state.era || !state.ghost) return;
+  const v = state.view;
+  document.body.dataset.view = v;
+  $('#view').innerHTML =
+    v === 'tonight' ? tonightView() : v === 'playing' ? playingView() : v === 'shows' ? showsView() : savedView();
+  $('#tabs').innerHTML = tabsView();
+  const mini = $('#mini');
+  mini.hidden = !(state.cur >= 0 && v !== 'playing');
+  if (!mini.hidden) mini.innerHTML = miniView();
+  renderOverlay();
+  updateProgress();
+}
+
+function songRow(it, i, { compact = false } = {}) {
+  const ci = curEntry()?.items || [];
+  const isCur = ci.includes(i);
+  const past = state.cur >= 0 && !isCur && i < ci[0];
+  const cls = ['song', isCur && 'current', past && 'past', it.kind === 'none' && 'missing'].filter(Boolean).join(' ');
+  const tag = compact ? 'div' : 'button';
+  return `<${tag} class="${cls}" ${compact ? '' : `data-action="jump" data-i="${i}"`}>
+    <span class="song-name">${esc(it.name)}${it.segue ? '<span class="arrow" aria-label="segues into">›</span>' : ''}</span>
+    <span class="song-src">${esc(sourceLabel(it))}</span>
+  </${tag}>`;
+}
+
+function setlistGroups(rowFn) {
+  const out = [];
+  let label = null;
+  state.ghost.items.forEach((it, i) => {
+    if (it.setLabel !== label) {
+      label = it.setLabel;
+      out.push(`<div class="set-label">${esc(label)}</div>`);
+    }
+    out.push(rowFn(it, i));
+  });
+  return out.join('');
+}
+
+function tonightView() {
+  const tpl = template();
+  const g = state.ghost;
+  const n = g.items.length;
+  const preview = g.items.slice(0, 3).map((it, i) => songRow(it, i, { compact: true })).join('');
+  const title = hidden() ? 'A mystery show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
+  const sub = hidden()
+    ? `${state.eraKey} · ${n} songs rebuilt from ${nightsUsed(g)} nights`
+    : `${esc(place(tpl))} · ${n} songs rebuilt from ${nightsUsed(g)} nights`;
+  return `
+  <header class="top">
+    <div>
+      <h1 class="brand">Ghost Setlist</h1>
+      <p class="tagline">Same setlist. Different nights.</p>
+    </div>
+    <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
+  </header>
+  <section class="card taped">
+    <p class="eyebrow">${hidden() ? 'Mystery mode' : "Tonight's template"}</p>
+    <h2 class="show-title">${title}</h2>
+    <p class="show-sub">${sub}</p>
+    <div class="preview">${preview}${n > 3 ? `<div class="more">+ ${n - 3} more</div>` : ''}</div>
+    <div class="card-actions">
+      <button class="btn-play" data-action="play-show">${icon('play')}<span>${state.cur >= 0 ? 'Back to the show' : 'Play this show'}</span></button>
+      <button class="round outline" data-action="reshuffle" aria-label="Reshuffle: rebuild from new nights">${icon('shuffle')}</button>
+    </div>
+  </section>
+  <section class="panel">
+    <div>
+      <p class="panel-title">Mystery mode</p>
+      <p class="panel-sub">Hide the show until the encore — then guess</p>
+    </div>
+    <label class="switch"><input type="checkbox" data-action="mystery" ${state.mystery ? 'checked' : ''} aria-label="Mystery mode"><span></span></label>
+  </section>
+  <p class="section-label">Pull versions from</p>
+  <div class="chips">
+    ${ERAS.map((e) => `<button class="chip ${e.key === state.eraKey ? 'on' : ''} ${e.ready ? '' : 'soon'}" data-action="era" data-era="${e.key}" ${e.ready ? '' : 'aria-disabled="true"'}>${e.label}${e.ready ? '' : '<small>soon</small>'}</button>`).join('')}
+  </div>
+  <button class="btn-outline" data-action="surprise">Surprise me — pick another show</button>`;
+}
+
+function noteFor(entry) {
+  const g = state.ghost;
+  const i = entry.items[0];
+  const it = g.items[i];
+  if (entry.items.length > 1) return ['One track', 'These songs run together on the tape'];
+  if (it.kind === 'run') {
+    const left = it.runLen - it.runIndex - 1;
+    if (left > 0) return ['Segue kept', `Next ${left === 1 ? 'song comes' : `${left} songs come`} from the same night`];
+    return ['Segue kept', `Last of ${it.runLen} songs from this night`];
+  }
+  if (it.kind === 'drums') return ['Drums', 'From the same night as the song before'];
+  if (it.kind === 'reprise') return ['Reprise', 'Same night as the first half'];
+  if (it.kind === 'own') return ['Own version', hidden() ? 'From the mystery night itself' : 'No other night in this era played it'];
+  return null;
+}
+
+function playingView() {
+  const g = state.ghost;
+  const tpl = template();
+  const entry = curEntry() || state.queue[0];
+  const i = entry.items[0];
+  const it = g.items[i];
+  const src = state.era.byDate[entry.date];
+  const names = entry.items.map((k) => g.items[k].name).join(' > ');
+  const note = noteFor(entry);
+  const srcLine =
+    it.kind === 'own' && hidden()
+      ? 'from <b>??/??/??</b> · the mystery night'
+      : `from <b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`;
+  return `
+  <header class="np-top">
+    <button class="round ghost-btn" data-action="go" data-view="tonight" aria-label="Back to Tonight">${icon('chevronDown')}</button>
+    <div class="np-of">
+      <span>${hidden() ? 'Playing a mystery show' : 'Playing the setlist of'}</span>
+      <b>${hidden() ? `${state.eraKey} · can you name it?` : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`}</b>
+    </div>
+    <button class="round ghost-btn ${isSaved() ? 'saved' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove from Saved' : 'Save this rebuild'}">${icon(isSaved() ? 'heartFill' : 'heart')}</button>
+  </header>
+  ${state.mystery ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
+  <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
+  <h2 class="np-title">${esc(names)}</h2>
+  <p class="np-src">${srcLine}${src.rec ? ` <span class="rec-kind">${src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
+  ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}
+  <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
+  <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
+  <div class="controls">
+    <button class="ctl" data-action="prev" aria-label="Previous song">${icon('prev')}</button>
+    <button class="ctl big" data-action="toggle" aria-label="${state.playing ? 'Pause' : 'Play'}">${icon(state.playing ? 'pause' : 'play')}</button>
+    <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
+  </div>
+  <section class="sheet">
+    <div class="sheet-head"><h3>The setlist</h3><span>Tap a song to play it</span></div>
+    ${setlistGroups((it2, k) => songRow(it2, k))}
+    <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>
+  </section>`;
+}
+
+function miniView() {
+  const e = curEntry();
+  const it = state.ghost.items[e.items[0]];
+  return `<button class="mini-body" data-action="go" data-view="playing">
+      <b>${esc(e.items.map((k) => state.ghost.items[k].name).join(' > '))}</b>
+      <span>${esc(sourceLabel(it))}</span>
+    </button>
+    <button class="ctl mini-toggle" data-action="toggle" aria-label="${state.playing ? 'Pause' : 'Play'}">${icon(state.playing ? 'pause' : 'play')}</button>`;
+}
+
+function showsView() {
+  const q = state.showsQuery.trim().toLowerCase();
+  const browseKey = state.browseKey || state.eraKey;
+  const rows = eras[browseKey].shows
+    .filter((s) => !q || `${fmtDate(s.date)} ${s.date} ${s.venue} ${s.city} ${s.state}`.toLowerCase().includes(q))
+    .map((s) => {
+      const n = s.flat.length;
+      const isTpl = s.date === state.ghost.template && !hidden();
+      return `<button class="show-row ${isTpl ? 'on' : ''}" data-action="pick-show" data-date="${s.date}" ${s.rec ? '' : 'disabled'}>
+        <span class="sr-date">${fmtDate(s.date)}</span>
+        <span class="sr-main"><b>${esc(shortVenue(s.venue))}</b><small>${esc(place(s))} · ${n} songs${s.rec ? '' : ' · no recording'}</small></span>
+      </button>`;
+    })
+    .join('');
+  return `
+  <header class="top"><div><h1 class="brand small">Shows</h1><p class="tagline">Pick the setlist to rebuild</p></div></header>
+  <div class="chips">${ERAS.filter((e) => e.ready).map((e) => `<button class="chip ${e.key === browseKey ? 'on' : ''}" data-action="era-browse" data-era="${e.key}">${e.label}</button>`).join('')}</div>
+  <input class="search" type="search" placeholder="Search a date (11/4/77), venue or city" value="${esc(state.showsQuery)}" data-action="search" aria-label="Search shows">
+  <div class="show-list">${rows || '<p class="empty">No shows match.</p>'}</div>`;
+}
+
+function savedView() {
+  const rows = state.saved
+    .map((s, i) => {
+      const e = eras[s.eraKey];
+      const tpl = e?.byDate[s.ghost.template];
+      const name = tpl ? `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}` : s.ghost.template;
+      const nights = new Set(s.ghost.items.map((x) => x.date)).size;
+      return `<div class="saved-row">
+        <button class="sr-main" data-action="open-saved" data-i="${i}"><b>${name}</b><small>${s.eraKey} · ${s.ghost.items.length} songs from ${nights} nights · saved ${new Date(s.savedAt).toLocaleDateString()}</small></button>
+        <button class="round small-x" data-action="del-saved" data-i="${i}" aria-label="Delete">${icon('x')}</button>
+      </div>`;
+    })
+    .join('');
+  return `
+  <header class="top"><div><h1 class="brand small">Saved</h1><p class="tagline">Rebuilds you kept</p></div></header>
+  <div class="show-list">${rows || '<p class="empty">Nothing saved yet. Tap the heart on the Now playing screen to keep a rebuild.</p>'}</div>`;
+}
+
+function tabsView() {
+  const t = (view, ic, label) =>
+    `<button class="tab ${state.view === view ? 'on' : ''}" data-action="go" data-view="${view}" ${state.view === view ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span></button>`;
+  return t('tonight', 'home', 'Tonight') + t('playing', 'music', 'Playing') + t('shows', 'list', 'Shows') + t('saved', 'heart', 'Saved');
+}
+
+let overlay = null; // 'mystery' | 'settings'
+function renderOverlay() {
+  const el = $('#overlay');
+  el.hidden = !overlay;
+  document.body.classList.toggle('locked', !!overlay);
+  if (overlay === 'mystery') el.innerHTML = mysteryView();
+  else if (overlay === 'settings') el.innerHTML = settingsView();
+  el.className = overlay || '';
+}
+
+function mysteryView() {
+  const tpl = template();
+  const g = state.ghost;
+  const guessName = (d) => {
+    const s = state.era.byDate[d];
+    const v = shortVenue(s.venue);
+    const school = /universit|college/i.test(v)
+      ? v.replace(/\(.*?\)|\b(university|college|of|the)\b|,/gi, ' ').replace(/\s+/g, ' ').trim()
+      : '';
+    return `${fmtDate(d)} ${esc(school || s.city)}`;
+  };
+  const result = state.revealed
+    ? `<section class="answer">
+        <p class="eyebrow">The show was</p>
+        <h3>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</h3>
+        <p>${esc(tpl.venue)}, ${esc(place(tpl))}</p>
+        ${state.guess ? `<p class="verdict">${state.guess === tpl.date ? 'You got it!' : `You guessed ${guessName(state.guess)}.`}</p>` : ''}
+      </section>`
+    : '';
+  return `<div class="myst">
+    <header class="myst-top">
+      <button class="round ghost-btn" data-action="close-overlay" aria-label="Back">${icon('chevronLeft')}</button>
+      <span class="pill-red static">Mystery mode on</span>
+      <span class="spacer"></span>
+    </header>
+    <h2 class="myst-title">Mystery show</h2>
+    <p class="myst-sub">${state.eraKey} · rebuilt from ${nightsUsed(g)} nights. Which show's setlist is this?</p>
+    ${result}
+    <section class="card myst-card">${setlistGroups((it, k) => songRow(it, k, { compact: true }))}</section>
+    ${state.revealed ? '' : `
+    <p class="section-label">Your guess</p>
+    <div class="guesses">${state.guesses.map((d) => `<button class="guess ${state.guess === d ? 'on' : ''}" data-action="guess" data-date="${d}">${guessName(d)}</button>`).join('')}</div>
+    <button class="btn-play wide" data-action="reveal">Reveal the show</button>
+    <p class="fine">The show also reveals itself when the encore starts.</p>`}
+    ${state.revealed ? '<button class="btn-outline" data-action="close-overlay">Back to the music</button>' : ''}
+  </div>`;
+}
+
+function settingsView() {
+  return `<div class="sheet-modal" role="dialog" aria-label="About Ghost Setlist">
+    <div class="sheet-head"><h3>About Ghost Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
+    <p>Ghost Setlist takes a real Grateful Dead setlist and plays it in order, with every song from a different night of the same era. Songs joined by segues stay together and come from one night.</p>
+    <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards are preferred, then the most-played audience tape. Nothing is downloaded.</p>
+    <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
+    <p class="fine">Ghost Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
+  </div>`;
+}
+
+// ------------------------------------------------------------------ events ---
+document.addEventListener('click', async (ev) => {
+  const el = ev.target.closest('[data-action]');
+  if (!el) {
+    if (ev.target.id === 'overlay' && overlay === 'settings') {
+      overlay = null;
+      render();
+    }
+    return;
+  }
+  const a = el.dataset.action;
+  switch (a) {
+    case 'go':
+      if (el.dataset.view === 'shows') state.browseKey = state.eraKey;
+      return go(el.dataset.view);
+    case 'play-show':
+      if (state.cur < 0) playEntry(0);
+      return go('playing');
+    case 'reshuffle':
+      setGhost(buildGhostShow(state.era, template(), (Math.random() * 2 ** 32) >>> 0), { keepMystery: false });
+      toast('Rebuilt from a new set of nights.');
+      return render();
+    case 'surprise': surprise(); return render();
+    case 'era': return switchEra(el.dataset.era);
+    case 'era-browse':
+      await loadEra(el.dataset.era);
+      state.browseKey = el.dataset.era;
+      return render();
+    case 'pick-show':
+      state.eraKey = state.browseKey || state.eraKey;
+      state.era = await loadEra(state.eraKey);
+      rebuild(el.dataset.date);
+      return go('tonight');
+    case 'toggle': return togglePlay();
+    case 'next': return next();
+    case 'prev': return prev();
+    case 'jump': {
+      const i = +el.dataset.i;
+      const qi = state.queue.findIndex((e) => e.items.includes(i));
+      if (qi >= 0) {
+        playEntry(qi);
+        if (state.view === 'playing') window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else toast('No recording of this song was found.');
+      return;
+    }
+    case 'save': return toggleSave();
+    case 'open-saved': return openSaved(+el.dataset.i);
+    case 'del-saved':
+      state.saved.splice(+el.dataset.i, 1);
+      localStorage.setItem(LS_SAVED, JSON.stringify(state.saved));
+      return render();
+    case 'mystery-open': overlay = 'mystery'; return render();
+    case 'settings': overlay = 'settings'; return render();
+    case 'close-overlay': overlay = null; return render();
+    case 'guess': state.guess = el.dataset.date; persist(); return render();
+    case 'reveal': return reveal();
+  }
+});
+
+document.addEventListener('change', (ev) => {
+  if (ev.target.dataset.action === 'mystery') {
+    state.mystery = ev.target.checked;
+    state.revealed = false;
+    state.guess = null;
+    persist();
+    render();
+  }
+});
+
+document.addEventListener('input', (ev) => {
+  if (ev.target.id === 'progress') {
+    audio.currentTime = +ev.target.value;
+  } else if (ev.target.dataset.action === 'search') {
+    state.showsQuery = ev.target.value;
+    const pos = ev.target.selectionStart;
+    render();
+    const s = $('.search');
+    s.focus();
+    s.setSelectionRange(pos, pos);
+  }
+});
+
+// -------------------------------------------------------------------- boot ---
+(async function boot() {
+  const saved = load(LS_STATE, {});
+  state.mystery = !!saved.mystery;
+  state.eraKey = ERAS.find((e) => e.key === saved.eraKey && e.ready) ? saved.eraKey : '1977';
+  try {
+    state.era = await loadEra(state.eraKey);
+    await Promise.all(state.saved.map((s) => loadEra(s.eraKey).catch(() => null)));
+  } catch (err) {
+    $('#view').innerHTML = `<p class="empty">Couldn't load the setlists. Check your connection and reload.</p>`;
+    return;
+  }
+  const g = saved.ghost;
+  const valid = g && g.era === state.eraKey && state.era.byDate[g.template] &&
+    g.items.every((it) => it.kind === 'none' || state.era.byDate[it.date]?.flat[it.srcPos]?.name === it.name);
+  if (valid) {
+    setGhost(g, { keepMystery: true });
+    state.revealed = !!saved.revealed;
+    state.guess = saved.guess ?? null;
+  } else surprise();
+  render();
+})();

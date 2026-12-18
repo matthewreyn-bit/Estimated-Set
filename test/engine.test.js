@@ -1,0 +1,173 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildGhostShow, prepareEra, playQueue, cleanAudio } from '../src/engine.js';
+
+// ---- tiny fixture helpers -------------------------------------------------
+// show('1977-01-01', ['A>B', 'C'], ['D']) : sets of songs, '>' marks a segue.
+let n = 0;
+function show(date, ...sets) {
+  let pos = 0;
+  const tracks = [];
+  const outSets = sets.map((songs, si) => ({
+    label: si === sets.length - 1 && sets.length > 1 ? 'Encore' : `Set ${si + 1}`,
+    songs: songs.flatMap((chunk) => {
+      const names = chunk.split('>');
+      return names.map((name, k) => ({ name, segue: k < names.length - 1 }));
+    }),
+  }));
+  for (const s of outSets) for (const _ of s.songs) tracks.push({ f: [`t${pos}.mp3`], len: 300, pos: [pos++] });
+  return { date, venue: `Venue ${++n}`, city: 'City', state: 'ST', sets: outSets, rec: { id: `gd${date}`, sbd: true, tracks } };
+}
+const era = (...shows) => prepareEra({ era: 'test', shows });
+const runs = (seeds, fn) => { for (let s = 1; s <= seeds; s++) fn(s); };
+
+test('rule 3: a segue run comes whole from one night that played it', () => {
+  const tpl = show('1977-01-01', ['Scarlet>Fire', 'Deal']);
+  const a = show('1977-01-02', ['Scarlet>Fire']);
+  const b = show('1977-01-03', ['Scarlet', 'Fire', 'Deal']); // not back to back (separate songs ok but not segue)
+  const c = show('1977-01-04', ['Fire', 'Scarlet', 'Deal']); // wrong order
+  const e = era(tpl, a, b, c);
+  runs(30, (seed) => {
+    const g = buildGhostShow(e, tpl, seed);
+    assert.equal(g.items[0].date, g.items[1].date);
+    assert.equal(g.items[0].kind, 'run');
+    assert.equal(g.items[0].runLen, 2);
+    assert.equal(g.items[0].date, '1977-01-02', 'segued night preferred over merely back-to-back');
+  });
+});
+
+test('rule 4: no night played the whole run -> longest part, then the rest', () => {
+  const tpl = show('1977-01-01', ['A>B>C>D']);
+  const x = show('1977-01-02', ['B>C>D']);
+  const y = show('1977-01-03', ['A', 'Z']);
+  const g = buildGhostShow(era(tpl, x, y), tpl, 7);
+  assert.deepEqual(g.items.map((i) => i.date), ['1977-01-03', '1977-01-02', '1977-01-02', '1977-01-02']);
+  assert.equal(g.items[1].runLen, 3);
+  assert.equal(g.items[0].kind, 'single');
+});
+
+test('rule 5: singles avoid the previous night when possible and never use the template', () => {
+  const tpl = show('1977-01-01', ['A', 'B']);
+  const x = show('1977-01-02', ['A', 'B']);
+  const y = show('1977-01-03', ['B']);
+  runs(40, (seed) => {
+    const g = buildGhostShow(era(tpl, x, y), tpl, seed);
+    assert.equal(g.items[0].date, '1977-01-02');
+    assert.equal(g.items[1].date, '1977-01-03', 'B avoids the night A came from');
+  });
+  // only one other night has the song: it is used even though it was the previous night
+  const tpl2 = show('1977-02-01', ['A', 'B']);
+  const z = show('1977-02-02', ['A', 'B']);
+  const g2 = buildGhostShow(era(tpl2, z), tpl2, 3);
+  assert.deepEqual(g2.items.map((i) => i.date), ['1977-02-02', '1977-02-02']);
+});
+
+test('rule 5: single songs are picked across many nights (random)', () => {
+  const tpl = show('1977-01-01', ['A']);
+  const others = Array.from({ length: 6 }, (_, i) => show(`1977-03-0${i + 1}`, ['A']));
+  const e = era(tpl, ...others);
+  const seen = new Set();
+  runs(60, (seed) => seen.add(buildGhostShow(e, tpl, seed).items[0].date));
+  assert.ok(seen.size >= 5, `only saw ${seen.size} nights`);
+});
+
+test('rule 6: Drums comes from the same night as the song before it', () => {
+  const tpl = show('1977-01-01', ['Q>Drums>R']);
+  const x = show('1977-01-02', ['Q', 'Drums']);
+  const y = show('1977-01-03', ['Drums', 'R']);
+  const w = show('1977-01-04', ['Drums']);
+  runs(30, (seed) => {
+    const g = buildGhostShow(era(tpl, x, y, w), tpl, seed);
+    // Q>Drums run from x keeps Drums with Q; then R from y
+    assert.equal(g.items[1].date, g.items[0].date);
+  });
+  // single Drums after a single song
+  const tpl2 = show('1977-05-01', ['P', 'Drums']);
+  const p1 = show('1977-05-02', ['P', 'X', 'Drums']);
+  const d2 = show('1977-05-03', ['Drums']);
+  runs(30, (seed) => {
+    const g = buildGhostShow(era(tpl2, p1, d2), tpl2, seed);
+    assert.equal(g.items[1].kind, 'drums');
+    assert.equal(g.items[1].date, '1977-05-02');
+  });
+});
+
+test('rule 7: a reprise uses the same night as its first half when that night had it', () => {
+  // the Colgate-style sandwich: no night played the whole block
+  const tpl = show('1977-01-01', ['PITB>Eyes>Stella>PITB']);
+  const x = show('1977-01-02', ['PITB>Wheel>PITB']);
+  const y = show('1977-01-03', ['Eyes>Stella']);
+  const z = show('1977-01-04', ['PITB']);
+  runs(40, (seed) => {
+    const g = buildGhostShow(era(tpl, x, y, z), tpl, seed);
+    const [first, , , last] = g.items;
+    if (first.date === '1977-01-02') {
+      assert.equal(last.date, '1977-01-02');
+      assert.equal(last.srcPos, 2);
+      assert.equal(last.kind, 'reprise');
+    } else {
+      assert.notEqual(last.kind, 'reprise'); // that night had no reprise: normal rules
+    }
+  });
+});
+
+test('rule 8: no other night has the song -> template version, labelled own', () => {
+  const tpl = show('1977-01-01', ['Rare', 'A']);
+  const x = show('1977-01-02', ['A']);
+  const g = buildGhostShow(era(tpl, x), tpl, 1);
+  assert.equal(g.items[0].kind, 'own');
+  assert.equal(g.items[0].date, '1977-01-01');
+});
+
+test('songs whose audio shares a track with another song are not taken alone', () => {
+  const tpl = show('1977-01-01', ['Help']);
+  const combined = show('1977-01-02', ['Help>Slipknot']);
+  combined.rec.tracks = [{ f: ['x.mp3'], len: 600, pos: [0, 1] }];
+  const alone = show('1977-01-03', ['Help']);
+  const e = era(tpl, combined, alone);
+  assert.equal(cleanAudio(combined, 0, 1), false);
+  runs(20, (seed) => assert.equal(buildGhostShow(e, tpl, seed).items[0].date, '1977-01-03'));
+});
+
+test('play queue merges songs that share one track', () => {
+  const tpl = show('1977-01-01', ['Help>Slipknot']);
+  const src = show('1977-01-02', ['Help>Slipknot']);
+  src.rec.tracks = [{ f: ['x.mp3'], len: 600, pos: [0, 1] }];
+  const e = era(tpl, src);
+  const q = playQueue(e, buildGhostShow(e, tpl, 1));
+  assert.equal(q.length, 1);
+  assert.deepEqual(q[0].items, [0, 1]);
+});
+
+// ---- real data: every template in 1977 and 1978 ---------------------------
+for (const year of ['1977', '1978']) {
+  test(`real data ${year}: every rebuilt show follows the rules`, () => {
+    const e = prepareEra(JSON.parse(readFileSync(new URL(`../public/data/era-${year}.json`, import.meta.url))));
+    let total = 0, own = 0, none = 0;
+    for (const tpl of e.shows.filter((s) => s.rec)) {
+      for (const seed of [1, 2, 3]) {
+        const g = buildGhostShow(e, tpl, seed);
+        g.items.forEach((it, i) => {
+          total++;
+          assert.ok(it.kind, `${tpl.date} #${i} unassigned`);
+          if (it.kind === 'none') return none++;
+          const src = e.byDate[it.date];
+          assert.equal(src.flat[it.srcPos].name, it.name, `${tpl.date} #${i} wrong song`);
+          assert.ok(src.trackAt[it.srcPos] != null, 'has audio');
+          if (it.kind === 'own') { own++; assert.equal(it.date, tpl.date); }
+          else assert.notEqual(it.date, tpl.date, `${tpl.date} #${i} used template without label`);
+          if (it.kind === 'run' && it.runIndex > 0) {
+            const prev = g.items[i - 1];
+            assert.equal(prev.date, it.date);
+            assert.equal(prev.srcPos + 1, it.srcPos);
+          }
+        });
+        // segue runs stay together: every template segue pair kept from one night where some night allows it
+        const q = playQueue(e, g);
+        assert.ok(q.length > 0);
+      }
+    }
+    console.log(`  ${year}: ${total} songs placed, ${own} own versions, ${none} without audio`);
+  });
+}

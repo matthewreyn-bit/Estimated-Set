@@ -1,0 +1,277 @@
+// Ghost Setlist song-picking engine.
+// Implements the rules in section 3 of the build brief, in order:
+//  1. load the template setlist (songs, set breaks, encore, segue marks)
+//  2. split it into blocks: one song, or a run of songs joined by segues
+//  3. for each block, find another show in the era that played the same songs back to back;
+//     pick one at random and take the whole run from that night
+//  4. if no show played the whole run, take the longest part some show did play, then the rest
+//  5. single songs: a random show in the era that played it, avoiding the previous song's night
+//     when possible, never the template if another version exists
+//  6. Drums comes from the same night as the song before it
+//  7. reprises use the same night as the first half, if that night also had the reprise
+//  8. if no other night has the song, use the template's own version and label it
+
+/** Small seeded RNG so a rebuild can be reproduced. */
+export function makeRng(seed = Date.now()) {
+  let a = seed >>> 0;
+  const rng = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  rng.pick = (arr) => arr[Math.floor(rng() * arr.length)];
+  return rng;
+}
+
+/** Add derived fields to every show of an era: flat song list and audio lookup. */
+export function prepareEra(era) {
+  for (const show of era.shows) {
+    if (show.flat) continue;
+    show.flat = [];
+    show.sets.forEach((set, si) =>
+      set.songs.forEach((sg, i) =>
+        show.flat.push({ name: sg.name, segue: sg.segue, set: si, setLabel: set.label, idxInSet: i })
+      )
+    );
+    show.trackAt = new Array(show.flat.length).fill(null);
+    (show.rec?.tracks || []).forEach((t, ti) => t.pos.forEach((p) => (show.trackAt[p] = ti)));
+  }
+  era.byDate = Object.fromEntries(era.shows.map((s) => [s.date, s]));
+  return era;
+}
+
+/** Can positions p..p+len-1 of `show` be played on their own, with no audio from outside? */
+export function cleanAudio(show, p, len) {
+  const last = p + len - 1;
+  for (let i = p; i <= last; i++) if (show.trackAt[i] == null) return false;
+  const first = show.rec.tracks[show.trackAt[p]];
+  const end = show.rec.tracks[show.trackAt[last]];
+  return first.pos[0] === p && end.pos[end.pos.length - 1] === last;
+}
+
+/** Is position p a repeat of a song played earlier that night (the second half of a sandwich)? */
+export function isRepeat(show, p) {
+  const name = show.flat[p].name;
+  for (let j = p - 1; j >= 0; j--) if (show.flat[j].name === name) return true;
+  return false;
+}
+
+/** Did `show` play `names` back to back (same set) starting at p, with clean audio? */
+function playsRunAt(show, p, names) {
+  const f = show.flat;
+  if (p + names.length > f.length) return false;
+  for (let k = 0; k < names.length; k++) {
+    if (f[p + k].name !== names[k] || f[p + k].set !== f[p].set) return false;
+  }
+  return cleanAudio(show, p, names.length);
+}
+
+/** All {show, p} where another show of the era played `names` back to back. */
+function runCandidates(era, template, names) {
+  const out = [];
+  for (const show of era.shows) {
+    if (show === template || !show.rec) continue;
+    for (let p = 0; p < show.flat.length; p++) if (playsRunAt(show, p, names)) out.push({ show, p });
+  }
+  // Prefer nights where the run was also played as a continuous segue, if there are any.
+  const segued = out.filter(({ show, p }) =>
+    names.every((_, k) => k === names.length - 1 || show.flat[p + k].segue)
+  );
+  return segued.length ? segued : out;
+}
+
+export function blocksOf(show) {
+  const blocks = [];
+  let cur = [];
+  show.flat.forEach((sg, i) => {
+    cur.push(i);
+    const last = i === show.flat.length - 1 || show.flat[i + 1].set !== sg.set;
+    if (!sg.segue || last) {
+      blocks.push(cur);
+      cur = [];
+    }
+  });
+  return blocks;
+}
+
+/**
+ * Rebuild `template` (a show of `era`) from other nights.
+ * Returns { era, template, seed, items } where items[i] corresponds to template.flat[i]:
+ *   { name, setLabel, segue, kind, date, srcPos, runId, runIndex, runLen }
+ * kind: 'run' (segue block from one night), 'single', 'drums', 'reprise', 'own', or 'none' (no audio).
+ */
+export function buildGhostShow(era, template, seed = Date.now()) {
+  prepareEra(era);
+  const rng = makeRng(seed);
+  const T = template.flat;
+  const items = T.map((sg) => ({ name: sg.name, setLabel: sg.setLabel, segue: sg.segue, kind: null }));
+  let runCounter = 0;
+
+  // rule 7: where does each repeated song first appear?
+  const firstHalf = T.map((sg, i) => {
+    for (let j = i - 1; j >= 0; j--) if (T[j].name === sg.name) return j;
+    return -1;
+  });
+
+  /** If position i is a reprise whose first half is assigned, the night + position it must use. */
+  function reprisePin(i) {
+    const f = firstHalf[i];
+    if (f < 0) return null;
+    const a = items[f];
+    if (!a.kind) return { pending: true };
+    if (a.kind === 'none') return null;
+    const show = era.byDate[a.date];
+    for (let q = a.srcPos + 1; q < show.flat.length; q++) {
+      if (show.flat[q].name === T[i].name) return { show, q };
+    }
+    return null; // that night didn't have the reprise: normal rules apply
+  }
+
+  function assign(i, show, srcPos, kind, run) {
+    Object.assign(items[i], { kind, date: show.date, srcPos }, run || {});
+  }
+
+  function prevDate(i) {
+    return i > 0 && items[i - 1].kind && items[i - 1].kind !== 'none' ? items[i - 1].date : null;
+  }
+
+  /** Candidates for template positions a..a+len-1, respecting reprise pins. Null if blocked. */
+  function candidatesFor(a, len) {
+    const names = T.slice(a, a + len).map((s) => s.name);
+    let cands = matchHalves(runCandidates(era, template, names), a, len);
+    for (let i = a; i < a + len; i++) {
+      const pin = reprisePin(i);
+      if (!pin) continue;
+      if (pin.pending) {
+        // first half not chosen yet; only OK if it is inside this same run
+        if (firstHalf[i] < a) return [];
+        continue;
+      }
+      cands = cands.filter(({ show, p }) => show === pin.show && p + (i - a) === pin.q);
+    }
+    return cands;
+  }
+
+  /** Prefer sources where first halves line up with first halves and reprises with reprises. */
+  function matchHalves(cands, a, len) {
+    const ok = cands.filter(({ show, p }) => {
+      for (let k = 0; k < len; k++) if (isRepeat(show, p + k) !== isRepeat(template, a + k)) return false;
+      return true;
+    });
+    return ok.length ? ok : cands;
+  }
+
+  function takeRun(a, len, cands) {
+    // rule 6 inside a run: a run starting with Drums prefers the previous song's night
+    let pool = cands;
+    if (T[a].name === 'Drums') {
+      const pd = prevDate(a);
+      const same = cands.filter((c) => c.show.date === pd);
+      if (same.length) pool = same;
+    }
+    const { show, p } = rng.pick(pool);
+    const runId = ++runCounter;
+    for (let k = 0; k < len; k++) {
+      assign(a + k, show, p + k, 'run', { runId, runIndex: k, runLen: len });
+    }
+  }
+
+  function single(i) {
+    const name = T[i].name;
+    // rule 7: reprise from the first half's night
+    const pin = reprisePin(i);
+    if (pin && !pin.pending && cleanAudio(pin.show, pin.q, 1)) {
+      return assign(i, pin.show, pin.q, pin.show === template ? 'own' : 'reprise');
+    }
+    // rule 6: Drums from the same night as the song before it
+    if (name === 'Drums') {
+      const pd = prevDate(i);
+      const show = pd && era.byDate[pd];
+      if (show && show !== template) {
+        const after = items[i - 1].srcPos;
+        const qs = show.flat.map((s, q) => q).filter((q) => show.flat[q].name === 'Drums' && cleanAudio(show, q, 1));
+        if (qs.length) return assign(i, show, qs.find((q) => q > after) ?? qs[0], 'drums');
+      }
+    }
+    // rule 5: random other night, avoiding the previous song's night when possible
+    let cands = matchHalves(runCandidates(era, template, [name]), i, 1);
+    const pd = prevDate(i);
+    const notPrev = cands.filter((c) => c.show.date !== pd);
+    if (notPrev.length) cands = notPrev;
+    if (cands.length) {
+      const nights = [...new Set(cands.map((c) => c.show.date))];
+      const night = rng.pick(nights);
+      const c = rng.pick(cands.filter((x) => x.show.date === night));
+      return assign(i, c.show, c.p, 'single');
+    }
+    // rule 8: the template's own version
+    if (template.rec && template.trackAt[i] != null) return assign(i, template, i, 'own');
+    items[i].kind = 'none';
+    items[i].date = template.date;
+    items[i].srcPos = i;
+  }
+
+  function resolve(a, b) {
+    if (a > b) return;
+    if (a === b) return single(a);
+    // rule 3: the whole run from one night
+    const whole = candidatesFor(a, b - a + 1);
+    if (whole.length) return takeRun(a, b - a + 1, whole);
+    // rule 4: the longest part some night played, then the rest
+    for (let len = b - a; len >= 2; len--) {
+      for (let s = a; s + len - 1 <= b; s++) {
+        const cands = candidatesFor(s, len);
+        if (cands.length) {
+          resolve(a, s - 1);
+          // re-check: resolving the left part may have pinned a reprise inside this part
+          const again = candidatesFor(s, len);
+          if (again.length) takeRun(s, len, again);
+          else resolve(s, s + len - 1);
+          resolve(s + len, b);
+          return;
+        }
+      }
+    }
+    for (let i = a; i <= b; i++) single(i);
+  }
+
+  for (const block of blocksOf(template)) resolve(block[0], block[block.length - 1]);
+  return { era: era.era, template: template.date, seed, items };
+}
+
+/** Distinct nights a rebuilt show uses. */
+export function nightsUsed(ghost) {
+  return new Set(ghost.items.filter((it) => it.kind !== 'none').map((it) => it.date)).size;
+}
+
+/**
+ * Turn a rebuilt show into a play queue: one entry per audio track, in order.
+ * Consecutive songs that share one track (e.g. "Help On The Way > Slipknot!" on one file)
+ * become a single entry listing both song indexes.
+ */
+export function playQueue(era, ghost) {
+  const q = [];
+  ghost.items.forEach((it, i) => {
+    if (it.kind === 'none') return;
+    const show = era.byDate[it.date];
+    const ti = show.trackAt[it.srcPos];
+    const last = q[q.length - 1];
+    if (last && last.date === it.date && last.track === ti) {
+      last.items.push(i);
+      return;
+    }
+    const t = show.rec.tracks[ti];
+    q.push({
+      date: it.date,
+      track: ti,
+      items: [i],
+      files: t.f,
+      len: t.len,
+      id: show.rec.id,
+      urls: t.f.map((f) => `https://archive.org/download/${show.rec.id}/${encodeURIComponent(f)}`),
+    });
+  });
+  return q;
+}
