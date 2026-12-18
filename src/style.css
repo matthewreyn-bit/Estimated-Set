@@ -249,3 +249,4 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + 10px); }
   border-radius: 20px; background: var(--deep); color: #fff; font-weight: 700; font-size: 14px;
 }
 .lift-btn svg { width: 18px; height: 18px; }
+.sheet-modal .playback-mode { margin: 0 0 10px; }

@@ -558,6 +558,7 @@ function settingsView() {
       <div><b>Show where each song came from</b><small>The date and venue of each song's night. Off keeps the illusion of one show.</small></div>
       <label class="switch"><input type="checkbox" data-action="sources" ${state.showSources ? 'checked' : ''} aria-label="Show where each song came from"><span></span></label>
     </div>
+    <p class="fine playback-mode">Playback on this device: ${player.seamless ? 'seamless segues' : 'standard (segues may have tiny gaps)'}${player.canCrossfade ? ', with crossfades between nights' : ''}.</p>
     <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards are preferred, then the most-played audience tape. Nothing is downloaded.</p>
     <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
     <p class="fine">Estimated Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
