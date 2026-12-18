@@ -16,6 +16,7 @@ const ERAS = [
 ];
 const LS_STATE = 'ghost-setlist:state';
 const LS_SAVED = 'ghost-setlist:saved';
+const LS_SOURCES = 'ghost-setlist:show-sources';
 
 // ------------------------------------------------------------------- state ---
 const state = {
@@ -34,6 +35,7 @@ const state = {
   showsQuery: '',
   browseKey: null, // era shown on the Shows tab
   saved: load(LS_SAVED, []),
+  showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
 };
 const eras = {};
 const audio = document.getElementById('audio');
@@ -57,6 +59,7 @@ export function fmtDate(iso) {
   const [y, m, d] = iso.split('-');
   return `${+m}/${+d}/${y.slice(2)}`;
 }
+const showName = (s) => `${fmtDate(s.date)} ${shortVenue(s.venue)}`;
 const shortVenue = (v) => (v.includes(',') ? v.split(',').pop().trim() : v);
 const place = (s) => [s.city, s.state && s.state !== 'Unknown' ? s.state : s.country].filter(Boolean).join(', ');
 const fmtTime = (t) => (Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00');
@@ -66,6 +69,7 @@ const curEntry = () => state.queue[state.cur];
 const curItemIndex = () => (curEntry() ? curEntry().items[0] : -1);
 
 function sourceLabel(it) {
+  if (!state.showSources) return '';
   if (it.kind === 'none') return 'no recording';
   if (it.kind === 'own' && hidden()) return '??/??/??';
   const d = fmtDate(it.date);
@@ -218,7 +222,7 @@ function updateMediaSession() {
   const tpl = template();
   navigator.mediaSession.metadata = new MediaMetadata({
     title: e.items.map((i) => state.ghost.items[i].name).join(' > '),
-    artist: it.kind === 'own' && hidden() ? 'Grateful Dead · mystery night' : `Grateful Dead · ${fmtDate(src.date)} ${src.city}`,
+    artist: !state.showSources ? 'Grateful Dead' : it.kind === 'own' && hidden() ? 'Grateful Dead · mystery night' : `Grateful Dead · ${fmtDate(src.date)} ${src.city}`,
     album: hidden() ? `Ghost Setlist · mystery ${state.eraKey} show` : `Ghost Setlist · ${fmtDate(tpl.date)} ${shortVenue(tpl.venue)}`,
   });
   navigator.mediaSession.setActionHandler('play', togglePlay);
@@ -297,7 +301,7 @@ function songRow(it, i, { compact = false } = {}) {
   const tag = compact ? 'div' : 'button';
   return `<${tag} class="${cls}" ${compact ? '' : `data-action="jump" data-i="${i}"`}>
     <span class="song-name">${esc(it.name)}${it.segue ? '<span class="arrow" aria-label="segues into">›</span>' : ''}</span>
-    <span class="song-src">${esc(sourceLabel(it))}</span>
+    ${state.showSources ? `<span class="song-src">${esc(sourceLabel(it))}</span>` : ''}
   </${tag}>`;
 }
 
@@ -321,8 +325,8 @@ function tonightView() {
   const preview = g.items.slice(0, 3).map((it, i) => songRow(it, i, { compact: true })).join('');
   const title = hidden() ? 'A mystery show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
   const sub = hidden()
-    ? `${state.eraKey} · ${n} songs rebuilt from ${nightsUsed(g)} nights`
-    : `${esc(place(tpl))} · ${n} songs rebuilt from ${nightsUsed(g)} nights`;
+    ? `${state.eraKey} · ${n} songs${rebuilt(g)}`
+    : `${esc(place(tpl))} · ${n} songs${rebuilt(g)}`;
   return `
   <header class="top">
     <div>
@@ -355,6 +359,8 @@ function tonightView() {
   <button class="btn-outline" data-action="surprise">Surprise me — pick another show</button>`;
 }
 
+const rebuilt = (g) => (state.showSources ? ` rebuilt from ${nightsUsed(g)} nights` : '');
+
 function noteFor(entry) {
   const g = state.ghost;
   const i = entry.items[0];
@@ -379,7 +385,7 @@ function playingView() {
   const it = g.items[i];
   const src = state.era.byDate[entry.date];
   const names = entry.items.map((k) => g.items[k].name).join(' > ');
-  const note = noteFor(entry);
+  const note = state.showSources ? noteFor(entry) : null;
   const srcLine =
     it.kind === 'own' && hidden()
       ? 'from <b>??/??/??</b> · the mystery night'
@@ -396,8 +402,8 @@ function playingView() {
   ${state.mystery ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <h2 class="np-title">${esc(names)}</h2>
-  <p class="np-src">${srcLine}${src.rec ? ` <span class="rec-kind">${src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
-  ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}
+  ${state.showSources ? `<p class="np-src">${srcLine}${src.rec ? ` <span class="rec-kind">${src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
+  ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
   <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
   <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
   <div class="controls">
@@ -417,7 +423,7 @@ function miniView() {
   const it = state.ghost.items[e.items[0]];
   return `<button class="mini-body" data-action="go" data-view="playing">
       <b>${esc(e.items.map((k) => state.ghost.items[k].name).join(' > '))}</b>
-      <span>${esc(sourceLabel(it))}</span>
+      <span>${esc(state.showSources ? sourceLabel(it) : hidden() ? 'Mystery show' : showName(template()))}</span>
     </button>
     <button class="ctl mini-toggle" data-action="toggle" aria-label="${state.playing ? 'Pause' : 'Play'}">${icon(state.playing ? 'pause' : 'play')}</button>`;
 }
@@ -503,7 +509,7 @@ function mysteryView() {
       <span class="spacer"></span>
     </header>
     <h2 class="myst-title">Mystery show</h2>
-    <p class="myst-sub">${state.eraKey} · rebuilt from ${nightsUsed(g)} nights. Which show's setlist is this?</p>
+    <p class="myst-sub">${state.eraKey}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
     ${result}
     <section class="card myst-card">${setlistGroups((it, k) => songRow(it, k, { compact: true }))}</section>
     ${state.revealed ? '' : `
@@ -519,6 +525,10 @@ function settingsView() {
   return `<div class="sheet-modal" role="dialog" aria-label="About Ghost Setlist">
     <div class="sheet-head"><h3>About Ghost Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
     <p>Ghost Setlist takes a real Grateful Dead setlist and plays it in order, with every song from a different night of the same era. Songs joined by segues stay together and come from one night.</p>
+    <div class="setting">
+      <div><b>Show where each song came from</b><small>The date and venue of each song's night. Off keeps the illusion of one show.</small></div>
+      <label class="switch"><input type="checkbox" data-action="sources" ${state.showSources ? 'checked' : ''} aria-label="Show where each song came from"><span></span></label>
+    </div>
     <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards are preferred, then the most-played audience tape. Nothing is downloaded.</p>
     <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
     <p class="fine">Ghost Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
@@ -585,6 +595,13 @@ document.addEventListener('click', async (ev) => {
 });
 
 document.addEventListener('change', (ev) => {
+  if (ev.target.dataset.action === 'sources') {
+    state.showSources = ev.target.checked;
+    localStorage.setItem(LS_SOURCES, JSON.stringify(state.showSources));
+    updateMediaSession();
+    render();
+    return;
+  }
   if (ev.target.dataset.action === 'mystery') {
     state.mystery = ev.target.checked;
     state.revealed = false;

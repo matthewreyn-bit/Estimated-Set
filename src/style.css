@@ -212,3 +212,9 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + 10px); }
 #toast[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.np-gap { height: 14px; }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.setting small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 2px; }
+.sheet-modal .switch span { background: #c9ced8; }
+.sheet-modal .switch input:checked + span { background: var(--red); }
