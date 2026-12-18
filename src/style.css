@@ -218,3 +218,17 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + 10px); }
 .setting small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 2px; }
 .sheet-modal .switch span { background: #c9ced8; }
 .sheet-modal .switch input:checked + span { background: var(--red); }
+
+.src-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 18px;
+  border: 1.5px solid #c9ced8; color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.src-btn svg { width: 18px; height: 18px; }
+.src-btn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.src-btn.small { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+.src-btn.small svg { width: 16px; height: 16px; }
+.more-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.more-row .more { margin: 0; }
+.sheet-head { align-items: center; }
+.sheet-hint { font-size: 13px; color: #555; margin: -4px 0 6px; }
+.sheet-head .src-btn span { color: inherit; font-size: inherit; }

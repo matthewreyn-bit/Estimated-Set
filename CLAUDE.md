@@ -21,7 +21,7 @@ Done:
 - Rules 1–8 in `src/engine.js`, with tests (`npm test`, 11 passing).
 - Screens: Tonight, Now playing, Mystery mode, Shows (choose a show), Saved, and the About sheet.
 - **Song sources are hidden by default** (the owner's request, so the show feels like one night). The
-  "Show where each song came from" switch in the About (gear) screen turns them back on: dates, venues, the
+  "Show sources" button (Tonight card and the Now playing setlist header) or the switch in the About (gear) screen turns them back on: dates, venues, the
   "Segue kept" notes and the "rebuilt from N nights" counts. It is stored per device in localStorage.
   Testers need it on to report wrong songs.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds

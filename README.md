@@ -45,7 +45,7 @@ npm run build      # static site in dist/; upload it to any static host (GitHub 
 - A song is only taken from a night where it has its own track. If "Help On The Way > Slipknot!" is one file, that night can't supply Help On The Way alone.
 - Mystery mode hides the template's name. It also hides the dates of "own" versions, which would give the answer away.
 - The 1972–74, 1989–90 and "Any era" chips from the mockup are shown but marked *soon*.
-- Where each song came from is hidden by default, to keep the illusion of one show. A switch in the About (gear) screen shows the sources again.
+- Where each song came from is hidden by default, to keep the illusion of one show. A "Show sources" button on Tonight and Now playing (or a switch in the About screen) shows them again.
 - Saved rebuilds are kept in the browser (localStorage) on that device.
 
 ## Not affiliated

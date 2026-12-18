@@ -272,6 +272,16 @@ async function openSaved(i) {
   go('tonight');
 }
 
+function setSources(on) {
+  state.showSources = on;
+  try { localStorage.setItem(LS_SOURCES, JSON.stringify(on)); } catch {}
+  updateMediaSession();
+  render();
+}
+
+const sourcesButton = (extra = '') =>
+  `<button class="src-btn ${extra} ${state.showSources ? 'on' : ''}" data-action="toggle-sources" aria-pressed="${state.showSources}">${icon(state.showSources ? 'eyeOff' : 'eye')}<span>${state.showSources ? 'Hide sources' : 'Show sources'}</span></button>`;
+
 // ----------------------------------------------------------------- render ---
 function go(view) {
   state.view = view;
@@ -339,7 +349,7 @@ function tonightView() {
     <p class="eyebrow">${hidden() ? 'Mystery mode' : "Tonight's template"}</p>
     <h2 class="show-title">${title}</h2>
     <p class="show-sub">${sub}</p>
-    <div class="preview">${preview}${n > 3 ? `<div class="more">+ ${n - 3} more</div>` : ''}</div>
+    <div class="preview">${preview}<div class="more-row">${n > 3 ? `<span class="more">+ ${n - 3} more</span>` : '<span></span>'}${sourcesButton('small')}</div></div>
     <div class="card-actions">
       <button class="btn-play" data-action="play-show">${icon('play')}<span>${state.cur >= 0 ? 'Back to the show' : 'Play this show'}</span></button>
       <button class="round outline" data-action="reshuffle" aria-label="Reshuffle: rebuild from new nights">${icon('shuffle')}</button>
@@ -412,7 +422,8 @@ function playingView() {
     <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
   </div>
   <section class="sheet">
-    <div class="sheet-head"><h3>The setlist</h3><span>Tap a song to play it</span></div>
+    <div class="sheet-head"><h3>The setlist</h3>${sourcesButton()}</div>
+    <p class="sheet-hint">Tap a song to play it</p>
     ${setlistGroups((it2, k) => songRow(it2, k))}
     <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>
   </section>`;
@@ -581,6 +592,7 @@ document.addEventListener('click', async (ev) => {
       return;
     }
     case 'save': return toggleSave();
+    case 'toggle-sources': return setSources(!state.showSources);
     case 'open-saved': return openSaved(+el.dataset.i);
     case 'del-saved':
       state.saved.splice(+el.dataset.i, 1);
@@ -595,13 +607,7 @@ document.addEventListener('click', async (ev) => {
 });
 
 document.addEventListener('change', (ev) => {
-  if (ev.target.dataset.action === 'sources') {
-    state.showSources = ev.target.checked;
-    localStorage.setItem(LS_SOURCES, JSON.stringify(state.showSources));
-    updateMediaSession();
-    render();
-    return;
-  }
+  if (ev.target.dataset.action === 'sources') return setSources(ev.target.checked);
   if (ev.target.dataset.action === 'mystery') {
     state.mystery = ev.target.checked;
     state.revealed = false;
