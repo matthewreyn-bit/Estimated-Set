@@ -1,4 +1,4 @@
-"""Tests for scripts/analyze_trims.py with synthetic audio. Run: python3 -m unittest test/test_trims.py"""
+"""Tests for scripts/analyze_trims.py with synthetic audio. Run: python3 test/test_trims.py"""
 import sys
 import unittest
 from pathlib import Path

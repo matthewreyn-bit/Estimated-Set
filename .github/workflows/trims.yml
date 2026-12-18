@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install numpy
-      - run: python -m unittest test/test_trims.py
+      - run: python test/test_trims.py
       - run: python scripts/analyze_trims.py ${{ inputs.years }}
       - name: Commit results to the trims branch
         run: |
