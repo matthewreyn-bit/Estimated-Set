@@ -1,0 +1,81 @@
+# Ghost Setlist: start here
+
+A phone-friendly web app that plays a real 1977 or 1978 Grateful Dead setlist in order, with every
+song taken from a different night of the same year. Audio streams from the Internet Archive.
+
+- **Live site:** https://matthewreyn-bit.github.io/Estimated-Set/
+- **Product brief:** `docs/brief.md`. Section 3 (song-picking rules) must be followed exactly.
+- **Original Phase 1 plan and data findings:** `docs/plan.md`
+- **The person you're working with** owns the product: they approve the direction and test on their phone.
+  They are not a developer. Explain in plain words, keep them in the decision seat, and give them clear
+  click-by-click steps whenever they have to do something on GitHub.
+
+## Where things stand (updated 2026-12-18)
+
+**Phase 1 is done and deployed.** Next is **Phase 2: polish and test** (see the brief, section 7).
+
+Done:
+- Setlists for 1977 (60 shows) and 1978 (81 shows) with segues, from gdshowsdb.
+- Each night matched to one Internet Archive recording: soundboard first, then the most-played audience tape.
+  98% of setlist songs have audio. Only 11/11/78 has none.
+- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 11 passing).
+- Screens: Tonight, Now playing, Mystery mode, Shows (choose a show), Saved, and the About sheet.
+- Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
+  (in the browser's localStorage).
+
+Not yet verified:
+- **Real audio playback has never been heard.** The build session couldn't reach archive.org's audio servers,
+  so tests used silent stand-in audio. The first thing to ask: did it play on the phone, and were the songs right?
+
+Next up (Phase 2, in rough order):
+1. Collect the owner's phone-test feedback: wrong songs, gaps between songs, songs that won't load.
+   Fix wrong-song problems in the alias table and matcher in `scripts/build_data.py`, rebuild the data,
+   and check the match reports.
+2. Gaps between songs: consider preloading the next track with a second `<audio>` element.
+3. More eras: the 1972–74, 1989–90 and "Any era" chips exist but are disabled (`ERAS` in `src/main.js`).
+   Each needs its year files from gdshowsdb, `npm run data`, a review of the match report, then `ready: true`.
+4. Share with a small group of fans (the brief's Phase 2 test).
+
+Open decisions belong to the owner (brief section 8): the final name (the repo is "Estimated-Set" and the
+app says "Ghost Setlist"), free hobby project or business, which eras come next, and other bands.
+
+## Project map
+
+| What | Where |
+| --- | --- |
+| Song-picking engine, rules 1–8 | `src/engine.js` |
+| Engine tests (one or more per rule, plus every real show) | `test/engine.test.js` |
+| UI: all screens, player, Mystery, Saved | `src/main.js`, `src/style.css`, `src/icons.js` |
+| App data loaded by the browser | `public/data/era-1977.json`, `era-1978.json` |
+| Data builder (setlists + Internet Archive matching) | `scripts/build_data.py` |
+| Per-show matching report, to review after a data rebuild | `data/match-report-*.md` |
+| Source setlists (gdshowsdb YAML, MIT) | `data/1977.yaml`, `data/1978.yaml` |
+| Deploy (tests, build, GitHub Pages on every push to `main`) | `.github/workflows/pages.yml` |
+| Screenshots of the screens | `docs/screenshots/` |
+
+## Commands
+
+```bash
+npm install
+npm test          # must pass before pushing
+npm run dev       # local dev server
+npm run build     # static site in dist/
+npm run data      # rebuild public/data from gdshowsdb + archive.org (pip install pyyaml; needs archive.org access)
+```
+
+Pushing to `main` deploys automatically within about a minute. Check it with `gh run list -R matthewreyn-bit/Estimated-Set`.
+
+## Things that will trip you up
+
+- **Cloud sessions need network access** to `archive.org` to rebuild the data. Archive.org redirects audio
+  to `*.archive.org` storage hosts, which a session usually can't reach, so playback can only be tested
+  in a real browser (or with stubbed audio in Playwright).
+- **Track-title matching is the riskiest part.** Titles vary ("Playin'", "Scarlet >", "E: U.S. Blues").
+  Recordings include tuning tracks and filler from other shows, and setlists sometimes leave out a
+  Drums or Space that the tape has. The matcher aligns tracks to the setlist in order. Always read the
+  match report after changing it.
+- A song is only taken from a night where it has its own audio track (`cleanAudio` in the engine).
+  Don't loosen this, or extra songs will play.
+- The app must not use band logos or artwork, or suggest it is official (brief section 6). The colours
+  and fonts are in `src/style.css` `:root` (Righteous + Inter).
+- The repo is **public**, which free GitHub Pages requires. Keep personal details out of it.

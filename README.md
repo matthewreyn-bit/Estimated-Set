@@ -4,6 +4,8 @@ Same setlist. Different nights. Phase 1 of the build brief: a phone-friendly web
 1977 or 1978 setlist with every song taken from a different night of that year. The songs stream from the
 Internet Archive.
 
+**Try it:** https://matthewreyn-bit.github.io/Estimated-Set/ · **Picking up the work?** Read [`CLAUDE.md`](CLAUDE.md).
+
 ![Tonight](docs/screenshots/1-tonight.png)
 
 ## Run it
