@@ -45,8 +45,9 @@ Done:
   (in the browser's localStorage).
 
 Not yet verified:
-- **Real audio playback has never been heard.** The build session couldn't reach archive.org's audio servers,
-  so tests used silent stand-in audio. The first thing to ask: did it play on the phone, and were the songs right?
+- Real audio plays on the owner's iPhone (confirmed Dec 18, with Enhanced playback off). Still to check
+  with them: wrong songs, lock-screen playback, and whether Enhanced playback can work on iPhone
+  (turn it on in About, press play, and if it fails ask for the copied playback log).
 
 Next up (Phase 2, in rough order):
 1. Collect the owner's phone-test feedback: wrong songs, gaps between songs, songs that won't load.
