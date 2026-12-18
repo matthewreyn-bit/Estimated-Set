@@ -5,6 +5,7 @@ import '@fontsource/inter/700.css';
 import './style.css';
 import { prepareEra, buildGhostShow, playQueue, nightsUsed, makeRng } from './engine.js';
 import { icon } from './icons.js';
+import { createPlayer } from './player.js';
 
 // ------------------------------------------------------------------ config ---
 const ERAS = [
@@ -38,7 +39,6 @@ const state = {
   showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
 };
 const eras = {};
-const audio = document.getElementById('audio');
 const $ = (sel) => document.querySelector(sel);
 
 function load(key, fallback) {
@@ -101,6 +101,7 @@ function setGhost(ghost, { keepMystery = false } = {}) {
   stop();
   state.ghost = ghost;
   state.queue = playQueue(state.era, ghost);
+  player.setQueue(state.queue);
   state.cur = -1;
   if (!keepMystery) {
     state.revealed = false;
@@ -139,38 +140,44 @@ async function switchEra(key) {
 }
 
 // ------------------------------------------------------------------- audio ---
+const player = createPlayer({
+  onTrack(entry, file) {
+    state.cur = entry;
+    state.fileIdx = file;
+    maybeAutoReveal();
+    updateMediaSession();
+    render();
+  },
+  onTime: () => updateProgress(),
+  onPlayState(p) {
+    state.playing = p;
+    renderPlayButtons();
+  },
+  onError() {
+    toast("Couldn't load this recording — skipping to the next song.");
+    setTimeout(next, 1200);
+  },
+  onEnd: () => endOfShow(),
+});
+
 function playEntry(i, fileIdx = 0) {
-  const e = state.queue[i];
-  if (!e) return stop();
-  state.cur = i;
-  state.fileIdx = fileIdx;
-  audio.src = e.urls[fileIdx];
-  audio.play().catch(() => {});
-  state.playing = true;
-  maybeAutoReveal();
-  updateMediaSession();
-  render();
+  if (!state.queue[i]) return stop();
+  player.play(i, fileIdx);
 }
 
 function stop() {
-  audio.pause();
+  player.stop();
   state.playing = false;
 }
 
 function togglePlay() {
   if (state.cur < 0) return playEntry(0);
-  if (audio.paused) {
-    audio.play().catch(() => {});
-    state.playing = true;
-  } else {
-    audio.pause();
-    state.playing = false;
-  }
+  player.toggle();
   render();
 }
 
 const next = () => (state.cur + 1 < state.queue.length ? playEntry(state.cur + 1) : endOfShow());
-const prev = () => (audio.currentTime > 4 || state.cur <= 0 ? playEntry(Math.max(state.cur, 0)) : playEntry(state.cur - 1));
+const prev = () => (player.time().t > 4 || state.cur <= 0 ? playEntry(Math.max(state.cur, 0)) : playEntry(state.cur - 1));
 
 function endOfShow() {
   stop();
@@ -179,26 +186,10 @@ function endOfShow() {
   render();
 }
 
-audio.addEventListener('ended', () => {
-  const e = curEntry();
-  if (e && state.fileIdx + 1 < e.urls.length) playEntry(state.cur, state.fileIdx + 1);
-  else next();
-});
-audio.addEventListener('error', () => {
-  if (state.cur < 0 || !audio.src) return;
-  toast("Couldn't load this recording — skipping to the next song.");
-  setTimeout(next, 1200);
-});
-audio.addEventListener('timeupdate', updateProgress);
-audio.addEventListener('loadedmetadata', updateProgress);
-audio.addEventListener('play', () => { state.playing = true; renderPlayButtons(); });
-audio.addEventListener('pause', () => { state.playing = false; renderPlayButtons(); });
-
 function updateProgress() {
   const bar = $('#progress');
   if (!bar) return;
-  const d = audio.duration;
-  const t = audio.currentTime;
+  const { t, d } = player.time();
   bar.max = Number.isFinite(d) ? d : 1;
   bar.value = t;
   bar.style.setProperty('--pct', `${Number.isFinite(d) && d ? (t / d) * 100 : 0}%`);
@@ -619,7 +610,7 @@ document.addEventListener('change', (ev) => {
 
 document.addEventListener('input', (ev) => {
   if (ev.target.id === 'progress') {
-    audio.currentTime = +ev.target.value;
+    player.seek(+ev.target.value);
   } else if (ev.target.dataset.action === 'search') {
     state.showsQuery = ev.target.value;
     const pos = ev.target.selectionStart;

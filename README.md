@@ -46,6 +46,7 @@ npm run build      # static site in dist/; upload it to any static host (GitHub 
 - Mystery mode hides the template's name. It also hides the dates of "own" versions, which would give the answer away.
 - The 1972–74, 1989–90 and "Any era" chips from the mockup are shown but marked *soon*.
 - Where each song came from is hidden by default, to keep the illusion of one show. A "Show sources" button on Tonight and Now playing (or a switch in the About screen) shows them again.
+- Playback is gapless: the next song loads while the current one plays. Songs from the same tape join with a straight cut; a change of night gets a 2-second crossfade (a straight cut on iPhone and iPad).
 - Saved rebuilds are kept in the browser (localStorage) on that device.
 
 ## Not affiliated

@@ -35,7 +35,10 @@ Next up (Phase 2, in rough order):
 1. Collect the owner's phone-test feedback: wrong songs, gaps between songs, songs that won't load.
    Fix wrong-song problems in the alias table and matcher in `scripts/build_data.py`, rebuild the data,
    and check the match reports.
-2. Gaps between songs: consider preloading the next track with a second `<audio>` element.
+2. Gapless playback is built (`src/player.js`, two alternating `<audio>` decks). Tracks from the same tape
+   join with a straight cut; a change of night gets a 2-second crossfade (a straight gapless cut on iPhone/iPad,
+   where web pages can't change volume). Still to confirm on real phones, especially with the screen locked.
+   A possible next step is trimming long applause or tuning at the ends of tracks.
 3. More eras: the 1972–74, 1989–90 and "Any era" chips exist but are disabled (`ERAS` in `src/main.js`).
    Each needs its year files from gdshowsdb, `npm run data`, a review of the match report, then `ready: true`.
 4. Share with a small group of fans (the brief's Phase 2 test).
@@ -49,7 +52,8 @@ app says "Ghost Setlist"), free hobby project or business, which eras come next,
 | --- | --- |
 | Song-picking engine, rules 1–8 | `src/engine.js` |
 | Engine tests (one or more per rule, plus every real show) | `test/engine.test.js` |
-| UI: all screens, player, Mystery, Saved | `src/main.js`, `src/style.css`, `src/icons.js` |
+| UI: all screens, Mystery, Saved | `src/main.js`, `src/style.css`, `src/icons.js` |
+| Gapless player with crossfades | `src/player.js` |
 | App data loaded by the browser | `public/data/era-1977.json`, `era-1978.json` |
 | Data builder (setlists + Internet Archive matching) | `scripts/build_data.py` |
 | Per-show matching report, to review after a data rebuild | `data/match-report-*.md` |
