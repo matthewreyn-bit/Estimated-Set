@@ -17,7 +17,8 @@ const ERAS = [
 ];
 const LS_STATE = 'ghost-setlist:state';
 const LS_SAVED = 'ghost-setlist:saved';
-const LS_SOURCES = 'ghost-setlist:show-sources';
+// new key: everyone starts with sources hidden again after the rename
+const LS_SOURCES = 'estimated-setlist:show-sources';
 
 // ------------------------------------------------------------------- state ---
 const state = {
@@ -49,8 +50,8 @@ function load(key, fallback) {
   }
 }
 function persist() {
-  const { eraKey, mystery, ghost, revealed, guess } = state;
-  localStorage.setItem(LS_STATE, JSON.stringify({ eraKey, mystery, ghost, revealed, guess }));
+  const { eraKey, ghost, revealed, guess } = state;
+  localStorage.setItem(LS_STATE, JSON.stringify({ eraKey, mysteryOn: state.mystery, ghost, revealed, guess }));
 }
 
 // ----------------------------------------------------------------- helpers ---
@@ -164,6 +165,9 @@ const player = createPlayer({
   onEnd: () => endOfShow(),
 });
 
+// for checking playback from the browser console: estimatedSetlist.player.seamless
+window.estimatedSetlist = { player };
+
 function playEntry(i, fileIdx = 0) {
   if (!state.queue[i]) return stop();
   player.play(i, fileIdx);
@@ -224,7 +228,7 @@ function updateMediaSession() {
   navigator.mediaSession.metadata = new MediaMetadata({
     title: e.items.map((i) => state.ghost.items[i].name).join(' > '),
     artist: !state.showSources ? 'Grateful Dead' : it.kind === 'own' && hidden() ? 'Grateful Dead · mystery night' : `Grateful Dead · ${fmtDate(src.date)} ${src.city}`,
-    album: hidden() ? `Ghost Setlist · mystery ${state.eraKey} show` : `Ghost Setlist · ${fmtDate(tpl.date)} ${shortVenue(tpl.venue)}`,
+    album: hidden() ? `Estimated Setlist · mystery ${state.eraKey} show` : `Estimated Setlist · ${fmtDate(tpl.date)} ${shortVenue(tpl.venue)}`,
   });
   navigator.mediaSession.setActionHandler('play', togglePlay);
   navigator.mediaSession.setActionHandler('pause', togglePlay);
@@ -351,7 +355,7 @@ function tonightView() {
   return `
   <header class="top">
     <div>
-      <h1 class="brand">Ghost Setlist</h1>
+      <h1 class="brand">Estimated Setlist</h1>
       <p class="tagline">Same setlist. Different nights.</p>
     </div>
     <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
@@ -360,6 +364,7 @@ function tonightView() {
     <p class="eyebrow">${hidden() ? 'Mystery mode' : "Tonight's template"}</p>
     <h2 class="show-title">${title}</h2>
     <p class="show-sub">${sub}</p>
+    ${hidden() ? `<button class="lift-btn" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>` : ''}
     <div class="preview">${preview}<div class="more-row">${n > 3 ? `<span class="more">+ ${n - 3} more</span>` : '<span></span>'}${sourcesButton('small')}</div></div>
     <div class="card-actions">
       <button class="btn-play" data-action="play-show">${icon('play')}<span>${state.cur >= 0 ? 'Back to the show' : 'Play this show'}</span></button>
@@ -369,7 +374,7 @@ function tonightView() {
   <section class="panel">
     <div>
       <p class="panel-title">Mystery mode</p>
-      <p class="panel-sub">Hide the show until the encore — then guess</p>
+      <p class="panel-sub">${state.mystery ? 'On: guess the show before the curtain lifts at the encore' : 'Off: the show is named from the start'}</p>
     </div>
     <label class="switch"><input type="checkbox" data-action="mystery" ${state.mystery ? 'checked' : ''} aria-label="Mystery mode"><span></span></label>
   </section>
@@ -539,23 +544,23 @@ function mysteryView() {
     ${state.revealed ? '' : `
     <p class="section-label">Your guess</p>
     <div class="guesses">${state.guesses.map((d) => `<button class="guess ${state.guess === d ? 'on' : ''}" data-action="guess" data-date="${d}">${guessName(d)}</button>`).join('')}</div>
-    <button class="btn-play wide" data-action="reveal">Reveal the show</button>
-    <p class="fine">The show also reveals itself when the encore starts.</p>`}
+    <button class="btn-play wide" data-action="reveal">Lift the curtain</button>
+    <p class="fine">The curtain lifts by itself when the encore starts.</p>`}
     ${state.revealed ? '<button class="btn-outline" data-action="close-overlay">Back to the music</button>' : ''}
   </div>`;
 }
 
 function settingsView() {
-  return `<div class="sheet-modal" role="dialog" aria-label="About Ghost Setlist">
-    <div class="sheet-head"><h3>About Ghost Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
-    <p>Ghost Setlist takes a real Grateful Dead setlist and plays it in order, with every song from a different night of the same era. Songs joined by segues stay together and come from one night.</p>
+  return `<div class="sheet-modal" role="dialog" aria-label="About Estimated Setlist">
+    <div class="sheet-head"><h3>About Estimated Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
+    <p>Estimated Setlist takes a real Grateful Dead setlist and plays it in order, with every song from a different night of the same era. Songs joined by segues stay together and come from one night.</p>
     <div class="setting">
       <div><b>Show where each song came from</b><small>The date and venue of each song's night. Off keeps the illusion of one show.</small></div>
       <label class="switch"><input type="checkbox" data-action="sources" ${state.showSources ? 'checked' : ''} aria-label="Show where each song came from"><span></span></label>
     </div>
     <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards are preferred, then the most-played audience tape. Nothing is downloaded.</p>
     <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
-    <p class="fine">Ghost Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
+    <p class="fine">Estimated Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
   </div>`;
 }
 
@@ -646,7 +651,7 @@ document.addEventListener('input', (ev) => {
 // -------------------------------------------------------------------- boot ---
 (async function boot() {
   const saved = load(LS_STATE, {});
-  state.mystery = !!saved.mystery;
+  state.mystery = saved.mysteryOn ?? true; // Mystery mode is the default
   state.eraKey = ERAS.find((e) => e.key === saved.eraKey && e.ready) ? saved.eraKey : '1977';
   try {
     state.era = await loadEra(state.eraKey);

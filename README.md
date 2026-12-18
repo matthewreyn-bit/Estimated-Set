@@ -1,4 +1,4 @@
-# Ghost Setlist
+# Estimated Setlist
 
 Same setlist. Different nights. Phase 1 of the build brief: a phone-friendly web app that rebuilds a real
 1977 or 1978 setlist with every song taken from a different night of that year. The songs stream from the
@@ -27,6 +27,7 @@ npm run build      # static site in dist/; upload it to any static host (GitHub 
 | Song-picking rules 1–8 (brief section 3) | `src/engine.js` |
 | Tests, one or more per rule, plus all real shows | `test/engine.test.js` |
 | Screens: Tonight, Now playing, Mystery, Shows, Saved | `src/main.js`, `src/style.css` |
+| Player (two decks, crossfades) and seamless streaming | `src/player.js`, `src/mse.js` |
 | Setlists + matched recordings | `public/data/era-1977.json`, `era-1978.json` |
 | Data builder | `scripts/build_data.py` |
 | What matched and what didn't, show by show | `data/match-report-1977.md`, `-1978.md` |
@@ -43,14 +44,15 @@ npm run build      # static site in dist/; upload it to any static host (GitHub 
 
 - A night counts for rule 3 if it played the songs back to back in one set. Nights that played them as a real segue are preferred.
 - A song is only taken from a night where it has its own track. If "Help On The Way > Slipknot!" is one file, that night can't supply Help On The Way alone.
+- The app opens in Mystery mode, with sources hidden. "Lift the curtain" reveals the show.
 - Mystery mode hides the template's name. It also hides the dates of "own" versions, which would give the answer away.
 - The 1972–74, 1989–90 and "Any era" chips from the mockup are shown but marked *soon*.
 - Where each song came from is hidden by default, to keep the illusion of one show. A "Show sources" button on Tonight and Now playing (or a switch in the About screen) shows them again.
-- Playback is gapless: the next song loads while the current one plays. Songs from the same tape join with a straight cut; a change of night gets a 2-second crossfade (a straight cut on iPhone and iPad).
+- Playback is seamless: songs that follow each other on the same tape (segues) are streamed as one continuous track, with the MP3 padding cut using each file's LAME header (`src/mse.js`). A change of night gets a 2-second crossfade (a straight gapless cut on iPhone and iPad). If a browser can't stream that way, the app falls back to two alternating players.
 - The opening song starts loading as soon as a show appears, so Play starts right away. A spinner shows while a song loads from the Internet Archive.
 - With sources on, each song shows its venue and city, and Now playing links to that night's full recording on the Internet Archive.
 - Saved rebuilds are kept in the browser (localStorage) on that device.
 
 ## Not affiliated
 
-Ghost Setlist is an independent fan project. It uses no band logos or artwork, and it only streams, never downloads.
+Estimated Setlist is an independent fan project. It uses no band logos or artwork, and it only streams, never downloads.

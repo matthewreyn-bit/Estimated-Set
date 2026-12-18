@@ -1,4 +1,4 @@
-// Ghost Setlist song-picking engine.
+// Estimated Setlist song-picking engine.
 // Implements the rules in section 3 of the build brief, in order:
 //  1. load the template setlist (songs, set breaks, encore, segue marks)
 //  2. split it into blocks: one song, or a run of songs joined by segues

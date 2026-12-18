@@ -1,4 +1,4 @@
-# Ghost Setlist: start here
+# Estimated Setlist: start here
 
 A phone-friendly web app that plays a real 1977 or 1978 Grateful Dead setlist in order, with every
 song taken from a different night of the same year. Audio streams from the Internet Archive.
@@ -24,6 +24,7 @@ Done:
   "Show sources" button (Tonight card and the Now playing setlist header) or the switch in the About (gear) screen turns them back on: dates, venues, the
   "Segue kept" notes and the "rebuilt from N nights" counts. It is stored per device in localStorage.
   Testers need it on to report wrong songs.
+- **Defaults:** Mystery mode on ("Lift the curtain" reveals the show) and sources hidden.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
@@ -35,16 +36,18 @@ Next up (Phase 2, in rough order):
 1. Collect the owner's phone-test feedback: wrong songs, gaps between songs, songs that won't load.
    Fix wrong-song problems in the alias table and matcher in `scripts/build_data.py`, rebuild the data,
    and check the match reports.
-2. Gapless playback is built (`src/player.js`, two alternating `<audio>` decks). Tracks from the same tape
-   join with a straight cut; a change of night gets a 2-second crossfade (a straight gapless cut on iPhone/iPad,
-   where web pages can't change volume). Still to confirm on real phones, especially with the screen locked.
+2. Seamless playback is built. `src/mse.js` streams a run of same-tape files into one Media Source track,
+   trimming the MP3 padding from each file's LAME header (measured seamless in Chromium; `tuning.decoderDelay`
+   is 0). `src/player.js` alternates two decks and crossfades 2 s between nights (a straight cut on iOS).
+   If streaming fails (e.g. no CORS), it falls back to plain playback for the session.
+   Not yet confirmed: real archive.org CORS for fetch(), Safari/iOS (ManagedMediaSource), and lock-screen playback.
    A possible next step is trimming long applause or tuning at the ends of tracks.
 3. More eras: the 1972–74, 1989–90 and "Any era" chips exist but are disabled (`ERAS` in `src/main.js`).
    Each needs its year files from gdshowsdb, `npm run data`, a review of the match report, then `ready: true`.
 4. Share with a small group of fans (the brief's Phase 2 test).
 
-Open decisions belong to the owner (brief section 8): the final name (the repo is "Estimated-Set" and the
-app says "Ghost Setlist"), free hobby project or business, which eras come next, and other bands.
+The app was renamed **Estimated Setlist** by the owner (the brief calls it Ghost Setlist). The trademark check
+from the brief still applies. Open decisions belong to the owner (brief section 8): free hobby project or business, which eras come next, and other bands.
 
 ## Project map
 
@@ -53,7 +56,8 @@ app says "Ghost Setlist"), free hobby project or business, which eras come next,
 | Song-picking engine, rules 1–8 | `src/engine.js` |
 | Engine tests (one or more per rule, plus every real show) | `test/engine.test.js` |
 | UI: all screens, Mystery, Saved | `src/main.js`, `src/style.css`, `src/icons.js` |
-| Gapless player with crossfades | `src/player.js` |
+| Player: two decks, crossfades, fallback | `src/player.js` |
+| Seamless streaming of same-tape runs (MP3 header reader) | `src/mse.js` (tests: `test/mse.test.js`) |
 | App data loaded by the browser | `public/data/era-1977.json`, `era-1978.json` |
 | Data builder (setlists + Internet Archive matching) | `scripts/build_data.py` |
 | Per-show matching report, to review after a data rebuild | `data/match-report-*.md` |

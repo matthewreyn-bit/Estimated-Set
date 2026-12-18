@@ -243,3 +243,9 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + 10px); }
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+
+.lift-btn {
+  display: inline-flex; align-items: center; gap: 8px; margin: -4px 0 12px; min-height: 40px; padding: 8px 14px;
+  border-radius: 20px; background: var(--deep); color: #fff; font-weight: 700; font-size: 14px;
+}
+.lift-btn svg { width: 18px; height: 18px; }
