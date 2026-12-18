@@ -583,7 +583,7 @@ function settingsView() {
       <label class="switch"><input type="checkbox" data-action="enhanced" ${player.enhanced ? 'checked' : ''} aria-label="Enhanced playback"><span></span></label>
     </div>
     <p class="fine playback-mode">Playback on this device: ${player.seamless ? 'seamless segues' : 'standard (segues may have a tiny gap)'}${player.canCrossfade ? ', with crossfades between nights' : ''}${player.levelMatching ? ', and tapes evened out in volume' : ''}.</p>
-    <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards come first (Charlie Miller's transfers when there is one, then the most played), then matrix mixes, then the best-rated audience tape. The opening seconds of upcoming songs load in the background so skips start fast; nothing is saved to your device.</p>
+    <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards come first (Charlie Miller's transfers when there is one, then the most played), then matrix mixes, then the best-rated audience tape. Nothing is saved to your device.</p>
     <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
     <details class="play-log"><summary>Playback log (for troubleshooting)</summary>
       <p>Newest first.</p>
@@ -591,6 +591,7 @@ function settingsView() {
       <button class="btn-outline" data-action="copy-log">Copy the log</button>
     </details>
     <p class="fine">Estimated Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
+    <button class="btn-play sheet-done" data-action="close-overlay">Back to the show</button>
   </div>`;
 }
 
