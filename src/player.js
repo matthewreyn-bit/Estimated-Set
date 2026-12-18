@@ -104,7 +104,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (graphWanted()) el.crossOrigin = 'anonymous';
     d.el = el;
     d.g = null;
-    el.addEventListener('ended', () => onEnded(d));
+    el.addEventListener('ended', () => d.el === el && onEnded(d));
     el.addEventListener('error', () => {
       if (d.el !== el || !el.getAttribute('src')) return;
       note(`audio error ${el.error?.code || ''} ${el.error?.message || ''}`);
@@ -135,6 +135,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (d.el === el && d === active && playing && !el.ended && !transitioning && !fading) {
         note('paused by the system or lock screen');
         setPlaying(false);
+      } else if (d.el === el && fading && !el.ended) {
+        note(`${d === active ? 'incoming' : 'outgoing'} song paused by the system during a crossfade`);
       }
     });
   }
@@ -383,7 +385,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     transitioning = true;
     if (!next.stream) next.el.currentTime = 0;
     setVol(next, kind === 'blend' ? 0 : 1);
-    next.el.play().catch(() => {});
+    next.startedAt = performance.now();
+    next.el.play().catch((e) => note(`next song refused to play: ${e?.name}`));
     const old = active;
     active = next;
     standby = old;
@@ -457,7 +460,20 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
 
   function onEnded(deck) {
     if (deck !== active || !playing) return;
-    note(`song ${segs[cur]?.entry + 1} ended`);
+    const el = deck.el;
+    const dur = el.duration;
+    const ran = (performance.now() - (deck.startedAt || 0)) / 1000;
+    note(`song ${segs[cur]?.entry + 1} ended at ${el.currentTime.toFixed(1)} of ${Number.isFinite(dur) ? dur.toFixed(1) : '?'} s, after playing ${ran.toFixed(1)} s`);
+    // Seen on iPhone during a crossfade: the incoming song reports 'ended' the moment it starts.
+    // A song that has played for under 5 s of a long track hasn't really ended: carry on with it.
+    if (ran < 5 && Number.isFinite(dur) && dur > 15) {
+      note('too early to be the real end: carrying on with this song');
+      if (el.ended || el.paused) {
+        el.currentTime = Math.min(ran, dur - 1);
+        el.play().catch((e) => note(`could not resume: ${e?.name}`));
+      }
+      return;
+    }
     const u = segs[cur].unit;
     if (u + 1 >= units.length) {
       setPlaying(false);
@@ -471,6 +487,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   for (const d of decks) makeEl(d);
 
   function startActive() {
+    active.startedAt = performance.now();
     if (active.el.readyState < 3) setLoading(true);
     const el = active.el;
     startReq = { el, t: performance.now(), ct: el.currentTime };
