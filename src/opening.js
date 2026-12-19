@@ -71,30 +71,37 @@ export function playOpening() {
   // each shaft gets its own run of titles; measure them all at once (one layout), then send them off
   // back to back: the next leaves once the one before has flown its own length plus a gap clear
   const flights = [];
-  const runs = ANGLES.map((a, ray) => Array.from({ length: 18 }, (_, i) => {
-    const el = document.createElementNS(NS, 'text');
-    el.textContent = SONGS[(ray * 7 + i * 13) % SONGS.length].toUpperCase();
-    el.setAttribute('font-size', '100');
-    el.setAttribute('letter-spacing', '3');
-    el.setAttribute('text-anchor', a >= 0 ? 'start' : 'end'); // both read outward from the door
-    el.setAttribute('opacity', '0');
-    layer.appendChild(el);
-    return { el, a };
-  }));
-  ANGLES.forEach((a, ray) => {
-    let t0 = EMIT[0] + ((ray * 5) % 12) * 0.03; // shafts start a little apart
-    runs[ray].forEach((f, i) => {
-      // a title's own length, per unit of font size: it may leave once the one ahead is that far out
-      // (lengths and gaps grow with distance at the same rate, so then they never touch)
-      const em = f.el.getComputedTextLength() / 100 || 0.75 * f.el.textContent.length;
-      if (i > 0) t0 += Math.log(1 + SIZE * (em + GAP)) / GROW;
-      if (t0 >= EMIT[1]) return f.el.remove();
-      f.t0 = t0;
-      f.on = false;
-      flights.push(f);
+  // Titles are measured, so wait for their typeface (it may still be loading on a fresh open); the scene
+  // and the shafts start meanwhile, and titles only leave the door at 0.75 s. Never wait past 0.6 s.
+  const family = getComputedStyle(layer).fontFamily;
+  Promise.race([document.fonts.load(`600 20px ${family}`).catch(() => {}), new Promise((r) => setTimeout(r, 600))])
+    .then(() => { if (!done) setUp(); });
+  function setUp() {
+    const runs = ANGLES.map((a, ray) => Array.from({ length: 18 }, (_, i) => {
+      const el = document.createElementNS(NS, 'text');
+      el.textContent = SONGS[(ray * 7 + i * 13) % SONGS.length].toUpperCase();
+      el.setAttribute('font-size', '100');
+      el.setAttribute('letter-spacing', '3');
+      el.setAttribute('text-anchor', a >= 0 ? 'start' : 'end'); // both read outward from the door
+      el.setAttribute('opacity', '0');
+      layer.appendChild(el);
+      return { el, a };
+    }));
+    ANGLES.forEach((a, ray) => {
+      let t0 = EMIT[0] + ((ray * 5) % 12) * 0.03; // shafts start a little apart
+      runs[ray].forEach((f, i) => {
+        // a title's own length, per unit of font size: it may leave once the one ahead is that far out
+        // (lengths and gaps grow with distance at the same rate, so then they never touch)
+        const em = f.el.getComputedTextLength() / 100 || 0.75 * f.el.textContent.length;
+        if (i > 0) t0 += Math.log(1 + SIZE * (em + GAP)) / GROW;
+        if (t0 >= EMIT[1]) return f.el.remove();
+        f.t0 = t0;
+        f.on = false;
+        flights.push(f);
+      });
     });
-  });
-  for (const f of flights) f.el.setAttribute('letter-spacing', '0'); // set per frame with the size
+    for (const f of flights) f.el.setAttribute('letter-spacing', '0'); // set per frame with the size
+  }
 
   function frame(t) {
     svg.style.opacity = smooth(clamp(t / T_SCENE));

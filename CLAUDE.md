@@ -136,6 +136,10 @@ Done:
   length, so they never touch), then a dawn of the icon's pinks and peaches rises from just above the horizon and turns white (owner, Dec 19), and the app fades in (~4.6 s). A tap skips it,
   Reduce Motion gets a short fade, and it is skipped after the app's own reloads (update, Enhanced switch:
   `estimated-setlist:skip-opening` in sessionStorage). The app loads underneath meanwhile.
+- **Show card as a tape box label** (owner's pick, Dec 19, of card catalog / concert ticket / tape box label;
+  replaced the tape strips): `.card.label` in style.css, double red and blue rules, a navy "RECORDING · REEL 1 OF
+  3 · 7½ IPS · STEREO" strip, typewritten eyebrow and place (Courier Prime, OFL, `--type`), dotted lines.
+  The opening waits up to 0.6 s for the titles' typeface before measuring them (spacing depends on it).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

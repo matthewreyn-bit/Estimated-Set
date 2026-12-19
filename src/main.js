@@ -1,5 +1,7 @@
 import '@fontsource/josefin-sans/600.css'; // song titles; the only weight loaded, so titles show it
 import '@fontsource/limelight/400.css';
+import '@fontsource/courier-prime/400.css';
+import '@fontsource/courier-prime/700.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
@@ -596,7 +598,7 @@ function tonightView() {
     </div>
     <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
   </header>
-  <section class="card taped">
+  <section class="card label">
     <p class="eyebrow">${g.original ? 'The original night' : hidden() ? 'Mystery mode' : "Tonight's template"}</p>
     <h2 class="show-title">${hidden() || g.original ? title
       : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2>
