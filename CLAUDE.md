@@ -158,6 +158,10 @@ Done:
   static image... seems like 2 different opening graphics". Now it starts at once (styles inline, so nothing shows
   before the stylesheet), `playOpening()` returns a promise that resolves at full white, and an update found on
   opening reloads then (the new page skips the opening).
+  Owner, Dec 19: "it goes white, then the still image, then the animation": the blank page (white) and then the
+  stylesheet's sky showed before the code ran. `index.html` now has an inline navy background and a `#pre` cover
+  (the opening's first colour), removed when the opening starts (or by main.js when it's skipped); it hides itself
+  after 8 s if the code never runs. Checked with the code held back 1.5 s: navy from the first frame.
 - **Show card as a tape box label** (owner's pick, Dec 19, of card catalog / concert ticket / tape box label;
   replaced the tape strips): `.card.label` in style.css, double red and blue rules, a navy "RECORDING · REEL 1 OF
   3 · 7½ IPS · STEREO" strip, typewritten eyebrow and place (Courier Prime, OFL, `--type`), dotted lines.

@@ -39,7 +39,7 @@ const mix = (a, b, x) => a + (b - a) * x;
 export function playOpening() {
   let atWhite;
   const white_ = new Promise((r) => { atWhite = r; });
-  if (document.visibilityState === 'hidden') { atWhite(); return white_; }
+  if (document.visibilityState === 'hidden') { document.getElementById('pre')?.remove(); atWhite(); return white_; }
   const box = document.createElement('div');
   box.id = 'opening';
   box.setAttribute('aria-hidden', 'true');
@@ -49,6 +49,7 @@ export function playOpening() {
   const svg = box.querySelector('svg');
   svg.style.opacity = '0';
   document.body.appendChild(box);
+  document.getElementById('pre')?.remove(); // the page's own dark cover (index.html): the opening is the same colour
   const white = box.querySelector('.op-white');
   let raf = 0;
   let done = false;

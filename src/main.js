@@ -16,8 +16,10 @@ const SKIP_OPENING = 'estimated-setlist:skip-opening';
 // The opening starts at once; meanwhile check this is the newest version. An old saved copy reloads itself
 // once the opening has turned white, so the reload never cuts it off (the new page then skips it).
 let opening = null;
-if (sessionStorage.getItem(SKIP_OPENING)) sessionStorage.removeItem(SKIP_OPENING);
-else opening = playOpening();
+if (sessionStorage.getItem(SKIP_OPENING)) {
+  sessionStorage.removeItem(SKIP_OPENING);
+  document.getElementById('pre')?.remove(); // no opening: show the app (the page's dark cover, index.html)
+} else opening = playOpening();
 checkForUpdate({ opening });
 
 // ------------------------------------------------------------------ config ---

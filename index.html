@@ -11,8 +11,17 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Estimated Setlist</title>
+    <!-- dark from the very first frame, the colour the opening starts from (owner, Dec 19: no white, no still image
+         before the animation). #pre covers the page until the opening (or the app) takes over; it hides itself after
+         8 s in case the app's code never runs. -->
+    <style>
+      html, body { background: #0F1D3D; margin: 0; }
+      #pre { position: fixed; inset: 0; z-index: 1001; background: #0F1D3D; animation: pre-out 0.4s 8s forwards; }
+      @keyframes pre-out { to { opacity: 0; visibility: hidden; } }
+    </style>
   </head>
   <body>
+    <div id="pre"></div>
     <div id="app">
       <main id="view" aria-live="polite"></main>
       <div id="mini" hidden></div>
