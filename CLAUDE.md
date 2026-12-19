@@ -18,7 +18,7 @@ Done:
 - Setlists for 1977 (60 shows) and 1978 (81 shows) with segues, from gdshowsdb.
 - Each night matched to one Internet Archive recording: soundboard first (Charlie Miller's transfers, then most played), then matrix, then audience (Miller, then best rated). A mislabelled track ('tmp') sitting exactly where one song is missing is used for that song.
   98% of setlist songs have audio. Only 11/11/78 has none.
-- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 18 passing).
+- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 21 passing with the bridge tests).
 - Screens: Tonight, Now playing, Mystery mode, Shows (choose a show), Saved, and the About sheet.
 - **Song sources are hidden by default** (the owner's request, so the show feels like one night). The
   "Show sources" button (Tonight card and the Now playing setlist header) or the switch in the About (gear) screen turns them back on: dates, venues, the
@@ -73,11 +73,22 @@ Done:
   stalled; every song loaded fresh ('ready 0') played. So with Enhanced off on Apple (`oneDeck()` in player.js)
   nothing is preloaded into the standby deck: the next song loads into the same element at the cut or the end.
   Cost: a load gap (0.2-5 s seen) between songs, segues included. A reload now adds `?retry=` to the URL so the
-  phone asks the Archive afresh. Next: shrink that gap.
+  phone asks the Archive afresh. The same holds with Enhanced on (owner's test, Dec 19: the preloaded element
+  false-ended there too, then the page crashed 30 s later; cause of the crash unknown), so `oneDeck()` is
+  every Apple non-MSE case.
+- **Bridging song changes on iPhone** (`src/bridge.js`, Enhanced playback on; owner's choice, Dec 19): ~90 s
+  before a change, the next song's opening (30 s from where it starts) is fetched and decoded into memory.
+  At the change it plays through Web Audio (2 s blend between nights, sample-scheduled join on the same tape)
+  while the one element loads the rest muted, 2.5 s ahead. The element is lined up with the bridge by
+  cross-correlating what each plays (`locate`, two 32768-sample analysers), nudged with playbackRate
+  (`catchUp`, 0.5-2x, muted), then takes over with a 0.4 s blend. Log lines: "opening ready in memory",
+  "next song: blend, from memory", "handed over from memory (lined up: -2452 > 9 > 0 ms)". If the element
+  isn't playing when the opening runs out, the song loads plainly from that point. Tested in Chromium with
+  an iPhone user agent; awaiting the owner's iPhone test. Enhanced is still off by default on Apple.
 - **Pick up where you left off** (owner's request, Dec 19): the song and second playing are saved every 5 s,
   on song change and when the app goes to the background (`estimated-setlist:position`, tied to the show's
   template + seed). On reopening the same show, that song shows as current and Play carries on 2 s before
-  that point (`state.resume`, `player.play(i, f, at)`). Cleared at the end of the show or on a new show.
+  that point (`state.resume`, `player.play(i, f, at)`), opening on Now playing. Cleared at the end of the show or on a new show.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

@@ -18,11 +18,15 @@
 // If timers are slowed in the background, the 'ended' event still moves on.
 
 import { MseStream, mseSupported } from './mse.js';
-import { createPrefetcher, levels } from './prefetch.js';
+import { createPrefetcher, levels, resolved } from './prefetch.js';
+import { locate, catchUp, bytesFor } from './bridge.js';
 
 const CROSSFADE = 2.0; // seconds, between different nights
 const JOIN_LEAD = 0.06; // seconds early to start the next file on the same tape (plain mode)
 const TICK = 50; // ms
+const BRIDGE_SECS = 30; // seconds of the next song's opening kept in memory (iPhone, see bridge.js)
+const BRIDGE_LEAD = 2.5; // seconds ahead of the bridge to start loading the rest of the song
+const TAKE_OVER = 0.4; // seconds of blend when the element takes over from the bridge
 
 function canFadeVolume() {
   try {
@@ -93,7 +97,11 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   // iPhone plain playback: one audio element for the whole show. A second element loaded in advance
   // doesn't work there (owner's logs, Dec 18-19: every song started from a preloaded element reported
   // 'ended' at 0.0 of 0.0 s, so songs got skipped). The next song loads into the same element instead.
-  const oneDeck = () => appleWebKit() && !graphWanted() && !useMse;
+  const oneDeck = () => appleWebKit() && !useMse;
+  // With Enhanced playback on, song changes there are bridged from memory (bridge.js).
+  let prep = null; // the next song's opening: { u, status: 'loading' | 'ready' | 'failed', buf, mono, off }
+  let br = null; // the bridge playing now
+  const canBridge = () => oneDeck() && !!ctx && ctx.state === 'running' && !!active.g?.big;
 
   const setLoading = (v) => {
     if (loading !== v) {
@@ -108,6 +116,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const el = document.createElement('audio');
     el.preload = 'auto';
     if (graphWanted()) el.crossOrigin = 'anonymous';
+    el.preservesPitch = false; // only matters while lining up a muted element with a bridge
+    el.webkitPreservesPitch = false;
     d.el = el;
     d.g = null;
     el.addEventListener('ended', () => d.el === el && onEnded(d));
@@ -115,6 +125,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (d.el !== el || !el.getAttribute('src')) return;
       note(`audio error ${el.error?.code || ''} ${el.error?.message || ''}`);
       if (d.stream) return streamFailed(d, 'audio error');
+      if (br && d === active) { d.failed = true; return; } // the bridge plays on; handled when it runs out
       d.failed = true;
       if (d === active && playing) {
         setLoading(false);
@@ -133,11 +144,12 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (d.startAt) { el.currentTime = d.startAt; d.startAt = null; }
       if (d === active) onTime?.();
     });
-    el.addEventListener('waiting', () => d === active && playing && setLoading(true));
+    el.addEventListener('waiting', () => d === active && playing && !br && setLoading(true));
     el.addEventListener('stalled', () => d === active && note('stalled'));
     el.addEventListener('playing', () => d === active && setLoading(false));
     // lock-screen / headphone controls pause the element directly
     el.addEventListener('pause', () => {
+      if (br) return; // the player paused it itself, to load the rest of the next song
       if (d.el === el && d === active && playing && !el.ended && !transitioning && !fading &&
           document.visibilityState === 'hidden' && performance.now() - hiddenAt < 2000) {
         // iPhone can pause the song just as you switch to another app: try to carry on
@@ -175,7 +187,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         an.fftSize = 512;
         src.connect(fadeG).connect(level).connect(ctx.destination);
         src.connect(an); // listens before the fade, so a deck fading in isn't taken for silence
-        d.g = { fade: fadeG, level, an, buf: new Float32Array(512) };
+        const big = ctx.createAnalyser(); // longer window, to line the element up with a bridge
+        big.fftSize = 32768;
+        src.connect(big);
+        d.g = { fade: fadeG, level, an, big, buf: new Float32Array(512) };
         level.gain.value = levelOf(d.unit);
       }
       if (ctx.state !== 'running') ctx.resume().catch(() => {});
@@ -219,8 +234,11 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
 
   const canBlend = () => fade || !!(ctx && decks.every((d) => d.g));
   function setVol(deck, v) {
-    if (deck.g) deck.g.fade.gain.value = v;
-    else if (fade) deck.el.volume = v;
+    if (deck.g) {
+      const p = deck.g.fade.gain;
+      p.cancelScheduledValues(0);
+      p.value = v;
+    } else if (fade) deck.el.volume = v;
   }
   /** Gain that evens out this unit's tape with the others (1 until measured). */
   function levelOf(u) {
@@ -340,7 +358,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     } else {
       const url = segs[unit.segs[0]].url;
       // fresh: ask the Archive again rather than reuse what the phone kept from a load that went wrong
-      deck.el.src = fresh ? `${url}${url.includes('?') ? '&' : '?'}retry=${Date.now()}` : url;
+      deck.el.src = fresh ? `${url}${url.includes('?') ? '&' : '?'}retry=${Date.now()}` : resolved.get(url) || url;
       deck.el.load();
       deck.startAt = at || null;
     }
@@ -448,6 +466,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (x >= 1) finishFade();
     }
     if (!playing || cur < 0) return onTime?.();
+    if (br) {
+      bridgeTick();
+      return onTime?.();
+    }
     watchdog();
     checkSilence();
     const k = segAt(active);
@@ -460,6 +482,13 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const cut = cutFor(u);
     const left = unitEnd(active) - cut - active.el.currentTime;
     if (!Number.isFinite(left)) return;
+    if (canBridge()) {
+      // fetch the next song's opening in time, and at the change play it from memory
+      if (left < 90 && prep?.u !== u + 1) prepareBridge(u + 1);
+      if (prep?.u === u + 1 && prep.status === 'ready' && left <= (kind === 'join' ? 0.25 : CROSSFADE)) {
+        return startBridge(kind === 'join' ? 'join' : 'blend', left);
+      }
+    }
     if (cut && left <= 0) {
       // past the end of the music and the next night isn't ready: go there anyway
       note(`song ${segs[cur].entry + 1}: music over, ${cut}s of leftover tape skipped`);
@@ -523,7 +552,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   }
 
   function onEnded(deck) {
-    if (deck !== active || !playing) return;
+    if (deck !== active || !playing || br) return;
     const el = deck.el;
     const dur = el.duration;
     const ran = (performance.now() - (deck.startedAt || 0)) / 1000;
@@ -556,6 +585,211 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
 
   for (const d of decks) makeEl(d);
 
+  // -- bridging song changes from memory (iPhone with Enhanced playback; see bridge.js) ----------
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function readUpTo(res, limit) {
+    const reader = res.body.getReader();
+    const out = new Uint8Array(limit);
+    let len = 0;
+    while (len < limit) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const n = Math.min(value.length, limit - len);
+      out.set(value.subarray(0, n), len);
+      len += n;
+    }
+    reader.cancel().catch(() => {});
+    return out.slice(0, len);
+  }
+
+  /** Fetch and decode the opening of unit u (from where it will start), ready to play from memory. */
+  async function prepareBridge(u) {
+    const s = segs[units[u].segs[0]];
+    const at = inFor(u);
+    const p = (prep = { u, status: 'loading' });
+    try {
+      const res = await fetch(resolved.get(s.url) || s.url);
+      if (!res.ok) throw new Error(`download ${res.status}`);
+      if (res.url) resolved.set(s.url, res.url);
+      const bytes = await readUpTo(res, bytesFor(at + BRIDGE_SECS));
+      if (prep !== p) return;
+      const audio = await new Promise((ok, no) => {
+        const r = ctx.decodeAudioData(bytes.buffer, ok, no);
+        if (r?.then) r.then(ok, no);
+      });
+      if (prep !== p) return;
+      const sr = audio.sampleRate;
+      const from = Math.max(0, Math.floor((at - 0.5) * sr));
+      const n = audio.length - from;
+      if (n < sr * 8) throw new Error('opening too short');
+      const chans = Math.min(2, audio.numberOfChannels);
+      const buf = ctx.createBuffer(chans, n, sr);
+      const mono = new Float32Array(n);
+      for (let c = 0; c < chans; c++) {
+        const d = audio.getChannelData(c).subarray(from, from + n);
+        buf.getChannelData(c).set(d);
+        for (let i = 0; i < n; i++) mono[i] += d[i] / chans;
+      }
+      Object.assign(p, { status: 'ready', buf, mono, off: from / sr });
+      note(`next song's opening ready in memory (${(n / sr).toFixed(0)} s)`);
+    } catch (e) {
+      if (prep === p) {
+        p.status = 'failed';
+        note(`next song's opening not loaded: ${e?.message || e}`);
+      }
+    }
+  }
+
+  /** Where the bridge is, in seconds into its song. */
+  const bridgePos = () => br.off + Math.max(0, ctx.currentTime - br.t0);
+  const remaining = (b) => b.p.off + b.p.buf.duration - bridgePos();
+
+  /** Play the next song's opening from memory: blended over the old song, or joined right at its end. */
+  function startBridge(kind, left) {
+    const p = prep;
+    const u = p.u;
+    const now = ctx.currentTime;
+    const when = kind === 'join' ? now + Math.max(0, left) : now;
+    const src = ctx.createBufferSource();
+    src.buffer = p.buf;
+    const g = ctx.createGain();
+    const lv = ctx.createGain();
+    lv.gain.value = levelOf(u);
+    const an = ctx.createAnalyser();
+    an.fftSize = 32768;
+    src.connect(g).connect(lv).connect(ctx.destination);
+    src.connect(an);
+    const old = active.g.fade.gain;
+    old.cancelScheduledValues(now);
+    old.setValueAtTime(old.value, now);
+    if (kind === 'blend') {
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(1, when + CROSSFADE);
+      old.linearRampToValueAtTime(0, when + CROSSFADE);
+    } else {
+      g.gain.value = 1;
+      old.setValueAtTime(0, when);
+    }
+    const off = Math.max(0, inFor(u) - p.off);
+    src.start(when, off);
+    br = { u, p, src, g, lv, an, t0: when, off: p.off + off, phase: 'bridge', curSet: false,
+      fadeEnd: when + (kind === 'blend' ? CROSSFADE : 0), trace: [], err: null };
+    src.onended = () => br && br.src === src && bridgeRanOut();
+    prep = null;
+    note(`next song: ${kind}, from memory`);
+  }
+
+  function bridgeTick() {
+    const b = br;
+    const now = ctx.currentTime;
+    if (!b.curSet && now >= b.t0) {
+      b.curSet = true;
+      setCur(units[b.u].segs[0]);
+    }
+    if (b.phase === 'bridge' && now >= b.fadeEnd + 0.05) {
+      // the old song is faded out: load the rest of the new one, muted, a little ahead of the bridge
+      b.phase = 'loading';
+      b.loadT = performance.now();
+      b.target = bridgePos() + BRIDGE_LEAD;
+      load(active, b.u, 0, b.target);
+      setVol(active, 0);
+      active.el.play().catch((e) => note(`could not start the rest of the song: ${e?.name}`));
+    } else if (b.phase === 'loading') {
+      const el = active.el;
+      if (!el.paused && el.readyState >= 3 && el.currentTime > b.target + 0.05) {
+        b.phase = 'align';
+        note(`rest of the song playing (muted) after ${((performance.now() - b.loadT) / 1000).toFixed(1)} s`);
+        align(b);
+      }
+    }
+    if (br === b && remaining(b) < 0.3) bridgeRanOut();
+  }
+
+  /** Seconds the element is behind the bridge (negative: ahead), from what both are playing. */
+  function measure(b) {
+    const big = active.g.big;
+    const N = big.fftSize;
+    const x = new Float32Array(N);
+    const y = new Float32Array(N);
+    big.getFloatTimeDomainData(x);
+    b.an.getFloatTimeDomainData(y);
+    const sr = ctx.sampleRate;
+    const ref = b.p.mono;
+    const rb = locate(y, ref, (bridgePos() - b.p.off) * sr - N, 0.25 * sr, 8);
+    const re = locate(x, ref, (active.el.currentTime - b.p.off) * sr - N, 1.5 * sr, 16);
+    if (!rb || !re || rb.score < 0.5 || re.score < 0.5) return null;
+    return (rb.pos - re.pos) / sr;
+  }
+
+  /** Nudge the muted element into step with the bridge, then hand over. */
+  async function align(b) {
+    const el = active.el;
+    for (let round = 0; round < 8 && br === b; round++) {
+      await sleep(round ? 300 : 400);
+      if (br !== b) return;
+      if (remaining(b) < 1.5) break;
+      const d = measure(b);
+      if (d == null) { b.trace.push('?'); continue; }
+      b.err = d;
+      b.trace.push(Math.round(d * 1000));
+      if (Math.abs(d) < 0.004) break;
+      if (Math.abs(d) > 6) {
+        el.currentTime += d;
+        continue;
+      }
+      const { rate, hold } = catchUp(d);
+      if (remaining(b) < hold + 1.5) break;
+      el.playbackRate = rate;
+      await sleep(hold * 1000);
+      el.playbackRate = 1;
+    }
+    takeOver(b);
+  }
+
+  /** Blend from the bridge to the element (both now playing the same thing in step). */
+  function takeOver(b, why = '') {
+    if (br !== b) return;
+    const now = ctx.currentTime;
+    const eg = active.g.fade.gain;
+    eg.cancelScheduledValues(now);
+    eg.setValueAtTime(0, now);
+    eg.linearRampToValueAtTime(1, now + TAKE_OVER);
+    const bg = b.g.gain;
+    bg.cancelScheduledValues(now);
+    bg.setValueAtTime(bg.value, now);
+    bg.linearRampToValueAtTime(0, now + TAKE_OVER);
+    try { b.src.stop(now + TAKE_OVER + 0.05); } catch {}
+    active.el.playbackRate = 1;
+    active.startedAt = performance.now();
+    br = null;
+    setTimeout(() => { for (const n of [b.src, b.g, b.lv, b.an]) try { n.disconnect(); } catch {} }, (TAKE_OVER + 0.3) * 1000);
+    // trace: how far apart (ms) the two were at each check, before each nudge
+    note(`handed over from memory${b.err != null ? ` (lined up: ${b.trace.join(' > ')} ms)` : ' (not lined up)'}${why ? `, ${why}` : ''}`);
+  }
+
+  /** The bridge is about to end: hand over if the element plays, otherwise load the song plainly. */
+  function bridgeRanOut() {
+    const b = br;
+    if (!b) return;
+    if (b.phase === 'align') return takeOver(b, 'opening ran out');
+    note('the rest of the song was not ready in time: loading it');
+    const t = cancelBridge();
+    playSeg(cur, t);
+  }
+
+  /** Stop any bridge. Returns where it was (seconds into its song), if it had started. */
+  function cancelBridge() {
+    const b = br;
+    if (!b) return null;
+    const t = b.curSet ? bridgePos() : null;
+    br = null;
+    try { b.src.stop(); } catch {}
+    for (const n of [b.src, b.g, b.lv, b.an]) try { n.disconnect(); } catch {}
+    active.el.playbackRate = 1;
+    return t;
+  }
+
   function startActive() {
     active.startedAt = performance.now();
     if (active.el.readyState < 3) setLoading(true);
@@ -584,6 +818,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   function playSeg(k, at = null) {
     const s = segs[k];
     if (!s) return;
+    cancelBridge();
     if (at == null) at = s.j === 0 && s.file === 0 ? s.trimIn || 0 : 0;
     finishFade();
     transitioning = false;
@@ -636,6 +871,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       })));
       cur = -1;
       retried.clear();
+      cancelBridge();
+      prep = null;
       buildUnits();
       for (const d of decks) { release(d); d.unit = -1; d.el.removeAttribute('src'); d.el.load(); }
       // start fetching the opening of the show now, so Play starts right away
@@ -651,6 +888,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     toggle() {
       ensureGraph();
       if (cur < 0) return playSeg(0);
+      if (playing && br) {
+        // pausing mid-bridge: keep the place, in the element
+        const t = cancelBridge();
+        active.el.pause();
+        if (t != null) load(active, segs[cur].unit, segs[cur].j, t);
+        else setVol(active, 1);
+        setPlaying(false);
+        return;
+      }
       if (playing) {
         finishFade();
         active.el.pause();
@@ -660,6 +906,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       }
     },
     stop() {
+      cancelBridge();
       finishFade();
       for (const d of decks) d.el.pause();
       transitioning = false;
@@ -668,6 +915,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     /** Seek within the current song. */
     seek(t) {
       if (cur < 0) return;
+      if (br) return playSeg(cur, t);
       finishFade();
       const b = bound(active, segs[cur].j);
       if (!active.stream) {
@@ -685,6 +933,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     },
     time() {
       if (cur < 0) return { t: 0, d: NaN };
+      if (br?.curSet) {
+        const b = br.phase === 'bridge' ? null : bound(active, 0);
+        return { t: bridgePos(), d: b && b.len != null ? b.len : NaN };
+      }
       const b = bound(active, segs[cur].j);
       const t = active.el.currentTime - (b ? b.start : 0);
       return { t: Math.max(0, t), d: b && b.len != null ? b.len : NaN };

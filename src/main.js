@@ -224,6 +224,7 @@ function restorePosition() {
   state.resume = { entry: p.entry, file: p.file || 0, t: Math.max(0, (p.t || 0) - 2) };
   state.cur = p.entry;
   state.fileIdx = state.resume.file;
+  state.view = 'playing';
   toast('Picking up where you left off. Tap play.', 4000);
 }
 if (typeof document !== 'undefined') {
