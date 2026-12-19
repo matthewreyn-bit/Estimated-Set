@@ -64,6 +64,10 @@ Done:
   so it runs in GitHub Actions (`.github/workflows/trims.yml`, run by hand; results go to the `trims`
   branch, then get merged). The player applies them only where the show changes nights (`inFor`/`cutFor`
   in player.js), never inside a run from one tape. Tests: `python3 test/test_trims.py` (synthetic audio).
+  **Results merged Dec 19** (run of the `trims` workflow): 1977 has 719 suggested cuts (median 31 s) and 224
+  skips (median 11 s); 1978 has 895 cuts (median 41 s) and 190 skips. Some cuts are 2+ minutes, likely soft
+  song endings mistaken for leftover tape, so `main.js` only uses skips up to 20 s and cuts up to 60 s
+  (`MAX_TRIM_IN`, `MAX_TRIM_CUT`); about 3 in 4 are used. Not listen-tested yet: ask the owner.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

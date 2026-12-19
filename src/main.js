@@ -22,6 +22,8 @@ const LS_SAVED = 'ghost-setlist:saved';
 const LS_SOURCES = 'estimated-setlist:show-sources';
 const LS_BEST = 'estimated-setlist:best-sound';
 const LS_KEEP = 'estimated-setlist:keep-segues';
+const MAX_TRIM_IN = 20; // seconds of tuning skipped at most at the start of a track
+const MAX_TRIM_CUT = 60; // seconds of leftover tape cut at most at the end of a track
 const LS_ENHANCED = 'estimated-setlist:enhanced'; // unset: automatic (off on iPhone and Safari)
 
 // ------------------------------------------------------------------- state ---
@@ -112,7 +114,10 @@ function setGhost(ghost, { keepMystery = false } = {}) {
   state.showAll = false;
   state.queue = playQueue(state.era, ghost).map((e) => {
     const t = state.era.trims || {};
-    return { ...e, trimIn: t[`${e.id}/${e.files[0]}`]?.in, trimCut: t[`${e.id}/${e.files[e.files.length - 1]}`]?.cut };
+    // Safety limits: the analysis can mistake a soft ending or a quiet intro for leftover tape, so a
+    // suggested skip over 20 s or cut over 60 s is not used (listen-tested by the owner before raising).
+    const tin = t[`${e.id}/${e.files[0]}`]?.in, tcut = t[`${e.id}/${e.files[e.files.length - 1]}`]?.cut;
+    return { ...e, trimIn: tin <= MAX_TRIM_IN ? tin : undefined, trimCut: tcut <= MAX_TRIM_CUT ? tcut : undefined };
   });
   player.setQueue(state.queue);
   state.cur = -1;
