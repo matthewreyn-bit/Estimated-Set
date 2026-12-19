@@ -26,10 +26,10 @@ for v in ["Fillmore West", "Fillmore East", "Avalon Ballroom", "Carousel Ballroo
 random.seed(77)
 random.shuffle(names)
 
-OX, OY = 512, 600          # the door: where the light comes from
+OX, OY = 512, 680          # low in the door: where the light comes from
 HORIZON = 716
-ANGLES = [-77, -63, -49, -35, -21, -7, 7, 21, 35, 49, 63, 77]   # degrees from straight up
-HALF = 5.5                  # half-width of each shaft, degrees
+ANGLES = [-66, -54, -42, -30, -18, -6, 6, 18, 30, 42, 54, 66]   # degrees from straight up; the lowest clear the pink
+HALF = 5                  # half-width of each shaft, degrees
 
 def pt(a, r):
     t = math.radians(a)
@@ -40,12 +40,12 @@ for a in ANGLES:
     (x1, y1), (x2, y2) = pt(a - HALF, 900), pt(a + HALF, 900)
     shafts.append(f'<polygon points="{OX},{OY} {x1:.0f},{y1:.0f} {x2:.0f},{y2:.0f}"/>')
 
-# venue names along each shaft: one line down the middle, and a second where the shaft gets wide
+# venue names: one line down the middle of each shaft
 texts, k = [], 0
 for n, a in enumerate(ANGLES):
-    for off, start in ((0, 130), (15 if n % 2 else -15, 340)):
-        line = "   ·   ".join(names[(k + j) % len(names)] for j in range(4))
-        k += 4
+    for off, start in ((0, 210),):
+        line = "   ·   ".join(names[(k + j) % len(names)] for j in range(3))
+        k += 3
         x, y = pt(a, start)
         t = math.radians(a)
         x += off * math.cos(t); y += off * math.sin(t)      # sideways within the shaft
@@ -54,11 +54,14 @@ for n, a in enumerate(ANGLES):
         else:   # left side: keep the letters upright, still reading outward from the door
             texts.append(f'<text x="{x:.0f}" y="{y:.0f}" text-anchor="end" transform="rotate({a + 90} {x:.0f} {y:.0f})">{line}</text>')
 
-stars = [(150, 150, 6), (870, 130, 5), (300, 90, 4), (790, 300, 4), (110, 340, 4), (930, 420, 5), (220, 520, 3), (860, 560, 3)]
+bright = [(150, 150, 6), (870, 130, 5), (300, 90, 4), (790, 300, 4), (110, 340, 4), (930, 420, 5), (220, 520, 3), (860, 560, 3)]
+random.seed(1977)
+faint = [(random.randint(15, 1009), random.randint(15, 540), random.choice((1.5, 2, 2, 2.5, 3))) for _ in range(60)]
+stars = bright + faint
 star_svg = "".join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x, y, r in stars)
 glints = "".join(
     f'<ellipse cx="{x}" cy="{HORIZON + (HORIZON - y) * 0.4:.0f}" rx="{r * 1.04:.1f}" ry="{r * 3.3:.1f}" opacity="{min(1, 0.55 + 0.5 * y / 600):.2f}"/>'
-    for x, y, r in stars)
+    for x, y, r in bright + faint[::4])
 
 clips, bands, lbands, y, h, j = [], [], [], HORIZON, 8.0, 0
 while y < 1024:
@@ -86,12 +89,12 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width=
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#fff1b8"/><stop offset="0.5" stop-color="#e9b43c"/><stop offset="1" stop-color="#b9801c"/>
     </linearGradient>
-    <radialGradient id="shaft" cx="{OX}" cy="{OY}" r="620" gradientUnits="userSpaceOnUse">
+    <radialGradient id="shaft" cx="{OX}" cy="{OY}" r="700" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fff6cc" stop-opacity="0.9"/><stop offset="0.6" stop-color="#ffe38a" stop-opacity="0.25"/>
       <stop offset="1" stop-color="#ffe38a" stop-opacity="0"/>
     </radialGradient>
     <!-- names: warm and bright near the door, cool and faint at the edges -->
-    <radialGradient id="namefade" cx="{OX}" cy="{OY}" r="640" gradientUnits="userSpaceOnUse">
+    <radialGradient id="namefade" cx="{OX}" cy="{OY}" r="720" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fff3c8" stop-opacity="1"/><stop offset="0.35" stop-color="#ffd98a" stop-opacity="0.9"/>
       <stop offset="0.7" stop-color="#c9b8d8" stop-opacity="0.45"/><stop offset="1" stop-color="#8aa3d0" stop-opacity="0.12"/>
     </radialGradient>
@@ -110,7 +113,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width=
     </g>
     <g id="light" clip-path="url(#skyonly)">
       <g fill="url(#shaft)" opacity="0.6">{"".join(shafts)}</g>
-      <g fill="url(#namefade)" font-family="Limelight, serif" font-size="17" letter-spacing="1.5">
+      <g fill="url(#namefade)" font-family="Limelight, serif" font-size="21" letter-spacing="2">
         {"".join(texts)}
       </g>
     </g>
