@@ -18,7 +18,7 @@
 // If timers are slowed in the background, the 'ended' event still moves on.
 
 import { MseStream, mseSupported } from './mse.js';
-import { createPrefetcher, levels, resolved } from './prefetch.js';
+import { createPrefetcher, levels, openings, resolved } from './prefetch.js';
 import { locate, catchUp, bytesFor } from './bridge.js';
 
 const CROSSFADE = 2.0; // seconds, between different nights
@@ -279,7 +279,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       const add = (k) => {
         if (segs[k].file !== 0) return;
         const level = graphWanted() && firstOfUnit.has(k);
-        if (useMse || level) order.push({ url: segs[k].url, opening: useMse, level });
+        const opening = useMse || oneDeck(); // iPhone: openings in memory so a tapped song starts at once
+        if (opening || level) order.push({ url: segs[k].url, opening, level });
       };
       for (let k = from; k < segs.length; k++) add(k);
       for (let k = from - 1; k >= 0; k--) add(k);
@@ -628,6 +629,52 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return out.slice(0, len);
   }
 
+  /** Decode a song's opening (the first bytes of its file) from `at` s on: { buf, mono, off }. */
+  async function decodeOpening(bytes, at, min = 8) {
+    const audio = await new Promise((ok, no) => {
+      const r = ctx.decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), ok, no);
+      if (r?.then) r.then(ok, no);
+    });
+    const sr = audio.sampleRate;
+    const from = Math.max(0, Math.floor((at - 0.5) * sr));
+    const n = audio.length - from;
+    if (n < sr * min) throw new Error('opening too short');
+    const chans = Math.min(2, audio.numberOfChannels);
+    const buf = ctx.createBuffer(chans, n, sr);
+    const mono = new Float32Array(n);
+    for (let c = 0; c < chans; c++) {
+      const d = audio.getChannelData(c).subarray(from, from + n);
+      buf.getChannelData(c).set(d);
+      for (let i = 0; i < n; i++) mono[i] += d[i] / chans;
+    }
+    return { buf, mono, off: from / sr };
+  }
+
+  /**
+   * Tapping a song further down the setlist (owner, Dec 19: "huge lags"): the first ~15 s of every song
+   * is kept in memory in the background (prefetch.js), so the tapped song starts from there at once,
+   * blended in, while the one element loads the rest. Falls back to a plain load if it can't.
+   */
+  let jumpToken = 0;
+  function jumpFromMemory(k) {
+    const s = segs[k];
+    const u = s?.unit;
+    const o = s && openings.get(s.url);
+    if (cur < 0 || br || !o || u == null || units[u].segs[0] !== k || !canBridge()) return false;
+    const token = ++jumpToken;
+    const t0 = performance.now();
+    decodeOpening(o.bytes, inFor(u), 4).then((ready) => {
+      if (token !== jumpToken || br || !canBridge()) return token === jumpToken && playSeg(k);
+      prep = { u, status: 'ready', ...ready };
+      note(`tapped song's opening decoded from memory in ${Math.round(performance.now() - t0)} ms (${ready.buf.duration.toFixed(0)} s)`);
+      if (!skipFromMemory(k)) playSeg(k);
+    }, (e) => {
+      note(`tapped song not playable from memory (${e?.message || e}): loading it`);
+      if (token === jumpToken) playSeg(k);
+    });
+    return true;
+  }
+
   /** Fetch and decode the opening of unit u (from where it will start), ready to play from memory. */
   async function prepareBridge(u) {
     const s = segs[units[u].segs[0]];
@@ -639,25 +686,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (res.url) resolved.set(s.url, res.url);
       const bytes = await readUpTo(res, bytesFor(at + BRIDGE_SECS));
       if (prep !== p) return;
-      const audio = await new Promise((ok, no) => {
-        const r = ctx.decodeAudioData(bytes.buffer, ok, no);
-        if (r?.then) r.then(ok, no);
-      });
+      const ready = await decodeOpening(bytes, at);
       if (prep !== p) return;
-      const sr = audio.sampleRate;
-      const from = Math.max(0, Math.floor((at - 0.5) * sr));
-      const n = audio.length - from;
-      if (n < sr * 8) throw new Error('opening too short');
-      const chans = Math.min(2, audio.numberOfChannels);
-      const buf = ctx.createBuffer(chans, n, sr);
-      const mono = new Float32Array(n);
-      for (let c = 0; c < chans; c++) {
-        const d = audio.getChannelData(c).subarray(from, from + n);
-        buf.getChannelData(c).set(d);
-        for (let i = 0; i < n; i++) mono[i] += d[i] / chans;
-      }
-      Object.assign(p, { status: 'ready', buf, mono, off: from / sr });
-      note(`next song's opening ready in memory (${(n / sr).toFixed(0)} s)`);
+      Object.assign(p, ready, { status: 'ready' });
+      note(`next song's opening ready in memory (${ready.buf.duration.toFixed(0)} s)`);
     } catch (e) {
       if (prep === p) {
         p.status = 'failed';
@@ -966,7 +998,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       ensureGraph();
       const k = segs.findIndex((s) => s.entry === i && s.file === f);
       if (k < 0) return;
-      if (at == null && skipFromMemory(k)) return;
+      if (at == null && (skipFromMemory(k) || jumpFromMemory(k))) return;
+      jumpToken++; // a plain play cancels a jump still decoding
       playSeg(k, at);
     },
     toggle() {

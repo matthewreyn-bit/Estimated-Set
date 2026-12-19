@@ -85,6 +85,12 @@ Done:
   "next song: blend, from memory", "handed over from memory (lined up: -2452 > 9 > 0 ms)". If the element
   isn't playing when the opening runs out, the song loads plainly from that point. Tested in Chromium with
   an iPhone user agent; awaiting the owner's iPhone test. Enhanced is still off by default on Apple.
+- **Tapping a song in the setlist** (owner, Dec 19: "huge lags"): only the next song's opening was in memory, so a
+  tapped song further on waited 2-9 s for the Archive. With Enhanced on, iPhones now also keep the first ~15 s
+  (384 KB) of every song in the queue (prefetch.js, `opening: useMse || oneDeck()`), and `jumpFromMemory` decodes
+  the tapped song's opening and blends to it at once ("tapped song's opening decoded from memory in N ms"), then the
+  element takes over as with a bridge. Tested with a 2.5 s fake Archive delay: 0.1 s to start. With Enhanced off
+  there is still a load wait.
 - **Pick up where you left off** (owner's request, Dec 19): the song and second playing are saved every 5 s,
   on song change and when the app goes to the background (`estimated-setlist:position`, tied to the show's
   template + seed). On reopening the same show, that song shows as current and Play carries on 2 s before
