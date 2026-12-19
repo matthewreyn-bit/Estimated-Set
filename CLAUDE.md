@@ -148,6 +148,8 @@ Done:
   Play / Back to the show, Reshuffle, Show sources) are typewritten too (owner's pick over Josefin); they share a row
   when they fit and stack full width on narrower phones.
   Now playing matches (owner, Dec 19): the header ("Playing a mystery show" / "1977 · can you name it?" or the night link), the red Mystery pill and "SET 2 · SONG 14 OF 22" are typewritten too.
+  Each header line stays on one line; one too long for the space scrolls as a ticker (owner, Dec 19: "instead of 2 lines,
+  can that scroll"; `tickers()` in main.js, timed from the page clock so re-renders don't restart it; none with Reduce Motion).
   The opening waits up to 0.6 s for the titles' typeface before measuring them (spacing depends on it).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
