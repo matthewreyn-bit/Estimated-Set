@@ -724,7 +724,7 @@ function playingView() {
   </div>
   <section class="sheet label">
     <div class="sheet-head"><h3>The setlist</h3>${sourcesButton()}</div>
-    <p class="sheet-hint"><span>Tap a song to play it</span>${srcKey()}</p>
+    ${srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : ''}
     ${setlistGroups((it2, k) => songRow(it2, k))}
     <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>
   </section>`;

@@ -156,7 +156,8 @@ Done:
   Mystery page setlist is the tape log (`.card.label.log`), its fine print is white bold typewriter (was too light
   on the sunset); the About (gear) sheet is the liner notes (`.sheet-modal.label`, double rules, navy strip).
   With sources shown in a mystery, songs from the mystery night read a red "?" in the dates column (was "??/??/??"),
-  with a key "? = the mystery night" on the "Tap a song to play it" line and on the Mystery page (`srcKey()`; owner, Dec 19).
+  with a key "? = the mystery night" above the dates on Now playing and the Mystery page (`srcKey()`; owner, Dec 19). The
+  "Tap a song to play it" hint was removed (tapping a song is standard in music apps).
   The opening waits up to 0.6 s for the titles' typeface before measuring them (spacing depends on it).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
