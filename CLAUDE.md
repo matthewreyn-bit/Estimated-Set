@@ -91,6 +91,10 @@ Done:
   the tapped song's opening and blends to it at once ("tapped song's opening decoded from memory in N ms"), then the
   element takes over as with a bridge. Tested with a 2.5 s fake Archive delay: 0.1 s to start. With Enhanced off
   there is still a load wait.
+  Owner's log, Dec 19 (4th, from before that fix): after leaving the app the page often reloaded on return, even
+  mid-song (iPhone ending the page in the background?), and decoded openings were 51 s for a 30 s bridge. Now
+  `decodeOpening` keeps at most 32 s (20 s for a tapped song), and the log marks a normal close ("page closed",
+  pagehide) so the next load can say "(the last page was ended by the phone, not closed...)".
 - **Pick up where you left off** (owner's request, Dec 19): the song and second playing are saved every 5 s,
   on song change and when the app goes to the background (`estimated-setlist:position`, tied to the show's
   template + seed). On reopening the same show, that song shows as current and Play carries on 2 s before

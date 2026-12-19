@@ -67,7 +67,11 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     while (log.length > 80) log.shift();
     try { localStorage.setItem(LS_LOG, JSON.stringify(log)); } catch {}
   };
+  // Did the last page close normally, or did the phone end it (memory, a crash)? pagehide marks a normal close.
+  const last = log[log.length - 1] || '';
+  if (log.length && !/page closed|--- page loaded/.test(last)) note('(the last page was ended by the phone, not closed: no "page closed" after it)');
   note(`--- page loaded, enhanced ${enhanced ? 'on' : 'off'}, streaming ${seamless && mseSupported() && !appleWebKit() ? 'yes' : 'no'}`);
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', (e) => note(`page closed${e.persisted ? ' (kept for later)' : ''}`));
   let startReq = null; // watchdog: the play request we're waiting to hear
   let endWatch = null; // watchdog: a song sitting at its very end without moving on
   const decks = [0, 1].map(() => ({ el: null, unit: -1, stream: null, failed: false, g: null }));
@@ -630,14 +634,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   }
 
   /** Decode a song's opening (the first bytes of its file) from `at` s on: { buf, mono, off }. */
-  async function decodeOpening(bytes, at, min = 8) {
+  async function decodeOpening(bytes, at, min = 8, max = BRIDGE_SECS + 2) {
     const audio = await new Promise((ok, no) => {
       const r = ctx.decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), ok, no);
       if (r?.then) r.then(ok, no);
     });
     const sr = audio.sampleRate;
     const from = Math.max(0, Math.floor((at - 0.5) * sr));
-    const n = audio.length - from;
+    // keep only what's needed (the owner's log, Dec 19: 51 s were kept for a 30 s opening; memory counts on iPhone)
+    const n = Math.min(audio.length - from, Math.floor(sr * max));
     if (n < sr * min) throw new Error('opening too short');
     const chans = Math.min(2, audio.numberOfChannels);
     const buf = ctx.createBuffer(chans, n, sr);
@@ -663,7 +668,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (cur < 0 || br || !o || u == null || units[u].segs[0] !== k || !canBridge()) return false;
     const token = ++jumpToken;
     const t0 = performance.now();
-    decodeOpening(o.bytes, inFor(u), 4).then((ready) => {
+    decodeOpening(o.bytes, inFor(u), 4, 20).then((ready) => {
       if (token !== jumpToken || br || !canBridge()) return token === jumpToken && playSeg(k);
       prep = { u, status: 'ready', ...ready };
       note(`tapped song's opening decoded from memory in ${Math.round(performance.now() - t0)} ms (${ready.buf.duration.toFixed(0)} s)`);
