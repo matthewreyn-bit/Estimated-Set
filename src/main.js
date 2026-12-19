@@ -632,7 +632,7 @@ function tonightView() {
     <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
   </header>
   <section class="card label">
-    <p class="eyebrow">${g.original ? 'The original night' : hidden() ? 'Mystery mode' : "Tonight's template"}</p>
+    <p class="eyebrow">${g.original ? 'The original night' : hidden() ? 'Mystery mode' : "Tonight's show"}</p>
     <h2 class="show-title">${hidden() || g.original ? title
       : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2>
     <p class="show-sub">${sub}</p>
