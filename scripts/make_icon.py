@@ -5,7 +5,7 @@ venue names running along them (bright near the fire, fading toward the edges), 
 reflected in the water as sliced ripples with gold rings. Font: Limelight (SIL Open Font License),
 embedded so the SVG renders the same anywhere.
 """
-import base64, json, math, random, pathlib
+import base64, json, math, random, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONT = base64.b64encode((ROOT / "design/fonts/Limelight.woff2").read_bytes()).decode()
@@ -141,4 +141,20 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width=
 </svg>
 '''
 (ROOT / "design/icon.svg").write_text(svg)
-print("wrote design/icon.svg,", len(texts), "lines of names,", len(names), "venues")
+
+# The opening animation's scene (src/opening.js): the same picture without the venue names (song titles
+# fly along the shafts instead) and without the embedded font, with hooks for the animation.
+scene = svg.replace(f'<g fill="url(#namefade)" font-family="Limelight, serif" font-size="21" letter-spacing="2">\n        {"".join(texts)}\n      </g>', '')
+scene = re.sub(r"<style>@font-face.*?</style>", "", scene, flags=re.S)
+scene = scene.replace('<g fill="url(#shaft)" opacity="0.6">', '<g id="op-shafts" fill="url(#shaft)" opacity="0">')
+scene = scene.replace('viewBox="0 0 1024 1024" width="1024" height="1024">', 'viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true">')
+scene = scene.replace('<rect y="708" width="1024" height="14" fill="#d42a2a"/>\n</svg>', f'''<g id="op-titles" clip-path="url(#skyonly)" font-family="Josefin Sans, sans-serif" font-weight="600"
+     stroke="rgba(110,20,40,0.35)" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round"></g>
+  <use href="#door"/>
+  <rect y="708" width="1024" height="14" fill="#d42a2a"/>
+  <radialGradient id="op-flare"><stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="#fffbe8"/><stop offset="1" stop-color="#fff6cc" stop-opacity="0"/></radialGradient>
+  <circle id="op-flare-c" cx="{OX}" cy="640" r="1" fill="url(#op-flare)" opacity="0"/>
+</svg>''')
+assert "op-titles" in scene and "namefade)\" font-family" not in scene and "@font-face" not in scene
+(ROOT / "src/opening-scene.svg").write_text(scene)
+print("wrote design/icon.svg and src/opening-scene.svg,", len(texts), "lines of names,", len(names), "venues")

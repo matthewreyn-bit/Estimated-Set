@@ -7,6 +7,12 @@ import './style.css';
 import { prepareEra, buildGhostShow, originalShow, playQueue, nightsUsed, makeRng } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer, appleWebKit } from './player.js';
+import { playOpening } from './opening.js';
+
+// The opening plays when the app opens, not after its own reloads (an update, the Enhanced switch).
+const SKIP_OPENING = 'estimated-setlist:skip-opening';
+if (sessionStorage.getItem(SKIP_OPENING)) sessionStorage.removeItem(SKIP_OPENING);
+else playOpening();
 
 // ------------------------------------------------------------------ config ---
 const ERAS = [
@@ -917,6 +923,7 @@ document.addEventListener('change', (ev) => {
   if (ev.target.dataset.action === 'enhanced') {
     try { localStorage.setItem(LS_ENHANCED, JSON.stringify(ev.target.checked)); } catch {}
     persist();
+    try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
     return location.reload();
   }
   if (ev.target.dataset.action === 'keep-segues') {
@@ -968,6 +975,7 @@ async function checkForUpdate() {
     sessionStorage.setItem(key, build);
     const u = new URL(location.href);
     u.searchParams.set('v', build);
+    try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
     location.replace(u.toString());
   } catch {}
 }
