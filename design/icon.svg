@@ -1,61 +1,73 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- Estimated Setlist app icon. Imagery from the song's themes: a fire wheel burning in the air
-       over the California shore at dusk. Full-bleed square; iOS and Android round the corners. -->
+  <!-- Estimated Setlist app icon: fire on the water at dusk (themes of Estimated Prophet; no lyrics
+       text, no band artwork). Full-bleed square; iOS and Android round the corners. -->
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0f1d3d"/>
-      <stop offset="0.55" stop-color="#1f4fa3"/>
-      <stop offset="0.78" stop-color="#ffb3a8"/>
-      <stop offset="0.8" stop-color="#d42a2a"/>
+      <stop offset="0.45" stop-color="#1f4fa3"/>
+      <stop offset="0.66" stop-color="#ffb3a8"/>
+      <stop offset="0.70" stop-color="#d42a2a"/>
     </linearGradient>
     <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#1f4fa3"/>
       <stop offset="1" stop-color="#0f1d3d"/>
     </linearGradient>
     <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffb3a8" stop-opacity="0.75"/>
+      <stop offset="0" stop-color="#ffb3a8" stop-opacity="0.8"/>
       <stop offset="1" stop-color="#ffb3a8" stop-opacity="0"/>
     </radialGradient>
-    <g id="flame">
-      <path d="M0 -300 C 34 -262 40 -230 18 -196 C 10 -184 -10 -184 -18 -196 C -40 -230 -34 -262 0 -300 Z"/>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="refl"><rect x="0" y="716" width="1024" height="308" fill="url(#fade)"/></mask>
+    <g id="fire">
+      <!-- outer flame -->
+      <path fill="#d42a2a" d="M512 140
+        C 560 230 640 270 668 380 C 690 300 676 260 664 230
+        C 760 320 800 450 778 560 C 762 640 720 690 690 716
+        L 334 716 C 304 690 262 640 246 560
+        C 226 470 250 380 320 300 C 316 350 330 400 356 430
+        C 360 330 440 250 512 140 Z"/>
+      <!-- middle flame -->
+      <path fill="#ffb3a8" d="M512 300
+        C 548 370 610 410 622 490 C 640 450 638 420 630 396
+        C 690 460 704 560 684 630 C 672 674 650 700 632 716
+        L 392 716 C 374 700 352 674 340 630
+        C 322 570 336 500 380 450 C 380 490 392 520 410 540
+        C 414 460 466 390 512 300 Z"/>
+      <!-- core -->
+      <path fill="#fff" d="M512 470
+        C 538 520 584 560 590 620 C 594 664 576 696 556 716
+        L 468 716 C 448 696 430 664 434 620
+        C 440 570 486 530 512 470 Z"/>
     </g>
   </defs>
   <rect width="1024" height="1024" fill="url(#sky)"/>
-  <!-- stars -->
   <g fill="#fff">
-    <circle cx="170" cy="170" r="6"/><circle cx="860" cy="150" r="5"/><circle cx="300" cy="96" r="4"/>
-    <circle cx="760" cy="280" r="4"/><circle cx="120" cy="360" r="4"/><circle cx="900" cy="420" r="5"/>
+    <circle cx="150" cy="150" r="6"/><circle cx="870" cy="130" r="5"/><circle cx="300" cy="90" r="4"/>
+    <circle cx="790" cy="300" r="4"/><circle cx="110" cy="340" r="4"/><circle cx="930" cy="420" r="5"/>
   </g>
-  <!-- fire wheel -->
-  <g transform="translate(512 430)">
-    <circle r="330" fill="url(#glow)"/>
-    <g fill="#d42a2a">
-      <use href="#flame"/><use href="#flame" transform="rotate(30)"/><use href="#flame" transform="rotate(60)"/>
-      <use href="#flame" transform="rotate(90)"/><use href="#flame" transform="rotate(120)"/><use href="#flame" transform="rotate(150)"/>
-      <use href="#flame" transform="rotate(180)"/><use href="#flame" transform="rotate(210)"/><use href="#flame" transform="rotate(240)"/>
-      <use href="#flame" transform="rotate(270)"/><use href="#flame" transform="rotate(300)"/><use href="#flame" transform="rotate(330)"/>
-    </g>
-    <g fill="#ffb3a8" transform="rotate(15) scale(0.8)">
-      <use href="#flame"/><use href="#flame" transform="rotate(30)"/><use href="#flame" transform="rotate(60)"/>
-      <use href="#flame" transform="rotate(90)"/><use href="#flame" transform="rotate(120)"/><use href="#flame" transform="rotate(150)"/>
-      <use href="#flame" transform="rotate(180)"/><use href="#flame" transform="rotate(210)"/><use href="#flame" transform="rotate(240)"/>
-      <use href="#flame" transform="rotate(270)"/><use href="#flame" transform="rotate(300)"/><use href="#flame" transform="rotate(330)"/>
-    </g>
-    <circle r="170" fill="#0f1d3d" stroke="#fff" stroke-width="34"/>
-    <g stroke="#fff" stroke-width="20" stroke-linecap="round">
-      <line x1="0" y1="-150" x2="0" y2="150"/>
-      <line x1="-130" y1="-75" x2="130" y2="75"/>
-      <line x1="-130" y1="75" x2="130" y2="-75"/>
-    </g>
-    <circle r="38" fill="#fff"/>
-    <circle r="16" fill="#d42a2a"/>
+  <ellipse cx="512" cy="560" rx="400" ry="330" fill="url(#glow)"/>
+  <!-- sea -->
+  <rect y="716" width="1024" height="308" fill="url(#sea)"/>
+  <!-- reflection of the fire on the water -->
+  <g mask="url(#refl)" opacity="0.75">
+    <use href="#fire" transform="translate(0 1432) scale(1 -1)"/>
   </g>
-  <!-- sea and burning shore -->
-  <rect y="818" width="1024" height="206" fill="url(#sea)"/>
-  <rect y="812" width="1024" height="12" fill="#d42a2a"/>
-  <g fill="none" stroke="#ffb3a8" stroke-width="12" stroke-linecap="round">
-    <path d="M 300 870 Q 360 850 420 870 T 540 870 T 660 870 T 724 866"/>
-    <path d="M 210 930 Q 270 910 330 930 T 450 930 T 570 930 T 690 930 T 814 926" opacity="0.7"/>
-    <path d="M 120 990 Q 180 970 240 990 T 360 990 T 480 990 T 600 990 T 720 990 T 904 986" opacity="0.45"/>
+  <!-- water lines cutting the reflection -->
+  <g stroke="#1f4fa3" stroke-width="14" stroke-linecap="round" opacity="0.9">
+    <line x1="0" y1="770" x2="1024" y2="770"/>
+    <line x1="0" y1="830" x2="1024" y2="830"/>
+    <line x1="0" y1="900" x2="1024" y2="900"/>
+    <line x1="0" y1="975" x2="1024" y2="975"/>
+  </g>
+  <use href="#fire"/>
+  <rect y="708" width="1024" height="14" fill="#d42a2a"/>
+  <g fill="none" stroke="#ffb3a8" stroke-width="10" stroke-linecap="round" opacity="0.8">
+    <path d="M 120 800 Q 170 786 220 800 T 320 800"/>
+    <path d="M 704 800 Q 754 786 804 800 T 904 800"/>
+    <path d="M 60 870 Q 110 856 160 870 T 260 870"/>
+    <path d="M 764 870 Q 814 856 864 870 T 964 870"/>
   </g>
 </svg>

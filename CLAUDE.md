@@ -129,7 +129,7 @@ Pushing to `main` deploys automatically within about a minute. Check it with `gh
 
 ## App icon
 
-`design/icon.svg` is the source (a fire wheel over the shore at dusk, from the themes of Estimated Prophet;
+`design/icon.svg` is the source (fire on the ocean at dusk with its reflection, from the themes of Estimated Prophet;
 no lyrics text, no band artwork). `public/apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`,
 `favicon-32.png` and `design/icon-1024.png` are rendered from it with Playwright Chromium. If the owner
 sends their own 1024×1024 PNG, resize it to those files. The manifest uses `"display": "browser"` on
