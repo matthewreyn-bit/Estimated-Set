@@ -272,7 +272,10 @@ function endOfShow() {
 function updateProgress() {
   const bar = $('#progress');
   if (!bar) return;
-  const { t, d } = state.resume ? { t: state.resume.t, d: NaN } : player.time();
+  const r = state.resume ? { t: state.resume.t, d: NaN } : player.time();
+  const t = r.t;
+  // until the player knows the length, use the track's length from the data
+  const d = Number.isFinite(r.d) ? r.d : curEntry()?.len ?? NaN;
   bar.max = Number.isFinite(d) ? d : 1;
   bar.value = t;
   bar.style.setProperty('--pct', `${Number.isFinite(d) && d ? (t / d) * 100 : 0}%`);
@@ -316,7 +319,7 @@ function updateMediaSession() {
  * Play the night a version came from, start to finish, from its own tape. The mix you were
  * listening to is kept (with your place in it), and "Back to your mix" returns to it.
  */
-async function playOriginal(date, eraKey = state.eraKey, fromPos = null) {
+async function playOriginal(date, eraKey = state.eraKey, startPos = null, tagPos = null) {
   if (!isOriginal()) {
     const c = player.current || (state.resume && { entry: state.resume.entry, file: state.resume.file });
     const t = state.resume ? state.resume.t : Math.floor(player.time().t);
@@ -332,9 +335,9 @@ async function playOriginal(date, eraKey = state.eraKey, fromPos = null) {
   state.era = await loadEra(eraKey);
   const show = state.era.byDate[date];
   setGhost(originalShow(state.era, show), { keepMystery: true, keepPlayer: true });
-  state.fromPos = fromPos;
+  state.fromPos = tagPos;
   persist();
-  startAtSame(was, fromPos == null ? 0 : state.queue.findIndex((e) => e.items.includes(fromPos)), fileIdx, t);
+  startAtSame(was, startPos == null ? 0 : state.queue.findIndex((e) => e.items.includes(startPos)), fileIdx, t);
   go('playing');
   toast(`The whole night: ${showName(show)}`);
 }
@@ -394,6 +397,12 @@ function rebuildThis() {
   persist();
   toast('Rebuilt from other nights. Tap play.');
   go('tonight');
+}
+
+/** Link text with a › that stays on the same line as the last word. */
+function linkText(html) {
+  const k = html.lastIndexOf(' ');
+  return `${html.slice(0, k + 1)}<span class="nowrap">${html.slice(k + 1)}<span class="chev">&nbsp;›</span></span>`;
 }
 
 const relistenUrl = (date) => `https://relisten.net/grateful-dead/${date.replace(/-/g, '/')}`;
@@ -530,7 +539,8 @@ function tonightView() {
   </header>
   <section class="card taped">
     <p class="eyebrow">${g.original ? 'The original night' : hidden() ? 'Mystery mode' : "Tonight's template"}</p>
-    <h2 class="show-title">${title}</h2>
+    <h2 class="show-title">${hidden() || g.original ? title
+      : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2>
     <p class="show-sub">${sub}</p>
     ${hidden() ? `<button class="lift-btn" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>` : ''}
     <div class="preview">${preview}<div class="more-row">${moreBtn}${sourcesButton('small')}</div></div>
@@ -577,16 +587,6 @@ function noteFor(entry) {
   return null;
 }
 
-/** "Hear the whole night": play the night this version came from, start to finish. */
-function wholeNightButton(it, src) {
-  if (!src?.rec || it.kind === 'none') return '';
-  const sub = hidden()
-    ? it.kind === 'own' ? 'This one is the mystery night itself: it gives the answer away' : 'Your mystery show waits for you'
-    : state.showSources ? `${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}` : 'Like this version? Hear its show start to finish';
-  return `<button class="whole-night" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}">
-    ${icon('play')}<span><b>Hear the whole night</b><small>${sub}</small></span></button>`;
-}
-
 function playingView() {
   const g = state.ghost;
   const tpl = template();
@@ -605,7 +605,9 @@ function playingView() {
     <button class="round ghost-btn" data-action="go" data-view="tonight" aria-label="Back to Tonight">${icon('chevronDown')}</button>
     <div class="np-of">
       <span>${hidden() ? 'Playing a mystery show' : g.original ? 'Playing the whole night' : 'Playing the setlist of'}</span>
-      <b>${hidden() ? `${state.eraKey} · can you name it?` : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`}</b>
+      ${hidden() ? `<b>${state.eraKey} · can you name it?</b>`
+        : g.original ? `<b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</b>`
+        : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${i}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}, at this song">${linkText(`${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`)}</button>`}
     </div>
     <div class="np-actions">
       <button class="round ghost-btn ${isSaved() ? 'saved' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove from Saved' : 'Save this rebuild'}">${icon(isSaved() ? 'heartFill' : 'heart')}</button>
@@ -617,9 +619,9 @@ function playingView() {
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <h2 class="np-title">${esc(names)}</h2>
   ${g.original ? `<p class="np-src orig-src"><b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>` : ''}
-  ${state.showSources && !g.original ? `<p class="np-src">${srcLine}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
+  ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
-  ${g.original ? `<p class="np-link">Also on <a href="${relistenUrl(tpl.date)}" target="_blank" rel="noopener">Relisten ↗</a> · <a href="https://archive.org/details/${encodeURIComponent(src.rec.id)}" target="_blank" rel="noopener">Internet Archive ↗</a></p>` : wholeNightButton(it, src)}
+  ${g.original ? `<p class="np-link">Also on <a href="${relistenUrl(tpl.date)}" target="_blank" rel="noopener">Relisten ↗</a> · <a href="https://archive.org/details/${encodeURIComponent(src.rec.id)}" target="_blank" rel="noopener">Internet Archive ↗</a></p>` : ''}
   <p id="loading-note" class="loading-note" ${busy() ? '' : 'hidden'}>Loading from the Internet Archive…</p>
   <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
   <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
@@ -808,7 +810,10 @@ document.addEventListener('click', async (ev) => {
       state.era = await loadEra(state.eraKey);
       rebuild(el.dataset.date);
       return go('tonight');
-    case 'whole-night': return playOriginal(el.dataset.date, state.eraKey, +el.dataset.pos);
+    case 'whole-night': {
+      const pos = el.dataset.pos === '' || el.dataset.pos == null ? null : +el.dataset.pos;
+      return playOriginal(el.dataset.date, state.eraKey, pos, el.dataset.tag === '1' ? pos : null);
+    }
     case 'play-original': return playOriginal(el.dataset.date, state.browseKey || state.eraKey);
     case 'back-mix': return backToMix();
     case 'rebuild-this': return rebuildThis();

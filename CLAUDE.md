@@ -90,8 +90,11 @@ Done:
   template + seed). On reopening the same show, that song shows as current and Play carries on 2 s before
   that point (`state.resume`, `player.play(i, f, at)`), opening on Now playing. Cleared at the end of the show or on a new show.
 - **The whole original night** (owner's request, Dec 19: "a listening companion... make it easy to get to the
-  original shows upon discovery"; meant to complement Relisten, not copy it). Now playing has a "Hear the whole
-  night" button for the current song; the Shows tab has an "Original" button per show. `originalShow()` in
+  original shows upon discovery"; meant to complement Relisten, not copy it). No extra button (owner: no clutter):
+  when the show isn't a mystery, the date + venue are links (`.night-link`, dotted underline + ›): the Tonight card
+  title and the Now playing header open the template's whole night at the same setlist position; the song's own
+  "from <date> · venue" line (sources shown) opens that song's night at that song, tagged. The Shows tab has an
+  "Original" button per show. `originalShow()` in
   engine.js builds a show-shaped object (`original: true`, every song 'own' from its tape, in order), so the
   player treats it as one recording (no trims inside, segues/joins as recorded). The mix you came from is kept in
   `state.mix` (with your place) and "Back to your mix" returns to it; the song you came from is tagged "The version

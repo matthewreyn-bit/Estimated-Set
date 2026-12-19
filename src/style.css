@@ -37,7 +37,8 @@ svg { display: block; }
 #view { padding: max(20px, env(safe-area-inset-top)) 20px calc(var(--nav-h) + env(safe-area-inset-bottom) + 100px); }
 
 /* ---------- shared ---------- */
-.top { display: flex; justify-content: space-between; align-items: flex-start; margin: 14px 0 18px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin: 14px 0 18px; }
+.top .ghost-btn { border: 0; background: rgba(255, 255, 255, 0.12); margin-top: 2px; }
 .brand { font-family: var(--marquee); font-weight: 400; font-size: 34px; margin: 0; letter-spacing: 0.2px; line-height: 1.1; }
 .brand.small { font-size: 30px; }
 .tagline { margin: 4px 0 0; font-size: 14px; opacity: 0.9; }
@@ -291,15 +292,7 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 }
 .show-row.on .sr-orig { border-left-color: rgba(31, 79, 163, 0.2); }
 .sr-orig svg { width: 16px; height: 16px; }
-.whole-night {
-  display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 10px 14px; border-radius: 14px;
-  background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.35); color: #fff; text-align: left;
-}
-.whole-night svg { width: 16px; height: 16px; flex: none; color: var(--salmon); }
-.whole-night span { display: flex; flex-direction: column; }
-.whole-night b { font-size: 15px; }
-.whole-night small { font-size: 12px; opacity: 0.85; margin-top: 2px; }
-.whole-night:active, .back-mix:active, .sr-orig:active { transform: scale(0.98); }
+.back-mix:active, .sr-orig:active { transform: scale(0.98); }
 .back-mix {
   display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; min-height: 36px; padding: 6px 14px;
   border-radius: 18px; background: var(--deep); color: #fff; font-weight: 700; font-size: 13px;
@@ -310,3 +303,12 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
   display: inline-block; align-self: flex-start; margin-top: 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
   color: var(--blue); background: rgba(255, 179, 168, 0.85); border-radius: 8px; padding: 2px 8px;
 }
+
+/* tapping a night's date + venue plays that whole night */
+.night-link {
+  font: inherit; color: inherit; text-align: inherit; padding: 0; background: none; border: 0; cursor: pointer;
+  text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+}
+.night-link .nowrap { white-space: nowrap; }
+.night-link .chev { opacity: 0.7; }
+.np-of .night-link { font-weight: 700; font-size: 15px; }
