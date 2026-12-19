@@ -459,3 +459,13 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 .myst-key { justify-content: flex-end; margin: -6px 0 6px; font-family: var(--type); }
 .src-key { margin-left: auto; }
 .song-src.mystery-src { color: var(--red); font-weight: 700; font-size: 16px; min-width: 1.2em; text-align: center; }
+/* taglines and notes in the strip's typeface, Josefin Sans, in normal capitals (owner's pick B, Dec 19) */
+.tagline, .reshuffle-hint, .panel-sub, .loading-note small, .np-src {
+  font-family: var(--display); font-weight: 600; letter-spacing: 0.6px;
+}
+.tagline { font-size: 17px; }
+.reshuffle-hint, .panel-sub, .loading-note small, .np-src { font-size: 14px; }
+@media (max-width: 360px) {
+  .tagline { font-size: 15.5px; letter-spacing: 0.3px; }
+  .btn-outline { font-size: 12.5px; letter-spacing: 0; padding: 0 10px; }
+}

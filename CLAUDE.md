@@ -158,6 +158,8 @@ Done:
   With sources shown in a mystery, songs from the mystery night read a red "?" in the dates column (was "??/??/??"),
   with a key "? = the mystery night" above the dates on Now playing and the Mystery page (`srcKey()`; owner, Dec 19). The
   "Tap a song to play it" hint was removed (tapping a song is standard in music apps).
+  Taglines (Tonight, Shows, Saved), the Reshuffle and Mystery mode notes, the "Waiting on the Internet Archive" line
+  and the song's "from …" line are in the strip's typeface, Josefin Sans 600 in normal capitals (owner's pick B, Dec 19).
   The opening waits up to 0.6 s for the titles' typeface before measuring them (spacing depends on it).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
