@@ -98,7 +98,12 @@ Done:
   you heard in your mix" (`state.fromPos`). "Rebuild" turns the night into a mix. Small links to Relisten and the
   Archive appear only in this mode. Mystery: hearing a non-mystery night keeps the mystery; hearing the mystery
   night itself reveals it. On iPhone with Enhanced off, songs of a whole night still have a load gap between them;
-  with Enhanced on they are bridged (joins).
+  with Enhanced on they are bridged (joins). Owner, Dec 19: the blend Peggy-O > Looks Like Rain was clean on
+  iPhone, but a change inside a whole night sounded abrupt (no log sent). Changes since: one level per stretch of
+  the same recording (`runStart`/`levelOf`: per-song levels made the volume jump between tracks of one tape), the
+  next song's opening is fetched 3 s into each song (not only in the last 90 s, so a seek near the end still finds
+  it ready), joins switch with 10 ms ramps, and the whole-night screen always shows date, venue and city.
+  The owner's rule: songs that follow each other on one recording get no transition at all.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

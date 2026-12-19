@@ -241,9 +241,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     } else if (fade) deck.el.volume = v;
   }
   /** Gain that evens out this unit's tape with the others (1 until measured). */
+  // One level per stretch of the same recording: songs that follow each other on one tape keep the
+  // tape's own balance (on iPhone each song is its own unit, and per-song levels made the volume jump).
+  function runStart(u) {
+    while (u > 0 && units[u - 1].rec === units[u].rec) u--;
+    return u;
+  }
   function levelOf(u) {
     const unit = units[u];
-    return unit ? levels.get(segs[unit.segs[0]].url) ?? 1 : 1;
+    return unit ? levels.get(segs[units[runStart(u)].segs[0]].url) ?? 1 : 1;
   }
   function setLevel(deck, v, glide) {
     if (!deck.g) return;
@@ -259,7 +265,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (!enhanced || !segs.length) return [];
       const from = Math.max(0, cur);
       const order = [];
-      const firstOfUnit = new Set(units.map((u) => u.segs[0]));
+      const firstOfUnit = new Set(units.filter((_, i) => newNight(i)).map((u) => u.segs[0]));
       const add = (k) => {
         if (segs[k].file !== 0) return;
         const level = graphWanted() && firstOfUnit.has(k);
@@ -272,7 +278,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     busy: () => loading,
     onLevel(url) {
       for (const d of decks) {
-        if (d.unit >= 0 && segs[units[d.unit].segs[0]].url === url) setLevel(d, levels.get(url), d === active && playing);
+        if (d.unit >= 0 && segs[units[runStart(d.unit)].segs[0]].url === url) setLevel(d, levels.get(url), d === active && playing);
       }
     },
   });
@@ -484,7 +490,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (!Number.isFinite(left)) return;
     if (canBridge()) {
       // fetch the next song's opening in time, and at the change play it from memory
-      if (left < 90 && prep?.u !== u + 1) prepareBridge(u + 1);
+      if (prep?.u !== u + 1 && (left < 90 || performance.now() - (active.startedAt || 0) > 3000)) prepareBridge(u + 1);
       if (prep?.u === u + 1 && prep.status === 'ready' && left <= (kind === 'join' ? 0.25 : CROSSFADE)) {
         return startBridge(kind === 'join' ? 'join' : 'blend', left);
       }
@@ -668,8 +674,12 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       g.gain.linearRampToValueAtTime(1, when + CROSSFADE);
       old.linearRampToValueAtTime(0, when + CROSSFADE);
     } else {
-      g.gain.value = 1;
-      old.setValueAtTime(0, when);
+      // same tape, next track: no transition at all, just the next track right at the end of this one
+      // (10 ms ramps only so the switch can't click)
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(1, when + 0.01);
+      old.setValueAtTime(old.value, Math.max(now, when - 0.01));
+      old.linearRampToValueAtTime(0, when);
     }
     const off = Math.max(0, inFor(u) - p.off);
     src.start(when, off);
