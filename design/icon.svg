@@ -90,5 +90,12 @@
     <circle cx="484" cy="812" r="6" fill="#8a5a10"/>
   </g>
   <use href="#fire"/>
+  <!-- faint reflection of the water door, upright in the flames -->
+  <g opacity="0.5" transform="translate(0 1432) scale(1 -1)">
+    <rect x="436" y="722" width="152" height="216" fill="url(#gold)"/>
+    <rect x="452" y="722" width="120" height="200" fill="#fffbe8"/>
+    <path fill="url(#gold)" d="M452 722 L452 922 L496 896 L496 722 Z"/>
+    <circle cx="484" cy="812" r="6" fill="#8a5a10"/>
+  </g>
   <rect y="708" width="1024" height="14" fill="#d42a2a"/>
 </svg>
