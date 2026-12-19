@@ -135,7 +135,10 @@ Done:
   up and growing as they fly out (exponential distance, size with distance, each title spaced by its measured
   length, so they never touch), then a dawn of the icon's pinks and peaches rises from just above the horizon and turns white (owner, Dec 19), and the app fades in (~4.6 s). A tap skips it,
   Reduce Motion gets a short fade, and it is skipped after the app's own reloads (update, Enhanced switch:
-  `estimated-setlist:skip-opening` in sessionStorage). The app loads underneath meanwhile.
+  `estimated-setlist:skip-opening` in sessionStorage). The app loads underneath meanwhile. Owner, Dec 19: it "starts and
+  then crashes into the setlist page": the update check reloaded an old saved copy mid-animation (and skipped the
+  opening after). Now the opening holds its dark first frame until the check is done (`hold`, at most 1.5 s), and an
+  update found on opening reloads straight into a full opening.
 - **Show card as a tape box label** (owner's pick, Dec 19, of card catalog / concert ticket / tape box label;
   replaced the tape strips): `.card.label` in style.css, double red and blue rules, a navy "RECORDING · REEL 1 OF
   3 · 7½ IPS · STEREO" strip, typewritten eyebrow and place (Courier Prime, OFL, `--type`), dotted lines.

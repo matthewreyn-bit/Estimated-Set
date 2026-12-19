@@ -30,8 +30,13 @@ const clamp = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => x * x * (3 - 2 * x);
 const mix = (a, b, x) => a + (b - a) * x;
 
-/** Plays the opening over the app (which loads underneath meanwhile). */
-export function playOpening() {
+/**
+ * Plays the opening over the app (which loads underneath meanwhile). `hold`: a promise that resolves
+ * true if the page is about to be replaced by a newer version; the opening waits on its dark first frame
+ * for it (at most HOLD_MAX), so an update reload never cuts it off halfway: the new page plays it whole.
+ */
+const HOLD_MAX = 1500;
+export function playOpening({ hold = null } = {}) {
   if (document.visibilityState === 'hidden') return;
   const box = document.createElement('div');
   box.id = 'opening';
@@ -55,114 +60,119 @@ export function playOpening() {
   box.addEventListener('pointerdown', (e) => { e.preventDefault(); finish(true); });
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && finish(false), { once: true });
 
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    box.querySelector('#op-shafts').setAttribute('opacity', '0.6');
-    setTimeout(() => finish(true), 700);
-    return;
-  }
+  const wait = new Promise((r) => setTimeout(() => r(false), hold ? HOLD_MAX : 0));
+  Promise.race([hold || false, wait]).then((replacing) => { if (replacing !== true && !done) begin(); }, () => !done && begin());
 
-  const NS = 'http://www.w3.org/2000/svg';
-  const layer = box.querySelector('#op-titles');
-  const shafts = box.querySelector('#op-shafts');
-  const dawn = box.querySelector('#op-dawn');
-  const peach = box.querySelectorAll('.op-peach');
-  const pink = box.querySelectorAll('.op-pink');
-  const toWhite = (rgb, x) => `rgb(${rgb.map((c) => Math.round(mix(c, 255, x))).join(',')})`;
-  // each shaft gets its own run of titles; measure them all at once (one layout), then send them off
-  // back to back: the next leaves once the one before has flown its own length plus a gap clear
-  const flights = [];
-  // Titles are measured, so wait for their typeface (it may still be loading on a fresh open); the scene
-  // and the shafts start meanwhile, and titles only leave the door at 0.75 s. Never wait past 0.6 s.
-  const family = getComputedStyle(layer).fontFamily;
-  Promise.race([document.fonts.load(`400 20px ${family}`).catch(() => {}), new Promise((r) => setTimeout(r, 600))])
-    .then(() => { if (!done) setUp(); });
-  function setUp() {
-    const runs = ANGLES.map((a, ray) => Array.from({ length: 18 }, (_, i) => {
-      const el = document.createElementNS(NS, 'text');
-      el.textContent = SONGS[(ray * 7 + i * 13) % SONGS.length].toUpperCase();
-      el.setAttribute('font-size', '100');
-      el.setAttribute('letter-spacing', '3');
-      el.setAttribute('text-anchor', a >= 0 ? 'start' : 'end'); // both read outward from the door
-      el.setAttribute('opacity', '0');
-      layer.appendChild(el);
-      return { el, a };
-    }));
-    ANGLES.forEach((a, ray) => {
-      let t0 = EMIT[0] + ((ray * 5) % 12) * 0.03; // shafts start a little apart
-      runs[ray].forEach((f, i) => {
-        // a title's own length, per unit of font size: it may leave once the one ahead is that far out
-        // (lengths and gaps grow with distance at the same rate, so then they never touch)
-        const em = f.el.getComputedTextLength() / 100 || 0.75 * f.el.textContent.length;
-        if (i > 0) t0 += Math.log(1 + SIZE * (em + GAP)) / GROW;
-        if (t0 >= EMIT[1]) return f.el.remove();
-        f.t0 = t0;
-        f.on = false;
-        flights.push(f);
+  function begin() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      box.querySelector('#op-shafts').setAttribute('opacity', '0.6');
+      setTimeout(() => finish(true), 700);
+      return;
+    }
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const layer = box.querySelector('#op-titles');
+    const shafts = box.querySelector('#op-shafts');
+    const dawn = box.querySelector('#op-dawn');
+    const peach = box.querySelectorAll('.op-peach');
+    const pink = box.querySelectorAll('.op-pink');
+    const toWhite = (rgb, x) => `rgb(${rgb.map((c) => Math.round(mix(c, 255, x))).join(',')})`;
+    // each shaft gets its own run of titles; measure them all at once (one layout), then send them off
+    // back to back: the next leaves once the one before has flown its own length plus a gap clear
+    const flights = [];
+    // Titles are measured, so wait for their typeface (it may still be loading on a fresh open); the scene
+    // and the shafts start meanwhile, and titles only leave the door at 0.75 s. Never wait past 0.6 s.
+    const family = getComputedStyle(layer).fontFamily;
+    Promise.race([document.fonts.load(`400 20px ${family}`).catch(() => {}), new Promise((r) => setTimeout(r, 600))])
+      .then(() => { if (!done) setUp(); });
+    function setUp() {
+      const runs = ANGLES.map((a, ray) => Array.from({ length: 18 }, (_, i) => {
+        const el = document.createElementNS(NS, 'text');
+        el.textContent = SONGS[(ray * 7 + i * 13) % SONGS.length].toUpperCase();
+        el.setAttribute('font-size', '100');
+        el.setAttribute('letter-spacing', '3');
+        el.setAttribute('text-anchor', a >= 0 ? 'start' : 'end'); // both read outward from the door
+        el.setAttribute('opacity', '0');
+        layer.appendChild(el);
+        return { el, a };
+      }));
+      ANGLES.forEach((a, ray) => {
+        let t0 = EMIT[0] + ((ray * 5) % 12) * 0.03; // shafts start a little apart
+        runs[ray].forEach((f, i) => {
+          // a title's own length, per unit of font size: it may leave once the one ahead is that far out
+          // (lengths and gaps grow with distance at the same rate, so then they never touch)
+          const em = f.el.getComputedTextLength() / 100 || 0.75 * f.el.textContent.length;
+          if (i > 0) t0 += Math.log(1 + SIZE * (em + GAP)) / GROW;
+          if (t0 >= EMIT[1]) return f.el.remove();
+          f.t0 = t0;
+          f.on = false;
+          flights.push(f);
+        });
       });
-    });
-    for (const f of flights) f.el.setAttribute('letter-spacing', '0'); // set per frame with the size
-  }
+      for (const f of flights) f.el.setAttribute('letter-spacing', '0'); // set per frame with the size
+    }
 
-  function frame(t) {
-    svg.style.opacity = smooth(clamp(t / T_SCENE));
-    // the shafts reach out from the door, then brighten toward white
-    const beams = smooth(clamp((t - T_BEAMS[0]) / (T_BEAMS[1] - T_BEAMS[0])));
-    const glare = smooth(clamp((t - T_WHITE[0] + 0.3) / 1.0));
-    shafts.setAttribute('opacity', (0.6 * beams + 0.4 * glare).toFixed(3));
-    const k = 0.05 + 0.95 * beams;
-    shafts.setAttribute('transform', `translate(${OX} ${OY}) scale(${k.toFixed(3)}) translate(${-OX} ${-OY})`);
-    for (const f of flights) {
-      const x = (t - f.t0) / FLIGHT;
-      if (x <= 0 || x >= 1) {
-        if (f.on) { f.el.setAttribute('opacity', '0'); f.on = false; }
-        continue;
+    function frame(t) {
+      svg.style.opacity = smooth(clamp(t / T_SCENE));
+      // the shafts reach out from the door, then brighten toward white
+      const beams = smooth(clamp((t - T_BEAMS[0]) / (T_BEAMS[1] - T_BEAMS[0])));
+      const glare = smooth(clamp((t - T_WHITE[0] + 0.3) / 1.0));
+      shafts.setAttribute('opacity', (0.6 * beams + 0.4 * glare).toFixed(3));
+      const k = 0.05 + 0.95 * beams;
+      shafts.setAttribute('transform', `translate(${OX} ${OY}) scale(${k.toFixed(3)}) translate(${-OX} ${-OY})`);
+      for (const f of flights) {
+        const x = (t - f.t0) / FLIGHT;
+        if (x <= 0 || x >= 1) {
+          if (f.on) { f.el.setAttribute('opacity', '0'); f.on = false; }
+          continue;
+        }
+        f.on = true;
+        const r = R0 * Math.exp(GROW * (t - f.t0));
+        const rad = (f.a * Math.PI) / 180;
+        const px = (OX + r * Math.sin(rad)).toFixed(1);
+        const py = (OY - r * Math.cos(rad)).toFixed(1);
+        // warm and bright near the door, cool and faint toward the edges, as the names in the icon
+        const warm = clamp(1 - r / 700);
+        const col = `rgb(${Math.round(mix(160, 255, warm))},${Math.round(mix(180, 243, warm))},${Math.round(mix(220, 200, warm))})`;
+        const op = clamp(x / 0.06) * mix(1, 0.2, clamp((r - 300) / 700));
+        f.el.setAttribute('x', px);
+        f.el.setAttribute('y', py);
+        f.el.setAttribute('font-size', (SIZE * r).toFixed(2));
+        f.el.setAttribute('letter-spacing', (0.03 * SIZE * r).toFixed(2));
+        f.el.setAttribute('fill', col);
+        f.el.setAttribute('opacity', op.toFixed(3));
+        f.el.setAttribute('transform', `rotate(${f.a >= 0 ? f.a - 90 : f.a + 90} ${px} ${py})`);
       }
-      f.on = true;
-      const r = R0 * Math.exp(GROW * (t - f.t0));
-      const rad = (f.a * Math.PI) / 180;
-      const px = (OX + r * Math.sin(rad)).toFixed(1);
-      const py = (OY - r * Math.cos(rad)).toFixed(1);
-      // warm and bright near the door, cool and faint toward the edges, as the names in the icon
-      const warm = clamp(1 - r / 700);
-      const col = `rgb(${Math.round(mix(160, 255, warm))},${Math.round(mix(180, 243, warm))},${Math.round(mix(220, 200, warm))})`;
-      const op = clamp(x / 0.06) * mix(1, 0.2, clamp((r - 300) / 700));
-      f.el.setAttribute('x', px);
-      f.el.setAttribute('y', py);
-      f.el.setAttribute('font-size', (SIZE * r).toFixed(2));
-      f.el.setAttribute('letter-spacing', (0.03 * SIZE * r).toFixed(2));
-      f.el.setAttribute('fill', col);
-      f.el.setAttribute('opacity', op.toFixed(3));
-      f.el.setAttribute('transform', `rotate(${f.a >= 0 ? f.a - 90 : f.a + 90} ${px} ${py})`);
+      // a dawn of the icon's pinks and peaches rises from just above the horizon, brightening to white,
+      // then the app shows through
+      const w = clamp((t - T_WHITE[0]) / (T_WHITE[1] - T_WHITE[0]));
+      const H = mix(30, 1150, smooth(w)); // how high it reaches (the band's horizon sits at 74% of it)
+      dawn.setAttribute('y', (HORIZON - 0.74 * H).toFixed(1));
+      dawn.setAttribute('height', (H * 1.0).toFixed(1));
+      dawn.setAttribute('opacity', clamp(w * 3).toFixed(3));
+      const hot = clamp((w - 0.3) / 0.6); // pinks and peaches turning white
+      for (const s of peach) s.setAttribute('stop-color', toWhite([255, 207, 158], hot));
+      for (const s of pink) s.setAttribute('stop-color', toWhite([255, 179, 168], hot));
+      if (t < T_HOLD) {
+        white.style.opacity = smooth(clamp((w - 0.72) / 0.28));
+      } else {
+        svg.style.visibility = 'hidden';
+        white.style.opacity = 1;
+        box.style.opacity = 1 - smooth(clamp((t - T_APP[0]) / (T_APP[1] - T_APP[0])));
+      }
     }
-    // a dawn of the icon's pinks and peaches rises from just above the horizon, brightening to white,
-    // then the app shows through
-    const w = clamp((t - T_WHITE[0]) / (T_WHITE[1] - T_WHITE[0]));
-    const H = mix(30, 1150, smooth(w)); // how high it reaches (the band's horizon sits at 74% of it)
-    dawn.setAttribute('y', (HORIZON - 0.74 * H).toFixed(1));
-    dawn.setAttribute('height', (H * 1.0).toFixed(1));
-    dawn.setAttribute('opacity', clamp(w * 3).toFixed(3));
-    const hot = clamp((w - 0.3) / 0.6); // pinks and peaches turning white
-    for (const s of peach) s.setAttribute('stop-color', toWhite([255, 207, 158], hot));
-    for (const s of pink) s.setAttribute('stop-color', toWhite([255, 179, 168], hot));
-    if (t < T_HOLD) {
-      white.style.opacity = smooth(clamp((w - 0.72) / 0.28));
-    } else {
-      svg.style.visibility = 'hidden';
-      white.style.opacity = 1;
-      box.style.opacity = 1 - smooth(clamp((t - T_APP[0]) / (T_APP[1] - T_APP[0])));
-    }
-  }
 
-  // for checking frames by hand (tests, a recording): opening.__stop(); opening.__frame(t)
-  box.__frame = frame;
-  box.__stop = () => cancelAnimationFrame(raf);
-  const start = performance.now();
-  const step = (now) => {
-    const t = (now - start) / 1000;
-    if (t >= END) return finish(false);
-    frame(t);
+    // for checking frames by hand (tests, a recording): opening.__stop(); opening.__frame(t)
+    box.__frame = frame;
+    box.__stop = () => cancelAnimationFrame(raf);
+    const start = performance.now();
+    const step = (now) => {
+      const t = (now - start) / 1000;
+      if (t >= END) return finish(false);
+      frame(t);
+      raf = requestAnimationFrame(step);
+    };
+    frame(0);
     raf = requestAnimationFrame(step);
-  };
-  frame(0);
-  raf = requestAnimationFrame(step);
+  }
 }
