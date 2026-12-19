@@ -95,6 +95,12 @@ Done:
   mid-song (iPhone ending the page in the background?), and decoded openings were 51 s for a 30 s bridge. Now
   `decodeOpening` keeps at most 32 s (20 s for a tapped song), and the log marks a normal close ("page closed",
   pagehide) so the next load can say "(the last page was ended by the phone, not closed...)".
+  Owner's log, Dec 19 (5th): taps started from memory in ~55 ms, but every hand-over was "not lined up in time"
+  (stall > -2531 > stall > 1298 > stall > 1431): each playbackRate change made the element stall, and the 1.2 s blend
+  of two copies 1-2.5 s apart sounded like "replays the same section 2-3 times". `align` no longer touches the speed:
+  an element ahead is paused for exactly that long (pick-up time learned as `comp`), one behind jumps 1.2 s past
+  the bridge first; it waits 0.8 s after each move (analyser window). Unaligned hand-overs switch in 0.15 s.
+  Tested (Chromium): -2429 > hold > -37 > hold > -14 ms. The mini player says "??/??/?? · the mystery night", not "?".
 - **Pick up where you left off** (owner's request, Dec 19): the song and second playing are saved every 5 s,
   on song change and when the app goes to the background (`estimated-setlist:position`, tied to the show's
   template + seed). On reopening the same show, that song shows as current and Play carries on 2 s before

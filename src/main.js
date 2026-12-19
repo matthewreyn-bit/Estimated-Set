@@ -734,6 +734,8 @@ function miniSub() {
   if (!e) return '';
   const it = state.ghost.items[e.items[0]];
   if (isOriginal()) return `The original night · ${showName(template())}`;
+  // the setlist's lone '?' has its key next to it; on its own here it confused (owner, Dec 19)
+  if (state.showSources && it.kind === 'own' && hidden()) return '??/??/?? · the mystery night';
   return state.showSources ? sourceLabel(it) : hidden() ? 'Mystery show' : showName(template());
 }
 

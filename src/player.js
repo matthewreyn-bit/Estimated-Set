@@ -19,7 +19,7 @@
 
 import { MseStream, mseSupported } from './mse.js';
 import { createPrefetcher, levels, openings, resolved } from './prefetch.js';
-import { locate, catchUp, bytesFor } from './bridge.js';
+import { locate, bytesFor } from './bridge.js';
 
 const CROSSFADE = 2.0; // seconds, between different nights
 const SKIP_BLEND = 0.3; // seconds, when the listener skips to a song already in memory
@@ -802,45 +802,59 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   }
 
   /** Nudge the muted element into step with the bridge, then hand over. */
+  /**
+   * Line the element (muted, playing the rest of the song) up with the bridge, then hand over.
+   * Owner's log, Dec 19: on iPhone every playbackRate change made the element stall, so nudging by speed never
+   * converged (-2531 > 1298 > 1431 ms) and the hand-over replayed a second or two. Now the speed is never touched:
+   * an element ahead of the bridge is paused for exactly that long (it stays buffered, so it picks up at once; the
+   * time it takes to pick up is learned as `comp`), and one behind jumps ahead past the bridge first.
+   */
+  let comp = 0.04; // seconds an element takes to pick up after a pause (learned)
+  const SETTLE = 800; // ms after a pause or jump before measuring again (the analyser holds the last 0.74 s)
   async function align(b) {
     const el = active.el;
-    let good = 0;
+    el.playbackRate = 1;
+    const push = (x) => { if (b.trace[b.trace.length - 1] !== x || typeof x === 'number') b.trace.push(x); };
+    let held = false;
     while (br === b) {
-      await sleep(300);
+      await sleep(200);
       if (br !== b) return;
-      if (remaining(b) < 2) break;
+      if (remaining(b) < 1.5) break;
       // measure only while the element really plays (a stall would throw the measurement off)
       const t0 = el.currentTime;
       await sleep(250);
       if (br !== b) return;
       if (el.paused || el.readyState < 3 || el.currentTime - t0 < 0.15) {
-        if (b.trace[b.trace.length - 1] !== 'stall') b.trace.push('stall');
+        push('stall');
         continue;
       }
-      const d = measure(b);
+      const d = measure(b); // seconds the element is behind the bridge (negative: ahead)
       if (d == null) {
-        b.trace.push('?');
+        push('?');
         continue;
       }
       b.err = d;
-      b.trace.push(Math.round(d * 1000));
-      // in step twice in a row: hand over
-      if (Math.abs(d) < 0.012) {
-        if (++good >= 2) break;
-        continue;
+      push(Math.round(d * 1000));
+      if (held && Math.abs(d) < 0.5) comp = Math.min(0.4, Math.max(0, comp + d)); // learn from the last pause
+      held = false;
+      if (Math.abs(d) <= 0.03) break;
+      if (d < 0 && d > -5) {
+        const wait = Math.max(0, -d - comp);
+        el.pause();
+        push(`hold ${Math.round(wait * 1000)}`);
+        await sleep(wait * 1000);
+        if (br !== b) return;
+        held = true;
+        el.play().catch(() => {});
+        await sleep(SETTLE);
+      } else {
+        // behind (or far off): jump a little past the bridge, then the next round holds it back to it
+        el.currentTime = Math.max(0, el.currentTime + d + 1.2);
+        push('jump');
+        await sleep(SETTLE);
       }
-      good = 0;
-      if (Math.abs(d) > 6) {
-        el.currentTime += d;
-        continue;
-      }
-      const { rate, hold } = catchUp(d);
-      if (remaining(b) < hold + 2) break;
-      el.playbackRate = rate;
-      await sleep(hold * 1000);
-      el.playbackRate = 1;
     }
-    takeOver(b, b.err == null || Math.abs(b.err) > 0.03 ? 'not lined up in time' : '');
+    takeOver(b, b.err == null || Math.abs(b.err) > 0.04 ? 'not lined up in time' : '');
   }
 
   /** Blend from the bridge to the element (both now playing the same thing in step). */
@@ -850,8 +864,9 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const eg = active.g.fade.gain;
     eg.cancelScheduledValues(now);
     eg.setValueAtTime(0, now);
-    // in step: a short blend can't be heard; not in step: a longer one is gentler
-    const T = why ? 1.2 : TAKE_OVER;
+    // in step: a short blend can't be heard; not in step: a quick switch (a long blend of two copies a second or
+    // two apart sounded like the section repeating, owner's log Dec 19)
+    const T = why ? 0.15 : TAKE_OVER;
     eg.linearRampToValueAtTime(1, now + T);
     const bg = b.g.gain;
     bg.cancelScheduledValues(now);
