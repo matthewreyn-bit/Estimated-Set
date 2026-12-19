@@ -372,3 +372,10 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 @media (max-width: 360px) {
   .card.label::before, .sheet.label::before { letter-spacing: 0.8px; font-size: 10px; }
 }
+/* Now playing: the header, the Mystery pill and the song's place in typewriter lettering too (owner, Dec 19) */
+.np-of, .np-of b, .np-of .night-link { font-family: var(--type); }
+.np-of > span { letter-spacing: 0.3px; }
+.np-of b, .np-of .night-link { font-weight: 700; letter-spacing: 0.3px; font-size: 14px; }
+.np-of > span { font-size: 12.5px; }
+.pill-red { font-family: var(--type); text-transform: uppercase; letter-spacing: 0.6px; font-size: 12.5px; }
+.np-pos { font-family: var(--type); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; font-size: 13px; }
