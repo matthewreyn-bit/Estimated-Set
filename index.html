@@ -11,12 +11,13 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Estimated Setlist</title>
-    <!-- dark from the very first frame, the colour the opening starts from (owner, Dec 19: no white, no still image
-         before the animation). #pre covers the page until the opening (or the app) takes over; it hides itself after
-         8 s in case the app's code never runs. -->
+    <!-- The opening's still frame from the very first paint (owner, Dec 19: start from the still image, then
+         animate; no white). vite.config.js puts the scene into #pre; opening.js takes it over and animates it. It
+         hides itself after 8 s in case the app's code never runs. -->
     <style>
       html, body { background: #0F1D3D; margin: 0; }
-      #pre { position: fixed; inset: 0; z-index: 1001; background: #0F1D3D; animation: pre-out 0.4s 8s forwards; }
+      #pre { position: fixed; inset: 0; z-index: 1001; background: #0F1D3D; overflow: hidden; animation: pre-out 0.4s 8s forwards; }
+      #pre svg { position: absolute; inset: 0; width: 100%; height: 100%; }
       @keyframes pre-out { to { opacity: 0; visibility: hidden; } }
     </style>
   </head>

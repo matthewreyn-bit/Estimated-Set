@@ -45,11 +45,15 @@ export function playOpening() {
   box.setAttribute('aria-hidden', 'true');
   // inline, so nothing shows before the stylesheet does: a dark screen, the scene hidden until it fades in
   box.style.cssText = 'position:fixed;inset:0;z-index:1000;background:#0F1D3D';
-  box.innerHTML = `${scene}<div class="op-white"></div>`;
+  // the still frame is already on screen (index.html #pre): take that very scene over and animate it
+  const pre = document.getElementById('pre');
+  const still = pre?.querySelector('svg');
+  box.innerHTML = `${still ? '' : scene}<div class="op-white"></div>`;
+  if (still) box.prepend(still);
   const svg = box.querySelector('svg');
-  svg.style.opacity = '0';
+  svg.style.opacity = still ? '1' : '0';
   document.body.appendChild(box);
-  document.getElementById('pre')?.remove(); // the page's own dark cover (index.html): the opening is the same colour
+  pre?.remove();
   const white = box.querySelector('.op-white');
   let raf = 0;
   let done = false;
@@ -120,9 +124,9 @@ export function playOpening() {
     }
 
     function frame(t) {
-      svg.style.opacity = smooth(clamp(t / T_SCENE));
-      // the shafts reach out from the door, then brighten toward white
-      const beams = smooth(clamp((t - T_BEAMS[0]) / (T_BEAMS[1] - T_BEAMS[0])));
+      // from the still frame (shafts lit) when there is one; otherwise the scene fades in and the shafts reach out
+      svg.style.opacity = still ? 1 : smooth(clamp(t / T_SCENE));
+      const beams = still ? 1 : smooth(clamp((t - T_BEAMS[0]) / (T_BEAMS[1] - T_BEAMS[0])));
       const glare = smooth(clamp((t - T_WHITE[0] + 0.3) / 1.0));
       shafts.setAttribute('opacity', (0.6 * beams + 0.4 * glare).toFixed(3));
       const k = 0.05 + 0.95 * beams;

@@ -161,7 +161,10 @@ Done:
   Owner, Dec 19: "it goes white, then the still image, then the animation": the blank page (white) and then the
   stylesheet's sky showed before the code ran. `index.html` now has an inline navy background and a `#pre` cover
   (the opening's first colour), removed when the opening starts (or by main.js when it's skipped); it hides itself
-  after 8 s if the code never runs. Checked with the code held back 1.5 s: navy from the first frame.
+  after 8 s if the code never runs. Owner then: "it should just start from the static image and then animate":
+  vite.config.js (`opening-still`) puts the scene into `#pre` (shafts lit at 0.6, no titles), so the still is the
+  first paint; `playOpening` takes that very svg over (no fade-in, shafts already out) and the titles start at 0.75 s.
+  Any white before that is Safari's empty tab while the page itself downloads.
 - **Show card as a tape box label** (owner's pick, Dec 19, of card catalog / concert ticket / tape box label;
   replaced the tape strips): `.card.label` in style.css, double red and blue rules, a navy "RECORDING · REEL 1 OF
   3 · 7½ IPS · STEREO" strip, typewritten eyebrow and place (Courier Prime, OFL, `--type`), dotted lines.
