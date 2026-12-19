@@ -101,6 +101,7 @@ Done:
   an element ahead is paused for exactly that long (pick-up time learned as `comp`), one behind jumps 1.2 s past
   the bridge first; it waits 0.8 s after each move (analyser window). Unaligned hand-overs switch in 0.15 s.
   Tested (Chromium): -2429 > hold > -37 > hold > -14 ms. The mini player says "??/??/?? · the mystery night", not "?".
+  A song from the original night (kind `own`) is labelled "date · tonight", not "· own" (owner, Dec 19).
 - **Pick up where you left off** (owner's request, Dec 19): the song and second playing are saved every 5 s,
   on song change and when the app goes to the background (`estimated-setlist:position`, tied to the show's
   template + seed). On reopening the same show, that song shows as current and Play carries on 2 s before
