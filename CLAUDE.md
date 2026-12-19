@@ -18,7 +18,7 @@ Done:
 - Setlists for 1977 (60 shows) and 1978 (81 shows) with segues, from gdshowsdb.
 - Each night matched to one Internet Archive recording: soundboard first (Charlie Miller's transfers, then most played), then matrix, then audience (Miller, then best rated). A mislabelled track ('tmp') sitting exactly where one song is missing is used for that song.
   98% of setlist songs have audio. Only 11/11/78 has none.
-- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 21 passing with the bridge tests).
+- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 22 passing).
 - Screens: Tonight, Now playing, Mystery mode, Shows (choose a show), Saved, and the About sheet.
 - **Song sources are hidden by default** (the owner's request, so the show feels like one night). The
   "Show sources" button (Tonight card and the Now playing setlist header) or the switch in the About (gear) screen turns them back on: dates, venues, the
@@ -89,6 +89,16 @@ Done:
   on song change and when the app goes to the background (`estimated-setlist:position`, tied to the show's
   template + seed). On reopening the same show, that song shows as current and Play carries on 2 s before
   that point (`state.resume`, `player.play(i, f, at)`), opening on Now playing. Cleared at the end of the show or on a new show.
+- **The whole original night** (owner's request, Dec 19: "a listening companion... make it easy to get to the
+  original shows upon discovery"; meant to complement Relisten, not copy it). Now playing has a "Hear the whole
+  night" button for the current song; the Shows tab has an "Original" button per show. `originalShow()` in
+  engine.js builds a show-shaped object (`original: true`, every song 'own' from its tape, in order), so the
+  player treats it as one recording (no trims inside, segues/joins as recorded). The mix you came from is kept in
+  `state.mix` (with your place) and "Back to your mix" returns to it; the song you came from is tagged "The version
+  you heard in your mix" (`state.fromPos`). "Rebuild" turns the night into a mix. Small links to Relisten and the
+  Archive appear only in this mode. Mystery: hearing a non-mystery night keeps the mystery; hearing the mystery
+  night itself reveals it. On iPhone with Enhanced off, songs of a whole night still have a load gap between them;
+  with Enhanced on they are bridged (joins).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

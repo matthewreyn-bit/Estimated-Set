@@ -279,3 +279,34 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 @media (max-width: 380px) { .reshuffle-btn { padding: 0 12px; } .card-actions .btn-play { font-size: 16px; } }
 #overlay.settings .sheet-head { position: sticky; top: 0; background: #fff; z-index: 1; margin: -20px -20px 12px; padding: 16px 20px 8px; border-radius: 18px 18px 0 0; }
 .sheet-done { width: 100%; margin-top: 18px; }
+
+/* ---------- the whole original night ---------- */
+.show-row { padding: 0; gap: 0; overflow: hidden; }
+.show-row.off { opacity: 0.45; }
+.sr-pick { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 12px 14px; color: inherit; text-align: left; }
+.sr-orig {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; align-self: stretch;
+  min-width: 70px; padding: 0 10px; color: inherit; font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+.show-row.on .sr-orig { border-left-color: rgba(31, 79, 163, 0.2); }
+.sr-orig svg { width: 16px; height: 16px; }
+.whole-night {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 10px 14px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.35); color: #fff; text-align: left;
+}
+.whole-night svg { width: 16px; height: 16px; flex: none; color: var(--salmon); }
+.whole-night span { display: flex; flex-direction: column; }
+.whole-night b { font-size: 15px; }
+.whole-night small { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+.whole-night:active, .back-mix:active, .sr-orig:active { transform: scale(0.98); }
+.back-mix {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; min-height: 36px; padding: 6px 14px;
+  border-radius: 18px; background: var(--deep); color: #fff; font-weight: 700; font-size: 13px;
+}
+.card .back-mix { margin: 12px 0 0; }
+.back-mix svg { width: 14px; height: 14px; }
+.from-tag {
+  display: inline-block; align-self: flex-start; margin-top: 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+  color: var(--blue); background: rgba(255, 179, 168, 0.85); border-radius: 8px; padding: 2px 8px;
+}

@@ -216,3 +216,18 @@ test('keep segues: a segue no other night played comes whole from the original n
     assert.deepEqual(off.items.slice(0, 2).map((i) => i.date), ['1977-01-02', '1977-01-03']);
   });
 });
+
+test('original night: every song from its own tape, in order, as one recording', async () => {
+  const { originalShow, playQueue, prepareEra } = await import('../src/engine.js');
+  const fs = await import('node:fs');
+  const era = prepareEra(JSON.parse(fs.readFileSync(new URL('../public/data/era-1977.json', import.meta.url))));
+  const show = era.byDate['1977-05-08'];
+  const g = originalShow(era, show);
+  assert.equal(g.items.length, show.flat.length);
+  assert.ok(g.original && g.template === show.date);
+  const q = playQueue(era, g);
+  assert.ok(q.length > 10);
+  assert.ok(q.every((e) => e.id === show.rec.id));
+  const tracks = q.map((e) => e.track);
+  assert.deepEqual(tracks, [...tracks].sort((a, b) => a - b));
+});

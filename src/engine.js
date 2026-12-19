@@ -276,6 +276,19 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
   return { era: era.era, template: template.date, seed, bestSound, keepSegues, items };
 }
 
+/**
+ * The original night itself, in the same shape as a rebuilt show: every song from its own tape,
+ * in order, so it plays as one continuous recording.
+ */
+export function originalShow(era, show) {
+  prepareEra(era);
+  const items = show.flat.map((sg, i) => ({
+    name: sg.name, setLabel: sg.setLabel, segue: sg.segue,
+    ...(show.trackAt[i] == null ? { kind: 'none' } : { kind: 'own', date: show.date, srcPos: i }),
+  }));
+  return { era: era.era, template: show.date, seed: 0, original: true, items };
+}
+
 /** Distinct nights a rebuilt show uses. */
 export function nightsUsed(ghost) {
   return new Set(ghost.items.filter((it) => it.kind !== 'none').map((it) => it.date)).size;
