@@ -75,6 +75,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   let transitioning = false;
   let fading = null;
   let timer = null;
+  let hiddenAt = -1e9; // when the page last went to the background
+  const retried = new Set(); // units already loaded afresh once after a false end or a stall
   let loading = false;
   let unlocked = false;
   // Media Source streaming accepts the MP3 data on iPhone Safari but buffers no audio from it
@@ -132,7 +134,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     el.addEventListener('playing', () => d === active && setLoading(false));
     // lock-screen / headphone controls pause the element directly
     el.addEventListener('pause', () => {
-      if (d.el === el && d === active && playing && !el.ended && !transitioning && !fading) {
+      if (d.el === el && d === active && playing && !el.ended && !transitioning && !fading &&
+          document.visibilityState === 'hidden' && performance.now() - hiddenAt < 2000) {
+        // iPhone can pause the song just as you switch to another app: try to carry on
+        note('paused as the app went to the background: carrying on');
+        el.play().then(() => note('carried on in the background'), (e) => {
+          note(`could not carry on in the background: ${e?.name}`);
+          if (d === active && el.paused) setPlaying(false);
+        });
+      } else if (d.el === el && d === active && playing && !el.ended && !transitioning && !fading) {
         note('paused by the system or lock screen');
         setPlaying(false);
       } else if (d.el === el && fading && !el.ended) {
@@ -278,7 +288,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   /** Where seg j of the deck's unit sits on the deck's timeline. */
   function bound(deck, j) {
     if (deck.stream) return deck.stream.bounds[j];
-    return j === 0 ? { start: 0, len: Number.isFinite(deck.el.duration) ? deck.el.duration : null } : null;
+    // a length under 1 s isn't real (iPhone reports 0 for a song that's still loading)
+    return j === 0 ? { start: 0, len: Number.isFinite(deck.el.duration) && deck.el.duration >= 1 ? deck.el.duration : null } : null;
   }
   function unitEnd(deck) {
     const n = units[deck.unit].segs.length;
@@ -306,6 +317,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
 
   function load(deck, u, j = 0, at = 0) {
     release(deck);
+    if (endWatch && endWatch.el === deck.el) endWatch = null;
     deck.unit = u;
     deck.inAt = j === 0 ? at : 0;
     deck.failed = false;
@@ -404,6 +416,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (!next.stream && next.el.readyState >= 1) next.el.currentTime = next.inAt || 0;
     setVol(next, kind === 'blend' ? 0 : 1);
     next.startedAt = performance.now();
+    startReq = { el: next.el, t: performance.now(), ct: next.el.currentTime };
     next.el.play().catch((e) => note(`next song refused to play: ${e?.name}`));
     const old = active;
     active = next;
@@ -478,9 +491,29 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       note(`no sound after 10 s (ready ${w.el.readyState}, network ${w.el.networkState}, buffered ${b.length ? b.end(b.length - 1).toFixed(1) : 0} s, ` +
         `audio engine ${ctx ? ctx.state : 'off'}, stream ${active.stream ? (active.stream.ms.streaming === false ? 'waiting for system' : active.stream.ms.readyState) : '-'})`);
       if (active.stream) streamFailed(active, 'stalled');
+      else if (!retried.has(active.unit)) { note('loading this song again'); reload(active); }
+      else if (!active.failed) {
+        note('this song will not start: moving on');
+        active.failed = true;
+        setLoading(false);
+        onError?.(segs[cur]?.entry);
+      }
     }
   }
 
+
+  /** Load the deck's song afresh (same start point) and play it. Once per song. */
+  function reload(deck) {
+    retried.add(deck.unit);
+    const k = cur;
+    load(deck, deck.unit, segs[k].j, deck.inAt || 0);
+    if (deck === active) {
+      cur = -1;
+      setCur(k);
+      startActive();
+      preloadNext();
+    }
+  }
 
   function onEnded(deck) {
     if (deck !== active || !playing) return;
@@ -488,16 +521,21 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const dur = el.duration;
     const ran = (performance.now() - (deck.startedAt || 0)) / 1000;
     note(`song ${segs[cur]?.entry + 1} ended at ${el.currentTime.toFixed(1)} of ${Number.isFinite(dur) ? dur.toFixed(1) : '?'} s, after playing ${ran.toFixed(1)} s`);
-    // Seen on iPhone during a crossfade: the incoming song reports 'ended' the moment it starts.
-    // A song that has played for under 5 s of a long track hasn't really ended: carry on with it.
-    // (iPhone may not know the length yet at that moment, so only a known-short track may end this fast.)
-    if (ran < 5 && !(Number.isFinite(dur) && dur <= 15)) {
-      note('too early to be the real end: carrying on with this song');
-      if (el.ended || el.paused) {
-        el.currentTime = Math.min(ran, dur - 1);
-        el.play().catch((e) => note(`could not resume: ${e?.name}`));
+    // Seen on iPhone: right after a song starts, it reports 'ended' (at 0.0 of 0.0 s). That isn't
+    // the real end. If the length is known, carry on from where it is; if not, the element is
+    // broken: load the song afresh once, and if it happens again, move on (never loop).
+    if (ran < 5 && !(Number.isFinite(dur) && dur >= 1 && dur <= 15)) {
+      if (Number.isFinite(dur) && dur > 15 && el.currentTime < dur - 2) {
+        note('too early to be the real end: carrying on with this song');
+        if (el.paused) el.play().catch((e) => note(`could not resume: ${e?.name}`));
+        return;
       }
-      return;
+      if (!retried.has(deck.unit)) {
+        note('too early to be the real end: loading this song again');
+        reload(deck);
+        return;
+      }
+      note('the song ended early again: moving on');
     }
     const u = segs[cur].unit;
     if (u + 1 >= units.length) {
@@ -568,6 +606,9 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
 
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
+      const vis = document.visibilityState;
+      if (vis === 'hidden') hiddenAt = performance.now();
+      note(`app ${vis === 'hidden' ? 'in the background' : 'back on screen'} (playing ${playing}, song ${active.el.paused ? 'paused' : 'running'}, audio engine ${ctx ? ctx.state : 'off'})`);
       if (ctx && playing && ctx.state !== 'running') ctx.resume().catch(() => {});
     });
   }
@@ -587,6 +628,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         trimCut: file === e.urls.length - 1 ? e.trimCut : undefined,
       })));
       cur = -1;
+      retried.clear();
       buildUnits();
       for (const d of decks) { release(d); d.unit = -1; d.el.removeAttribute('src'); d.el.load(); }
       // start fetching the opening of the show now, so Play starts right away

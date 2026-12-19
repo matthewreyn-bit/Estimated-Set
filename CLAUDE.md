@@ -50,6 +50,12 @@ Done:
   the original night (`templateRun` in engine.js, labelled "Segue kept"). Cost: about 27% of songs come from
   the original night (up to 56–70% in a few shows) instead of under 1%; broken segues drop from 26–38% to
   about 4%. Switch in the About screen (`estimated-setlist:keep-segues`), on by default.
+- **False 'ended' on iPhone** (owner's log, Dec 19): right after a hand-over, the new song can report
+  'ended' at 0.0 of 0.0 s. `onEnded` treats an end in the first 5 s as false unless the track is known to be
+  1–15 s long: it carries on if the length is known, otherwise loads the song afresh once (`reload`,
+  `retried`), and moves on if it happens again (never loops). A plain song that doesn't start in 10 s also
+  gets one fresh load, then is skipped. Lengths under 1 s are ignored (`bound`). If iPhone pauses the song
+  within 2 s of the app going to the background, the player tries to carry on; app switches are logged.
 - **Track trims** (owner's request: tracks often run on with tuning/crowd and the first bars of the next
   song): `scripts/analyze_trims.py` decodes the first 45 s and last 150 s of every track and labels each
   0.5 s as music / applause / quiet (loudness vs the part's 90th percentile, plus spectral flatness). It
