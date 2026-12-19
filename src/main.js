@@ -370,8 +370,8 @@ function tonightView() {
   const g = state.ghost;
   const n = g.items.length;
   const preview = state.showAll
-    ? setlistGroups((it, i) => songRow(it, i, { compact: true }))
-    : g.items.slice(0, 3).map((it, i) => songRow(it, i, { compact: true })).join('');
+    ? setlistGroups((it, i) => songRow(it, i))
+    : g.items.slice(0, 3).map((it, i) => songRow(it, i)).join('');
   const moreBtn = n <= 3 ? '<span></span>'
     : state.showAll ? '<button class="more" data-action="show-all" aria-expanded="true">Show less</button>'
     : `<button class="more" data-action="show-all" aria-expanded="false">+ ${n - 3} more · see the whole setlist</button>`;
@@ -657,6 +657,7 @@ document.addEventListener('click', async (ev) => {
       if (qi >= 0) {
         playEntry(qi);
         if (state.view === 'playing') window.scrollTo({ top: 0, behavior: 'smooth' });
+        else go('playing'); // tapped on the Tonight card: show what's playing
       } else toast('No recording of this song was found.');
       return;
     }
