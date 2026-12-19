@@ -10,7 +10,7 @@ song taken from a different night of the same year. Audio streams from the Inter
   They are not a developer. Explain in plain words, keep them in the decision seat, and give them clear
   click-by-click steps whenever they have to do something on GitHub.
 
-## Where things stand (updated 2026-12-18)
+## Where things stand (updated 2026-12-19)
 
 **Phase 1 is done and deployed.** Next is **Phase 2: polish and test** (see the brief, section 7).
 
@@ -18,7 +18,7 @@ Done:
 - Setlists for 1977 (60 shows) and 1978 (81 shows) with segues, from gdshowsdb.
 - Each night matched to one Internet Archive recording: soundboard first (Charlie Miller's transfers, then most played), then matrix, then audience (Miller, then best rated). A mislabelled track ('tmp') sitting exactly where one song is missing is used for that song.
   98% of setlist songs have audio. Only 11/11/78 has none.
-- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 17 passing).
+- Rules 1–8 in `src/engine.js`, with tests (`npm test`, 18 passing).
 - Screens: Tonight, Now playing, Mystery mode, Shows (choose a show), Saved, and the About sheet.
 - **Song sources are hidden by default** (the owner's request, so the show feels like one night). The
   "Show sources" button (Tonight card and the Now playing setlist header) or the switch in the About (gear) screen turns them back on: dates, venues, the
@@ -45,6 +45,11 @@ Done:
   iPhones play exactly as before (plain playback, streaming only for segue runs, straight cuts between
   nights). A switch in the About screen overrides it per device. A 10 s watchdog falls back from a stalled
   stream to plain playback, and the About screen has a copyable playback log: ask the owner for it.
+- **Keep segues together** (owner's choice, Dec 19, a deliberate change to rule 4): when no other night
+  played a whole segue run (e.g. Playing in the Band > The Wheel, only on 2/26/77), the run comes whole from
+  the original night (`templateRun` in engine.js, labelled "Segue kept"). Cost: about 27% of songs come from
+  the original night (up to 56–70% in a few shows) instead of under 1%; broken segues drop from 26–38% to
+  about 4%. Switch in the About screen (`estimated-setlist:keep-segues`), on by default.
 - **Track trims** (owner's request: tracks often run on with tuning/crowd and the first bars of the next
   song): `scripts/analyze_trims.py` decodes the first 45 s and last 150 s of every track and labels each
   0.5 s as music / applause / quiet (loudness vs the part's 90th percentile, plus spectral flatness). It

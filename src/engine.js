@@ -5,6 +5,8 @@
 //  3. for each block, find another show in the era that played the same songs back to back;
 //     pick one at random and take the whole run from that night
 //  4. if no show played the whole run, take the longest part some show did play, then the rest
+//     (owner's choice, "Keep segues together", on by default: when no other night played the
+//     whole run, take it whole from the template night instead, so the segue still flows)
 //  5. single songs: a random show in the era that played it, avoiding the previous song's night
 //     when possible, never the template if another version exists
 //  6. Drums comes from the same night as the song before it
@@ -118,7 +120,7 @@ export function blocksOf(show) {
  *   { name, setLabel, segue, kind, date, srcPos, runId, runIndex, runLen }
  * kind: 'run' (segue block from one night), 'single', 'drums', 'reprise', 'own', or 'none' (no audio).
  */
-export function buildGhostShow(era, template, seed = Date.now(), { bestSound = true } = {}) {
+export function buildGhostShow(era, template, seed = Date.now(), { bestSound = true, keepSegues = true } = {}) {
   prepareEra(era);
   const rng = makeRng(seed);
   const T = template.flat;
@@ -229,12 +231,29 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
     items[i].srcPos = i;
   }
 
+  /**
+   * Owner's addition (Dec 2026): when no other night played a segue run, keep it together by
+   * taking the whole run from the template night itself (labelled 'own'), rather than splitting
+   * it across nights. Not when a reprise in the run is pinned to another night (rule 7).
+   */
+  function templateRun(a, len) {
+    if (!keepSegues || !template.rec || !cleanAudio(template, a, len)) return false;
+    for (let i = a; i < a + len; i++) {
+      const pin = reprisePin(i);
+      if (pin && !pin.pending && !(pin.show === template && pin.q === i)) return false;
+    }
+    const runId = ++runCounter;
+    for (let k = 0; k < len; k++) assign(a + k, template, a + k, 'own', { runId, runIndex: k, runLen: len });
+    return true;
+  }
+
   function resolve(a, b) {
     if (a > b) return;
     if (a === b) return single(a);
     // rule 3: the whole run from one night
     const whole = candidatesFor(a, b - a + 1);
     if (whole.length) return takeRun(a, b - a + 1, whole);
+    if (templateRun(a, b - a + 1)) return;
     // rule 4: the longest part some night played, then the rest
     for (let len = b - a; len >= 2; len--) {
       for (let s = a; s + len - 1 <= b; s++) {
@@ -254,7 +273,7 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
   }
 
   for (const block of blocksOf(template)) resolve(block[0], block[block.length - 1]);
-  return { era: era.era, template: template.date, seed, bestSound, items };
+  return { era: era.era, template: template.date, seed, bestSound, keepSegues, items };
 }
 
 /** Distinct nights a rebuilt show uses. */

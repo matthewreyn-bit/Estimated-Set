@@ -41,7 +41,7 @@ test('rule 4: no night played the whole run -> longest part, then the rest', () 
   const tpl = show('1977-01-01', ['A>B>C>D']);
   const x = show('1977-01-02', ['B>C>D']);
   const y = show('1977-01-03', ['A', 'Z']);
-  const g = buildGhostShow(era(tpl, x, y), tpl, 7);
+  const g = buildGhostShow(era(tpl, x, y), tpl, 7, { keepSegues: false });
   assert.deepEqual(g.items.map((i) => i.date), ['1977-01-03', '1977-01-02', '1977-01-02', '1977-01-02']);
   assert.equal(g.items[1].runLen, 3);
   assert.equal(g.items[0].kind, 'single');
@@ -201,4 +201,18 @@ test('play queue skips a song whose track is missing from the data', () => {
   const g = buildGhostShow(e, tpl, 1);
   g.items[1].srcPos = 99;
   assert.equal(playQueue(e, g).length, 1);
+});
+
+test('keep segues: a segue no other night played comes whole from the original night', () => {
+  const tpl = show('1977-01-01', ['Playin>Wheel', 'Deal']);
+  const x = show('1977-01-02', ['Playin', 'Deal']);
+  const y = show('1977-01-03', ['Wheel']);
+  const e = era(tpl, x, y);
+  runs(10, (seed) => {
+    const g = buildGhostShow(e, tpl, seed);
+    assert.deepEqual(g.items.slice(0, 2).map((i) => [i.date, i.kind, i.runLen]), [['1977-01-01', 'own', 2], ['1977-01-01', 'own', 2]]);
+    assert.equal(g.items[2].date, '1977-01-02', 'other songs still come from other nights');
+    const off = buildGhostShow(e, tpl, seed, { keepSegues: false });
+    assert.deepEqual(off.items.slice(0, 2).map((i) => i.date), ['1977-01-02', '1977-01-03']);
+  });
 });

@@ -20,6 +20,7 @@ const LS_SAVED = 'ghost-setlist:saved';
 // new key: everyone starts with sources hidden again after the rename
 const LS_SOURCES = 'estimated-setlist:show-sources';
 const LS_BEST = 'estimated-setlist:best-sound';
+const LS_KEEP = 'estimated-setlist:keep-segues';
 const LS_ENHANCED = 'estimated-setlist:enhanced'; // unset: automatic (off on iPhone and Safari)
 
 // ------------------------------------------------------------------- state ---
@@ -41,6 +42,7 @@ const state = {
   saved: load(LS_SAVED, []),
   showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
   bestSound: load(LS_BEST, true), // soundboard nights first; audience tapes only when needed
+  keepSegues: load(LS_KEEP, true), // a segue no other night played comes whole from the original night
 };
 const eras = {};
 const $ = (sel) => document.querySelector(sel);
@@ -122,7 +124,7 @@ function setGhost(ghost, { keepMystery = false } = {}) {
 }
 
 function rebuild(templateDate) {
-  setGhost(buildGhostShow(state.era, state.era.byDate[templateDate], (Math.random() * 2 ** 32) >>> 0, { bestSound: state.bestSound }));
+  setGhost(buildGhostShow(state.era, state.era.byDate[templateDate], (Math.random() * 2 ** 32) >>> 0, { bestSound: state.bestSound, keepSegues: state.keepSegues }));
 }
 
 function surprise() {
@@ -417,6 +419,7 @@ function noteFor(entry) {
   }
   if (it.kind === 'drums') return ['Drums', 'From the same night as the song before'];
   if (it.kind === 'reprise') return ['Reprise', 'Same night as the first half'];
+  if (it.kind === 'own' && it.runLen > 1) return ['Segue kept', hidden() ? 'From the mystery night itself' : 'No other night played this segue, so it comes from the original night'];
   if (it.kind === 'own') return ['Own version', hidden() ? 'From the mystery night itself' : 'No other night in this era played it'];
   return null;
 }
@@ -584,6 +587,10 @@ function settingsView() {
       <label class="switch"><input type="checkbox" data-action="best-sound" ${state.bestSound ? 'checked' : ''} aria-label="Best sound"><span></span></label>
     </div>
     <div class="setting">
+      <div><b>Keep segues together</b><small>When no other night played a segue, play it from the original night so the songs still flow. About a quarter of songs then come from the original night. Applies from the next reshuffle.</small></div>
+      <label class="switch"><input type="checkbox" data-action="keep-segues" ${state.keepSegues ? 'checked' : ''} aria-label="Keep segues together"><span></span></label>
+    </div>
+    <div class="setting">
       <div><b>Enhanced playback</b><small>Crossfades between nights, even volume between tapes and faster skips. Still being tested on iPhone: if songs don't start, turn it off. Turning it on or off reloads the page.</small></div>
       <label class="switch"><input type="checkbox" data-action="enhanced" ${player.enhanced ? 'checked' : ''} aria-label="Enhanced playback"><span></span></label>
     </div>
@@ -619,7 +626,7 @@ document.addEventListener('click', async (ev) => {
       if (state.cur < 0) playEntry(0);
       return go('playing');
     case 'reshuffle':
-      setGhost(buildGhostShow(state.era, template(), (Math.random() * 2 ** 32) >>> 0, { bestSound: state.bestSound }), { keepMystery: false });
+      setGhost(buildGhostShow(state.era, template(), (Math.random() * 2 ** 32) >>> 0, { bestSound: state.bestSound, keepSegues: state.keepSegues }), { keepMystery: false });
       toast('Rebuilt from a new set of nights.');
       return render();
     case 'surprise': surprise(); return render();
@@ -673,6 +680,11 @@ document.addEventListener('change', (ev) => {
     try { localStorage.setItem(LS_ENHANCED, JSON.stringify(ev.target.checked)); } catch {}
     persist();
     return location.reload();
+  }
+  if (ev.target.dataset.action === 'keep-segues') {
+    state.keepSegues = ev.target.checked;
+    try { localStorage.setItem(LS_KEEP, JSON.stringify(state.keepSegues)); } catch {}
+    return;
   }
   if (ev.target.dataset.action === 'best-sound') {
     state.bestSound = ev.target.checked;
