@@ -9,6 +9,10 @@
   --pink: #fde9e9;
   --salmon: #ffb3a8;
   --display: 'Righteous', system-ui, sans-serif;
+  --marquee: 'Limelight', 'Righteous', serif; /* the icon's lettering, for the app name */
+  /* the icon's dusk sky: night blue at the top, fading through lavender to pink at the horizon */
+  --sky: linear-gradient(180deg, #0f1d3d 0%, #1a3f8a 30%, #1f4fa3 52%, #6f72b4 76%, #c58fae 90%, #ffb3a8 100%);
+  --sea: linear-gradient(180deg, #1f4fa3 0%, #0f1d3d 100%);
   --body: 'Inter', system-ui, -apple-system, sans-serif;
   --nav-h: 74px;
 }
@@ -16,12 +20,14 @@
 html, body { margin: 0; }
 body {
   font-family: var(--body);
-  background: var(--blue);
+  background: var(--deep);
   color: var(--white);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 body.locked { overflow: hidden; }
+/* fixed layer, so the sky stays put while the page scrolls (background-attachment: fixed doesn't work on iPhone) */
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--sky); }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:focus-visible, input:focus-visible { outline: 3px solid #9cc0ff; outline-offset: 2px; }
 svg { display: block; }
@@ -31,7 +37,7 @@ svg { display: block; }
 
 /* ---------- shared ---------- */
 .top { display: flex; justify-content: space-between; align-items: flex-start; margin: 14px 0 18px; }
-.brand { font-family: var(--display); font-weight: 400; font-size: 34px; margin: 0; letter-spacing: 0.2px; line-height: 1.1; }
+.brand { font-family: var(--marquee); font-weight: 400; font-size: 34px; margin: 0; letter-spacing: 0.2px; line-height: 1.1; }
 .brand.small { font-size: 30px; }
 .tagline { margin: 4px 0 0; font-size: 14px; opacity: 0.9; }
 .round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
@@ -111,7 +117,8 @@ svg { display: block; }
 #tabs {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
-  background: #173d84; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 10;
+  background: var(--sea); border-top: 4px solid var(--red); /* the horizon line and the water, as in the icon */
+  display: grid; grid-template-columns: repeat(4, 1fr); z-index: 10;
 }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; opacity: 0.8; }
 .tab svg { width: 22px; height: 22px; }
@@ -181,7 +188,7 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + 10px); }
 /* ---------- overlays ---------- */
 #overlay { position: fixed; inset: 0; z-index: 20; overflow-y: auto; }
 #overlay[hidden] { display: none; }
-#overlay.mystery { background: var(--deep); }
+#overlay.mystery { background: var(--sky); }
 /* column + margin-top:auto (not align-items:flex-end) so a sheet taller than the screen can still scroll to its top */
 #overlay.settings { background: rgba(5, 12, 30, 0.6); display: flex; flex-direction: column; align-items: center; }
 #overlay.settings .sheet-modal { margin-top: auto; }

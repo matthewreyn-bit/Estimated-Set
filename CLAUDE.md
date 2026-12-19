@@ -124,7 +124,9 @@ Pushing to `main` deploys automatically within about a minute. Check it with `gh
 - A song is only taken from a night where it has its own audio track (`cleanAudio` in the engine).
   Don't loosen this, or extra songs will play.
 - The app must not use band logos or artwork, or suggest it is official (brief section 6). The colours
-  and fonts are in `src/style.css` `:root` (Righteous + Inter).
+  and fonts are in `src/style.css` `:root` (Righteous + Inter, Limelight for the app name). The background
+  is the icon's dusk sky (`--sky`, a fixed `body::before` layer because iPhones ignore fixed backgrounds),
+  and the tab bar is the water with a red horizon line (`--sea`).
 - The repo is **public**, which free GitHub Pages requires. Keep personal details out of it.
 
 ## App icon
