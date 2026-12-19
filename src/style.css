@@ -393,3 +393,62 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
   .np-of .tick.scrolling .tick-in > span { padding-right: 3em; }
 }
 @keyframes tick { to { transform: translateX(-50%); } }
+
+/* ---------- one lettering system across the app (owner, Dec 19) ----------
+   Limelight: page titles. Josefin Sans: song and show names. Typewriter (Courier Prime): every button,
+   label and small detail. Inter: sentences. */
+.btn-play, .btn-outline, .lift-btn, .reshuffle-btn, .back-mix {
+  font-family: var(--type); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.btn-play { font-size: 15px; }
+.btn-play svg { flex: none; }
+.btn-outline { font-size: 14px; }
+.guess, .chip, .sr-orig, .tab, .section-label, .panel-title, .set-label, .np-note, .note-pill, .times,
+.mini-body span, .sr-date, .search, .setting b, .play-log summary, .eyebrow, .verdict, .rec-kind, .song-src,
+.from-tag, .orig-banner, .sheet-head span, .myst .fine {
+  font-family: var(--type);
+}
+.guess { font-weight: 700; font-size: 14px; }
+.chip { font-size: 14px; }
+.chip.on { font-weight: 700; }
+.tab { font-size: 12px; }
+.section-label, .panel-title, .set-label, .eyebrow { text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+.section-label { font-size: 13px; }
+.panel-title { font-size: 14px; }
+.set-label { font-size: 12.5px; }
+.sr-date { font-weight: 700; font-size: 15px; min-width: 70px; }
+@media (max-width: 360px) { .sr-date { font-size: 13.5px; min-width: 64px; } .show-row .sr-pick { gap: 10px; } }
+.sr-orig { text-transform: uppercase; letter-spacing: 0.5px; }
+.times { font-size: 12.5px; }
+.search { font-size: 14px; }
+.pill-red.static { font-size: 12.5px; padding: 7px 14px; }
+/* Mystery page: Limelight title like Shows and Saved; the fine print readable on the sunset */
+.myst-title { font-family: var(--marquee); font-size: 34px; letter-spacing: 0.2px; line-height: 1.1; margin-bottom: 8px; }
+.myst .fine { color: #fff; font-weight: 700; font-size: 13px; line-height: 1.4; text-shadow: 0 1px 3px rgba(15, 29, 61, 0.7); }
+.myst .btn-play.wide { gap: 10px; }
+.myst .btn-play.wide svg { width: 20px; height: 20px; }
+/* the Mystery page setlist as the tape log */
+.card.label.log { padding: 58px 22px 20px; margin-bottom: 20px; }
+.card.label.log::before { content: 'TAPE LOG · SIDE A · 7½ IPS · STEREO'; }
+.card.label .set-label { margin-top: 16px; }
+.card.label .set-label:first-child { margin-top: 0; }
+.card.label .song { border-bottom-style: dotted; }
+/* the About (gear) sheet as the tape box's liner notes */
+.sheet-modal.label {
+  border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 0 0 7px #fff, inset 0 0 0 9px var(--red), inset 0 0 0 11px #fff, inset 0 0 0 12px var(--blue);
+  padding-left: 26px; padding-right: 26px;
+}
+#overlay.settings .sheet-modal.label .sheet-head {
+  flex-wrap: wrap; align-items: center; margin: -8px -14px 12px; padding: 0 14px 8px; border-radius: 0;
+  border-bottom: 1.5px dotted var(--blue); top: 0;
+}
+.sheet-modal.label .strip {
+  flex: 1 0 100%; margin: 4px 0 10px; padding: 9px 0 8px; text-align: center; white-space: nowrap; overflow: hidden;
+  background: var(--deep); color: #fff; font: 700 10.5px var(--display); letter-spacing: 2px; text-transform: uppercase;
+}
+.sheet-modal.label .sheet-head h3 { font-family: var(--type); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; font-size: 15px; color: var(--red); }
+.sheet-modal.label .setting { border-bottom: 1px dotted #c9ced8; }
+.sheet-modal.label .setting b { font-size: 15px; }
+.sheet-modal.label .btn-outline { border-color: var(--blue); color: var(--blue); }
+@media (max-width: 360px) { .sheet-modal.label .strip { letter-spacing: 0.8px; font-size: 10px; } }

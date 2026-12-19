@@ -150,6 +150,11 @@ Done:
   Now playing matches (owner, Dec 19): the header ("Playing a mystery show" / "1977 · can you name it?" or the night link), the red Mystery pill and "SET 2 · SONG 14 OF 22" are typewritten too.
   Each header line stays on one line; one too long for the space scrolls as a ticker (owner, Dec 19: "instead of 2 lines,
   can that scroll"; `tickers()` in main.js, timed from the page clock so re-renders don't restart it; none with Reduce Motion).
+  **One lettering system** (owner, Dec 19: "check for other typeface inconsistencies"): Limelight for page titles
+  (incl. the Mystery page), Josefin Sans for song and show names, the typewriter for every button, label and small
+  detail (tabs, chips, guesses, set labels, times, dates in Shows, mini player line), Inter for sentences. The
+  Mystery page setlist is the tape log (`.card.label.log`), its fine print is white bold typewriter (was too light
+  on the sunset); the About (gear) sheet is the liner notes (`.sheet-modal.label`, double rules, navy strip).
   The opening waits up to 0.6 s for the titles' typeface before measuring them (spacing depends on it).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).

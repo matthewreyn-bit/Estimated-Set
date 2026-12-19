@@ -761,7 +761,7 @@ function showsView() {
   return `
   <header class="top"><div><h1 class="brand small">Shows</h1><p class="tagline">Tap a show to rebuild it, or play the original night</p></div></header>
   <div class="chips">${ERAS.filter((e) => e.ready).map((e) => `<button class="chip ${e.key === browseKey ? 'on' : ''}" data-action="era-browse" data-era="${e.key}">${e.label}</button>`).join('')}</div>
-  <input class="search" type="search" placeholder="Search a date (11/4/77), venue or city" value="${esc(state.showsQuery)}" data-action="search" aria-label="Search shows">
+  <input class="search" type="search" placeholder="Date, venue or city" value="${esc(state.showsQuery)}" data-action="search" aria-label="Search shows">
   <div class="show-list">${rows || '<p class="empty">No shows match.</p>'}</div>`;
 }
 
@@ -827,19 +827,19 @@ function mysteryView() {
     <h2 class="myst-title">Mystery show</h2>
     <p class="myst-sub">${state.eraKey}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
     ${result}
-    <section class="card myst-card">${setlistGroups((it, k) => songRow(it, k, { compact: true }))}</section>
+    <section class="card myst-card label log">${setlistGroups((it, k) => songRow(it, k, { compact: true }))}</section>
     ${state.revealed ? '' : `
     <p class="section-label">Your guess</p>
     <div class="guesses">${state.guesses.map((d) => `<button class="guess ${state.guess === d ? 'on' : ''}" data-action="guess" data-date="${d}">${guessName(d)}</button>`).join('')}</div>
-    <button class="btn-play wide" data-action="reveal">Lift the curtain</button>
+    <button class="btn-play wide" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>
     <p class="fine">The curtain lifts by itself when the encore starts.</p>`}
     ${state.revealed ? '<button class="btn-outline" data-action="close-overlay">Back to the music</button>' : ''}
   </div>`;
 }
 
 function settingsView() {
-  return `<div class="sheet-modal" role="dialog" aria-label="About Estimated Setlist">
-    <div class="sheet-head"><h3>About Estimated Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
+  return `<div class="sheet-modal label" role="dialog" aria-label="About Estimated Setlist">
+    <div class="sheet-head"><div class="strip" aria-hidden="true">Liner notes · about this tape</div><h3>About Estimated Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
     <p>Estimated Setlist takes a real Grateful Dead setlist and plays it in order, with every song from a different night of the same era. Songs joined by segues stay together and come from one night.</p>
     <div class="setting">
       <div><b>Show where each song came from</b><small>The date and venue of each song's night. Off keeps the illusion of one show.</small></div>
