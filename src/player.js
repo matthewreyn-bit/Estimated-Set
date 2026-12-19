@@ -635,10 +635,11 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (units.length) load(active, 0);
       prefetcher.kick();
     },
-    play(i, f = 0) {
+    /** Play song i (file f); `at`: seconds into it (null: where the music starts). */
+    play(i, f = 0, at = null) {
       ensureGraph();
       const k = segs.findIndex((s) => s.entry === i && s.file === f);
-      if (k >= 0) playSeg(k);
+      if (k >= 0) playSeg(k, at);
     },
     toggle() {
       ensureGraph();

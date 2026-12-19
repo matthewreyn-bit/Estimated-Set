@@ -22,6 +22,7 @@ const LS_SAVED = 'ghost-setlist:saved';
 const LS_SOURCES = 'estimated-setlist:show-sources';
 const LS_BEST = 'estimated-setlist:best-sound';
 const LS_KEEP = 'estimated-setlist:keep-segues';
+const LS_POS = 'estimated-setlist:position'; // the song and time last played, to pick up there
 const MAX_TRIM_IN = 45; // seconds of tuning skipped at most at the start of a track (the whole part analysed)
 const MAX_TRIM_CUT = 60; // a longer cut is used only after a long break in the music (LONG_GAP_TRIM)
 const LONG_GAP_TRIM = 20; // seconds without music after the song: clearly over, not a soft passage
@@ -112,6 +113,7 @@ async function loadEra(key) {
 function setGhost(ghost, { keepMystery = false } = {}) {
   stop();
   state.ghost = ghost;
+  state.resume = null;
   state.showAll = false;
   state.queue = playQueue(state.era, ghost).map((e) => {
     const t = state.era.trims || {};
@@ -169,10 +171,14 @@ const player = createPlayer({
     state.cur = entry;
     state.fileIdx = file;
     maybeAutoReveal();
+    savePosition();
     updateMediaSession();
     render();
   },
-  onTime: () => updateProgress(),
+  onTime: () => {
+    updateProgress();
+    if (performance.now() - lastPosSave > 5000) savePosition();
+  },
   onPlayState(p) {
     state.playing = p;
     renderPlayButtons();
@@ -192,9 +198,37 @@ const player = createPlayer({
 // for checking playback from the browser console: estimatedSetlist.player.seamless
 window.estimatedSetlist = { player };
 
-function playEntry(i, fileIdx = 0) {
+function playEntry(i, fileIdx = 0, at = null) {
+  state.resume = null;
   if (!state.queue[i]) return stop();
-  player.play(i, fileIdx);
+  player.play(i, fileIdx, at);
+}
+
+// ------------------------------------------------- pick up where you left off ---
+let lastPosSave = -1e9;
+function savePosition() {
+  lastPosSave = performance.now();
+  const c = player.current;
+  if (!c || !state.ghost) return;
+  const { template: tpl, seed } = state.ghost;
+  try { localStorage.setItem(LS_POS, JSON.stringify({ tpl, seed, entry: c.entry, file: c.file, t: Math.floor(player.time().t) })); } catch {}
+}
+function clearPosition() {
+  try { localStorage.removeItem(LS_POS); } catch {}
+}
+/** After a reload: show the last song as current, ready to carry on from the same second. */
+function restorePosition() {
+  const p = load(LS_POS, null);
+  const g = state.ghost;
+  if (!p || p.tpl !== g.template || p.seed !== g.seed || !state.queue[p.entry]) return;
+  state.resume = { entry: p.entry, file: p.file || 0, t: Math.max(0, (p.t || 0) - 2) };
+  state.cur = p.entry;
+  state.fileIdx = state.resume.file;
+  toast('Picking up where you left off. Tap play.', 4000);
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && savePosition());
+  window.addEventListener('pagehide', savePosition);
 }
 
 function stop() {
@@ -203,6 +237,8 @@ function stop() {
 }
 
 function togglePlay() {
+  const r = state.resume;
+  if (r) return playEntry(r.entry, r.file, r.t);
   if (state.cur < 0) return playEntry(0);
   player.toggle();
   render();
@@ -219,6 +255,7 @@ const prev = () => (player.time().t > 4 || state.cur <= 0 ? playEntry(Math.max(s
 
 function endOfShow() {
   stop();
+  clearPosition();
   if (hidden()) reveal(true);
   toast("That's the show. Reshuffle for a new set of nights, or Surprise me for a new show.", 5000);
   render();
@@ -227,7 +264,7 @@ function endOfShow() {
 function updateProgress() {
   const bar = $('#progress');
   if (!bar) return;
-  const { t, d } = player.time();
+  const { t, d } = state.resume ? { t: state.resume.t, d: NaN } : player.time();
   bar.max = Number.isFinite(d) ? d : 1;
   bar.value = t;
   bar.style.setProperty('--pct', `${Number.isFinite(d) && d ? (t / d) * 100 : 0}%`);
@@ -772,6 +809,7 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
     setGhost(g, { keepMystery: true });
     state.revealed = !!saved.revealed;
     state.guess = saved.guess ?? null;
+    restorePosition();
   } else surprise();
   render();
 })();
