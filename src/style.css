@@ -8,8 +8,8 @@
   --line: #e3e6ec;
   --pink: #fde9e9;
   --salmon: #ffb3a8;
-  --display: 'Righteous', system-ui, sans-serif;
-  --marquee: 'Limelight', 'Righteous', serif; /* the icon's lettering, for the app name */
+  --display: 'Federo', system-ui, sans-serif;
+  --marquee: 'Limelight', 'Federo', serif; /* the icon's lettering, for the app name */
   /* the icon's dusk sky: night blue at the top, fading through lavender to pink at the horizon */
   --sky: linear-gradient(180deg, #0f1d3d 0%, #1a3f8a 30%, #1f4fa3 52%, #6f72b4 76%, #c58fae 90%, #ffb3a8 100%);
   --sea: linear-gradient(180deg, #1f4fa3 0%, #0f1d3d 100%);
