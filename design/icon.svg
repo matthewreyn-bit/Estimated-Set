@@ -26,7 +26,7 @@
       <stop offset="0.5" stop-color="#e9b43c"/>
       <stop offset="1" stop-color="#b9801c"/>
     </linearGradient>
-    <radialGradient id="shaft" cx="512" cy="600" r="460" gradientUnits="userSpaceOnUse">
+    <radialGradient id="shaft" cx="512" cy="820" r="300" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fff6cc" stop-opacity="1"/>
       <stop offset="1" stop-color="#ffe38a" stop-opacity="0.1"/>
     </radialGradient>
@@ -45,13 +45,11 @@
         L 392 716 C 374 700 352 674 340 630
         C 322 570 336 500 380 450 C 380 490 392 520 410 540
         C 414 460 466 390 512 300 Z"/>
-      <!-- shafts of light -->
-      <g fill="url(#shaft)"><polygon points="512,600 120,489 168,399"/><polygon points="512,600 215,343 296,280"/><polygon points="512,600 361,248 461,223"/><polygon points="512,600 534,221 635,238"/><polygon points="512,600 703,266 788,323"/><polygon points="512,600 838,376 893,463"/></g>
-      <!-- golden door, open, light pouring out -->
-      <path fill="url(#gold)" d="M406 716 L406 520 A106 106 0 0 1 618 520 L618 716 Z"/>
-      <path fill="#fffbe8" d="M430 716 L430 522 A82 82 0 0 1 594 522 L594 716 Z"/>
-      <path fill="url(#gold)" d="M430 716 L430 522 Q430 474 456 452 L496 478 L496 716 Z"/>
-      <circle cx="482" cy="620" r="7" fill="#8a5a10"/>
+      <!-- core -->
+      <path fill="#fff" d="M512 470
+        C 538 520 584 560 590 620 C 594 664 576 696 556 716
+        L 468 716 C 448 696 430 664 434 620
+        C 440 570 486 530 512 470 Z"/>
     </g>
   </defs>
   <rect width="1024" height="1024" fill="url(#sky)"/>
@@ -82,6 +80,14 @@
     <ellipse cx="930" cy="834" rx="5.2" ry="16.5" opacity="0.90"/>
     <ellipse cx="220" cy="794" rx="3.1" ry="9.9" opacity="0.98"/>
     <ellipse cx="860" cy="778" rx="3.1" ry="9.9" opacity="1.00"/>
+  </g>
+  <!-- golden door, upside down, in the water only; light pours out of it -->
+  <g opacity="0.92">
+    <g fill="url(#shaft)"><polygon points="512,820 217,945 256,1013"/><polygon points="512,820 294,1054 357,1100"/><polygon points="512,820 408,1123 484,1139"/><polygon points="512,820 540,1139 616,1123"/><polygon points="512,820 667,1100 730,1054"/><polygon points="512,820 768,1013 807,945"/></g>
+    <rect x="436" y="722" width="152" height="216" fill="url(#gold)"/>
+    <rect x="452" y="722" width="120" height="200" fill="#fffbe8"/>
+    <path fill="url(#gold)" d="M452 722 L452 922 L496 896 L496 722 Z"/>
+    <circle cx="484" cy="812" r="6" fill="#8a5a10"/>
   </g>
   <use href="#fire"/>
   <rect y="708" width="1024" height="14" fill="#d42a2a"/>
