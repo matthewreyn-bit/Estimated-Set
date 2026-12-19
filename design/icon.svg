@@ -30,25 +30,146 @@
       <stop offset="0" stop-color="#fff6cc" stop-opacity="1"/>
       <stop offset="1" stop-color="#ffe38a" stop-opacity="0"/>
     </radialGradient>
-    <g id="venues" fill="#fff" font-family="Righteous, Futura, 'Trebuchet MS', sans-serif" letter-spacing="3">
-      <text x="512" y="44" font-size="20" text-anchor="middle">AVALON BALLROOM</text>
-      <text x="260" y="80" font-size="34" text-anchor="middle">WINTERLAND</text>
-      <text x="770" y="80" font-size="28" text-anchor="middle">BARTON HALL</text>
-      <text x="120" y="135" font-size="20" text-anchor="middle">CORNELL</text>
-      <text x="330" y="135" font-size="22" text-anchor="middle">RADIO CITY</text>
-      <text x="720" y="135" font-size="20" text-anchor="middle">ENGLISHTOWN</text>
-      <text x="160" y="195" font-size="30" text-anchor="middle">RED ROCKS</text>
-      <text x="850" y="195" font-size="24" text-anchor="middle">FILLMORE WEST</text>
-      <text x="145" y="280" font-size="22" text-anchor="middle">BOSTON GARDEN</text>
-      <text x="880" y="280" font-size="22" text-anchor="middle">GREEK THEATRE</text>
-      <text x="145" y="370" font-size="20" text-anchor="middle">CAPITOL THEATRE</text>
-      <text x="880" y="370" font-size="22" text-anchor="middle">FILLMORE EAST</text>
-      <text x="128" y="460" font-size="16" text-anchor="middle">SWING AUDITORIUM</text>
-      <text x="885" y="460" font-size="20" text-anchor="middle">CIVIC CENTER</text>
-      <text x="140" y="550" font-size="18" text-anchor="middle">NASSAU COLISEUM</text>
-      <text x="885" y="550" font-size="20" text-anchor="middle">THE SPECTRUM</text>
-      <text x="130" y="640" font-size="20" text-anchor="middle">PALLADIUM</text>
-      <text x="880" y="640" font-size="15" text-anchor="middle">OAKLAND AUDITORIUM</text>
+    <g id="venues" font-family="Righteous, Futura, 'Trebuchet MS', sans-serif" letter-spacing="3">
+      <text x="290" y="672" font-size="19" fill="#cac1aa" opacity="0.68" text-anchor="end" transform="rotate(317.8 290 672)">ROCHESTER COMMUNITY WAR MEMORIAL</text>
+      <text x="251" y="617" font-size="19" fill="#c1bcaf" opacity="0.62" text-anchor="end" transform="rotate(330.7 251 617)">ONONDAGA COUNTY WAR MEMORIAL</text>
+      <text x="224" y="555" font-size="19" fill="#bab9b3" opacity="0.58" text-anchor="end" transform="rotate(343.5 224 555)">BICKERSHAW</text>
+      <text x="213" y="489" font-size="19" fill="#b8b8b5" opacity="0.56" text-anchor="end" transform="rotate(356.4 213 489)">FILLMORE WEST</text>
+      <text x="216" y="422" font-size="19" fill="#b8b8b4" opacity="0.56" text-anchor="end" transform="rotate(369.2 216 422)">RPI FIELDHOUSE, RENSSELAER POLYTECHNIC INSTITUTE</text>
+      <text x="234" y="357" font-size="19" fill="#bdbab2" opacity="0.59" text-anchor="end" transform="rotate(382.1 234 357)">GREAT WESTERN FORUM</text>
+      <text x="266" y="298" font-size="19" fill="#c4bead" opacity="0.64" text-anchor="end" transform="rotate(394.9 266 298)">OAKLAND AUDITORIUM</text>
+      <text x="310" y="248" font-size="19" fill="#c2bdae" opacity="0.63" text-anchor="end" transform="rotate(407.8 310 248)">GIZAH SOUND AND LIGHT THEATER</text>
+      <text x="365" y="209" font-size="19" fill="#b7b8b5" opacity="0.55" text-anchor="end" transform="rotate(420.7 365 209)">VETERANS MEMORIAL COLISEUM</text>
+      <text x="427" y="182" font-size="19" fill="#b0b5b9" opacity="0.50" text-anchor="end" transform="rotate(433.5 427 182)">HUNTINGTON CIVIC CENTER</text>
+      <text x="493" y="171" font-size="19" fill="#adb3bb" opacity="0.48" text-anchor="end" transform="rotate(446.4 493 171)">MACARTHUR COURT, UNIVERSITY OF OREGON</text>
+      <text x="560" y="174" font-size="19" fill="#aeb4bb" opacity="0.48" text-anchor="start" transform="rotate(279.2 560 174)">MISSISSIPPI COLISEUM</text>
+      <text x="625" y="192" font-size="19" fill="#b3b6b8" opacity="0.52" text-anchor="start" transform="rotate(292.1 625 192)">NBC STUDIOS</text>
+      <text x="684" y="224" font-size="19" fill="#bcbab2" opacity="0.58" text-anchor="start" transform="rotate(304.9 684 224)">STOCKTON CIVIC AUDITORIUM</text>
+      <text x="734" y="268" font-size="19" fill="#c8c0ab" opacity="0.67" text-anchor="start" transform="rotate(317.8 734 268)">CURTIS HIXON CONVENTION HALL</text>
+      <text x="773" y="323" font-size="19" fill="#c1bcaf" opacity="0.62" text-anchor="start" transform="rotate(330.7 773 323)">SPRINGFIELD CIVIC CENTER ARENA</text>
+      <text x="800" y="385" font-size="19" fill="#bab9b3" opacity="0.58" text-anchor="start" transform="rotate(343.5 800 385)">PATRICK GYMNASIUM, UNIVERSITY OF VERMONT</text>
+      <text x="811" y="451" font-size="19" fill="#b8b8b5" opacity="0.56" text-anchor="start" transform="rotate(356.4 811 451)">BALTIMORE CIVIC CENTER</text>
+      <text x="808" y="518" font-size="19" fill="#b8b8b4" opacity="0.56" text-anchor="start" transform="rotate(369.2 808 518)">PITTSBURGH CIVIC ARENA</text>
+      <text x="790" y="583" font-size="19" fill="#bdbab2" opacity="0.59" text-anchor="start" transform="rotate(382.1 790 583)">ARLINGTON THEATRE</text>
+      <text x="758" y="642" font-size="19" fill="#c4bead" opacity="0.64" text-anchor="start" transform="rotate(394.9 758 642)">NASSAU COLISEUM</text>
+      <text x="332" y="158" font-size="17" fill="#aab2bd" opacity="0.45" text-anchor="end" transform="rotate(420.0 332 158)">LAKELAND CIVIC CENTER ARENA</text>
+      <text x="392" y="131" font-size="17" fill="#a2aec2" opacity="0.39" text-anchor="end" transform="rotate(430.5 392 131)">HARDER STADIUM, UC SANTA BARBARA</text>
+      <text x="457" y="114" font-size="17" fill="#9eacc4" opacity="0.36" text-anchor="end" transform="rotate(441.1 457 114)">MOODY COLISEUM, SOUTHERN METHODIST UNIVERSITY (SMU)</text>
+      <text x="523" y="110" font-size="17" fill="#9cacc5" opacity="0.35" text-anchor="start" transform="rotate(271.7 523 110)">ST. LOUIS ARENA</text>
+      <text x="589" y="118" font-size="17" fill="#9fadc4" opacity="0.37" text-anchor="start" transform="rotate(282.3 589 118)">CAMERON INDOOR STADIUM, DUKE UNIVERSITY</text>
+      <text x="652" y="138" font-size="17" fill="#a4afc0" opacity="0.41" text-anchor="start" transform="rotate(292.9 652 138)">CAROUSEL BALLROOM</text>
+      <text x="711" y="170" font-size="17" fill="#adb3bb" opacity="0.48" text-anchor="start" transform="rotate(303.5 711 170)">KEZAR STADIUM</text>
+      <text x="762" y="211" font-size="17" fill="#b8b8b4" opacity="0.56" text-anchor="start" transform="rotate(314.1 762 211)">ROBERTSON GYM, UC SANTA BARBARA</text>
+      <text x="806" y="262" font-size="17" fill="#b9b9b4" opacity="0.56" text-anchor="start" transform="rotate(324.7 806 262)">HARTFORD CIVIC CENTER</text>
+      <text x="839" y="319" font-size="17" fill="#b1b5b9" opacity="0.51" text-anchor="start" transform="rotate(335.3 839 319)">MILWAUKEE AUDITORIUM</text>
+      <text x="861" y="382" font-size="17" fill="#acb3bc" opacity="0.47" text-anchor="start" transform="rotate(345.8 861 382)">SELLAND ARENA</text>
+      <text x="871" y="448" font-size="17" fill="#a9b1bd" opacity="0.45" text-anchor="start" transform="rotate(356.4 871 448)">WINTERLAND</text>
+      <text x="869" y="514" font-size="17" fill="#aab2bd" opacity="0.45" text-anchor="start" transform="rotate(367.0 869 514)">FROST AMPHITHEATRE</text>
+      <text x="855" y="579" font-size="17" fill="#adb3bb" opacity="0.48" text-anchor="start" transform="rotate(377.6 855 579)">RED ROCKS AMPHITHEATRE</text>
+      <text x="829" y="640" font-size="17" fill="#b3b6b7" opacity="0.52" text-anchor="start" transform="rotate(388.2 829 640)">BOSTON GARDEN</text>
+      <text x="218" y="678" font-size="17" fill="#b9b9b4" opacity="0.56" text-anchor="end" transform="rotate(684.7 218 678)">BAKERSFIELD CIVIC AUDITORIUM</text>
+      <text x="185" y="621" font-size="17" fill="#b1b5b9" opacity="0.51" text-anchor="end" transform="rotate(695.3 185 621)">HAMPTON COLISEUM</text>
+      <text x="163" y="558" font-size="17" fill="#acb3bc" opacity="0.47" text-anchor="end" transform="rotate(705.8 163 558)">RUPP ARENA, UNIVERSITY OF KENTUCKY</text>
+      <text x="153" y="492" font-size="17" fill="#a9b1bd" opacity="0.45" text-anchor="end" transform="rotate(716.4 153 492)">ENGLISHTOWN</text>
+      <text x="155" y="426" font-size="17" fill="#aab2bd" opacity="0.45" text-anchor="end" transform="rotate(727.0 155 426)">BOUTWELL AUDITORIUM</text>
+      <text x="169" y="361" font-size="17" fill="#adb3bb" opacity="0.48" text-anchor="end" transform="rotate(737.6 169 361)">SACRAMENTO MEMORIAL AUDITORIUM</text>
+      <text x="195" y="300" font-size="17" fill="#b3b6b7" opacity="0.52" text-anchor="end" transform="rotate(748.2 195 300)">COTTERELL GYM, COLGATE UNIVERSITY</text>
+      <text x="231" y="245" font-size="17" fill="#bcbab2" opacity="0.59" text-anchor="end" transform="rotate(758.8 231 245)">LAUGARDALSHÖLL</text>
+      <text x="278" y="197" font-size="17" fill="#b4b6b7" opacity="0.53" text-anchor="end" transform="rotate(769.4 278 197)">CAPITAL CENTRE</text>
+      <text x="101" y="558" font-size="16" fill="#9dacc5" opacity="0.35" text-anchor="end" transform="rotate(347.9 101 558)">ACADEMY OF MUSIC</text>
+      <text x="93" y="493" font-size="16" fill="#9babc6" opacity="0.34" text-anchor="end" transform="rotate(356.9 93 493)">ALPINE VALLEY</text>
+      <text x="94" y="427" font-size="16" fill="#9babc6" opacity="0.34" text-anchor="end" transform="rotate(365.9 94 427)">AVALON BALLROOM</text>
+      <text x="106" y="362" font-size="16" fill="#9eacc4" opacity="0.36" text-anchor="end" transform="rotate(374.9 106 362)">NEW HAVEN COLISEUM VETERANS MEMORIAL COLISEUM</text>
+      <text x="128" y="300" font-size="16" fill="#a3afc1" opacity="0.40" text-anchor="end" transform="rotate(383.9 128 300)">HOLLYWOOD PALLADIUM</text>
+      <text x="159" y="242" font-size="16" fill="#abb2bc" opacity="0.46" text-anchor="end" transform="rotate(392.9 159 242)">PAULEY PAVILION, UCLA</text>
+      <text x="199" y="190" font-size="16" fill="#b2b6b8" opacity="0.52" text-anchor="end" transform="rotate(401.9 199 190)">BROOME COUNTY ARENA</text>
+      <text x="247" y="144" font-size="16" fill="#a6b0bf" opacity="0.42" text-anchor="end" transform="rotate(410.9 247 144)">GIANTS STADIUM</text>
+      <text x="301" y="107" font-size="16" fill="#9cabc6" opacity="0.34" text-anchor="end" transform="rotate(419.9 301 107)">SPORTATORIUM</text>
+      <text x="360" y="78" font-size="16" fill="#94a7ca" opacity="0.28" text-anchor="end" transform="rotate(428.9 360 78)">NASHVILLE MUNICIPAL AUDITORIUM</text>
+      <text x="424" y="59" font-size="16" fill="#8fa5cd" opacity="0.24" text-anchor="end" transform="rotate(437.9 424 59)">EVANS FIELD HOUSE, NORTHERN ILLINOIS UNIVERSITY</text>
+      <text x="489" y="51" font-size="16" fill="#8ca4cf" opacity="0.22" text-anchor="end" transform="rotate(446.9 489 51)">WILLIAM AND MARY HALL, COLLEGE OF WILLIAM AND MARY</text>
+      <text x="555" y="52" font-size="16" fill="#8da4ce" opacity="0.22" text-anchor="start" transform="rotate(275.9 555 52)">DANE COUNTY COLISEUM</text>
+      <text x="620" y="64" font-size="16" fill="#90a6cd" opacity="0.25" text-anchor="start" transform="rotate(284.9 620 64)">CAPITOL THEATRE</text>
+      <text x="682" y="86" font-size="16" fill="#96a8c9" opacity="0.30" text-anchor="start" transform="rotate(293.9 682 86)">UNI-DOME, UNIVERSITY OF NORTHERN IOWA</text>
+      <text x="740" y="117" font-size="16" fill="#9eacc4" opacity="0.36" text-anchor="start" transform="rotate(302.9 740 117)">MANOR DOWNS</text>
+      <text x="792" y="157" font-size="16" fill="#a9b1bd" opacity="0.45" text-anchor="start" transform="rotate(311.9 792 157)">COBO ARENA</text>
+      <text x="838" y="205" font-size="16" fill="#b1b5b8" opacity="0.51" text-anchor="start" transform="rotate(320.9 838 205)">THE PALLADIUM</text>
+      <text x="875" y="259" font-size="16" fill="#a8b1be" opacity="0.44" text-anchor="start" transform="rotate(329.9 875 259)">SHORELINE</text>
+      <text x="904" y="318" font-size="16" fill="#a2aec2" opacity="0.39" text-anchor="start" transform="rotate(338.9 904 318)">THE SUMMIT</text>
+      <text x="923" y="382" font-size="16" fill="#9dacc5" opacity="0.35" text-anchor="start" transform="rotate(347.9 923 382)">MCNICHOLS SPORTS ARENA</text>
+      <text x="931" y="447" font-size="16" fill="#9babc6" opacity="0.34" text-anchor="start" transform="rotate(356.9 931 447)">AUDITORIUM THEATRE</text>
+      <text x="930" y="513" font-size="16" fill="#9babc6" opacity="0.34" text-anchor="start" transform="rotate(365.9 930 513)">OMAHA CIVIC AUDITORIUM</text>
+      <text x="918" y="578" font-size="16" fill="#9eacc4" opacity="0.36" text-anchor="start" transform="rotate(374.9 918 578)">MUSIC HALL</text>
+      <text x="896" y="640" font-size="16" fill="#a3afc1" opacity="0.40" text-anchor="start" transform="rotate(383.9 896 640)">CASSELL COLISEUM, VIRGINIA TECH</text>
+      <text x="149" y="681" font-size="16" fill="#a8b1be" opacity="0.44" text-anchor="end" transform="rotate(689.9 149 681)">OLYMPIA</text>
+      <text x="120" y="622" font-size="16" fill="#a2aec2" opacity="0.39" text-anchor="end" transform="rotate(698.9 120 622)">BUFFALO MEMORIAL AUDITORIUM</text>
+      <text x="831" y="104" font-size="15" fill="#9babc6" opacity="0.34" text-anchor="start" transform="rotate(311.1 831 104)">BARTON HALL, CORNELL UNIVERSITY</text>
+      <text x="877" y="151" font-size="15" fill="#a8b1be" opacity="0.44" text-anchor="start" transform="rotate(318.9 877 151)">FILLMORE EAST</text>
+      <text x="917" y="204" font-size="15" fill="#9eacc4" opacity="0.36" text-anchor="start" transform="rotate(326.7 917 204)">LLOYD NOBLE CENTER, UNIVERSITY OF OKLAHOMA</text>
+      <text x="950" y="261" font-size="15" fill="#97a9c8" opacity="0.30" text-anchor="start" transform="rotate(334.5 950 261)">UNIVERSITY ARENA, UNIVERSITY OF NEW MEXICO</text>
+      <text x="974" y="323" font-size="15" fill="#91a6cc" opacity="0.26" text-anchor="start" transform="rotate(342.4 974 323)">WATKINS GLEN</text>
+      <text x="990" y="387" font-size="15" fill="#8da4ce" opacity="0.22" text-anchor="start" transform="rotate(350.2 990 387)">PROVIDENCE CIVIC CENTER</text>
+      <text x="997" y="453" font-size="15" fill="#8ba4cf" opacity="0.21" text-anchor="start" transform="rotate(358.0 997 453)">SOLDIERS & SAILORS MEMORIAL HALL</text>
+      <text x="994" y="519" font-size="15" fill="#8ca4cf" opacity="0.22" text-anchor="start" transform="rotate(365.8 994 519)">AUTZEN STADIUM, UNIVERSITY OF OREGON</text>
+      <text x="983" y="585" font-size="15" fill="#8fa5cd" opacity="0.24" text-anchor="start" transform="rotate(373.7 983 585)">ST. PAUL CIVIC CENTER ARENA</text>
+      <text x="963" y="648" font-size="15" fill="#93a7ca" opacity="0.28" text-anchor="start" transform="rotate(381.5 963 648)">FOX THEATRE</text>
+      <text x="74" y="679" font-size="15" fill="#97a9c8" opacity="0.30" text-anchor="end" transform="rotate(694.5 74 679)">TIVOLI</text>
+      <text x="50" y="617" font-size="15" fill="#91a6cc" opacity="0.26" text-anchor="end" transform="rotate(702.4 50 617)">SHRINE AUDITORIUM</text>
+      <text x="34" y="553" font-size="15" fill="#8da4ce" opacity="0.22" text-anchor="end" transform="rotate(710.2 34 553)">PARAMOUNT NORTHWEST THEATRE</text>
+      <text x="27" y="487" font-size="15" fill="#8ba4cf" opacity="0.21" text-anchor="end" transform="rotate(718.0 27 487)">UPTOWN THEATRE</text>
+      <text x="30" y="421" font-size="15" fill="#8ca4cf" opacity="0.22" text-anchor="end" transform="rotate(725.8 30 421)">GREEK THEATRE</text>
+      <text x="41" y="355" font-size="15" fill="#8fa5cd" opacity="0.24" text-anchor="end" transform="rotate(733.7 41 355)">SPHINX THEATRE</text>
+      <text x="61" y="292" font-size="15" fill="#93a7ca" opacity="0.28" text-anchor="end" transform="rotate(741.5 61 292)">RACEWAY PARK</text>
+      <text x="89" y="232" font-size="15" fill="#9aaac6" opacity="0.33" text-anchor="end" transform="rotate(749.3 89 232)">HORTON FIELD HOUSE, ILLINOIS STATE UNIVERSITY</text>
+      <text x="125" y="177" font-size="15" fill="#a3aec1" opacity="0.40" text-anchor="end" transform="rotate(757.1 125 177)">SPECTRUM</text>
+      <text x="169" y="127" font-size="15" fill="#a1aec2" opacity="0.39" text-anchor="end" transform="rotate(765.0 169 127)">ASSEMBLY HALL, INDIANA UNIVERSITY</text>
+      <text x="219" y="84" font-size="15" fill="#95a8c9" opacity="0.29" text-anchor="end" transform="rotate(772.8 219 84)">SWING AUDITORIUM</text>
+      <text x="274" y="47" font-size="15" fill="#8ba4cf" opacity="0.21" text-anchor="end" transform="rotate(780.6 274 47)">THOMPSON ARENA, DARTMOUTH COLLEGE</text>
+      <text x="334" y="19" font-size="15" fill="#8aa3d0" opacity="0.14" text-anchor="end" transform="rotate(788.5 334 19)">DALLAS CONVENTION CENTER ARENA</text>
+      <text x="397" y="-1" font-size="15" fill="#8aa3d0" opacity="0.10" text-anchor="end" transform="rotate(796.3 397 -1)">JAI-ALAI FRONTON</text>
+      <text x="462" y="-12" font-size="15" fill="#8aa3d0" opacity="0.10" text-anchor="end" transform="rotate(804.1 462 -12)">BUCKEYE LAKE</text>
+      <text x="528" y="-15" font-size="15" fill="#8aa3d0" opacity="0.10" text-anchor="start" transform="rotate(631.9 528 -15)">MOSQUE</text>
+      <text x="594" y="-8" font-size="15" fill="#8aa3d0" opacity="0.10" text-anchor="start" transform="rotate(639.8 594 -8)">LYCEUM</text>
+      <text x="659" y="8" font-size="15" fill="#8aa3d0" opacity="0.12" text-anchor="start" transform="rotate(647.6 659 8)">CLEVELAND MUSIC HALL</text>
+      <text x="720" y="32" font-size="15" fill="#8aa3d0" opacity="0.17" text-anchor="start" transform="rotate(655.4 720 32)">ARROWHEAD STADIUM</text>
+      <text x="778" y="64" font-size="15" fill="#90a6cc" opacity="0.25" text-anchor="start" transform="rotate(663.2 778 64)">VETERANS MEMORIAL AUDITORIUM</text>
+      <text x="1055" y="382" font-size="14" fill="#8aa3d0" opacity="0.10" text-anchor="start" transform="rotate(350.8 1055 382)">FIELD HOUSE, SENECA COLLEGE</text>
+      <text x="1062" y="448" font-size="14" fill="#8aa3d0" opacity="0.10" text-anchor="start" transform="rotate(357.7 1062 448)">UNIVERSITY OF ALABAMA, MEMORIAL COLISEUM</text>
+      <text x="1060" y="515" font-size="14" fill="#8aa3d0" opacity="0.10" text-anchor="start" transform="rotate(364.7 1060 515)">PARAMOUNT THEATRE</text>
+      <text x="1051" y="580" font-size="14" fill="#8aa3d0" opacity="0.10" text-anchor="start" transform="rotate(371.6 1051 580)">HOFHEINZ PAVILION</text>
+      <text x="1034" y="644" font-size="14" fill="#8aa3d0" opacity="0.14" text-anchor="start" transform="rotate(378.5 1034 644)">ACTIVITY CENTER, ARIZONA STATE UNIVERSITY</text>
+      <text x="6" y="685" font-size="14" fill="#8aa3d0" opacity="0.17" text-anchor="end" transform="rotate(697.0 6 685)">COMMUNITY CONCOURSE GOLDEN HALL</text>
+      <text x="-16" y="623" font-size="14" fill="#8aa3d0" opacity="0.12" text-anchor="end" transform="rotate(703.9 -16 623)">ASSEMBLY CENTER, LOUISIANA STATE UNIVERSITY</text>
+      <text x="-31" y="558" font-size="14" fill="#8aa3d0" opacity="0.10" text-anchor="end" transform="rotate(710.8 -31 558)">VENETA</text>
+      <text x="-38" y="492" font-size="14" fill="#8aa3d0" opacity="0.10" text-anchor="end" transform="rotate(717.7 -38 492)">ROCHESTER COMMUNITY WAR MEMORIAL</text>
+      <text x="-36" y="425" font-size="14" fill="#8aa3d0" opacity="0.10" text-anchor="end" transform="rotate(724.7 -36 425)">ONONDAGA COUNTY WAR MEMORIAL</text>
+      <text x="-27" y="360" font-size="14" fill="#8aa3d0" opacity="0.10" text-anchor="end" transform="rotate(731.6 -27 360)">BICKERSHAW</text>
+      <text x="-10" y="296" font-size="14" fill="#8aa3d0" opacity="0.14" text-anchor="end" transform="rotate(738.5 -10 296)">FILLMORE WEST</text>
+      <text x="15" y="234" font-size="14" fill="#8aa3d0" opacity="0.19" text-anchor="end" transform="rotate(745.4 15 234)">RPI FIELDHOUSE, RENSSELAER POLYTECHNIC INSTITUTE</text>
+      <text x="47" y="176" font-size="14" fill="#90a6cc" opacity="0.25" text-anchor="end" transform="rotate(752.3 47 176)">GREAT WESTERN FORUM</text>
+      <text x="86" y="122" font-size="14" fill="#9aaac7" opacity="0.33" text-anchor="end" transform="rotate(759.3 86 122)">OAKLAND AUDITORIUM</text>
+      <text x="131" y="73" font-size="14" fill="#92a7cb" opacity="0.27" text-anchor="end" transform="rotate(766.2 131 73)">GIZAH SOUND AND LIGHT THEATER</text>
+      <text x="182" y="30" font-size="14" fill="#8aa3d0" opacity="0.17" text-anchor="end" transform="rotate(773.1 182 30)">VETERANS MEMORIAL COLISEUM</text>
+      <text x="237" y="-6" font-size="14" fill="#8aa3d0" opacity="0.10" text-anchor="end" transform="rotate(780.0 237 -6)">HUNTINGTON CIVIC CENTER</text>
+      <text x="748" y="-27" font-size="14" fill="#8aa3d0" opacity="0.10" text-anchor="start" transform="rotate(655.4 748 -27)">MACARTHUR COURT, UNIVERSITY OF OREGON</text>
+      <text x="806" y="5" font-size="14" fill="#8aa3d0" opacity="0.11" text-anchor="start" transform="rotate(662.3 806 5)">MISSISSIPPI COLISEUM</text>
+      <text x="860" y="44" font-size="14" fill="#8aa3d0" opacity="0.20" text-anchor="start" transform="rotate(669.3 860 44)">NBC STUDIOS</text>
+      <text x="909" y="89" font-size="14" fill="#97a9c8" opacity="0.30" text-anchor="start" transform="rotate(676.2 909 89)">STOCKTON CIVIC AUDITORIUM</text>
+      <text x="952" y="140" font-size="14" fill="#96a9c9" opacity="0.30" text-anchor="start" transform="rotate(683.1 952 140)">CURTIS HIXON CONVENTION HALL</text>
+      <text x="988" y="195" font-size="14" fill="#8da5ce" opacity="0.23" text-anchor="start" transform="rotate(690.0 988 195)">SPRINGFIELD CIVIC CENTER ARENA</text>
+      <text x="1018" y="255" font-size="14" fill="#8aa3d0" opacity="0.17" text-anchor="start" transform="rotate(697.0 1018 255)">PATRICK GYMNASIUM, UNIVERSITY OF VERMONT</text>
+      <text x="1040" y="317" font-size="14" fill="#8aa3d0" opacity="0.12" text-anchor="start" transform="rotate(703.9 1040 317)">BALTIMORE CIVIC CENTER</text>
+      <text x="-20" y="151" font-size="13" fill="#8aa3d0" opacity="0.12" text-anchor="end" transform="rotate(390.9 -20 151)">PITTSBURGH CIVIC ARENA</text>
+      <text x="18" y="96" font-size="13" fill="#8aa3d0" opacity="0.19" text-anchor="end" transform="rotate(397.1 18 96)">ARLINGTON THEATRE</text>
+      <text x="61" y="45" font-size="13" fill="#8ba3d0" opacity="0.20" text-anchor="end" transform="rotate(403.3 61 45)">NASSAU COLISEUM</text>
+      <text x="110" y="-2" font-size="13" fill="#8aa3d0" opacity="0.10" text-anchor="end" transform="rotate(409.5 110 -2)">LAKELAND CIVIC CENTER ARENA</text>
+      <text x="912" y="-3" font-size="13" fill="#8aa3d0" opacity="0.10" text-anchor="start" transform="rotate(310.2 912 -3)">HARDER STADIUM, UC SANTA BARBARA</text>
+      <text x="961" y="43" font-size="13" fill="#8aa3d0" opacity="0.20" text-anchor="start" transform="rotate(316.4 961 43)">MOODY COLISEUM, SOUTHERN METHODIST UNIVERSITY (SMU)</text>
+      <text x="1005" y="94" font-size="13" fill="#8aa3d0" opacity="0.20" text-anchor="start" transform="rotate(322.6 1005 94)">ST. LOUIS ARENA</text>
+      <text x="1043" y="149" font-size="13" fill="#8aa3d0" opacity="0.12" text-anchor="start" transform="rotate(328.8 1043 149)">CAMERON INDOOR STADIUM, DUKE UNIVERSITY</text>
+      <text x="1034" y="18" font-size="12" fill="#8aa3d0" opacity="0.14" text-anchor="start" transform="rotate(319.1 1034 18)">CAROUSEL BALLROOM</text>
+      <text x="-33" y="46" font-size="12" fill="#8aa3d0" opacity="0.10" text-anchor="end" transform="rotate(757.9 -33 46)">KEZAR STADIUM</text>
+      <text x="12" y="-5" font-size="12" fill="#8aa3d0" opacity="0.10" text-anchor="end" transform="rotate(763.5 12 -5)">ROBERTSON GYM, UC SANTA BARBARA</text>
     </g>
     <g id="fire">
       <!-- outer flame -->
@@ -72,6 +193,20 @@
       <path fill="url(#gold)" d="M452 510 L452 716 L496 690 L496 536 Z"/>
       <circle cx="484" cy="620" r="6" fill="#8a5a10"/>
     </g>
+    <clipPath id="b0"><rect x="0" y="716" width="1024" height="9"/></clipPath>
+    <clipPath id="b1"><rect x="0" y="724" width="1024" height="10.96"/></clipPath>
+    <clipPath id="b2"><rect x="0" y="733.96" width="1024" height="13.155200000000002"/></clipPath>
+    <clipPath id="b3"><rect x="0" y="746.1152000000001" width="1024" height="15.613824000000005"/></clipPath>
+    <clipPath id="b4"><rect x="0" y="760.7290240000001" width="1024" height="18.367482880000008"/></clipPath>
+    <clipPath id="b5"><rect x="0" y="778.0965068800001" width="1024" height="21.45158082560001"/></clipPath>
+    <clipPath id="b6"><rect x="0" y="798.5480877056001" width="1024" height="24.905770524672015"/></clipPath>
+    <clipPath id="b7"><rect x="0" y="822.4538582302721" width="1024" height="28.77446298763266"/></clipPath>
+    <clipPath id="b8"><rect x="0" y="850.2283212179047" width="1024" height="33.10739854614858"/></clipPath>
+    <clipPath id="b9"><rect x="0" y="882.3357197640534" width="1024" height="37.960286371686415"/></clipPath>
+    <clipPath id="b10"><rect x="0" y="919.2960061357397" width="1024" height="43.39552073628879"/></clipPath>
+    <clipPath id="b11"><rect x="0" y="961.6915268720285" width="1024" height="49.48298322464345"/></clipPath>
+    <clipPath id="b12"><rect x="0" y="1010.174510096672" width="1024" height="56.300941211600666"/></clipPath>
+    <g id="mirror" transform="translate(0 1432) scale(1 -1)"><use href="#venues"/><use href="#fire"/></g>
   </defs>
   <rect width="1024" height="1024" fill="url(#sky)"/>
   <g fill="#fff">
@@ -85,16 +220,34 @@
     <circle cx="860" cy="560" r="3"/>
   </g>
   <!-- venues over the years, softly in the sky -->
-  <use href="#venues" opacity="0.22"/>
+  <use href="#venues"/>
   <ellipse cx="512" cy="560" rx="400" ry="330" fill="url(#glow)"/>
   <!-- sea -->
   <rect y="716" width="1024" height="308" fill="url(#sea)"/>
-  <!-- reflection of the fire on the water -->
-  <g mask="url(#refl)" opacity="0.75">
-    <use href="#fire" transform="translate(0 1432) scale(1 -1)"/>
+  <!-- the sky, venues and fire reflected in stylized ripples -->
+  <g mask="url(#refl)" opacity="0.8">
+    <g clip-path="url(#b0)" transform="translate(-6.0 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b1)" transform="translate(6.9 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b2)" transform="translate(-7.8 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b3)" transform="translate(8.7 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b4)" transform="translate(-9.6 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b5)" transform="translate(10.5 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b6)" transform="translate(-11.4 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b7)" transform="translate(12.3 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b8)" transform="translate(-13.2 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b9)" transform="translate(14.1 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b10)" transform="translate(-15.0 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b11)" transform="translate(15.9 0)"><use href="#mirror"/></g>
+    <g clip-path="url(#b12)" transform="translate(-16.8 0)"><use href="#mirror"/></g>
   </g>
-  <!-- and reflected in the water -->
-  <g mask="url(#refl)" opacity="0.22"><use href="#venues" transform="translate(0 1432) scale(1 -1)"/></g>
+  <g fill="none" stroke="#ffd98a" stroke-width="3">
+    <ellipse cx="512" cy="736" rx="70" ry="9" opacity="0.45"/>
+    <ellipse cx="512" cy="766" rx="122" ry="16" opacity="0.38"/>
+    <ellipse cx="512" cy="796" rx="174" ry="23" opacity="0.31"/>
+    <ellipse cx="512" cy="826" rx="226" ry="30" opacity="0.24"/>
+    <ellipse cx="512" cy="856" rx="278" ry="37" opacity="0.17"/>
+    <ellipse cx="512" cy="886" rx="330" ry="44" opacity="0.10"/>
+  </g>
   <!-- star reflections on the water -->
   <g fill="#fff">
     <ellipse cx="150" cy="942" rx="6.2" ry="19.8" opacity="0.67"/>
