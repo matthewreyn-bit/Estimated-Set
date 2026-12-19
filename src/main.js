@@ -691,7 +691,7 @@ function playingView() {
     <button class="ctl big" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
     <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
   </div>
-  <section class="sheet">
+  <section class="sheet label">
     <div class="sheet-head"><h3>The setlist</h3>${sourcesButton()}</div>
     <p class="sheet-hint">Tap a song to play it</p>
     ${setlistGroups((it2, k) => songRow(it2, k))}

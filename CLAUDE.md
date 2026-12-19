@@ -139,6 +139,7 @@ Done:
 - **Show card as a tape box label** (owner's pick, Dec 19, of card catalog / concert ticket / tape box label;
   replaced the tape strips): `.card.label` in style.css, double red and blue rules, a navy "RECORDING · REEL 1 OF
   3 · 7½ IPS · STEREO" strip, typewritten eyebrow and place (Courier Prime, OFL, `--type`), dotted lines.
+  The Now playing setlist panel matches it (`.sheet.label`, "TAPE LOG · SIDE A" strip).
   The opening waits up to 0.6 s for the titles' typeface before measuring them (spacing depends on it).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
