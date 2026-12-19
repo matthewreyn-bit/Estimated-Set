@@ -67,7 +67,7 @@ Done:
   **Results merged Dec 19** (run of the `trims` workflow): 1977 has 719 suggested cuts (median 31 s) and 224
   skips (median 11 s); 1978 has 895 cuts (median 41 s) and 190 skips. Some cuts are 2+ minutes, likely soft
   song endings mistaken for leftover tape, so `main.js` only uses skips up to 20 s and cuts up to 60 s
-  (`MAX_TRIM_IN`, `MAX_TRIM_CUT`). Owner, Dec 19: 5/5/77 Peggy-O ends ~8:20 of 10:15 with the next song starting on the same track, which the first rule refused (too much music after the gap). Added the next-song rule (`LONG_GAP`, `END_SLACK`) and a `gap` field; the app now skips up to 45 s and takes a cut over 60 s when `gap` >= 20 s.
+  (`MAX_TRIM_IN`, `MAX_TRIM_CUT`). Owner, Dec 19: 5/5/77 Peggy-O ends ~8:20 of 10:15 with the next song starting on the same track, which the first rule refused (too much music after the gap). Added the next-song rule (`LONG_GAP`, `END_SLACK`) and a `gap` field; the app now skips up to 45 s and takes a cut over 60 s when `gap` >= 20 s. Re-run merged Dec 19: 1977 745 cuts (715 used), 1978 912 (875 used); Peggy-O 5/5/77 now cut 133.5 s (gap 39.5 s).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
