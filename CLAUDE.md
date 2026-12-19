@@ -104,7 +104,8 @@ Done:
   A song from the original night (kind `own`) is labelled "date · tonight", not "· own" (owner, Dec 19).
 - **Pick up where you left off** (owner's request, Dec 19): the song and second playing are saved every 5 s,
   on song change and when the app goes to the background (`estimated-setlist:position`, tied to the show's
-  template + seed). On reopening the same show, that song shows as current and Play carries on 2 s before
+  template + seed). Tapping the song you're on in a setlist (paused, or the saved one) carries on instead of
+  restarting it (owner, Dec 19). On reopening the same show, that song shows as current and Play carries on 2 s before
   that point (`state.resume`, `player.play(i, f, at)`), opening on Now playing. Cleared at the end of the show or on a new show.
 - **The whole original night** (owner's request, Dec 19: "a listening companion... make it easy to get to the
   original shows upon discovery"; meant to complement Relisten, not copy it). No extra button (owner: no clutter):

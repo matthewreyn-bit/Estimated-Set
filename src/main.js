@@ -926,7 +926,11 @@ document.addEventListener('click', async (ev) => {
       const i = +el.dataset.i;
       const qi = state.queue.findIndex((e) => e.items.includes(i));
       if (qi >= 0) {
-        playEntry(qi);
+        // the song you're on (paused, or saved from last time): carry on from where you left off, don't restart
+        // it (owner, Dec 19); playing already: leave it playing
+        const onIt = qi === (state.resume ? state.resume.entry : state.cur);
+        if (onIt && !state.playing) togglePlay();
+        else if (!onIt) playEntry(qi);
         if (state.view === 'playing') window.scrollTo({ top: 0, behavior: 'smooth' });
         else go('playing'); // tapped on the Tonight card: show what's playing
       } else toast('No recording of this song was found.');
