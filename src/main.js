@@ -552,8 +552,8 @@ function render() {
 }
 
 /**
- * Now playing header (owner, Dec 19): each line stays on one line, and one too long for the space scrolls
- * sideways like a ticker (the text twice, back to back, looping). The loop is timed from the page's
+ * Now playing header (owner, Dec 19): one banner line that always scrolls sideways like a ticker (the text
+ * twice, back to back, looping; owner: "not animated" when it fit). Other .tick lines scroll only if too long. The loop is timed from the page's
  * clock, so a re-render picks it up where it was instead of jumping back to the start.
  */
 const TICK_SPEED = 28; // px per second
@@ -561,7 +561,7 @@ function tickers() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   for (const el of document.querySelectorAll('.tick')) {
     const inner = el.querySelector('.tick-in');
-    if (!inner || inner.scrollWidth <= el.clientWidth + 1) continue;
+    if (!inner || (!el.classList.contains('always') && inner.scrollWidth <= el.clientWidth + 1)) continue;
     const html = inner.innerHTML;
     inner.innerHTML = `<span>${html}</span><span aria-hidden="true">${html}</span>`;
     const dur = inner.firstElementChild.offsetWidth / TICK_SPEED;
@@ -696,10 +696,9 @@ function playingView() {
   <header class="np-top">
     <button class="round ghost-btn" data-action="go" data-view="tonight" aria-label="Back to Tonight">${icon('chevronDown')}</button>
     <div class="np-of">
-      <span class="tick"><span class="tick-in">${hidden() ? 'Playing a mystery show' : g.original ? 'Playing the whole night' : 'Playing the setlist of'}</span></span>
-      ${hidden() ? `<b class="tick"><span class="tick-in">${state.eraKey} · can you name it?</span></b>`
-        : g.original ? `<b class="tick"><span class="tick-in">${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</span></b>`
-        : `<button class="night-link tick" data-action="whole-night" data-date="${tpl.date}" data-pos="${i}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}, at this song"><span class="tick-in">${linkText(`${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`)}</span></button>`}
+      ${hidden() ? `<span class="tick always"><span class="tick-in">Playing a mystery show · <b>${state.eraKey} · can you name it?</b></span></span>`
+        : g.original ? `<span class="tick always"><span class="tick-in">Playing the whole night · <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</b></span></span>`
+        : `<button class="night-link tick always" data-action="whole-night" data-date="${tpl.date}" data-pos="${i}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}, at this song"><span class="tick-in">Playing the setlist of <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}<span class="chev">&nbsp;›</span></b></span></button>`}
     </div>
     <div class="np-actions">
       <button class="round ghost-btn ${isSaved() ? 'saved' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove from Saved' : 'Save this rebuild'}">${icon(isSaved() ? 'heartFill' : 'heart')}</button>

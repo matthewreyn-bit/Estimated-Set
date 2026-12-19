@@ -469,3 +469,9 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
   .tagline { font-size: 15.5px; letter-spacing: 0.3px; }
   .btn-outline { font-size: 12.5px; letter-spacing: 0; padding: 0 10px; }
 }
+/* the Now playing header as one always-scrolling banner (owner, Dec 19) */
+.np-of .tick.always { font-size: 13.5px; font-weight: 400; line-height: 1.4; }
+.np-of .tick.always b { font-size: 14px; }
+.np-of .night-link.always .tick-in b { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.np-of .night-link.always { text-decoration: none; display: block; width: 100%; font-weight: 400; }
+@media not (prefers-reduced-motion: reduce) { .np-of .tick.always.scrolling { text-align: left; } }

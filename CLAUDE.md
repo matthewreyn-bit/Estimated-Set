@@ -148,8 +148,9 @@ Done:
   Play / Back to the show, Reshuffle, Show sources) are typewritten too (owner's pick over Josefin); they share a row
   when they fit and stack full width on narrower phones.
   Now playing matches (owner, Dec 19): the header ("Playing a mystery show" / "1977 · can you name it?" or the night link), the red Mystery pill and "SET 2 · SONG 14 OF 22" are typewritten too.
-  Each header line stays on one line; one too long for the space scrolls as a ticker (owner, Dec 19: "instead of 2 lines,
-  can that scroll"; `tickers()` in main.js, timed from the page clock so re-renders don't restart it; none with Reduce Motion).
+  The header is one banner line ("Playing a mystery show · 1977 · can you name it?") that always scrolls as a ticker
+  (owner, Dec 19: "instead of 2 lines, can that scroll", then "not animated" when it fit on a wide phone; `.tick.always`,
+  `tickers()` in main.js, timed from the page clock so re-renders don't restart it; none with Reduce Motion).
   **One lettering system** (owner, Dec 19: "check for other typeface inconsistencies"): Limelight for page titles
   (incl. the Mystery page), Josefin Sans for song and show names, the typewriter for every button, label and small
   detail (tabs, chips, guesses, set labels, times, dates in Shows, mini player line), Inter for sentences. The
