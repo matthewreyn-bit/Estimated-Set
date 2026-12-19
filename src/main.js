@@ -77,6 +77,10 @@ const fmtTime = (t) => (Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(Mat
 const template = () => state.era?.byDate[state.ghost?.template];
 const hidden = () => state.mystery && !state.revealed && !state.ghost?.original;
 const isOriginal = () => !!state.ghost?.original;
+/** What the "Back to…" button calls the show you came from (the word "mix" isn't used in the app). */
+const backName = () => (state.mix && state.mystery && !state.mix.revealed ? 'the mystery show' : 'your Estimated Setlist');
+const backButton = () => (isOriginal() && state.mix
+  ? `<button class="back-mix" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : '');
 const curEntry = () => state.queue[state.cur];
 const curItemIndex = () => (curEntry() ? curEntry().items[0] : -1);
 
@@ -113,7 +117,7 @@ async function loadEra(key) {
 
 function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
   if (!keepPlayer) stop();
-  // leaving the whole-night mode any other way than "Back to your mix" lets the mix go
+  // leaving the whole-night mode any other way than the "Back to…" button lets the show you came from go
   if (!ghost.original && ghost !== state.mix?.ghost) state.mix = null;
   if (!ghost.original) state.fromPos = null;
   state.ghost = ghost;
@@ -264,7 +268,7 @@ function endOfShow() {
   stop();
   clearPosition();
   if (hidden()) reveal(true);
-  if (isOriginal()) return toast(`That's the whole night.${state.mix ? ' "Back to your mix" returns to your show.' : ''}`, 5000), render();
+  if (isOriginal()) return toast(`That's the whole night.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000), render();
   toast("That's the show. Reshuffle for a new set of nights, or Surprise me for a new show.", 5000);
   render();
 }
@@ -294,16 +298,25 @@ const BANTER = [
   "We're trying to get everything exactly perfect…",
   'Hang on, we\'re tuning up…',
   'Bear with us, folks…',
-  'Just a minute, the tape\'s on its way…',
   'Little technical difficulty up here…',
-  'Somebody\'s finding the right reel…',
   'We\'ll be right with you…',
   'Give us a second to get it together…',
   'Checking the monitors…',
-  'Worth the wait, we promise…',
 ];
-let banterIdx = Math.floor(Math.random() * BANTER.length);
+const BANTER_EVERY = 15000; // ms between lines (owner: slower)
+const LS_BANTER_DAY = 'estimated-setlist:banter-day';
+let banterIdx = 0;
 let banterTimer = null;
+let banterSeen = null;
+/** The owner's favourite opens each day (and the very first wait); after that, any of the others. */
+function pickBanter() {
+  let first = false;
+  try { first = localStorage.getItem(LS_BANTER_DAY) !== new Date().toDateString(); } catch {}
+  banterIdx = first ? 0 : 1 + Math.floor(Math.random() * (BANTER.length - 1));
+  // only counts as seen once it has been on screen (quick loads never show it)
+  clearTimeout(banterSeen);
+  if (first) banterSeen = setTimeout(() => { if (busy()) try { localStorage.setItem(LS_BANTER_DAY, new Date().toDateString()); } catch {} }, 1500);
+}
 const banterHtml = () =>
   `<b>“${esc(BANTER[banterIdx])}”</b><small>Waiting on the Internet Archive to send the tape</small>`;
 
@@ -323,11 +336,11 @@ function renderPlayButtons() {
     b.setAttribute('aria-label', playLabel());
   });
   if (busy() && !banterTimer) {
-    banterIdx = (banterIdx + 1) % BANTER.length;
+    pickBanter();
     banterTimer = setInterval(() => {
-      banterIdx = (banterIdx + 1) % BANTER.length;
+      banterIdx = 1 + (banterIdx % (BANTER.length - 1));
       renderBanter();
-    }, 5000);
+    }, BANTER_EVERY);
   } else if (!busy() && banterTimer) {
     clearInterval(banterTimer);
     banterTimer = null;
@@ -356,7 +369,7 @@ function updateMediaSession() {
 // -------------------------------------------------------- the whole original night ---
 /**
  * Play the night a version came from, start to finish, from its own tape. The mix you were
- * listening to is kept (with your place in it), and "Back to your mix" returns to it.
+ * listening to is kept (with your place in it), and the "Back to…" button returns to it.
  */
 async function playOriginal(date, eraKey = state.eraKey, startPos = null, tagPos = null) {
   if (!isOriginal()) {
@@ -398,6 +411,7 @@ function startAtSame(was, target, fileIdx, t) {
 async function backToMix() {
   const m = state.mix;
   if (!m) return;
+  const name = backName();
   state.eraKey = m.eraKey;
   state.era = await loadEra(m.eraKey);
   const was = curEntry();
@@ -413,7 +427,7 @@ async function backToMix() {
   if (playingNow && back && was && back.id === was.id && back.track === was.track && player.adopt(state.queue, m.pos.entry, fileIdx)) {
     persist();
     go('playing');
-    return toast('Back to your mix.');
+    return toast(`Back to ${name}.`);
   }
   player.setQueue(state.queue);
   state.cur = -1;
@@ -424,7 +438,7 @@ async function backToMix() {
   }
   persist();
   go('playing');
-  toast('Back to your mix. Tap play to carry on.');
+  toast(`Back to ${name}. Tap play to carry on.`);
 }
 
 /** Turn the original night you're hearing into a mix: its setlist, rebuilt from other nights. */
@@ -534,7 +548,7 @@ function songRow(it, i, { compact = false } = {}) {
   return `<${tag} class="${cls}" ${compact ? '' : `data-action="jump" data-i="${i}"`}>
     <span class="song-main">
       <span class="song-name">${esc(it.name)}${it.segue ? '<span class="arrow" aria-label="segues into">›</span>' : ''}</span>
-      ${isOriginal() && i === state.fromPos ? '<span class="from-tag">The version you heard in your mix</span>' : ''}
+      ${isOriginal() && i === state.fromPos ? '<span class="from-tag">The version you just heard</span>' : ''}
       ${venueLine(it)}
     </span>
     ${state.showSources ? `<span class="song-src">${esc(sourceLabel(it))}</span>` : ''}
@@ -589,7 +603,7 @@ function tonightView() {
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('shuffle')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="Reshuffle: same setlist, new nights">${icon('shuffle')}<span>Reshuffle</span></button>`}
     </div>
-    ${g.original && state.mix ? `<button class="back-mix" data-action="back-mix">${icon('prev')}<span>Back to your mix</span></button>` : ''}
+    ${backButton()}
     <p class="fine reshuffle-hint">${g.original ? 'Rebuild plays this setlist with every song from a different night.' : 'Reshuffle keeps this setlist and picks new nights for every song.'}</p>
   </section>
   <section class="panel">
@@ -653,7 +667,7 @@ function playingView() {
       <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
     </div>
   </header>
-  ${g.original && state.mix ? `<button class="back-mix" data-action="back-mix">${icon('prev')}<span>Back to your mix</span></button>` : ''}
+  ${g.original ? `<div class="orig-banner"><p><b>The original night</b> · one tape, start to finish</p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <h2 class="np-title">${esc(names)}</h2>
@@ -681,7 +695,8 @@ function miniSub() {
   const e = curEntry();
   if (!e) return '';
   const it = state.ghost.items[e.items[0]];
-  return state.showSources && !isOriginal() ? sourceLabel(it) : hidden() ? 'Mystery show' : showName(template());
+  if (isOriginal()) return `The original night · ${showName(template())}`;
+  return state.showSources ? sourceLabel(it) : hidden() ? 'Mystery show' : showName(template());
 }
 
 function miniView() {

@@ -121,6 +121,14 @@ Done:
   Archive…". The lines are written for the app in the spirit of the band's banter, not attributed quotes (the
   first, "We're trying to get everything exactly perfect…", is the owner's favourite). Keep it that way: no
   invented quotes credited to band members.
+- **Owner's 3rd test, Dec 19:** the log showed a "Web Audio route silent: dropped" from the old code had been
+  stored on the phone, so every later session played plainly (no bridging: Peggy-O > Cassidy cut roughly after
+  a 5 s load, gaps inside whole nights). On Apple the stored flag is now ignored and cleared. Skips: Next (or
+  tapping the next song) starts it from memory when its opening is ready (`skipFromMemory`, 0.3 s blend) instead
+  of waiting 2-9 s for the Archive. Whole night: a gold band on Now playing ("The original night · one tape,
+  start to finish") with a visible "Back to the mystery show" / "Back to your Estimated Setlist" button (the old
+  dark button was invisible on the blue). The owner asked that the word "mix" not appear in the app. Banter: 7
+  lines, a new one every 15 s, the "exactly perfect" line first each day.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

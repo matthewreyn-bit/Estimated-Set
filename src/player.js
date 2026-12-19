@@ -22,6 +22,7 @@ import { createPrefetcher, levels, resolved } from './prefetch.js';
 import { locate, catchUp, bytesFor } from './bridge.js';
 
 const CROSSFADE = 2.0; // seconds, between different nights
+const SKIP_BLEND = 0.3; // seconds, when the listener skips to a song already in memory
 const JOIN_LEAD = 0.06; // seconds early to start the next file on the same tape (plain mode)
 const TICK = 50; // ms
 const BRIDGE_SECS = 30; // seconds of the next song's opening kept in memory (iPhone, see bridge.js)
@@ -89,7 +90,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   const fade = canFadeVolume();
   // Web Audio routing (crossfades everywhere + level matching); needs streamed (same-origin) audio
   let ctx = null;
-  let graphOff = !AC || (() => { try { return localStorage.getItem(LS_NO_WEBAUDIO) === '1'; } catch { return false; } })();
+  // On iPhone a stored "off" is ignored and cleared: it came from a false alarm in older versions
+  // (owner's log, Dec 19), and it silently turned off bridging for good.
+  if (appleWebKit()) try { localStorage.removeItem(LS_NO_WEBAUDIO); } catch {}
+  let graphOff = !AC || (!appleWebKit() && (() => { try { return localStorage.getItem(LS_NO_WEBAUDIO) === '1'; } catch { return false; } })());
   let heard = false; // has the Web Audio route produced sound yet?
   let silentFrom = null;
   // Streamed audio is same-origin; plain elements load with CORS (crossOrigin) so Web Audio can hear them.
@@ -667,7 +671,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   const remaining = (b) => b.p.off + b.p.buf.duration - bridgePos();
 
   /** Play the next song's opening from memory: blended over the old song, or joined right at its end. */
-  function startBridge(kind, left) {
+  function startBridge(kind, left, dur = CROSSFADE, why = 'next song') {
     const p = prep;
     const u = p.u;
     const now = ctx.currentTime;
@@ -686,8 +690,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     old.setValueAtTime(old.value, now);
     if (kind === 'blend') {
       g.gain.setValueAtTime(0, when);
-      g.gain.linearRampToValueAtTime(1, when + CROSSFADE);
-      old.linearRampToValueAtTime(0, when + CROSSFADE);
+      g.gain.linearRampToValueAtTime(1, when + dur);
+      old.linearRampToValueAtTime(0, when + dur);
     } else {
       // same tape, next track: no transition at all, just the next track right at the end of this one
       // (10 ms ramps only so the switch can't click)
@@ -699,10 +703,23 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const off = Math.max(0, inFor(u) - p.off);
     src.start(when, off);
     br = { u, p, src, g, lv, an, t0: when, off: p.off + off, phase: 'bridge', curSet: false,
-      fadeEnd: when + (kind === 'blend' ? CROSSFADE : 0), trace: [], err: null };
+      fadeEnd: when + (kind === 'blend' ? dur : 0), trace: [], err: null };
     src.onended = () => br && br.src === src && bridgeRanOut();
     prep = null;
-    note(`next song: ${kind}, from memory`);
+    note(`${why}: ${kind}, from memory`);
+  }
+
+  /**
+   * A skip to the very song whose opening is already in memory (Next, or tapping it in the setlist):
+   * start it from memory at once instead of waiting seconds for the Archive.
+   */
+  function skipFromMemory(k) {
+    if (cur < 0 || br || !prep || prep.status !== 'ready' || units[prep.u].segs[0] !== k || !canBridge()) return false;
+    finishFade();
+    transitioning = false;
+    startBridge('blend', 0, SKIP_BLEND, 'skipped ahead');
+    if (!playing) setPlaying(true);
+    return true;
   }
 
   function bridgeTick() {
@@ -948,7 +965,9 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     play(i, f = 0, at = null) {
       ensureGraph();
       const k = segs.findIndex((s) => s.entry === i && s.file === f);
-      if (k >= 0) playSeg(k, at);
+      if (k < 0) return;
+      if (at == null && skipFromMemory(k)) return;
+      playSeg(k, at);
     },
     toggle() {
       ensureGraph();
