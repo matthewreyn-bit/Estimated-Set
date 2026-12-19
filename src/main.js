@@ -96,10 +96,16 @@ const backButton = () => (isOriginal() && state.mix
 const curEntry = () => state.queue[state.cur];
 const curItemIndex = () => (curEntry() ? curEntry().items[0] : -1);
 
+/** Sources shown in a mystery: songs from the mystery night read '?' in the dates column; this says so. */
+function srcKey() {
+  return state.showSources && hidden() && state.ghost.items.some((x) => x.kind === 'own')
+    ? '<span class="src-key"><b>?</b> = the mystery night</span>' : '';
+}
+
 function sourceLabel(it) {
   if (!state.showSources || isOriginal()) return '';
   if (it.kind === 'none') return 'no recording';
-  if (it.kind === 'own' && hidden()) return '??/??/??';
+  if (it.kind === 'own' && hidden()) return '?'; // the key above the setlist says what it means
   const d = fmtDate(it.date);
   if (it.kind === 'own') return `${d} · own`;
   if (it.kind === 'reprise') return `${d} · reprise`;
@@ -584,7 +590,7 @@ function songRow(it, i, { compact = false } = {}) {
       ${isOriginal() && i === state.fromPos ? '<span class="from-tag">The version you just heard</span>' : ''}
       ${venueLine(it)}
     </span>
-    ${state.showSources ? `<span class="song-src">${esc(sourceLabel(it))}</span>` : ''}
+    ${state.showSources ? `<span class="song-src${it.kind === 'own' && hidden() ? ' mystery-src' : ''}">${esc(sourceLabel(it))}</span>` : ''}
   </${tag}>`;
 }
 
@@ -718,7 +724,7 @@ function playingView() {
   </div>
   <section class="sheet label">
     <div class="sheet-head"><h3>The setlist</h3>${sourcesButton()}</div>
-    <p class="sheet-hint">Tap a song to play it</p>
+    <p class="sheet-hint"><span>Tap a song to play it</span>${srcKey()}</p>
     ${setlistGroups((it2, k) => songRow(it2, k))}
     <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>
   </section>`;
@@ -827,7 +833,7 @@ function mysteryView() {
     <h2 class="myst-title">Mystery show</h2>
     <p class="myst-sub">${state.eraKey}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
     ${result}
-    <section class="card myst-card label log">${setlistGroups((it, k) => songRow(it, k, { compact: true }))}</section>
+    <section class="card myst-card label log">${srcKey() ? `<p class="sheet-hint myst-key">${srcKey()}</p>` : ''}${setlistGroups((it, k) => songRow(it, k, { compact: true }))}</section>
     ${state.revealed ? '' : `
     <p class="section-label">Your guess</p>
     <div class="guesses">${state.guesses.map((d) => `<button class="guess ${state.guess === d ? 'on' : ''}" data-action="guess" data-date="${d}">${guessName(d)}</button>`).join('')}</div>

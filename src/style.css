@@ -452,3 +452,10 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 .sheet-modal.label .setting b { font-size: 15px; }
 .sheet-modal.label .btn-outline { border-color: var(--blue); color: var(--blue); }
 @media (max-width: 360px) { .sheet-modal.label .strip { letter-spacing: 0.8px; font-size: 10px; } }
+/* the key to the '?' in the dates column (owner, Dec 19), right above it */
+.sheet-hint { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.src-key { color: #333; white-space: nowrap; }
+.src-key b { color: var(--red); }
+.myst-key { justify-content: flex-end; margin: -6px 0 6px; font-family: var(--type); }
+.src-key { margin-left: auto; }
+.song-src.mystery-src { color: var(--red); font-weight: 700; font-size: 16px; min-width: 1.2em; text-align: center; }
