@@ -90,6 +90,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   let silentFrom = null;
   // Streamed audio is same-origin; plain elements load with CORS (crossOrigin) so Web Audio can hear them.
   const graphWanted = () => enhanced && !graphOff;
+  // iPhone plain playback: one audio element for the whole show. A second element loaded in advance
+  // doesn't work there (owner's logs, Dec 18-19: every song started from a preloaded element reported
+  // 'ended' at 0.0 of 0.0 s, so songs got skipped). The next song loads into the same element instead.
+  const oneDeck = () => appleWebKit() && !graphWanted() && !useMse;
 
   const setLoading = (v) => {
     if (loading !== v) {
@@ -315,7 +319,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     deck.el.pause();
   }
 
-  function load(deck, u, j = 0, at = 0) {
+  function load(deck, u, j = 0, at = 0, fresh = false) {
     release(deck);
     if (endWatch && endWatch.el === deck.el) endWatch = null;
     deck.unit = u;
@@ -334,7 +338,9 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       });
       deck.startAt = null;
     } else {
-      deck.el.src = segs[unit.segs[0]].url;
+      const url = segs[unit.segs[0]].url;
+      // fresh: ask the Archive again rather than reuse what the phone kept from a load that went wrong
+      deck.el.src = fresh ? `${url}${url.includes('?') ? '&' : '?'}retry=${Date.now()}` : url;
       deck.el.load();
       deck.startAt = at || null;
     }
@@ -364,6 +370,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const u = segs[cur]?.unit;
     if (u == null || u + 1 >= units.length || fading) return;
     if (standby.unit === u + 1 && !standby.failed) return;
+    if (oneDeck()) return;
     load(standby, u + 1, 0, inFor(u + 1));
   }
 
@@ -506,7 +513,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   function reload(deck) {
     retried.add(deck.unit);
     const k = cur;
-    load(deck, deck.unit, segs[k].j, deck.inAt || 0);
+    load(deck, deck.unit, segs[k].j, deck.inAt || 0, true);
     if (deck === active) {
       cur = -1;
       setCur(k);
