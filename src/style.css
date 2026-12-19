@@ -56,7 +56,7 @@ svg { display: block; }
 .taped::before { left: 16px; transform: rotate(-2.5deg); }
 .taped::after { right: 18px; transform: rotate(2deg); }
 .eyebrow { color: var(--red); font-size: 13px; font-weight: 600; margin: 0 0 6px; }
-.show-title { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.12; margin: 0; }
+.show-title { font-family: var(--display); font-weight: 400; font-size: 25px; line-height: 1.15; margin: 0; }
 .show-sub { color: #444; margin: 6px 0 12px; font-size: 14px; }
 
 .song {
