@@ -21,6 +21,8 @@ if (sessionStorage.getItem(SKIP_OPENING)) {
   document.getElementById('pre')?.remove(); // no opening: show the app (the page's dark cover, index.html)
 } else opening = playOpening();
 checkForUpdate({ opening });
+// a copy of the app kept on the phone, so it opens without waiting for the internet (public/sw.js)
+if ('serviceWorker' in navigator && !import.meta.env.DEV) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 // ------------------------------------------------------------------ config ---
 const ERAS = [

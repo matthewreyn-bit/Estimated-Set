@@ -166,6 +166,14 @@ Done:
   vite.config.js (`opening-still`) puts the scene into `#pre` (shafts lit at 0.6, no titles), so the still is the
   first paint; `playOpening` takes that very svg over (no fade-in, shafts already out) and the titles start at 0.75 s.
   Any white before that is Safari's empty tab while the page itself downloads.
+- **Opens without waiting for the internet** (owner, Dec 19): `public/sw.js`, a service worker registered in main.js
+  (not in dev). It keeps the app's own files only (never the Archive's audio): the page from the kept copy at once
+  and refreshed in the background (with the new build's /assets/ fetched too, so it opens offline next time);
+  /assets/ cache-first; data/*.json from the copy, refreshed; version.json always from the network. The update
+  reload (`?v=<build>`) takes the page from the network first, and only then are old builds' files let go (never
+  while an older page may still need them: a first version broke exactly so in testing). Tested: opens offline in
+  ~0.1 s; an old kept copy finds the new build and reloads into it. If something about updates ever looks stuck,
+  bump `CACHE` in sw.js.
 - **Show card as a tape box label** (owner's pick, Dec 19, of card catalog / concert ticket / tape box label;
   replaced the tape strips): `.card.label` in style.css, double red and blue rules, a navy "RECORDING · REEL 1 OF
   3 · 7½ IPS · STEREO" strip, typewritten eyebrow and place (Courier Prime, OFL, `--type`), dotted lines.
