@@ -170,7 +170,7 @@ Done:
   black while the animation loads". Now the first paint is "Estimated Setlist" in Limelight on black (`#pre` in
   index.html; vite.config.js `opening-title` embeds the Limelight woff2 as base64, `order: 'pre'`, so it needs no
   download), and playOpening keeps the title on top while the scene fades in under it (0.7 s, shafts already lit).
-  The scene is no longer in the page itself.
+  The scene is no longer in the page itself. The title then stays alone on black 1.2 s more (`TITLE_HOLD`, owner).
 - **Opens without waiting for the internet** (owner, Dec 19): `public/sw.js`, a service worker registered in main.js
   (not in dev). It keeps the app's own files only (never the Archive's audio): the page from the kept copy at once
   and refreshed in the background (with the new build's /assets/ fetched too, so it opens offline next time);
