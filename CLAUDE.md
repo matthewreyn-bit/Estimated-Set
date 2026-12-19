@@ -137,8 +137,10 @@ Done:
   Reduce Motion gets a short fade, and it is skipped after the app's own reloads (update, Enhanced switch:
   `estimated-setlist:skip-opening` in sessionStorage). The app loads underneath meanwhile. Owner, Dec 19: it "starts and
   then crashes into the setlist page": the update check reloaded an old saved copy mid-animation (and skipped the
-  opening after). Now the opening holds its dark first frame until the check is done (`hold`, at most 1.5 s), and an
-  update found on opening reloads straight into a full opening.
+  opening after). Then the opening held a still first frame for the check (up to 1.5 s); owner: "pauses too long on the
+  static image... seems like 2 different opening graphics". Now it starts at once (styles inline, so nothing shows
+  before the stylesheet), `playOpening()` returns a promise that resolves at full white, and an update found on
+  opening reloads then (the new page skips the opening).
 - **Show card as a tape box label** (owner's pick, Dec 19, of card catalog / concert ticket / tape box label;
   replaced the tape strips): `.card.label` in style.css, double red and blue rules, a navy "RECORDING · REEL 1 OF
   3 · 7½ IPS · STEREO" strip, typewritten eyebrow and place (Courier Prime, OFL, `--type`), dotted lines.

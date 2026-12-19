@@ -31,19 +31,24 @@ const smooth = (x) => x * x * (3 - 2 * x);
 const mix = (a, b, x) => a + (b - a) * x;
 
 /**
- * Plays the opening over the app (which loads underneath meanwhile). `hold`: a promise that resolves
- * true if the page is about to be replaced by a newer version; the opening waits on its dark first frame
- * for it (at most HOLD_MAX), so an update reload never cuts it off halfway: the new page plays it whole.
+ * Plays the opening over the app (which loads underneath meanwhile). It starts at once (owner, Dec 19: a
+ * pause on a still first frame looked like two different openings). Returns a promise that resolves once
+ * the screen is fully white (or the opening is over, skipped or not shown): an update found on opening
+ * reloads the page then, so it never cuts the animation off halfway.
  */
-const HOLD_MAX = 1500;
-export function playOpening({ hold = null } = {}) {
-  if (document.visibilityState === 'hidden') return;
+export function playOpening() {
+  let atWhite;
+  const white_ = new Promise((r) => { atWhite = r; });
+  if (document.visibilityState === 'hidden') { atWhite(); return white_; }
   const box = document.createElement('div');
   box.id = 'opening';
   box.setAttribute('aria-hidden', 'true');
+  // inline, so nothing shows before the stylesheet does: a dark screen, the scene hidden until it fades in
+  box.style.cssText = 'position:fixed;inset:0;z-index:1000;background:#0F1D3D';
   box.innerHTML = `${scene}<div class="op-white"></div>`;
-  document.body.appendChild(box);
   const svg = box.querySelector('svg');
+  svg.style.opacity = '0';
+  document.body.appendChild(box);
   const white = box.querySelector('.op-white');
   let raf = 0;
   let done = false;
@@ -51,6 +56,7 @@ export function playOpening({ hold = null } = {}) {
   const finish = (fast) => {
     if (done) return;
     done = true;
+    atWhite();
     cancelAnimationFrame(raf);
     box.style.transition = `opacity ${fast ? 0.3 : 0}s`;
     box.style.opacity = '0';
@@ -60,8 +66,8 @@ export function playOpening({ hold = null } = {}) {
   box.addEventListener('pointerdown', (e) => { e.preventDefault(); finish(true); });
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && finish(false), { once: true });
 
-  const wait = new Promise((r) => setTimeout(() => r(false), hold ? HOLD_MAX : 0));
-  Promise.race([hold || false, wait]).then((replacing) => { if (replacing !== true && !done) begin(); }, () => !done && begin());
+  begin();
+  return white_;
 
   function begin() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -81,7 +87,7 @@ export function playOpening({ hold = null } = {}) {
     // back to back: the next leaves once the one before has flown its own length plus a gap clear
     const flights = [];
     // Titles are measured, so wait for their typeface (it may still be loading on a fresh open); the scene
-    // and the shafts start meanwhile, and titles only leave the door at 0.75 s. Never wait past 0.6 s.
+    // and the shafts play meanwhile (titles only leave the door at 0.75 s). Never wait past 0.6 s.
     const family = getComputedStyle(layer).fontFamily;
     Promise.race([document.fonts.load(`400 20px ${family}`).catch(() => {}), new Promise((r) => setTimeout(r, 600))])
       .then(() => { if (!done) setUp(); });
@@ -153,6 +159,7 @@ export function playOpening({ hold = null } = {}) {
       const hot = clamp((w - 0.3) / 0.6); // pinks and peaches turning white
       for (const s of peach) s.setAttribute('stop-color', toWhite([255, 207, 158], hot));
       for (const s of pink) s.setAttribute('stop-color', toWhite([255, 179, 168], hot));
+      if (t >= T_HOLD) atWhite();
       if (t < T_HOLD) {
         white.style.opacity = smooth(clamp((w - 0.72) / 0.28));
       } else {

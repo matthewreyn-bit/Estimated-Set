@@ -13,11 +13,12 @@ import { playOpening } from './opening.js';
 
 // The opening plays when the app opens, not after its own reloads (an update, the Enhanced switch).
 const SKIP_OPENING = 'estimated-setlist:skip-opening';
-// On opening, first make sure this is the newest version (an old saved copy reloads itself): the opening
-// waits for that, so the reload doesn't cut it off, and the new page plays it.
-const updating = checkForUpdate({ opening: true });
+// The opening starts at once; meanwhile check this is the newest version. An old saved copy reloads itself
+// once the opening has turned white, so the reload never cuts it off (the new page then skips it).
+let opening = null;
 if (sessionStorage.getItem(SKIP_OPENING)) sessionStorage.removeItem(SKIP_OPENING);
-else playOpening({ hold: updating });
+else opening = playOpening();
+checkForUpdate({ opening });
 
 // ------------------------------------------------------------------ config ---
 const ERAS = [
@@ -969,7 +970,7 @@ document.addEventListener('input', (ev) => {
  * Tries once per build, so a failing check can never cause a reload loop.
  */
 /** Resolves true when the page is being replaced by the newest version. */
-async function checkForUpdate({ opening = false } = {}) {
+async function checkForUpdate({ opening = null } = {}) {
   if (typeof __BUILD__ === 'undefined' || location.hostname === 'localhost') return false;
   try {
     const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -981,8 +982,9 @@ async function checkForUpdate({ opening = false } = {}) {
     sessionStorage.setItem(key, build);
     const u = new URL(location.href);
     u.searchParams.set('v', build);
-    // an update while the app is in use reloads without the opening; one on opening plays it on the new page
-    if (!opening) try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
+    // the new page skips the opening; an update found on opening waits until it has turned white
+    if (opening) await opening;
+    try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
     location.replace(u.toString());
     return true;
   } catch {}
