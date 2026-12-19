@@ -74,7 +74,7 @@ export function playOpening() {
   // Titles are measured, so wait for their typeface (it may still be loading on a fresh open); the scene
   // and the shafts start meanwhile, and titles only leave the door at 0.75 s. Never wait past 0.6 s.
   const family = getComputedStyle(layer).fontFamily;
-  Promise.race([document.fonts.load(`600 20px ${family}`).catch(() => {}), new Promise((r) => setTimeout(r, 600))])
+  Promise.race([document.fonts.load(`400 20px ${family}`).catch(() => {}), new Promise((r) => setTimeout(r, 600))])
     .then(() => { if (!done) setUp(); });
   function setUp() {
     const runs = ANGLES.map((a, ray) => Array.from({ length: 18 }, (_, i) => {

@@ -148,7 +148,7 @@ scene = svg.replace(f'<g fill="url(#namefade)" font-family="Limelight, serif" fo
 scene = re.sub(r"<style>@font-face.*?</style>", "", scene, flags=re.S)
 scene = scene.replace('<g fill="url(#shaft)" opacity="0.6">', '<g id="op-shafts" fill="url(#shaft)" opacity="0">')
 scene = scene.replace('viewBox="0 0 1024 1024" width="1024" height="1024">', 'viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true">')
-scene = scene.replace('<rect y="708" width="1024" height="14" fill="#d42a2a"/>\n</svg>', f'''<g id="op-titles" clip-path="url(#skyonly)" font-family="Josefin Sans, sans-serif" font-weight="600"
+scene = scene.replace('<rect y="708" width="1024" height="14" fill="#d42a2a"/>\n</svg>', f'''<g id="op-titles" clip-path="url(#skyonly)" font-family="Limelight, serif" font-weight="400"
      stroke="rgba(110,20,40,0.35)" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round"></g>
   <use href="#door"/>
   <rect y="708" width="1024" height="14" fill="#d42a2a"/>

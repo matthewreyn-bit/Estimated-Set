@@ -131,7 +131,7 @@ Done:
   lines, a new one every 15 s, the "exactly perfect" line first each day.
 - **Opening animation** (owner's design, Dec 19; `src/opening.js`): the icon's scene (written by
   `scripts/make_icon.py` as `src/opening-scene.svg`, without the venue names), the shafts reach out from the door,
-  song titles (the 30 most played of 1977-78) stream back to back along every shaft at the icon's angles, speeding
+  song titles (the 30 most played of 1977-78, in Limelight like the icon's venue names; owner's pick over Shrikhand) stream back to back along every shaft at the icon's angles, speeding
   up and growing as they fly out (exponential distance, size with distance, each title spaced by its measured
   length, so they never touch), then a dawn of the icon's pinks and peaches rises from just above the horizon and turns white (owner, Dec 19), and the app fades in (~4.6 s). A tap skips it,
   Reduce Motion gets a short fade, and it is skipped after the app's own reloads (update, Enhanced switch:
