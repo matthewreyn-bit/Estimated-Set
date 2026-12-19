@@ -104,6 +104,14 @@ Done:
   next song's opening is fetched 3 s into each song (not only in the last 90 s, so a seek near the end still finds
   it ready), joins switch with 10 ms ramps, and the whole-night screen always shows date, venue and city.
   The owner's rule: songs that follow each other on one recording get no transition at all.
+  Owner's log, Dec 19 (2nd): (a) a bridge handed over 1.25 s out of step (trace -198 > ? > 137 > ? > 1251): the
+  element stalled while being lined up. `align` now measures only while the element really plays, needs two
+  readings within 12 ms, keeps trying while the opening lasts, and blends 1.2 s if it never lines up.
+  (b) A resumed song didn't start in 10 s twice, so it was skipped; the plain watchdog now waits 15 s.
+  (c) "Web Audio route silent: dropped" was a false alarm (silence timer carried across songs): reset per load,
+  only counts real playback, never remembered on Apple. (d) "Hear the whole night" now opens the night at the same
+  song: if it is playing, `player.adopt()` swaps in the night's setlist and the element just keeps playing (same
+  file); paused, it starts at the same second; "Back to your mix" does the same in reverse.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

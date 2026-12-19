@@ -111,8 +111,8 @@ async function loadEra(key) {
   return eras[key];
 }
 
-function setGhost(ghost, { keepMystery = false } = {}) {
-  stop();
+function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
+  if (!keepPlayer) stop();
   // leaving the whole-night mode any other way than "Back to your mix" lets the mix go
   if (!ghost.original && ghost !== state.mix?.ghost) state.mix = null;
   if (!ghost.original) state.fromPos = null;
@@ -128,8 +128,10 @@ function setGhost(ghost, { keepMystery = false } = {}) {
     const cutOk = end.cut <= MAX_TRIM_CUT || end.gap >= LONG_GAP_TRIM;
     return { ...e, trimIn: tin <= MAX_TRIM_IN ? tin : undefined, trimCut: cutOk ? end.cut : undefined };
   });
-  player.setQueue(state.queue);
-  state.cur = -1;
+  if (!keepPlayer) {
+    player.setQueue(state.queue);
+    state.cur = -1;
+  }
   if (!keepMystery) {
     state.revealed = false;
     state.guess = null;
@@ -323,15 +325,32 @@ async function playOriginal(date, eraKey = state.eraKey, fromPos = null) {
   }
   // the mystery night itself: hearing it gives the answer away
   if (state.mix && date === state.mix.ghost.template) state.mix.revealed = true;
+  const was = curEntry();
+  const t = state.resume ? state.resume.t : player.time().t;
+  const fileIdx = state.resume ? state.resume.file : state.fileIdx || 0;
   state.eraKey = eraKey;
   state.era = await loadEra(eraKey);
   const show = state.era.byDate[date];
-  setGhost(originalShow(state.era, show), { keepMystery: true });
+  setGhost(originalShow(state.era, show), { keepMystery: true, keepPlayer: true });
   state.fromPos = fromPos;
   persist();
-  playEntry(0);
+  startAtSame(was, fromPos == null ? 0 : state.queue.findIndex((e) => e.items.includes(fromPos)), fileIdx, t);
   go('playing');
   toast(`The whole night: ${showName(show)}`);
+}
+
+/**
+ * After switching setlists: carry on at entry `target`. If it is the very song that was on (same
+ * recording file), keep it going without a break, or start it at the same second; otherwise start
+ * that song from its beginning.
+ */
+function startAtSame(was, target, fileIdx, t) {
+  const e = state.queue[Math.max(0, target)];
+  const same = was && e && was.id === e.id && was.track === e.track;
+  if (same && state.playing && player.adopt(state.queue, target, fileIdx)) return;
+  player.setQueue(state.queue);
+  state.cur = -1;
+  playEntry(Math.max(0, target), same ? fileIdx : 0, same ? Math.max(0, t - 1) : null);
 }
 
 async function backToMix() {
@@ -339,10 +358,23 @@ async function backToMix() {
   if (!m) return;
   state.eraKey = m.eraKey;
   state.era = await loadEra(m.eraKey);
-  setGhost(m.ghost, { keepMystery: true });
+  const was = curEntry();
+  const playingNow = state.playing;
+  const t = player.time().t;
+  const fileIdx = state.fileIdx || 0;
+  setGhost(m.ghost, { keepMystery: true, keepPlayer: true });
   state.mix = null;
   state.revealed = m.revealed;
   state.guess = m.guess;
+  // still on the song you came from (the same recording): carry on in the mix without a break
+  const back = m.pos && state.queue[m.pos.entry];
+  if (playingNow && back && was && back.id === was.id && back.track === was.track && player.adopt(state.queue, m.pos.entry, fileIdx)) {
+    persist();
+    go('playing');
+    return toast('Back to your mix.');
+  }
+  player.setQueue(state.queue);
+  state.cur = -1;
   if (m.pos && state.queue[m.pos.entry]) {
     state.resume = { entry: m.pos.entry, file: m.pos.file || 0, t: Math.max(0, m.pos.t - 2) };
     state.cur = m.pos.entry;
