@@ -126,3 +126,11 @@ Pushing to `main` deploys automatically within about a minute. Check it with `gh
 - The app must not use band logos or artwork, or suggest it is official (brief section 6). The colours
   and fonts are in `src/style.css` `:root` (Righteous + Inter).
 - The repo is **public**, which free GitHub Pages requires. Keep personal details out of it.
+
+## App icon
+
+`design/icon.svg` is the source (a fire wheel over the shore at dusk, from the themes of Estimated Prophet;
+no lyrics text, no band artwork). `public/apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`,
+`favicon-32.png` and `design/icon-1024.png` are rendered from it with Playwright Chromium. If the owner
+sends their own 1024×1024 PNG, resize it to those files. The manifest uses `"display": "browser"` on
+purpose: the Home Screen icon keeps opening in Safari, where lock-screen playback is confirmed.
