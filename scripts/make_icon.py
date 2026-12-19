@@ -40,12 +40,12 @@ for a in ANGLES:
     (x1, y1), (x2, y2) = pt(a - HALF, 900), pt(a + HALF, 900)
     shafts.append(f'<polygon points="{OX},{OY} {x1:.0f},{y1:.0f} {x2:.0f},{y2:.0f}"/>')
 
-# venue names along each shaft: one line in the middle, two more where the shaft gets wide
+# venue names along each shaft: one line down the middle, and a second where the shaft gets wide
 texts, k = [], 0
-for a in ANGLES:
-    for off, start in ((0, 130), (-17, 300), (17, 300)):
-        line = "  ·  ".join(names[(k + j) % len(names)] for j in range(6))
-        k += 3
+for n, a in enumerate(ANGLES):
+    for off, start in ((0, 130), (15 if n % 2 else -15, 340)):
+        line = "   ·   ".join(names[(k + j) % len(names)] for j in range(4))
+        k += 4
         x, y = pt(a, start)
         t = math.radians(a)
         x += off * math.cos(t); y += off * math.sin(t)      # sideways within the shaft
@@ -60,11 +60,12 @@ glints = "".join(
     f'<ellipse cx="{x}" cy="{HORIZON + (HORIZON - y) * 0.4:.0f}" rx="{r * 1.04:.1f}" ry="{r * 3.3:.1f}" opacity="{min(1, 0.55 + 0.5 * y / 600):.2f}"/>'
     for x, y, r in stars)
 
-clips, bands, y, h, j = [], [], HORIZON, 8.0, 0
+clips, bands, lbands, y, h, j = [], [], [], HORIZON, 8.0, 0
 while y < 1024:
     clips.append(f'<clipPath id="b{j}"><rect x="0" y="{y:.1f}" width="1024" height="{h + 1:.1f}"/></clipPath>')
     dx = (6 + j * 0.9) * (1 if j % 2 else -1)
     bands.append(f'<g clip-path="url(#b{j})" transform="translate({dx:.1f} 0)"><use href="#mirror"/></g>')
+    lbands.append(f'<g clip-path="url(#b{j})" transform="translate({dx:.1f} 0)"><use href="#mirrorlight"/></g>')
     y += h; h = h * 1.12 + 1; j += 1
 ripples = "".join(f'<ellipse cx="512" cy="{736 + n * 30}" rx="{70 + n * 52}" ry="{9 + n * 7}" opacity="{0.45 - 0.07 * n:.2f}"/>' for n in range(6))
 
@@ -97,6 +98,10 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width=
     <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
+    <linearGradient id="fade2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/>
+    </linearGradient>
+    <mask id="refl2"><rect x="0" y="{HORIZON}" width="1024" height="{1024 - HORIZON}" fill="url(#fade2)"/></mask>
     <mask id="refl"><rect x="0" y="{HORIZON}" width="1024" height="{1024 - HORIZON}" fill="url(#fade)"/></mask>
     <clipPath id="skyonly"><rect width="1024" height="{HORIZON}"/></clipPath>
     <g id="fire">
@@ -117,6 +122,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width=
     </g>
     <g id="scene"><use href="#fire"/><use href="#light"/><use href="#door"/></g>
     <g id="mirror" transform="translate(0 {2 * HORIZON}) scale(1 -1)"><use href="#scene"/></g>
+    <g id="mirrorlight" transform="translate(0 {2 * HORIZON}) scale(1 -1)"><use href="#light"/></g>
     {"".join(clips)}
   </defs>
   <rect width="1024" height="1024" fill="url(#sky)"/>
@@ -124,6 +130,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width=
   <ellipse cx="512" cy="560" rx="400" ry="330" fill="url(#glow)"/>
   <rect y="{HORIZON}" width="1024" height="{1024 - HORIZON}" fill="url(#sea)"/>
   <g mask="url(#refl)" opacity="0.8">{"".join(bands)}</g>
+  <g mask="url(#refl2)" opacity="0.75">{"".join(lbands)}</g>
   <g fill="none" stroke="#ffd98a" stroke-width="3">{ripples}</g>
   <g fill="#fff">{glints}</g>
   <use href="#scene"/>
