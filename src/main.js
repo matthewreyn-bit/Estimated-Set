@@ -375,7 +375,7 @@ function tonightView() {
   const moreBtn = n <= 3 ? '<span></span>'
     : state.showAll ? '<button class="more" data-action="show-all" aria-expanded="true">Show less</button>'
     : `<button class="more" data-action="show-all" aria-expanded="false">+ ${n - 3} more · see the whole setlist</button>`;
-  const title = hidden() ? 'A mystery show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
+  const title = hidden() ? 'Mystery Show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
   const sub = hidden()
     ? `${state.eraKey} · ${n} songs${rebuilt(g)}`
     : `${esc(place(tpl))} · ${n} songs${rebuilt(g)}`;
