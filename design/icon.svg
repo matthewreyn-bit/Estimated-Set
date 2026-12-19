@@ -45,8 +45,14 @@
   </defs>
   <rect width="1024" height="1024" fill="url(#sky)"/>
   <g fill="#fff">
-    <circle cx="150" cy="150" r="6"/><circle cx="870" cy="130" r="5"/><circle cx="300" cy="90" r="4"/>
-    <circle cx="790" cy="300" r="4"/><circle cx="110" cy="340" r="4"/><circle cx="930" cy="420" r="5"/>
+    <circle cx="150" cy="150" r="6"/>
+    <circle cx="870" cy="130" r="5"/>
+    <circle cx="300" cy="90" r="4"/>
+    <circle cx="790" cy="300" r="4"/>
+    <circle cx="110" cy="340" r="4"/>
+    <circle cx="930" cy="420" r="5"/>
+    <circle cx="220" cy="520" r="3"/>
+    <circle cx="860" cy="560" r="3"/>
   </g>
   <ellipse cx="512" cy="560" rx="400" ry="330" fill="url(#glow)"/>
   <!-- sea -->
@@ -55,19 +61,17 @@
   <g mask="url(#refl)" opacity="0.75">
     <use href="#fire" transform="translate(0 1432) scale(1 -1)"/>
   </g>
-  <!-- water lines cutting the reflection -->
-  <g stroke="#1f4fa3" stroke-width="14" stroke-linecap="round" opacity="0.9">
-    <line x1="0" y1="770" x2="1024" y2="770"/>
-    <line x1="0" y1="830" x2="1024" y2="830"/>
-    <line x1="0" y1="900" x2="1024" y2="900"/>
-    <line x1="0" y1="975" x2="1024" y2="975"/>
+  <!-- star reflections on the water -->
+  <g fill="#fff">
+    <ellipse cx="150" cy="942" rx="6.2" ry="19.8" opacity="0.67"/>
+    <ellipse cx="870" cy="950" rx="5.2" ry="16.5" opacity="0.66"/>
+    <ellipse cx="300" cy="966" rx="4.2" ry="13.2" opacity="0.62"/>
+    <ellipse cx="790" cy="882" rx="4.2" ry="13.2" opacity="0.80"/>
+    <ellipse cx="110" cy="866" rx="4.2" ry="13.2" opacity="0.83"/>
+    <ellipse cx="930" cy="834" rx="5.2" ry="16.5" opacity="0.90"/>
+    <ellipse cx="220" cy="794" rx="3.1" ry="9.9" opacity="0.98"/>
+    <ellipse cx="860" cy="778" rx="3.1" ry="9.9" opacity="1.00"/>
   </g>
   <use href="#fire"/>
   <rect y="708" width="1024" height="14" fill="#d42a2a"/>
-  <g fill="none" stroke="#ffb3a8" stroke-width="10" stroke-linecap="round" opacity="0.8">
-    <path d="M 120 800 Q 170 786 220 800 T 320 800"/>
-    <path d="M 704 800 Q 754 786 804 800 T 904 800"/>
-    <path d="M 60 870 Q 110 856 160 870 T 260 870"/>
-    <path d="M 764 870 Q 814 856 864 870 T 964 870"/>
-  </g>
 </svg>
