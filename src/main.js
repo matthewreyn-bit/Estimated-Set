@@ -287,13 +287,52 @@ const busy = () => state.playing && state.loading;
 const playIcon = () => icon(busy() ? 'spinner' : state.playing ? 'pause' : 'play');
 const playLabel = () => (busy() ? 'Loading — tap to pause' : state.playing ? 'Pause' : 'Play');
 
+// While the Internet Archive sends a song: a line of between-tunes stage patter, so listeners know
+// something is happening and that the wait is the Archive's. Written for the app in the spirit of
+// the band's banter (the first is the owner's favourite); not attributed quotes.
+const BANTER = [
+  "We're trying to get everything exactly perfect…",
+  'Hang on, we\'re tuning up…',
+  'Bear with us, folks…',
+  'Just a minute, the tape\'s on its way…',
+  'Little technical difficulty up here…',
+  'Somebody\'s finding the right reel…',
+  'We\'ll be right with you…',
+  'Give us a second to get it together…',
+  'Checking the monitors…',
+  'Worth the wait, we promise…',
+];
+let banterIdx = Math.floor(Math.random() * BANTER.length);
+let banterTimer = null;
+const banterHtml = () =>
+  `<b>“${esc(BANTER[banterIdx])}”</b><small>Waiting on the Internet Archive to send the tape</small>`;
+
+function renderBanter() {
+  const note = $('#loading-note');
+  if (note) {
+    note.hidden = !busy();
+    if (busy()) note.innerHTML = banterHtml();
+  }
+  const sub = $('#mini-sub');
+  if (sub) sub.textContent = busy() ? 'Waiting on the Internet Archive…' : miniSub();
+}
+
 function renderPlayButtons() {
   document.querySelectorAll('[data-action="toggle"]').forEach((b) => {
     b.innerHTML = playIcon();
     b.setAttribute('aria-label', playLabel());
   });
-  const note = $('#loading-note');
-  if (note) note.hidden = !busy();
+  if (busy() && !banterTimer) {
+    banterIdx = (banterIdx + 1) % BANTER.length;
+    banterTimer = setInterval(() => {
+      banterIdx = (banterIdx + 1) % BANTER.length;
+      renderBanter();
+    }, 5000);
+  } else if (!busy() && banterTimer) {
+    clearInterval(banterTimer);
+    banterTimer = null;
+  }
+  renderBanter();
 }
 
 function updateMediaSession() {
@@ -622,7 +661,7 @@ function playingView() {
   ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
   ${g.original ? `<p class="np-link">Also on <a href="${relistenUrl(tpl.date)}" target="_blank" rel="noopener">Relisten ↗</a> · <a href="https://archive.org/details/${encodeURIComponent(src.rec.id)}" target="_blank" rel="noopener">Internet Archive ↗</a></p>` : ''}
-  <p id="loading-note" class="loading-note" ${busy() ? '' : 'hidden'}>Loading from the Internet Archive…</p>
+  <p id="loading-note" class="loading-note" role="status" ${busy() ? '' : 'hidden'}>${banterHtml()}</p>
   <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
   <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
   <div class="controls">
@@ -638,12 +677,18 @@ function playingView() {
   </section>`;
 }
 
+function miniSub() {
+  const e = curEntry();
+  if (!e) return '';
+  const it = state.ghost.items[e.items[0]];
+  return state.showSources && !isOriginal() ? sourceLabel(it) : hidden() ? 'Mystery show' : showName(template());
+}
+
 function miniView() {
   const e = curEntry();
-  const it = state.ghost.items[e.items[0]];
   return `<button class="mini-body" data-action="go" data-view="playing">
       <b>${esc(e.items.map((k) => state.ghost.items[k].name).join(' > '))}</b>
-      <span>${esc(state.showSources ? sourceLabel(it) : hidden() ? 'Mystery show' : showName(template()))}</span>
+      <span id="mini-sub">${esc(busy() ? 'Waiting on the Internet Archive…' : miniSub())}</span>
     </button>
     <button class="ctl mini-toggle" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>`;
 }

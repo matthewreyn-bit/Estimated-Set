@@ -250,7 +250,13 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + env(safe-a
 .song.past .song-venue { color: #a9aeb7; }
 .np-link { margin: -4px 0 14px; font-size: 14px; }
 .np-link a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
-.loading-note { font-size: 13px; margin: 0 0 10px; opacity: 0.9; }
+.loading-note {
+  display: flex; flex-direction: column; gap: 2px; font-size: 13px; margin: 0 0 10px;
+  animation: banter-in 0.4s ease 0.6s both; /* only shows if the wait lasts more than a moment */
+}
+.loading-note b { font-family: var(--display); font-weight: 400; font-size: 17px; color: var(--salmon); }
+.loading-note small { opacity: 0.85; }
+@keyframes banter-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .loading-note[hidden] { display: none; }
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

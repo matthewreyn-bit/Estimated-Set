@@ -115,6 +115,12 @@ Done:
   only counts real playback, never remembered on Apple. (d) "Hear the whole night" now opens the night at the same
   song: if it is playing, `player.adopt()` swaps in the night's setlist and the element just keeps playing (same
   file); paused, it starts at the same second; "Back to your mix" does the same in reverse.
+- **Waiting on the Archive** (owner's request, Dec 19): while a song loads, Now playing shows a line of
+  between-tunes stage patter (`BANTER` in main.js, rotating every 5 s, fades in after 0.6 s so quick loads don't
+  flash) over "Waiting on the Internet Archive to send the tape"; the mini player says "Waiting on the Internet
+  Archive…". The lines are written for the app in the spirit of the band's banter, not attributed quotes (the
+  first, "We're trying to get everything exactly perfect…", is the owner's favourite). Keep it that way: no
+  invented quotes credited to band members.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
