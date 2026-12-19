@@ -490,7 +490,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     note(`song ${segs[cur]?.entry + 1} ended at ${el.currentTime.toFixed(1)} of ${Number.isFinite(dur) ? dur.toFixed(1) : '?'} s, after playing ${ran.toFixed(1)} s`);
     // Seen on iPhone during a crossfade: the incoming song reports 'ended' the moment it starts.
     // A song that has played for under 5 s of a long track hasn't really ended: carry on with it.
-    if (ran < 5 && Number.isFinite(dur) && dur > 15) {
+    // (iPhone may not know the length yet at that moment, so only a known-short track may end this fast.)
+    if (ran < 5 && !(Number.isFinite(dur) && dur <= 15)) {
       note('too early to be the real end: carrying on with this song');
       if (el.ended || el.paused) {
         el.currentTime = Math.min(ran, dur - 1);

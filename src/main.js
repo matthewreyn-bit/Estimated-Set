@@ -173,9 +173,10 @@ const player = createPlayer({
     state.loading = v;
     renderPlayButtons();
   },
-  onError() {
+  onError(entry) {
     toast("Couldn't load this recording — skipping to the next song.");
-    setTimeout(next, 1200);
+    // only if we're still on the song that failed (not if the listener already moved on)
+    setTimeout(() => state.cur === entry && next(), 1200);
   },
   onEnd: () => endOfShow(),
 });
@@ -199,7 +200,13 @@ function togglePlay() {
   render();
 }
 
-const next = () => (state.cur + 1 < state.queue.length ? playEntry(state.cur + 1) : endOfShow());
+let lastSkip = 0;
+const next = () => {
+  // one press = one song, even if the phone reports the tap twice
+  if (performance.now() - lastSkip < 600) return;
+  lastSkip = performance.now();
+  return state.cur + 1 < state.queue.length ? playEntry(state.cur + 1) : endOfShow();
+};
 const prev = () => (player.time().t > 4 || state.cur <= 0 ? playEntry(Math.max(state.cur, 0)) : playEntry(state.cur - 1));
 
 function endOfShow() {

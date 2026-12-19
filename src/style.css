@@ -33,7 +33,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid #9cc0ff; outline-
 svg { display: block; }
 
 #app { max-width: 480px; margin: 0 auto; min-height: 100dvh; position: relative; }
-#view { padding: max(20px, env(safe-area-inset-top)) 20px calc(var(--nav-h) + 90px); }
+/* bottom room for the tab bar, the now-playing banner and the iPhone's home bar */
+#view { padding: max(20px, env(safe-area-inset-top)) 20px calc(var(--nav-h) + env(safe-area-inset-bottom) + 100px); }
 
 /* ---------- shared ---------- */
 .top { display: flex; justify-content: space-between; align-items: flex-start; margin: 14px 0 18px; }
@@ -126,7 +127,8 @@ svg { display: block; }
 #mini {
   position: fixed; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 456px;
   bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px); z-index: 10;
-  background: var(--deep); border-radius: 12px; display: flex; align-items: center; padding: 8px 8px 8px 14px;
+  background: linear-gradient(100deg, #1f4fa3 0%, #4b4fae 55%, #7a4fa8 100%); /* blue to purple, like the icon's sky */
+  border-radius: 12px; display: flex; align-items: center; padding: 8px 8px 8px 14px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 #mini[hidden] { display: none; }
@@ -137,7 +139,7 @@ svg { display: block; }
 .mini-toggle svg { width: 18px; height: 18px; }
 
 /* ---------- now playing ---------- */
-body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + 10px); }
+body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); }
 .np-top { display: grid; grid-template-columns: 44px 1fr 96px; align-items: center; gap: 8px; margin: 8px 0 18px; }
 .np-top .ghost-btn { border: 0; background: rgba(255, 255, 255, 0.12); }
 .np-of { text-align: center; display: flex; flex-direction: column; font-size: 13px; }
