@@ -44,6 +44,18 @@ class Trims(unittest.TestCase):
         self.assertIsNotNone(cut)
         self.assertAlmostEqual(cut, 150 - 62, delta=2.5)
 
+    def test_next_song_starting_on_the_same_track_is_cut(self):
+        # 5/5/77 Peggy-O: song ends, ~90 s of crowd and tuning, then the next song runs off the end
+        r = at.cut_and_gap(lab(music(12), tuning(90), music(42), tuning(6)))
+        self.assertIsNotNone(r)
+        self.assertAlmostEqual(r[0], 150 - 14, delta=2.5)
+        self.assertGreaterEqual(r[1], 60)
+
+    def test_quiet_passage_then_loud_ending_is_not_cut(self):
+        # a long soft section, then the song's big ending, then applause: not the next song
+        # only the applause at the very end goes, not everything after the soft section
+        self.assertAlmostEqual(at.find_cut(lab(music(30), music(25, level=-34), music(80), applause(15))), 13, delta=2.5)
+
     def test_quiet_passage_inside_a_song_is_not_cut(self):
         self.assertIsNone(at.find_cut(lab(music(70), music(10, level=-34), music(70))))
 

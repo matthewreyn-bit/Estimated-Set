@@ -42,6 +42,9 @@ MIN_GAP = 12  # windows (6 s) of non-music that mark the end of a song
 RING = 2.0  # seconds of applause/decay kept after the music before the change
 MIN_CUT = 8.0  # don't bother trimming less than this
 MAX_MUSIC_AFTER = 50  # windows (25 s): more music than this after a gap means the song went on
+LONG_GAP = 40  # windows (20 s): a gap this long, followed by music that runs off the end of the track,
+               # is the song ending and the next song starting on the same track (owner's 5/5/77 Peggy-O)
+END_SLACK = 20  # windows (10 s): 'runs off the end' = music within this much of the track's end
 
 
 def features(x, sr=SR):
@@ -74,7 +77,12 @@ def labels(db, flat):
 
 
 def find_cut(lab):
-    """Seconds to drop before the end of a tail part, or None.
+    r = cut_and_gap(lab)
+    return r[0] if r else None
+
+
+def cut_and_gap(lab):
+    """(seconds to drop before the end of a tail part, seconds of the gap after the song), or None.
 
     The end of a song is the first stretch of 6 s or more without music, after at least 10 s
     of music, that is followed by little music (the start of the next song at most), not by
@@ -89,9 +97,12 @@ def find_cut(lab):
         j = i
         while j < t and lab[j] != "M":
             j += 1
-        if j - i >= MIN_GAP and lab[:i].count("M") >= 20 and lab[j:].count("M") < MAX_MUSIC_AFTER:
+        after = lab[j:]
+        last_m = max((k for k, c in enumerate(lab) if c == "M"), default=-1)
+        next_song = j - i >= LONG_GAP and last_m >= t - END_SLACK
+        if j - i >= MIN_GAP and lab[:i].count("M") >= 20 and (after.count("M") < MAX_MUSIC_AFTER or next_song):
             cut = t * WIN - (i * WIN + RING)
-            return round(cut, 1) if cut >= MIN_CUT else None
+            return (round(cut, 1), round((j - i) * WIN, 1)) if cut >= MIN_CUT else None
         i = j
     return None
 
@@ -132,7 +143,7 @@ def analyse(job):
         lab = labels(*features(decode(url, part)))
     except Exception as e:  # noqa: BLE001 - report and carry on
         return job, None, f"error: {e}"
-    value = find_cut(lab) if part == "tail" else find_in(lab)
+    value = cut_and_gap(lab) if part == "tail" else find_in(lab)
     return job, value, bar(lab)
 
 
@@ -151,9 +162,12 @@ def run_year(year):
     with ThreadPoolExecutor(8) as pool:
         for n, ((rec, file, part), value, info) in enumerate(pool.map(analyse, jobs), 1):
             key = f"{rec}/{file}"
-            if value is not None:
-                trims.setdefault(key, {})["in" if part == "head" else "cut"] = value
-            tag = "" if value is None else (f"  skip {value}s" if part == "head" else f"  cut {value}s")
+            if value is not None and part == "head":
+                trims.setdefault(key, {})["in"] = value
+            elif value is not None:
+                # gap: how long the music stays away after the song; the app trusts long cuts only with a long gap
+                trims.setdefault(key, {}).update(cut=value[0], gap=value[1])
+            tag = "" if value is None else (f"  skip {value}s" if part == "head" else f"  cut {value[0]}s (gap {value[1]}s)")
             report.append(f"- `{key}` {part}{tag}  `{info}`")
             if n % 200 == 0:
                 print(f"  {n}/{len(jobs)}", flush=True)

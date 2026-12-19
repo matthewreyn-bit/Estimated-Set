@@ -22,8 +22,9 @@ const LS_SAVED = 'ghost-setlist:saved';
 const LS_SOURCES = 'estimated-setlist:show-sources';
 const LS_BEST = 'estimated-setlist:best-sound';
 const LS_KEEP = 'estimated-setlist:keep-segues';
-const MAX_TRIM_IN = 20; // seconds of tuning skipped at most at the start of a track
-const MAX_TRIM_CUT = 60; // seconds of leftover tape cut at most at the end of a track
+const MAX_TRIM_IN = 45; // seconds of tuning skipped at most at the start of a track (the whole part analysed)
+const MAX_TRIM_CUT = 60; // a longer cut is used only after a long break in the music (LONG_GAP_TRIM)
+const LONG_GAP_TRIM = 20; // seconds without music after the song: clearly over, not a soft passage
 const LS_ENHANCED = 'estimated-setlist:enhanced'; // unset: automatic (off on iPhone and Safari)
 
 // ------------------------------------------------------------------- state ---
@@ -114,10 +115,12 @@ function setGhost(ghost, { keepMystery = false } = {}) {
   state.showAll = false;
   state.queue = playQueue(state.era, ghost).map((e) => {
     const t = state.era.trims || {};
-    // Safety limits: the analysis can mistake a soft ending or a quiet intro for leftover tape, so a
-    // suggested skip over 20 s or cut over 60 s is not used (listen-tested by the owner before raising).
-    const tin = t[`${e.id}/${e.files[0]}`]?.in, tcut = t[`${e.id}/${e.files[e.files.length - 1]}`]?.cut;
-    return { ...e, trimIn: tin <= MAX_TRIM_IN ? tin : undefined, trimCut: tcut <= MAX_TRIM_CUT ? tcut : undefined };
+    // Safety limits: the analysis can mistake a soft ending for leftover tape, so a cut over 60 s is used
+    // only when the music then stays away for 20 s or more (the song is clearly over).
+    const tin = t[`${e.id}/${e.files[0]}`]?.in;
+    const end = t[`${e.id}/${e.files[e.files.length - 1]}`] || {};
+    const cutOk = end.cut <= MAX_TRIM_CUT || end.gap >= LONG_GAP_TRIM;
+    return { ...e, trimIn: tin <= MAX_TRIM_IN ? tin : undefined, trimCut: cutOk ? end.cut : undefined };
   });
   player.setQueue(state.queue);
   state.cur = -1;
