@@ -258,6 +258,23 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   }
   const streamed = (u) => useMse && (enhanced || units[u].segs.length > 1);
 
+  // Track trims (public/data/trims-*.json, found by scripts/analyze_trims.py): skip tuning
+  // before a song and drop leftover crowd/tuning/next-song bars after it, but only where the
+  // show changes nights. Inside a run from one tape, the tape plays as recorded.
+  const newNight = (u) => u === 0 || units[u - 1].rec !== units[u].rec;
+  /** Seconds into unit u to start from when it follows a different night. */
+  function inFor(u) {
+    const s = segs[units[u].segs[0]];
+    return newNight(u) && s.file === 0 ? s.trimIn || 0 : 0;
+  }
+  /** Seconds to drop before the end of unit u when the next unit is another night. */
+  function cutFor(u) {
+    const unit = units[u];
+    const last = segs[unit.segs[unit.segs.length - 1]];
+    const next = units[u + 1];
+    return next && next.rec !== unit.rec && last.trimCut ? last.trimCut : 0;
+  }
+
   /** Where seg j of the deck's unit sits on the deck's timeline. */
   function bound(deck, j) {
     if (deck.stream) return deck.stream.bounds[j];
@@ -290,6 +307,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   function load(deck, u, j = 0, at = 0) {
     release(deck);
     deck.unit = u;
+    deck.inAt = j === 0 ? at : 0;
     deck.failed = false;
     setVol(deck, 1);
     setLevel(deck, levelOf(u), false);
@@ -334,7 +352,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const u = segs[cur]?.unit;
     if (u == null || u + 1 >= units.length || fading) return;
     if (standby.unit === u + 1 && !standby.failed) return;
-    load(standby, u + 1);
+    load(standby, u + 1, 0, inFor(u + 1));
   }
 
   function setPlaying(p) {
@@ -383,7 +401,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const next = standby;
     note(`next song: ${kind}, next ready ${next.el.readyState}`);
     transitioning = true;
-    if (!next.stream) next.el.currentTime = 0;
+    if (!next.stream && next.el.readyState >= 1) next.el.currentTime = next.inAt || 0;
     setVol(next, kind === 'blend' ? 0 : 1);
     next.startedAt = performance.now();
     next.el.play().catch((e) => note(`next song refused to play: ${e?.name}`));
@@ -418,12 +436,18 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (transitioning || fading) return;
     const kind = crossKind();
     if (!kind) return;
-    const left = unitEnd(active) - active.el.currentTime;
-    if (!Number.isFinite(left)) return;
     const u = segs[cur].unit;
+    const cut = cutFor(u);
+    const left = unitEnd(active) - cut - active.el.currentTime;
+    if (!Number.isFinite(left)) return;
+    if (cut && left <= 0) {
+      // past the end of the music and the next night isn't ready: go there anyway
+      note(`song ${segs[cur].entry + 1}: music over, ${cut}s of leftover tape skipped`);
+      return playSeg(units[u + 1].segs[0]);
+    }
     // A song stuck at its end (seen on iPhone with streamed songs, where 'ended' never came):
     // after 3 s, move on as if it had ended.
-    if (left < 1.5) {
+    if (left < 1.5 && !cut) {
       const t = active.el.currentTime;
       if (!endWatch || endWatch.el !== active.el || Math.abs(t - endWatch.t) > 0.05) {
         endWatch = { el: active.el, t, since: performance.now() };
@@ -510,23 +534,24 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return false;
   }
 
-  /** Play seg k from its start (or `at` seconds in). */
-  function playSeg(k, at = 0) {
+  /** Play seg k from its start (at = null: where the music starts) or `at` seconds in. */
+  function playSeg(k, at = null) {
     const s = segs[k];
     if (!s) return;
+    if (at == null) at = s.j === 0 && s.file === 0 ? s.trimIn || 0 : 0;
     finishFade();
     transitioning = false;
     const b = active.unit === s.unit && !active.failed ? bound(active, s.j) : null;
     if (b && (!active.stream || isBuffered(active, b.start + at))) {
       // already loaded in the playing deck: just move the playhead
       active.el.currentTime = b.start + at;
-    } else if (standby.unit === s.unit && !standby.failed && s.j === 0 && at === 0) {
+    } else if (standby.unit === s.unit && !standby.failed && s.j === 0 && Math.abs(at - (standby.inAt || 0)) < 0.5) {
       const old = active;
       active = standby;
       standby = old;
       release(standby);
       standby.unit = -1;
-      if (!active.stream) active.el.currentTime = 0;
+      if (!active.stream && active.el.readyState >= 1) active.el.currentTime = at;
     } else {
       release(standby);
       standby.unit = -1;
@@ -555,7 +580,11 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     /** queue: entries from playQueue(); each entry has urls[] and id (recording). */
     setQueue(queue) {
       this.stop();
-      segs = queue.flatMap((e, entry) => e.urls.map((url, file) => ({ entry, file, url, rec: e.id })));
+      segs = queue.flatMap((e, entry) => e.urls.map((url, file) => ({
+        entry, file, url, rec: e.id,
+        trimIn: file === 0 ? e.trimIn : undefined,
+        trimCut: file === e.urls.length - 1 ? e.trimCut : undefined,
+      })));
       cur = -1;
       buildUnits();
       for (const d of decks) { release(d); d.unit = -1; d.el.removeAttribute('src'); d.el.load(); }

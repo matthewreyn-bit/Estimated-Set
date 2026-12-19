@@ -97,6 +97,8 @@ async function loadEra(key) {
     const res = await fetch(`data/era-${key}.json`);
     if (!res.ok) throw new Error(`Couldn't load ${key} data`);
     eras[key] = prepareEra(await res.json());
+    // where the music starts and ends in each track (optional: playback works without it)
+    eras[key].trims = await fetch(`data/trims-${key}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   }
   return eras[key];
 }
@@ -105,7 +107,10 @@ function setGhost(ghost, { keepMystery = false } = {}) {
   stop();
   state.ghost = ghost;
   state.showAll = false;
-  state.queue = playQueue(state.era, ghost);
+  state.queue = playQueue(state.era, ghost).map((e) => {
+    const t = state.era.trims || {};
+    return { ...e, trimIn: t[`${e.id}/${e.files[0]}`]?.in, trimCut: t[`${e.id}/${e.files[e.files.length - 1]}`]?.cut };
+  });
   player.setQueue(state.queue);
   state.cur = -1;
   if (!keepMystery) {

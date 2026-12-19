@@ -45,6 +45,14 @@ Done:
   iPhones play exactly as before (plain playback, streaming only for segue runs, straight cuts between
   nights). A switch in the About screen overrides it per device. A 10 s watchdog falls back from a stalled
   stream to plain playback, and the About screen has a copyable playback log: ask the owner for it.
+- **Track trims** (owner's request: tracks often run on with tuning/crowd and the first bars of the next
+  song): `scripts/analyze_trims.py` decodes the first 45 s and last 150 s of every track and labels each
+  0.5 s as music / applause / quiet (loudness vs the part's 90th percentile, plus spectral flatness). It
+  writes `public/data/trims-YYYY.json` (`in`: tuning to skip at the start, `cut`: seconds to drop before
+  the end) and `data/trim-report-YYYY.md` (a bar per part for review). It needs the Archive's audio hosts,
+  so it runs in GitHub Actions (`.github/workflows/trims.yml`, run by hand; results go to the `trims`
+  branch, then get merged). The player applies them only where the show changes nights (`inFor`/`cutFor`
+  in player.js), never inside a run from one tape. Tests: `python3 test/test_trims.py` (synthetic audio).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
@@ -62,7 +70,6 @@ Next up (Phase 2, in rough order):
    is 0). `src/player.js` alternates two decks and crossfades 2 s between nights (a straight cut on iOS).
    If streaming fails (e.g. no CORS), it falls back to plain playback for the session.
    Not yet confirmed: real archive.org CORS for fetch(), Safari/iOS (ManagedMediaSource), and lock-screen playback.
-   A possible next step is trimming long applause or tuning at the ends of tracks.
 3. More eras: the 1972–74, 1989–90 and "Any era" chips exist but are disabled (`ERAS` in `src/main.js`).
    Each needs its year files from gdshowsdb, `npm run data`, a review of the match report, then `ready: true`.
 4. Share with a small group of fans (the brief's Phase 2 test).
@@ -82,6 +89,7 @@ from the brief still applies. Open decisions belong to the owner (brief section 
 | Seamless streaming of same-tape runs (MP3 header reader) | `src/mse.js` (tests: `test/mse.test.js`) |
 | App data loaded by the browser | `public/data/era-1977.json`, `era-1978.json` |
 | Data builder (setlists + Internet Archive matching) | `scripts/build_data.py` |
+| Track start/end analysis (runs in GitHub Actions) | `scripts/analyze_trims.py`, `.github/workflows/trims.yml` |
 | Per-show matching report, to review after a data rebuild | `data/match-report-*.md` |
 | Source setlists (gdshowsdb YAML, MIT) | `data/1977.yaml`, `data/1978.yaml` |
 | Deploy (tests, build, GitHub Pages on every push to `main`) | `.github/workflows/pages.yml` |
