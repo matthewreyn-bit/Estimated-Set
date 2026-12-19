@@ -166,6 +166,11 @@ Done:
   vite.config.js (`opening-still`) puts the scene into `#pre` (shafts lit at 0.6, no titles), so the still is the
   first paint; `playOpening` takes that very svg over (no fade-in, shafts already out) and the titles start at 0.75 s.
   Any white before that is Safari's empty tab while the page itself downloads.
+  Owner, later: still "starts with white and then jarringly goes to the animation... could the app title be on
+  black while the animation loads". Now the first paint is "Estimated Setlist" in Limelight on black (`#pre` in
+  index.html; vite.config.js `opening-title` embeds the Limelight woff2 as base64, `order: 'pre'`, so it needs no
+  download), and playOpening keeps the title on top while the scene fades in under it (0.7 s, shafts already lit).
+  The scene is no longer in the page itself.
 - **Opens without waiting for the internet** (owner, Dec 19): `public/sw.js`, a service worker registered in main.js
   (not in dev). It keeps the app's own files only (never the Archive's audio): the page from the kept copy at once
   and refreshed in the background (with the new build's /assets/ fetched too, so it opens offline next time);

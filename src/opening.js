@@ -22,7 +22,7 @@ const GAP = 1.6; // space between titles, in units of font size
 const FLIGHT = Math.log(R1 / R0) / GROW;
 
 // timeline, seconds
-const T_SCENE = 0.6, T_BEAMS = [0.3, 1.1], T_WHITE = [2.45, 3.55], T_HOLD = 3.75, T_APP = [3.75, 4.6];
+const T_SCENE = 0.7, T_BEAMS = [0.3, 1.1], T_WHITE = [2.45, 3.55], T_HOLD = 3.75, T_APP = [3.75, 4.6];
 const HORIZON = 708; // just above the horizon line (make_icon.py: 716, the red line from 708)
 const END = T_APP[1];
 
@@ -45,13 +45,19 @@ export function playOpening() {
   box.setAttribute('aria-hidden', 'true');
   // inline, so nothing shows before the stylesheet does: a dark screen, the scene hidden until it fades in
   box.style.cssText = 'position:fixed;inset:0;z-index:1000;background:#0F1D3D';
-  // the still frame is already on screen (index.html #pre): take that very scene over and animate it
+  // the page's first paint is the title on black (index.html #pre): keep it on top while the scene fades in under
+  // it, as a still (shafts lit), then the titles start flying
   const pre = document.getElementById('pre');
-  const still = pre?.querySelector('svg');
-  box.innerHTML = `${still ? '' : scene}<div class="op-white"></div>`;
-  if (still) box.prepend(still);
+  box.style.background = '#000';
+  box.innerHTML = `${scene}<div class="op-white"></div>`;
+  const title = pre?.querySelector('.pre-title');
+  if (title) {
+    title.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;pointer-events:none';
+    box.appendChild(title);
+  }
   const svg = box.querySelector('svg');
-  svg.style.opacity = still ? '1' : '0';
+  svg.style.opacity = '0';
+  box.querySelector('#op-shafts').setAttribute('opacity', '0.6');
   document.body.appendChild(box);
   pre?.remove();
   const white = box.querySelector('.op-white');
@@ -76,7 +82,8 @@ export function playOpening() {
 
   function begin() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      box.querySelector('#op-shafts').setAttribute('opacity', '0.6');
+      svg.style.opacity = '1';
+      if (title) title.remove();
       setTimeout(() => finish(true), 700);
       return;
     }
@@ -124,9 +131,11 @@ export function playOpening() {
     }
 
     function frame(t) {
-      // from the still frame (shafts lit) when there is one; otherwise the scene fades in and the shafts reach out
-      svg.style.opacity = still ? 1 : smooth(clamp(t / T_SCENE));
-      const beams = still ? 1 : smooth(clamp((t - T_BEAMS[0]) / (T_BEAMS[1] - T_BEAMS[0])));
+      // the scene fades in from black as a still (shafts lit) while the title fades out
+      const sc = smooth(clamp(t / T_SCENE));
+      svg.style.opacity = sc;
+      if (title) title.style.opacity = 1 - sc;
+      const beams = 1;
       const glare = smooth(clamp((t - T_WHITE[0] + 0.3) / 1.0));
       shafts.setAttribute('opacity', (0.6 * beams + 0.4 * glare).toFixed(3));
       const k = 0.05 + 0.95 * beams;
