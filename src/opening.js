@@ -22,7 +22,8 @@ const GAP = 1.6; // space between titles, in units of font size
 const FLIGHT = Math.log(R1 / R0) / GROW;
 
 // timeline, seconds
-const T_SCENE = 0.6, T_BEAMS = [0.3, 1.1], T_WHITE = [2.7, 3.5], T_HOLD = 3.75, T_APP = [3.75, 4.6];
+const T_SCENE = 0.6, T_BEAMS = [0.3, 1.1], T_WHITE = [2.45, 3.55], T_HOLD = 3.75, T_APP = [3.75, 4.6];
+const HORIZON = 708; // just above the horizon line (make_icon.py: 716, the red line from 708)
 const END = T_APP[1];
 
 const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -63,7 +64,10 @@ export function playOpening() {
   const NS = 'http://www.w3.org/2000/svg';
   const layer = box.querySelector('#op-titles');
   const shafts = box.querySelector('#op-shafts');
-  const flare = box.querySelector('#op-flare-c');
+  const dawn = box.querySelector('#op-dawn');
+  const peach = box.querySelectorAll('.op-peach');
+  const pink = box.querySelectorAll('.op-pink');
+  const toWhite = (rgb, x) => `rgb(${rgb.map((c) => Math.round(mix(c, 255, x))).join(',')})`;
   // each shaft gets its own run of titles; measure them all at once (one layout), then send them off
   // back to back: the next leaves once the one before has flown its own length plus a gap clear
   const flights = [];
@@ -96,7 +100,7 @@ export function playOpening() {
     svg.style.opacity = smooth(clamp(t / T_SCENE));
     // the shafts reach out from the door, then brighten toward white
     const beams = smooth(clamp((t - T_BEAMS[0]) / (T_BEAMS[1] - T_BEAMS[0])));
-    const glare = smooth(clamp((t - T_WHITE[0] + 0.6) / 1.2));
+    const glare = smooth(clamp((t - T_WHITE[0] + 0.3) / 1.0));
     shafts.setAttribute('opacity', (0.6 * beams + 0.4 * glare).toFixed(3));
     const k = 0.05 + 0.95 * beams;
     shafts.setAttribute('transform', `translate(${OX} ${OY}) scale(${k.toFixed(3)}) translate(${-OX} ${-OY})`);
@@ -123,12 +127,18 @@ export function playOpening() {
       f.el.setAttribute('opacity', op.toFixed(3));
       f.el.setAttribute('transform', `rotate(${f.a >= 0 ? f.a - 90 : f.a + 90} ${px} ${py})`);
     }
-    // the door flares open into pure white, then the app shows through
+    // a dawn of the icon's pinks and peaches rises from just above the horizon, brightening to white,
+    // then the app shows through
     const w = clamp((t - T_WHITE[0]) / (T_WHITE[1] - T_WHITE[0]));
-    flare.setAttribute('r', mix(60, 1400, w * w).toFixed(0));
-    flare.setAttribute('opacity', clamp(glare * 1.5).toFixed(3));
+    const H = mix(30, 1150, smooth(w)); // how high it reaches (the band's horizon sits at 74% of it)
+    dawn.setAttribute('y', (HORIZON - 0.74 * H).toFixed(1));
+    dawn.setAttribute('height', (H * 1.0).toFixed(1));
+    dawn.setAttribute('opacity', clamp(w * 3).toFixed(3));
+    const hot = clamp((w - 0.3) / 0.6); // pinks and peaches turning white
+    for (const s of peach) s.setAttribute('stop-color', toWhite([255, 207, 158], hot));
+    for (const s of pink) s.setAttribute('stop-color', toWhite([255, 179, 168], hot));
     if (t < T_HOLD) {
-      white.style.opacity = smooth(clamp((w - 0.55) / 0.45));
+      white.style.opacity = smooth(clamp((w - 0.72) / 0.28));
     } else {
       svg.style.visibility = 'hidden';
       white.style.opacity = 1;

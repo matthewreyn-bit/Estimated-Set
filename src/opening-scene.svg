@@ -65,6 +65,13 @@
      stroke="rgba(110,20,40,0.35)" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round"></g>
   <use href="#door"/>
   <rect y="708" width="1024" height="14" fill="#d42a2a"/>
-  <radialGradient id="op-flare"><stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="#fffbe8"/><stop offset="1" stop-color="#fff6cc" stop-opacity="0"/></radialGradient>
-  <circle id="op-flare-c" cx="512" cy="640" r="1" fill="url(#op-flare)" opacity="0"/>
+  <!-- the fade to white: a dawn of the icon's pinks and peaches rising from just above the horizon -->
+  <linearGradient id="op-dawn-g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffcf9e" stop-opacity="0"/>
+    <stop class="op-peach" offset="0.4" stop-color="#ffcf9e" stop-opacity="0.85"/>
+    <stop class="op-pink" offset="0.74" stop-color="#ffb3a8" stop-opacity="1"/>
+    <stop class="op-pink" offset="0.8" stop-color="#ffb3a8" stop-opacity="1"/>
+    <stop offset="1" stop-color="#ffb3a8" stop-opacity="0"/>
+  </linearGradient>
+  <rect id="op-dawn" x="0" y="708" width="1024" height="0" fill="url(#op-dawn-g)" opacity="0"/>
 </svg>

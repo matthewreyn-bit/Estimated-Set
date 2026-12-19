@@ -133,7 +133,7 @@ Done:
   `scripts/make_icon.py` as `src/opening-scene.svg`, without the venue names), the shafts reach out from the door,
   song titles (the 30 most played of 1977-78) stream back to back along every shaft at the icon's angles, speeding
   up and growing as they fly out (exponential distance, size with distance, each title spaced by its measured
-  length, so they never touch), then the door flares to white and the app fades in (~4.6 s). A tap skips it,
+  length, so they never touch), then a dawn of the icon's pinks and peaches rises from just above the horizon and turns white (owner, Dec 19), and the app fades in (~4.6 s). A tap skips it,
   Reduce Motion gets a short fade, and it is skipped after the app's own reloads (update, Enhanced switch:
   `estimated-setlist:skip-opening` in sessionStorage). The app loads underneath meanwhile.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
