@@ -1,4 +1,4 @@
-import '@fontsource/federo/400.css';
+import '@fontsource/josefin-sans/600.css'; // song titles; the only weight loaded, so titles show it
 import '@fontsource/limelight/400.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
