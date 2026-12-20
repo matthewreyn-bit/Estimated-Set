@@ -543,3 +543,10 @@ body::after {
     linear-gradient(180deg, #f6d98b, #e9b95c);
 }
 .orig-banner p { flex: 1 1 100%; text-wrap: balance; }
+
+/* Set 2 starts side B of the tape (owner, Dec 20): the same navy strip as the top of the tape log */
+.side-strip { display: none; }
+.label .side-strip {
+  display: block; margin: 18px 0 4px; padding: 9px 0 8px; text-align: center; white-space: nowrap; overflow: hidden;
+  background: var(--deep); color: #fff; font: 700 10.5px var(--display); letter-spacing: 2px; text-transform: uppercase;
+}

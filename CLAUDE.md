@@ -194,7 +194,7 @@ Done:
 - **Show card as a tape box label** (owner's pick, Dec 19, of card catalog / concert ticket / tape box label;
   replaced the tape strips): `.card.label` in style.css, double red and blue rules, a navy "RECORDING · REEL 1 OF
   3 · 7½ IPS · STEREO" strip, typewritten eyebrow and place (Courier Prime, OFL, `--type`), dotted lines.
-  The Now playing setlist panel matches it (`.sheet.label`, "TAPE LOG · SIDE A" strip). The card's buttons (Lift the curtain,
+  The Now playing setlist panel matches it (`.sheet.label`, "TAPE LOG · SIDE A" strip). Set 2 starts with a matching "TAPE LOG · SIDE B" strip (`.side-strip`, Set 3 would be side C; owner, Dec 20). The card's buttons (Lift the curtain,
   Play / Back to the show, Reshuffle, Show sources) are typewritten too (owner's pick over Josefin); they share a row
   when they fit and stack full width on narrower phones.
   Now playing matches (owner, Dec 19): the header ("Playing a mystery show" / "1977 · can you name it?" or the night link), the red Mystery pill and "SET 2 · SONG 14 OF 22" are typewritten too.

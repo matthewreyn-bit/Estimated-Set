@@ -618,6 +618,9 @@ function setlistGroups(rowFn) {
   state.ghost.items.forEach((it, i) => {
     if (it.setLabel !== label) {
       label = it.setLabel;
+      // a new side of the tape for each set after the first (owner, Dec 20: Set 1 is side A, Set 2 side B)
+      const n = /set\s*(\d)/i.exec(label)?.[1];
+      if (n > 1) out.push(`<div class="side-strip" aria-hidden="true">Tape log · Side ${'ABCD'[n - 1] || n} · 7½ ips · Stereo</div>`);
       out.push(`<div class="set-label">${esc(label)}</div>`);
     }
     out.push(rowFn(it, i));
