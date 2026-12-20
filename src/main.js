@@ -923,6 +923,7 @@ function settingsView() {
       <div><b>Enhanced playback</b><small>Crossfades between nights, even volume between tapes and faster skips. Still being tested on iPhone: if songs don't start, turn it off. Turning it on or off reloads the page.</small></div>
       <label class="switch"><input type="checkbox" data-action="enhanced" ${player.enhanced ? 'checked' : ''} aria-label="Enhanced playback"><span></span></label>
     </div>
+    <p class="fine playback-mode">Version of ${typeof __BUILD__ === 'undefined' ? 'today (test copy)' : new Date(parseInt(__BUILD__, 36)).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.</p>
     <p class="fine playback-mode">Playback on this device: ${player.seamless ? 'seamless segues' : 'standard (segues may have a tiny gap)'}${player.canCrossfade ? ', with crossfades between nights' : ''}${player.levelMatching ? ', and tapes evened out in volume' : ''}.</p>
     <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards come first (Charlie Miller's transfers when there is one, then the most played), then matrix mixes, then the best-rated audience tape. Nothing is saved to your device.</p>
     <p><b>Setlists</b> come from the open gdshowsdb project (MIT licence).</p>
@@ -1074,7 +1075,7 @@ document.addEventListener('input', (ev) => {
  * Tries once per build, so a failing check can never cause a reload loop.
  */
 /** Resolves true when the page is being replaced by the newest version. */
-async function checkForUpdate({ opening = null } = {}) {
+async function checkForUpdate({ opening = null, quiet = false } = {}) {
   if (typeof __BUILD__ === 'undefined' || location.hostname === 'localhost') return false;
   try {
     const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -1090,11 +1091,14 @@ async function checkForUpdate({ opening = null } = {}) {
     // the new page plays the opening from the same black title, so nothing flashes (owner, Dec 20).
     // Opened from the Home Screen icon: never reload (owner, Dec 20: the reload showed Safari's address bar for a
     // moment). The phone has already kept the new version (sw.js), so the next open is the new one.
-    const fromIcon = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    // (and never in the middle of the music: then the button too)
+    const fromIcon = quiet || navigator.standalone || matchMedia('(display-mode: standalone)').matches;
     if (fromIcon || (opening && performance.now() - openedAt > TITLE_ONLY_MS)) {
-      // found too late to swap pages unseen: no reload now (owner, Dec 20: any white is jarring). The phone has
-      // already kept the new version (sw.js refreshes its copy on every open), so the next open is the new one.
+      // found too late to swap pages unseen: no reload now (owner, Dec 20: any white is jarring), but a small
+      // "Update ready" button. From the icon the iPhone usually resumes the page it kept in the background, so
+      // without it an update could take days to arrive.
       sessionStorage.removeItem(key);
+      updateButton(u);
       return false;
     }
     location.replace(u.toString());
@@ -1102,7 +1106,22 @@ async function checkForUpdate({ opening = null } = {}) {
   } catch {}
   return false;
 }
-document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && !state.playing && checkForUpdate());
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && checkForUpdate({ quiet: state.playing }));
+
+/** A small button at the top: the new version is ready, tap to switch to it (no surprise reloads). */
+function updateButton(u) {
+  if (document.getElementById('update-ready')) return;
+  const b = document.createElement('button');
+  b.id = 'update-ready';
+  b.type = 'button';
+  b.textContent = 'Update ready · tap to refresh';
+  b.addEventListener('click', () => {
+    try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
+    savePosition();
+    location.replace(u.toString());
+  });
+  document.body.appendChild(b);
+}
 
 (async function boot() {
   const saved = load(LS_STATE, {});

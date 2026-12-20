@@ -299,6 +299,11 @@ Done:
   Owner, after re-adding: a split-second Safari address bar after the flash. That was the update reload (a deploy had
   just gone out); a reload in a full-screen web app shows the bar. Opened from the icon (`navigator.standalone` /
   `display-mode: standalone`), the app never reloads for an update now: the next open gets it (open twice to test).
+  But from the icon the iPhone usually resumes the page it kept in the background, so an update could take days to
+  arrive (owner: a fix "still" missing). Now a found update (from the icon, found late, or while music plays) shows
+  an "Update ready · tap to refresh" button at the top (`updateButton`, `#update-ready`); a tap reloads skipping the
+  opening and keeps your place. The check also runs whenever the app comes back to the screen. The About sheet shows
+  "Version of <date, time>" (from `__BUILD__`) so we can tell which version the owner has.
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
