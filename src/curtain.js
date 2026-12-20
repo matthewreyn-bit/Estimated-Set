@@ -196,7 +196,7 @@ export function playCurtain({ date, venue, city, verdict = '', win = false, enco
     if (burst) {
       const b = clamp((t - T_CARD[0]) / (T_CARD[1] - T_CARD[0] + 0.6));
       burst.style.opacity = clamp(b * 1.6);
-      burst.style.transform = `translate(-50%, -50%) scale(${(0.35 + 0.65 * ease(b)).toFixed(3)})`;
+      burst.style.transform = `scale(${(0.35 + 0.65 * ease(b)).toFixed(3)})`;
     }
   };
   let raf = 0;

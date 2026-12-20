@@ -249,7 +249,9 @@ Done:
   tile) stays only for `reliefUrl`.
   **A right guess** (owner's pick B of three, Dec 21): the card turns gold with fine rays pressed in from its centre (like
   the original night band), navy embossed date and venue, a red "YOU GOT IT!", and a burst of wide gold rays flares out
-  behind it over the wallpaper as the card appears (`win` in playCurtain, `.cw-card.win`, `.cw-burst`). A wrong guess or no
+  behind it over the wallpaper as the card appears (`win` in playCurtain, `.cw-card.win`, `.cw-burst`), then turns slowly
+  (owner, Dec 21: one turn per 80 s, CSS `rotate`, none with Reduce Motion). The burst is a fixed 1800 px square so it
+  reaches as far on a full-size iPhone as in the picked mockup (sized by vmax it filled the whole screen). A wrong guess or no
   guess keeps the navy card.
 - **Relief wallpaper on every blue background** (owner, Dec 20): the sky gradient had been hidden since the opening's
   inline black on html/body (negative z-index layers paint under a body background); now the page colour is on html

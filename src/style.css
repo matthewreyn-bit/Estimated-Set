@@ -661,12 +661,17 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 
 /* a right guess on the reveal card (owner's pick B, Dec 21): gold card, rays pressed in from its centre (like the original
    night band), navy embossed lettering, a red "You got it!", and a burst of gold light behind it (curtain.js `win`) */
-.cw-burst { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; pointer-events: none; opacity: 0;
-  transform: translate(-50%, -50%) scale(0.35);
+/* a fixed size, so the burst reaches as far on every phone as in the picked mockup */
+.cw-burst { position: absolute; left: calc(50% - 900px); top: calc(50% - 900px); width: 1800px; height: 1800px;
+  pointer-events: none; opacity: 0; transform: scale(0.35);
   background:
     repeating-conic-gradient(from 0deg, rgba(255, 232, 150, 0.9) 0 2.2deg, rgba(255, 232, 150, 0) 2.2deg 7.5deg),
-    radial-gradient(circle closest-side, rgba(255, 225, 140, 0.95), rgba(255, 205, 100, 0.55) 18%, rgba(255, 200, 90, 0.15) 32%, transparent 42%);
-  -webkit-mask: radial-gradient(circle closest-side, #000 22%, transparent 48%); mask: radial-gradient(circle closest-side, #000 22%, transparent 48%); }
+    radial-gradient(circle closest-side, rgba(255, 225, 140, 0.95), rgba(255, 205, 100, 0.55) 14.5%, rgba(255, 200, 90, 0.15) 26%, transparent 34%);
+  -webkit-mask: radial-gradient(circle closest-side, #000 18%, transparent 39%); mask: radial-gradient(circle closest-side, #000 18%, transparent 39%); }
+/* the rays turn slowly behind the card (owner, Dec 21); `rotate` is separate from the flare-in transform set in curtain.js */
+.cw-burst { animation: cw-spin 80s linear infinite; }
+@keyframes cw-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .cw-burst { animation: none; } }
 .cw-card.win { color: #3a2300;
   background:
     repeating-conic-gradient(from 0deg at 50% 50%, rgba(120, 78, 0, 0.22) 0 0.5deg, rgba(255, 255, 235, 0.6) 0.5deg 1deg, transparent 1deg 3deg),
