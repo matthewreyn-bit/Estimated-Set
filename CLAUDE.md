@@ -378,8 +378,9 @@ Done:
   But from the icon the iPhone usually resumes the page it kept in the background, so an update could take days to
   arrive (owner: a fix "still" missing). Now a found update (from the icon, found late, or while music plays) shows
   an "Update ready · tap to refresh" button (`updateButton`, `#update-ready`; at the top, safe area + 30 px: at + 10 px the
-  owner found it blurred under the iPhone's status bar, Dec 20; they preferred the top to the bottom; styled as the gold "original night" band, Limelight "Update ready" over a
-  typewritten "tap to refresh", owner's pick C of four); a tap reloads skipping the
+  owner found it blurred under the iPhone's status bar, Dec 20; they preferred the top to the bottom; since Dec 21 a navy pill
+  with white typewriter "UPDATE READY" over "tap to refresh", like Done comparing (owner's pick B: gold is kept for special tapes and
+  moments; it was the gold band before)); a tap reloads skipping the
   opening and keeps your place. The check also runs whenever the app comes back to the screen. The About sheet shows
   "Version of <date, time>" (from `__BUILD__`) so we can tell which version the owner has.
 - **Blue bar at launch** (owner, Dec 20: opened from the new icon, a blue bar popped up at the bottom over the black

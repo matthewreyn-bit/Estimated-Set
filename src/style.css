@@ -618,14 +618,12 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 /* at the top, moved down clear of the clock and island, where iOS blurs whatever sits under it, well past the safe
    area: the same fix as the About sheet, which starts lower (owner, Dec 20: blurred at safe area + 10 px).
    Looks like the gold "original night" band (owner's pick, Dec 20): rays pressed into gold, Limelight title */
+/* Update ready as a navy pill like Done comparing (owner's pick B, Dec 21; was the gold band: gold is kept for special tapes and moments) */
 #update-ready { position: fixed; z-index: 960; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 30px);
-  padding: 9px 26px 8px; border-radius: 12px; color: var(--deep); white-space: nowrap; text-align: center;
-  box-shadow: 0 0 0 2px var(--deep), 0 0 0 3.5px #f6d98b, 0 10px 24px rgba(0,0,0,.45);
-  background:
-    repeating-conic-gradient(from -90deg at 50% 135%, rgba(120,78,0,0.20) 0 0.35deg, rgba(255,255,235,0.50) 0.35deg 0.7deg, transparent 0.7deg 2.6deg),
-    linear-gradient(180deg, #f6d98b, #e9b95c); }
-#update-ready b { display: block; font: 600 21px/1.15 var(--display); letter-spacing: 0.3px; }
-#update-ready span { display: block; font: 600 13px var(--display); margin-top: 1px; }
+  padding: 9px 22px 8px; border-radius: 22px; color: #fff; white-space: nowrap; text-align: center; background: var(--deep);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.8), 0 10px 24px rgba(0, 0, 0, 0.45); }
+#update-ready b { display: block; font: 700 14px var(--type); letter-spacing: 1px; text-transform: uppercase; }
+#update-ready span { display: block; font: 400 12px var(--type); color: #c9d3ee; margin-top: 2px; }
 /* The tape log without its strips (owner, Dec 20: the retro tape log banners no longer fit, and "The setlist"
    heading was redundant): no navy strip on top, no "Side B" strip, just each set's name in red, centred, in spaced
    capitals over a dotted blue line (owner's pick A), typewritten (owner: to match the buttons and the About page). Now playing and the Mystery page alike. */
