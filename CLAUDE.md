@@ -431,6 +431,14 @@ Done:
   Songs lists. A mystery saved before it's revealed reads "Mystery show · 1977 / not yet revealed", and a song from the
   mystery night "the mystery night · not yet revealed", until revealed (`revealSaved`/`revealSongs`, from `reveal()`,
   hearing its whole night, or opening that saved song); a show saved knowing the night opens revealed.
+- **Same song, 3 nights** (owner, Dec 21; Saved tab only, wording C of three): each hearted song has a "Same song,
+  3 nights" button that opens a tape-log card ("<song> across <year>"): the hearted version plus two other nights of
+  that year where the song has its own track, best sound tier first, one from the earliest third of the year and one
+  from the latest (`versionNights` in engine.js). Tap a night to start there, "Play all three" plays them in a row,
+  "New nights" picks again (picks kept in memory per song, not stored). It plays like a whole night (`versionsShow`:
+  `original: true, versions: true`, `isVersions()`): gold band "Same song, 3 nights", "Back to…" returns to your show,
+  each setlist row shows its night, no Rebuild or Save show. A mystery song's own night reads "The mystery night / not
+  yet revealed" on the card; playing it reveals it. Relisten/Archive links now follow the song playing (`src.date`).
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).

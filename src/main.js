@@ -7,7 +7,7 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './style.css';
-import { prepareEra, buildGhostShow, originalShow, playQueue, nightsUsed, makeRng } from './engine.js';
+import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, playQueue, nightsUsed, makeRng } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer } from './player.js';
 import { playOpening, cssReady } from './opening.js';
@@ -121,6 +121,8 @@ const fmtTime = (t) => (Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(Mat
 const template = () => state.era?.byDate[state.ghost?.template];
 const hidden = () => state.mystery && !state.revealed && !state.ghost?.original;
 const isOriginal = () => !!state.ghost?.original;
+/** "Same song, 3 nights" (owner, Dec 21): one hearted song from three nights of its year, played like a whole night. */
+const isVersions = () => !!state.ghost?.versions;
 /** What the "Back to…" button calls the show you came from (the word "mix" isn't used in the app). */
 const backName = () => (state.mix && state.mystery && !state.mix.revealed ? 'the mystery show' : 'your Estimated Setlist');
 const backButton = () => (isOriginal() && state.mix
@@ -361,6 +363,7 @@ function endOfShow() {
   stop();
   clearPosition();
   if (hidden()) reveal(true);
+  if (isVersions()) return toast(`That's all three.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000), render();
   if (isOriginal()) return toast(`That's the whole night.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000), render();
   toast("That's the show. Reshuffle for a new set of nights, or Surprise me for a new show.", 5000);
   render();
@@ -713,6 +716,10 @@ function tickers() {
 
 /** With sources on: the venue and city of the night a song came from. */
 function venueLine(it) {
+  if (isVersions() && it.date) {
+    const sh = state.era.byDate[it.date];
+    return `<span class="song-venue">${fmtDate(it.date)} · ${esc(sh.venue)}, ${esc(place(sh))}</span>`;
+  }
   if (!state.showSources || isOriginal() || it.kind === 'none' || (it.kind === 'own' && hidden())) return '';
   const src = state.era.byDate[it.date];
   return `<span class="song-venue">${esc(src.venue)}, ${esc(place(src))}</span>`;
@@ -764,9 +771,10 @@ function tonightView() {
   const moreBtn = n <= 3 ? '<span></span>'
     : state.showAll ? '<button class="more" data-action="show-all" aria-expanded="true">Show less</button>'
     : `<button class="more" data-action="show-all" aria-expanded="false">+ ${n - 3} more · see the whole setlist</button>`;
-  const title = hidden() ? 'Mystery Show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
+  const title = g.versions ? esc(g.song) : hidden() ? 'Mystery Show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
   const sub = hidden()
     ? `${eraLabel()} · ${n} songs${rebuilt(g)}`
+    : g.versions ? `${n} nights of ${g.template.slice(0, 4)}, back to back`
     : `${esc(place(tpl))} · ${n} songs${g.original ? ' · the whole night, as played' : rebuilt(g)}`;
   return `
   <header class="top">
@@ -777,20 +785,20 @@ function tonightView() {
     <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
   </header>
   <section class="card label">
-    <p class="eyebrow">${g.original ? 'The original night' : hidden() ? 'Mystery mode' : "Tonight's show"}</p>
+    <p class="eyebrow">${g.versions ? 'Same song, 3 nights' : g.original ? 'The original night' : hidden() ? 'Mystery mode' : "Tonight's show"}</p>
     <h2 class="show-title">${hidden() || g.original ? title
       : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2>
     <p class="show-sub">${sub}</p>
     <div class="preview">${preview}<div class="more-row">${moreBtn}${lift ? sourcesButton('small') : ''}</div></div>
     <div class="card-actions">
-      <button class="btn-play" data-action="play-show">${icon('play')}<span>${state.cur >= 0 ? 'Back to the show' : g.original ? 'Play the whole night' : 'Play this show'}</span></button>
-      ${g.original
+      <button class="btn-play" data-action="play-show">${icon('play')}<span>${state.cur >= 0 ? 'Back to the show' : g.versions ? `Play all ${n === 3 ? 'three' : n}` : g.original ? 'Play the whole night' : 'Play this show'}</span></button>
+      ${g.versions ? '' : g.original
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('shuffle')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="Reshuffle: same setlist, new nights">${icon('shuffle')}<span>Reshuffle</span></button>`}
-      <button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>
+      ${g.versions ? '' : `<button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>`}
     </div>
     ${backButton()}
-    <p class="fine reshuffle-hint">${g.original ? 'Rebuild plays this setlist with every song from a different night.' : 'Reshuffle keeps this setlist and picks new nights for every song.'}</p>
+    ${g.versions ? '' : `<p class="fine reshuffle-hint">${g.original ? 'Rebuild plays this setlist with every song from a different night.' : 'Reshuffle keeps this setlist and picks new nights for every song.'}</p>`}
   </section>
   <section class="panel">
     <div>
@@ -844,6 +852,7 @@ function playingView() {
     <button class="round ghost-btn" data-action="go" data-view="tonight" aria-label="Back to Tonight">${icon('chevronDown')}</button>
     <div class="np-of">
       ${hidden() ? `<span class="tick always"><span class="tick-in">Playing a mystery show · <b>${eraLabel()} · can you name it?</b></span></span>`
+        : g.versions ? `<span class="tick always"><span class="tick-in">Same song, 3 nights · <b>${esc(g.song)}</b> across ${g.template.slice(0, 4)}</span></span>`
         : g.original ? `<span class="tick always"><span class="tick-in">Playing the whole night · <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</b></span></span>`
         : `<button class="night-link tick always" data-action="whole-night" data-date="${tpl.date}" data-pos="${i}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}, at this song"><span class="tick-in">Playing the setlist of <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}<span class="chev">&nbsp;›</span></b></span></button>`}
     </div>
@@ -851,14 +860,15 @@ function playingView() {
       <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
     </div>
   </header>
-  ${g.original ? `<div class="orig-banner"><p><b>The original night</b><span>one tape, start to finish</span></p>${backButton()}</div>` : ''}
+  ${g.versions ? `<div class="orig-banner"><p><b>Same song, 3 nights</b><span>${esc(g.song)} across ${g.template.slice(0, 4)}</span></p>${backButton()}</div>`
+    : g.original ? `<div class="orig-banner"><p><b>The original night</b><span>one tape, start to finish</span></p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <div class="np-title-row"><h2 class="np-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'heartFill' : 'heart')}</button></div>
   ${g.original ? `<p class="np-src orig-src"><b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>` : ''}
   ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
-  ${g.original ? `<p class="np-link">Also on <a href="${relistenUrl(tpl.date)}" target="_blank" rel="noopener">Relisten ↗</a> · <a href="https://archive.org/details/${encodeURIComponent(src.rec.id)}" target="_blank" rel="noopener">Internet Archive ↗</a></p>` : ''}
+  ${g.original ? `<p class="np-link">Also on <a href="${relistenUrl(src.date)}" target="_blank" rel="noopener">Relisten ↗</a> · <a href="https://archive.org/details/${encodeURIComponent(src.rec.id)}" target="_blank" rel="noopener">Internet Archive ↗</a></p>` : ''}
   <p id="loading-note" class="loading-note" role="status" ${busy() ? '' : 'hidden'}>${banterHtml()}</p>
   <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
   <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
@@ -879,6 +889,7 @@ function miniSub() {
   const e = curEntry();
   if (!e) return '';
   const it = state.ghost.items[e.items[0]];
+  if (isVersions()) return `Same song, 3 nights · ${showName(showByDate(e.date))}`;
   if (isOriginal()) return `The original night · ${showName(template())}`;
   // the setlist's lone '?' has its key next to it; on its own here it confused (owner, Dec 19)
   if (state.showSources && it.kind === 'own' && hidden()) return '??/??/?? · the mystery night';
@@ -934,10 +945,12 @@ function savedView() {
   const songs = state.savedSongs
     .map((s, i) => {
       const where = s.mystery ? 'the mystery night · not yet revealed' : [fmtDate(s.date), s.venue && esc(s.venue) + (s.place ? `, ${esc(s.place)}` : '')].filter(Boolean).join(' ');
+      const open = state.versionsOpen === i;
       return `<div class="saved-row">
         <button class="sr-main" data-action="open-saved-song" data-i="${i}"><b>${esc(s.name)}</b><small>${where}</small></button>
+        <button class="reshuffle-btn versions-btn ${open ? 'on' : ''}" data-action="versions" data-i="${i}" aria-expanded="${open}">Same song, 3 nights</button>
         <button class="round small-x" data-action="del-saved-song" data-i="${i}" aria-label="Delete">${icon('x')}</button>
-      </div>`;
+      </div>${open ? versionsCard(s, i) : ''}`;
     })
     .join('');
   return `
@@ -948,6 +961,62 @@ function savedView() {
     <p class="section-label saved-head">Songs</p>
     ${songs || '<p class="empty">No songs yet. Tap the heart beside a song on the Now playing screen to keep that version.</p>'}
   </div>`;
+}
+
+/** The two other nights shown for saved song i (picked once, "New nights" picks again). */
+const versionPicks = new Map();
+function versionsFor(s, i, fresh = false) {
+  const era = eras[s.date.slice(0, 4)];
+  if (!era) return null;
+  const key = `${s.date}/${s.pos}`;
+  if (fresh || !versionPicks.has(key)) versionPicks.set(key, versionNights(era, s.name.split(' > ')[0], s.date, makeRng((Math.random() * 2 ** 32) >>> 0)));
+  return [{ date: s.date, srcPos: s.pos, mine: true }, ...versionPicks.get(key)];
+}
+function versionsCard(s, i) {
+  const list = versionsFor(s, i);
+  if (!list) return '<div class="card label log versions"><p class="fine">Loading…</p></div>';
+  const era = eras[s.date.slice(0, 4)];
+  const rows = list.map((v, k) => {
+    const sh = era.byDate[v.date];
+    const t = sh?.rec?.tracks[sh.trackAt[v.srcPos]];
+    const myst = v.mine && s.mystery;
+    return `<button class="song ${v.mine ? 'current' : ''}" data-action="play-versions" data-i="${i}" data-k="${k}">
+      <span class="song-main"><span class="song-name">${myst ? 'The mystery night' : fmtDate(v.date)}</span>
+      ${v.mine ? '<span class="from-tag">The version you hearted</span>' : ''}
+      <span class="song-venue">${myst ? 'not yet revealed' : `${esc(sh.venue)} · ${esc(place(sh))}`}</span></span>
+      <span class="song-src">${t?.len ? fmtTime(t.len) : ''}</span></button>`;
+  }).join('');
+  const few = list.length < 3 ? `<p class="fine">Only ${list.length === 1 ? 'this night has' : `${list.length} nights have`} ${esc(s.name)} on tape in ${s.date.slice(0, 4)}.</p>` : '';
+  return `<div class="card label log versions">
+    <p class="set-label">${esc(s.name.split(' > ')[0])} across ${s.date.slice(0, 4)}</p>
+    <div class="setlist">${rows}</div>${few}
+    <div class="versions-actions">
+      <button class="btn-play" data-action="play-versions" data-i="${i}" data-k="0">${icon('play')}<span>Play all ${list.length === 3 ? 'three' : list.length}</span></button>
+      ${list.length > 1 ? `<button class="reshuffle-btn" data-action="new-versions" data-i="${i}">${icon('shuffle')}<span>New nights</span></button>` : ''}
+    </div>
+  </div>`;
+}
+
+/** Play saved song i's three nights in a row, from the k-th. Like a whole night: "Back to…" returns to your show. */
+async function playVersions(i, k) {
+  const s = state.savedSongs[i];
+  const year = s.date.slice(0, 4);
+  const list = versionsFor(s, i);
+  if (!list) return;
+  if (s.mystery) revealSongs((x) => x.date === s.date); // hearing it with its date gives it away
+  if (!isOriginal()) {
+    const c = player.current || (state.resume && { entry: state.resume.entry, file: state.resume.file });
+    const t = state.resume ? state.resume.t : Math.floor(player.time().t);
+    state.mix = { eraKey: state.eraKey, ghost: state.ghost, revealed: state.revealed, guess: state.guess,
+      pos: c ? { entry: c.entry, file: c.file, t } : null };
+  }
+  if (state.mix && list.some((v) => v.date === state.mix.ghost.template)) { state.mix.revealed = true; revealSaved(state.mix.ghost); }
+  state.eraKey = year;
+  state.era = await loadEra(year);
+  setGhost(versionsShow(state.era, s.name.split(' > ')[0], list), { keepMystery: true });
+  persist();
+  playEntry(Math.max(0, state.queue.findIndex((e) => e.items.includes(k))));
+  go('playing');
 }
 
 function tabsView() {
@@ -1123,7 +1192,17 @@ document.addEventListener('click', async (ev) => {
     case 'open-saved': return openSaved(+el.dataset.i);
     case 'save-song': return toggleSongSave();
     case 'open-saved-song': return openSavedSong(+el.dataset.i);
+    case 'versions': {
+      const i = +el.dataset.i;
+      state.versionsOpen = state.versionsOpen === i ? null : i;
+      const s = state.savedSongs[i];
+      if (state.versionsOpen === i && !eras[s.date.slice(0, 4)]) loadEra(s.date.slice(0, 4)).then(render, () => toast("Couldn't load that year."));
+      return render();
+    }
+    case 'new-versions': versionsFor(state.savedSongs[+el.dataset.i], +el.dataset.i, true); return render();
+    case 'play-versions': return playVersions(+el.dataset.i, +el.dataset.k);
     case 'del-saved-song':
+      state.versionsOpen = null;
       state.savedSongs.splice(+el.dataset.i, 1);
       localStorage.setItem(LS_SONGS, JSON.stringify(state.savedSongs));
       return render();

@@ -337,3 +337,43 @@ export function playQueue(era, ghost) {
   });
   return q;
 }
+
+/**
+ * Other nights of the same year to hear a song on (owner, Dec 21: "Same song, 3 nights" from a hearted song).
+ * Nights where the song has a track of its own (its first time that night), best sound tier first, never `keepDate`;
+ * one from the early part of the year and one from the late part, so the versions show how the song changed.
+ * Returns up to `n` [{ date, srcPos }].
+ */
+export function versionNights(era, name, keepDate, rng = makeRng(), n = 2) {
+  prepareEra(era);
+  let cands = [];
+  for (const show of era.shows) {
+    if (!show.rec || show.date === keepDate) continue;
+    const p = show.flat.findIndex((s) => s.name === name);
+    if (p >= 0 && cleanAudio(show, p, 1)) cands.push({ show, p });
+  }
+  if (cands.length) {
+    const best = Math.min(...cands.map((c) => soundGrade(c.show)));
+    cands = cands.filter((c) => soundGrade(c.show) === best);
+  }
+  cands.sort((a, b) => (a.show.date < b.show.date ? -1 : 1));
+  let out;
+  if (n === 2 && cands.length >= 2) {
+    const third = Math.max(1, Math.floor(cands.length / 3));
+    const early = rng.pick(cands.slice(0, third));
+    out = [early, rng.pick(cands.slice(-third).filter((c) => c !== early))];
+  } else {
+    const left = cands.slice();
+    out = [];
+    while (out.length < n && left.length) out.push(left.splice(Math.floor(rng() * left.length), 1)[0]);
+  }
+  return out.slice(0, n).sort((a, b) => (a.show.date < b.show.date ? -1 : 1)).map((c) => ({ date: c.show.date, srcPos: c.p }));
+}
+
+/** A show-shaped object that plays one song from several nights in a row (played like a whole night: `original`). */
+export function versionsShow(era, name, picks) {
+  return {
+    era: era.era, template: picks[0].date, seed: 0, original: true, versions: true, song: name,
+    items: picks.map((x) => ({ name, setLabel: 'Same song, 3 nights', segue: false, kind: 'own', date: x.date, srcPos: x.srcPos })),
+  };
+}

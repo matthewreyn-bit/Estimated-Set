@@ -734,3 +734,13 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 
 /* an update found while music plays waits until it stops: refreshing would cut the song off (owner, Dec 21) */
 body.music-on #update-ready { display: none; }
+
+/* "Same song, 3 nights" on a hearted song in the Saved tab (owner's pick, wording C, Dec 21) */
+.saved-row .versions-btn { height: auto; min-height: 34px; padding: 6px 12px; font-size: 12.5px; line-height: 1.2; margin-right: 6px;
+  max-width: 120px; white-space: normal; text-align: center; flex: none; }
+.saved-row .versions-btn.on { background: var(--deep); color: #fff; }
+.card.label.versions { margin: 4px 0 14px; padding: 14px 16px; }
+.card.label.versions .set-label { margin: 0 0 6px; text-align: center; }
+.card.label.versions .song-venue { display: block; }
+.versions-actions { display: flex; gap: 8px; margin-top: 12px; }
+.versions-actions > * { flex: 1; min-width: 0; }
