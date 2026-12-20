@@ -60,6 +60,7 @@ const ERAS = [
 ];
 const LS_STATE = 'ghost-setlist:state';
 const LS_SAVED = 'ghost-setlist:saved';
+const LS_SONGS = 'ghost-setlist:saved-songs'; // songs hearted on Now playing (owner, Dec 21)
 // new key: everyone starts with sources hidden again after the rename
 const LS_SOURCES = 'estimated-setlist:show-sources';
 const LS_BEST = 'estimated-setlist:best-sound';
@@ -87,6 +88,7 @@ const state = {
   showsQuery: '',
   browseKey: null, // era shown on the Shows tab
   saved: load(LS_SAVED, []),
+  savedSongs: load(LS_SONGS, []),
   showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
   bestSound: load(LS_BEST, true), // soundboard nights first; audience tapes only when needed
   keepSegues: load(LS_KEEP, true), // a segue no other night played comes whole from the original night
@@ -543,6 +545,12 @@ function revealSaved(g) {
   let changed = false;
   for (const s of state.saved) if (s.mystery && s.ghost.template === g.template && s.ghost.seed === g.seed) { s.mystery = false; changed = true; }
   if (changed) localStorage.setItem(LS_SAVED, JSON.stringify(state.saved));
+  revealSongs((s) => s.template === g.template && s.seed === g.seed);
+}
+function revealSongs(match) {
+  let changed = false;
+  for (const s of state.savedSongs) if (s.mystery && match(s)) { s.mystery = false; changed = true; }
+  if (changed) localStorage.setItem(LS_SONGS, JSON.stringify(state.savedSongs));
 }
 function maybeAutoReveal() {
   const it = state.ghost.items[curItemIndex()];
@@ -574,6 +582,44 @@ function isSaved() {
   const g = state.ghost;
   return state.saved.some((s) => s.ghost.template === g.template && s.ghost.seed === g.seed);
 }
+// ------------------------------------------------------------ saved songs ---
+// The heart beside the song title keeps that song: the version from the night it came from (owner, Dec 21: it had
+// saved the whole show, which was confusing; the show now has its own "Save show" button on the show card).
+const songKey = (e) => `${e.date}#${e.pos}`;
+function songHere() {
+  const entry = curEntry() || state.queue[0];
+  if (!entry) return null;
+  const g = state.ghost;
+  const it = g.items[entry.items[0]];
+  const sh = showByDate(entry.date);
+  return { date: entry.date, pos: it.srcPos, name: entry.items.map((k) => g.items[k].name).join(' > '),
+    venue: sh?.venue || '', place: sh ? place(sh) : '',
+    mystery: it.kind === 'own' && hidden(), template: g.template, seed: g.seed };
+}
+function isSongSaved() {
+  const h = songHere();
+  return !!h && state.savedSongs.some((s) => songKey(s) === songKey(h));
+}
+function toggleSongSave() {
+  const h = songHere();
+  if (!h) return;
+  if (isSongSaved()) {
+    state.savedSongs = state.savedSongs.filter((s) => songKey(s) !== songKey(h));
+    toast(`Removed ${h.name} from Saved.`);
+  } else {
+    state.savedSongs.unshift({ ...h, savedAt: Date.now() });
+    const from = h.mystery ? ' · from the mystery night' : state.showSources || isOriginal() ? ` · the version from ${fmtDate(h.date)}` : '';
+    toast(`Saved ${h.name}${from}`);
+  }
+  localStorage.setItem(LS_SONGS, JSON.stringify(state.savedSongs));
+  render();
+}
+async function openSavedSong(i) {
+  const s = state.savedSongs[i];
+  // hearing the night gives it away: the song (and any other from that mystery) shows its night from now on
+  if (s.mystery) revealSongs((x) => x.date === s.date);
+  return playOriginal(s.date, s.date.slice(0, 4), s.pos, null);
+}
 function toggleSave() {
   const g = state.ghost;
   if (isSaved()) {
@@ -582,7 +628,7 @@ function toggleSave() {
   } else {
     // a mystery saved before it's revealed stays a mystery in the Saved tab until it is (owner, Dec 21)
     state.saved.unshift({ eraKey: state.eraKey, ghost: g, savedAt: Date.now(), mystery: hidden() });
-    toast('Saved. Find it in the Saved tab.');
+    toast('Show saved. Find it in the Saved tab.');
   }
   localStorage.setItem(LS_SAVED, JSON.stringify(state.saved));
   render();
@@ -724,6 +770,7 @@ function tonightView() {
       ${g.original
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('shuffle')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="Reshuffle: same setlist, new nights">${icon('shuffle')}<span>Reshuffle</span></button>`}
+      <button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>
     </div>
     ${backButton()}
     <p class="fine reshuffle-hint">${g.original ? 'Rebuild plays this setlist with every song from a different night.' : 'Reshuffle keeps this setlist and picks new nights for every song.'}</p>
@@ -790,7 +837,7 @@ function playingView() {
   ${g.original ? `<div class="orig-banner"><p><b>The original night</b><span>one tape, start to finish</span></p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
-  <div class="np-title-row"><h2 class="np-title">${esc(names)}</h2><button class="np-heart ${isSaved() ? 'saved' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}</button></div>
+  <div class="np-title-row"><h2 class="np-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'heartFill' : 'heart')}</button></div>
   ${g.original ? `<p class="np-src orig-src"><b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>` : ''}
   ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
@@ -867,9 +914,23 @@ function savedView() {
       </div>`;
     })
     .join('');
+  const songs = state.savedSongs
+    .map((s, i) => {
+      const where = s.mystery ? 'the mystery night · not yet revealed' : [fmtDate(s.date), s.venue && esc(s.venue) + (s.place ? `, ${esc(s.place)}` : '')].filter(Boolean).join(' ');
+      return `<div class="saved-row">
+        <button class="sr-main" data-action="open-saved-song" data-i="${i}"><b>${esc(s.name)}</b><small>${where}</small></button>
+        <button class="round small-x" data-action="del-saved-song" data-i="${i}" aria-label="Delete">${icon('x')}</button>
+      </div>`;
+    })
+    .join('');
   return `
-  <header class="top"><div><h1 class="brand small">Saved</h1><p class="tagline">Rebuilds you kept</p></div></header>
-  <div class="show-list">${rows || '<p class="empty">Nothing saved yet. Tap the heart on the Now playing screen to keep a rebuild.</p>'}</div>`;
+  <header class="top"><div><h1 class="brand small">Saved</h1><p class="tagline">Shows and songs you kept</p></div></header>
+  <div class="show-list">
+    <p class="section-label saved-head">Shows</p>
+    ${rows || '<p class="empty">No shows yet. Tap Save show on the show card to keep one.</p>'}
+    <p class="section-label saved-head">Songs</p>
+    ${songs || '<p class="empty">No songs yet. Tap the heart beside a song on the Now playing screen to keep that version.</p>'}
+  </div>`;
 }
 
 function tabsView() {
@@ -1035,6 +1096,12 @@ document.addEventListener('click', async (ev) => {
     case 'save': return toggleSave();
     case 'toggle-sources': return setSources(!state.showSources);
     case 'open-saved': return openSaved(+el.dataset.i);
+    case 'save-song': return toggleSongSave();
+    case 'open-saved-song': return openSavedSong(+el.dataset.i);
+    case 'del-saved-song':
+      state.savedSongs.splice(+el.dataset.i, 1);
+      localStorage.setItem(LS_SONGS, JSON.stringify(state.savedSongs));
+      return render();
     case 'del-saved':
       state.saved.splice(+el.dataset.i, 1);
       localStorage.setItem(LS_SAVED, JSON.stringify(state.saved));

@@ -380,10 +380,15 @@ Done:
   1024). make_icon.py extends the opening scene (not the icon): navy beyond the square, more stars overhead, the sky clip
   for shafts and titles reaching up. On a tall screen the dawn grows taller so it still warms the top. Title and white unchanged.
 - **Heart beside the song title** on Now playing (owner's pick A of three, Dec 21: heart and gear were crowded, stacked in
-  the top-right corner): `.np-title-row`, `.np-heart` (salmon filled when saved); the gear stays alone top right. The heart
-  saves mystery shows too: one saved before it's revealed reads "Mystery show · 1977 / not yet revealed" in the Saved tab
-  (owner, Dec 21; `mystery` on the saved entry) until it is revealed (`revealSaved`, from `reveal()` or hearing its whole
-  night); one saved knowing the night opens revealed.
+  the top-right corner): `.np-title-row`, `.np-heart` (salmon filled when saved); the gear stays alone top right.
+  **The heart saves the song, "Save show" saves the show** (owner, Dec 21: the heart beside a song saving the whole show was
+  confusing). Songs: `state.savedSongs` (`ghost-setlist:saved-songs`: date, srcPos, name, venue, place, mystery, template,
+  seed); toast "Saved X · the version from <date>" (date only with sources shown or in a whole night; "from the mystery
+  night" for an own song in a mystery). Tapping a saved song plays its whole night from that song (`playOriginal`).
+  Shows: "Save show" on the show card next to Reshuffle (`.save-show`, reads "Saved" when on). The Saved tab has Shows and
+  Songs lists. A mystery saved before it's revealed reads "Mystery show · 1977 / not yet revealed", and a song from the
+  mystery night "the mystery night · not yet revealed", until revealed (`revealSaved`/`revealSongs`, from `reveal()`,
+  hearing its whole night, or opening that saved song); a show saved knowing the night opens revealed.
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).

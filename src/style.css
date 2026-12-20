@@ -655,3 +655,6 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 .np-title-row .np-title { margin: 0; min-width: 0; }
 .np-heart { flex: none; width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; color: #fff; background: transparent; border: 0; }
 .np-heart.saved { color: var(--salmon); }
+.section-label.saved-head { margin: 18px 4px 8px; }
+.section-label.saved-head:first-child { margin-top: 4px; }
+.reshuffle-btn.save-show.on { color: var(--red); }
