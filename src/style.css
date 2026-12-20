@@ -731,3 +731,6 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 .sheet-modal.label .intro-rule { display: flex; align-items: center; gap: 10px; margin: 18px 0 20px; }
 .sheet-modal.label .intro-rule::before, .sheet-modal.label .intro-rule::after { content: ''; flex: 1; border-top: 1.5px dotted var(--blue); }
 .sheet-modal.label .intro-rule i { width: 9px; height: 9px; background: var(--red); transform: rotate(45deg); }
+
+/* an update found while music plays waits until it stops: refreshing would cut the song off (owner, Dec 21) */
+body.music-on #update-ready { display: none; }

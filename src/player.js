@@ -32,6 +32,7 @@ const SKIP_BLEND = 0.3; // seconds, when the listener skips to a song already in
 const JOIN_LEAD = 0.06; // seconds early to start the next file on the same tape (plain mode)
 const TICK = 50; // ms
 const BRIDGE_SECS = 30; // seconds of the next song's opening kept in memory (iPhone, see bridge.js)
+const FIRST_PRE = 12; // seconds of crowd at most before the first note of the show's first song, when it's known
 const CHUNK = 640 * 1024; // bytes of a song fetched at a time while it plays from memory (~25 s)
 const OVERLAP = 128 * 1024; // bytes each piece repeats of the one before, to find the exact join
 const AHEAD = 25; // seconds of music kept ready ahead of what's playing
@@ -328,13 +329,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   /** Seconds into unit u to start from when it follows a different night. */
   function inFor(u) {
     const s = segs[units[u].segs[0]];
-    if (u === 0) return s.startAt || 0; // the show's start plays as the tape has it: crowd, tuning and all
+    // the show's start plays as the tape has it: crowd and tuning, from the track's start or at most FIRST_PRE s before
+    // the music where the analysis found it (owner, Dec 21: 90 s of opening was too much)
+    if (u === 0) return s.trimIn ? Math.max(0, s.trimIn - FIRST_PRE) : 0;
     return newNight(u) && s.file === 0 && s.trimIn ? Math.max(0, s.trimIn - PRE) : 0;
   }
   /** Seconds of crowd before the first note when unit u starts from inFor(u) (0: unknown, assume music at once). */
   function preroll(u) {
     const s = segs[units[u].segs[0]];
-    if (u === 0) return 2.5; // a soft 1.5 s fade in over the crowd
+    if (u === 0) return s.trimIn ? Math.min(s.trimIn, FIRST_PRE) + 1 : 2.5; // a soft fade in over the crowd
     return newNight(u) && s.file === 0 && s.trimIn ? Math.min(s.trimIn, PRE) + 1 : 0;
   }
   /** How long the new song fades in: done before its first note; a click-free start when that isn't known. */
@@ -626,6 +629,12 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       setPlaying(false);
       return onEnd?.();
     }
+    // the song ran out before a tick could start the next one from memory (owner's log, Dec 21: in the background the
+    // phone slows the timers, and the next song loaded plainly, 2.4 s of silence): start it from memory now
+    if (canBridge() && prep?.u === u + 1 && prep.status === 'ready') {
+      finishFade();
+      return startBridge(units[u + 1].rec === units[u].rec ? 'join' : 'blend', 0, 0.3, 'next song (at the end)', 0.3);
+    }
     finishFade();
     if (standby.unit === u + 1 && !standby.failed) handOver('cut');
     else playSeg(units[u + 1].segs[0]);
@@ -637,7 +646,6 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return queue.flatMap((e, entry) => e.urls.map((url, file) => ({
       entry, file, url, rec: e.id,
       trimIn: file === 0 ? e.trimIn : undefined,
-      startAt: file === 0 ? e.startAt : undefined,
       trimCut: file === e.urls.length - 1 ? e.trimCut : undefined,
       trimGap: file === e.urls.length - 1 ? e.trimGap : undefined,
     })));
@@ -676,6 +684,26 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const next = Math.round(start + (bytes.length - start) * ((from + n) / audio.length));
     const len = head?.frames ? (head.frames * head.spf) / head.sampleRate : null;
     return { buf, mono, off: from / sr, next, len, eof: complete && from + n >= audio.length };
+  }
+
+  /**
+   * Bytes from the first whole MP3 frame on (owner's log, Dec 21: a piece fetched mid-file "didn't decode (null)" on
+   * iPhone; Safari's decoder can refuse data that starts inside a frame). A frame is trusted only when the next one
+   * starts right where its length says.
+   */
+  function fromFrame(b) {
+    const BR = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+    const SRS = [44100, 48000, 32000];
+    const len = (o) => {
+      if (o + 4 > b.length || b[o] !== 0xff || (b[o + 1] & 0xfe) !== 0xfa) return 0; // MPEG-1 layer III
+      const br = BR[b[o + 2] >> 4], sr = SRS[(b[o + 2] >> 2) & 3];
+      return br && sr ? Math.floor((144000 * br) / sr) + ((b[o + 2] >> 1) & 1) : 0;
+    };
+    for (let o = 0; o + 4 < b.length && o < 65536; o++) {
+      const n = len(o);
+      if (n && len(o + n) && len(o + n + len(o + n))) return o ? b.subarray(o) : b;
+    }
+    return b;
   }
 
   function decodeBytes(bytes) {
@@ -858,10 +886,19 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       const eof = bytes.length < CHUNK;
       let audio;
       try {
-        audio = await decodeBytes(bytes);
+        audio = await decodeBytes(fromFrame(bytes));
       } catch (e) {
-        return br === b && fail(b, `a piece of the song didn't decode (${e?.message || e})`);
+        if (br !== b) return;
+        // try that stretch again from a little earlier in the file before giving up on memory for this song
+        b.decodeTries = (b.decodeTries || 0) + 1;
+        if (b.decodeTries <= 2 && b.next - OVERLAP - 16384 * b.decodeTries > 0) {
+          note(`a piece of the song didn't decode (${e?.message || e}): trying it again`);
+          b.next -= 16384;
+          continue;
+        }
+        return fail(b, `a piece of the song didn't decode (${e?.message || e})`);
       }
+      b.decodeTries = 0;
       if (br !== b) return;
       if (!join(b, audio, eof)) return;
       b.next = a + bytes.length;
@@ -1055,7 +1092,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const s = segs[k];
     if (!s) return;
     cancelBridge();
-    if (at == null) at = s.entry === 0 && s.file === 0 ? s.startAt || 0 : s.j === 0 && s.file === 0 ? s.trimIn || 0 : 0;
+    if (at == null) at = s.entry === 0 && s.file === 0 ? inFor(0) : s.j === 0 && s.file === 0 ? s.trimIn || 0 : 0;
     finishFade();
     transitioning = false;
     const b = active.unit === s.unit && !active.failed ? bound(active, s.j) : null;

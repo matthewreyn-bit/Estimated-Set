@@ -313,12 +313,19 @@ Done:
   Tuning > Johnny B. Goode"), 10/29/77 Saint Stephen carries the tape's "Drums/Bass" after it (as an extra Drums).
 - **The show starts like a real tape** (owner, Dec 21: "never jumping into the song right away, like a studio album"):
   the first song comes from a night where it also opened the show, when one did (`openers` in engine.js, a deliberate
-  addition to rules 3 and 5: 80-93% of shows now), and plays from the very start of its track, with a 1.5 s fade in
-  (`inFor`/`preroll` for unit 0 in player.js; nothing is skipped there). Most tapes (263 of 338) keep the opening crowd
-  and tuning inside the first song's track; 66 keep it in tracks of their own before it, now in the data as
-  `rec.intro` ([{f, len}], build_data.py, listed in the match reports), and `withOpening` in main.js plays the last 90 s
-  of those first (`OPENING_MAX`, `startAt`). The trims analysis can't tell tuning from music (it labels tuning as
-  music), so it isn't used for this.
+  addition to rules 3 and 5: 80-93% of shows now), and plays from the start of its own track (crowd and tuning from the
+  same tape), or from 12 s before the first note where the trims analysis found it (`FIRST_PRE`, `inFor`/`preroll` for
+  unit 0 in player.js), with a soft fade in. Tried and dropped the same day: playing up to 90 s of the tape's separate
+  opening tracks first (owner: too much, and the crowd must come from the same track as the song, not stitched on).
+  The data still lists those tracks (`rec.intro`, [{f, len}], build_data.py, in the match reports); nothing uses them.
+  The trims analysis labels tuning as music, so it can't measure tuning.
+- **Owner's log, Dec 21:** a piece of a song fetched mid-file "didn't decode (null)" on iPhone and the song fell back
+  to a plain load (a drop). Pieces now start at the first whole MP3 frame (`fromFrame`: a frame counts only when the
+  next two follow where its length says), and a piece that still fails is fetched again from 16 KB earlier (twice)
+  before giving up. A song that ends before a tick starts the next one from memory (the phone slows timers in the
+  background: the next song loaded plainly, 2.4 s of silence) now starts it from memory in `onEnded`.
+  The Update ready button hides while music plays (`body.music-on`): tapping it reloads the page, which stops the music.
+  The log also showed the page often "ended by the phone" in the background; cause not known yet.
 - **Portrait only** (owner, Dec 21): manifest `"orientation":
   "portrait"` (Android). iPhones can't lock a web app's orientation, so a phone turned sideways (landscape, height up to
   520 px) gets a cover (`#turn` in index.html, style.css): the encore wallpaper's fans in black and greys (`fanGreyUrl()`
