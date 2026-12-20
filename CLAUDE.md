@@ -265,6 +265,9 @@ Done:
   trims served, service workers blocked in Playwright or they bypass page.route): every change reads applause about
   2.5 s, crowd about 3.5 s, first note at 0.84-1.3 of normal level, on both paths. Same-tape joins are unchanged.
 - Era buttons in time order (owner): 1972–74, 1977, 1978, 1989–90, Any era.
+  **1989–90 is off the app for now** (owner, Dec 20, after hearing it has no trims yet): `ready: false, hidden: true`
+  in `ERAS`, so no button; the data and tests stay. A phone that last played 1989 opens on 1977. To bring it back:
+  run the trims workflow for 1989 1990, merge, then set `ready: true` and drop `hidden`.
 - **No white page before the opening** (owner, Dec 20: "the white page before the graphic loads is really
   distracting"): the built page's stylesheet link was render-blocking, so Safari painted nothing (white) until the
   CSS downloaded, and every deploy has a new CSS file. vite.config.js `stylesheet-not-blocking` loads it as

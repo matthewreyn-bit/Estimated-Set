@@ -53,7 +53,8 @@ const ERAS = [
   { key: '1972-74', label: '1972–74', years: ['1972', '1973', '1974'], ready: true },
   { key: '1977', label: '1977', ready: true },
   { key: '1978', label: '1978', ready: true },
-  { key: '1989-90', label: '1989–90', years: ['1989', '1990'], ready: true },
+  // off the app for now (owner, Dec 20); the data stays in public/data. Turn back on: ready: true, drop hidden
+  { key: '1989-90', label: '1989–90', years: ['1989', '1990'], ready: false, hidden: true },
   { key: 'any', label: 'Any era', ready: false },
 ];
 const LS_STATE = 'ghost-setlist:state';
@@ -716,7 +717,7 @@ function tonightView() {
   </section>
   <p class="section-label">Pull versions from</p>
   <div class="chips">
-    ${ERAS.map((e) => `<button class="chip ${e.key === groupOf(state.eraKey)?.key ? 'on' : ''} ${e.ready ? '' : 'soon'}" data-action="era" data-era="${e.key}" ${e.ready ? '' : 'aria-disabled="true"'}>${e.label}${e.ready ? '' : '<small>soon</small>'}</button>`).join('')}
+    ${ERAS.filter((e) => !e.hidden).map((e) => `<button class="chip ${e.key === groupOf(state.eraKey)?.key ? 'on' : ''} ${e.ready ? '' : 'soon'}" data-action="era" data-era="${e.key}" ${e.ready ? '' : 'aria-disabled="true"'}>${e.label}${e.ready ? '' : '<small>soon</small>'}</button>`).join('')}
   </div>
   <button class="btn-outline" data-action="surprise">Surprise me — pick another show</button>`;
 }
