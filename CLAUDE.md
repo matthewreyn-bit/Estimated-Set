@@ -304,6 +304,7 @@ Done:
   an "Update ready · tap to refresh" button at the top (`updateButton`, `#update-ready`); a tap reloads skipping the
   opening and keeps your place. The check also runs whenever the app comes back to the screen. The About sheet shows
   "Version of <date, time>" (from `__BUILD__`) so we can tell which version the owner has.
+- About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
