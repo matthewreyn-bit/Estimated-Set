@@ -599,3 +599,6 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
   #trip .ring { animation: none; opacity: .6; }
   #trip .ring { transform: scale(var(--s, 4)); }
 }
+
+/* About sheet: the name and the premise (owner, Dec 20) */
+.about-more b { display: block; font-family: var(--type); font-weight: 700; font-size: 13px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--red); margin-bottom: 2px; }
