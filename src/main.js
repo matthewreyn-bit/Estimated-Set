@@ -226,7 +226,12 @@ function pickGuesses() {
   if (!tpl) return [];
   const rng = makeRng(state.ghost.seed ^ 0x9e3779b9);
   // decoys from every year of a grouped era, so the dates don't give the year away
-  const others = yearsOf(state.eraKey).flatMap((y) => eras[y]?.shows || []).filter((s) => s !== tpl && s.rec);
+  // and never a night the songs come from (owner, Dec 21): with sources shown, those dates are listed in the
+  // setlist while the mystery night reads "?", so a decoy among them could be crossed off
+  const used = new Set(state.ghost.items.map((it) => it.date));
+  const all = yearsOf(state.eraKey).flatMap((y) => eras[y]?.shows || []).filter((s) => s !== tpl && s.rec);
+  const fresh = all.filter((s) => !used.has(s.date));
+  const others = fresh.length >= 3 ? fresh : all;
   const out = new Set([tpl.date]);
   while (out.size < Math.min(4, others.length + 1)) out.add(rng.pick(others).date);
   return [...out].sort();

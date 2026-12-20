@@ -272,7 +272,8 @@ Done:
   have `years`; the group chip only chooses the year (`pickYear`, weighted by nights with a recording), and every
   show is built from its own year's nights exactly like 1977. `state.eraKey` is always a single year; `groupOf`,
   `yearsOf`, `eraLabel()` (mystery texts say "1972–74", not the year), `showByDate`. Mystery guesses are drawn from
-  all years of the group so the dates don't give the year away. The Shows tab lists all three years together.
+  all years of the group so the dates don't give the year away. Decoy guesses are never nights the show's songs come from (owner, Dec 21: with
+  sources shown those dates were listed, so a decoy among them could be crossed off; it happened in 35-77% of shows). The Shows tab lists all three years together.
   Data: 1972 86 shows (94% of songs with audio), 1973 72 (92%), 1974 40 (96%); every show has a recording.
   build_data.py learned the Weather Report Suite (one track usually holds the Prelude and Part 1, sometimes Let It
   Grow: `WRS_*`, extra alignment options) and `NOT_BY_POSITION` (titles that must never fill a gap by position:
