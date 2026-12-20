@@ -562,6 +562,10 @@ Done:
   "New nights" on the Saved tab's Same song card "doesn't work": it ran, but often picked the same nights (always, when a
   song had under 6 nights of the best sound). `versionNights(..., avoid)` now takes the nights just shown and picks others
   first; test in engine.test.js.
+- **Lift the curtain moved and asks first** (owner, Dec 21, on branch `mockup-lift-bottom` until approved): the button sits at
+  the bottom of the setlist on the "+ N more songs" / "Show less" line (beside the title it was tapped by accident), and opens
+  a half sheet "Lift the curtain now?" (`liftView`, overlay 'lift', `.lift-sheet`: show card paper, red and blue rules on four
+  sides) saying the curtain rises on its own at the encore; "Lift the curtain now" (`reveal-now`) or "Not yet" / tap outside.
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).

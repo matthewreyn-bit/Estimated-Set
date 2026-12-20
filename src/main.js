@@ -1247,7 +1247,7 @@ function tabsView() {
   return t('tonight', 'home', 'Tonight') + t('playing', 'music', 'Playing') + t('shows', 'list', 'Shows') + t('songs', 'search', 'Songs') + t('saved', 'heart', 'Saved');
 }
 
-let overlay = null; // 'mystery' | 'settings' | 'after' (what next, after comparing versions)
+let overlay = null; // 'mystery' | 'settings' | 'after' (what next, after comparing versions) | 'lift' (before lifting the curtain)
 function renderOverlay() {
   const el = $('#overlay');
   el.hidden = !overlay;
@@ -1255,6 +1255,7 @@ function renderOverlay() {
   if (overlay === 'mystery') el.innerHTML = mysteryView();
   else if (overlay === 'settings') el.innerHTML = settingsView();
   else if (overlay === 'after') el.innerHTML = afterView();
+  else if (overlay === 'lift') el.innerHTML = liftView();
   el.className = (overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
@@ -1262,6 +1263,22 @@ function renderOverlay() {
     el.dataset.watch = '1';
     el.addEventListener('scroll', () => el.classList.toggle('stuck', el.scrollTop > 12), { passive: true });
   }
+}
+
+/**
+ * Before the curtain lifts early (owner, Dec 21): a half sheet on the show card's paper, red and blue rules on all four
+ * sides, saying when the night is revealed on its own, so a tap on Lift the curtain never gives the night away by accident.
+ */
+function liftView() {
+  const guessed = state.guess ? ' Your guess is checked then too.' : '';
+  return `<div class="lift-sheet" role="dialog" aria-label="Lift the curtain now?">
+    <h2>Lift the curtain now?</h2>
+    <span class="after-rule"></span>
+    <p>The curtain rises on its own when the encore starts, and the night is revealed: the date, the venue and the city.${guessed}</p>
+    <p>Lift it now and you'll know the night before the music gets there.</p>
+    <button class="btn-play" data-action="reveal-now">${icon('eye')}<span>Lift the curtain now</span></button>
+    <button class="after-opt" data-action="lift-cancel">Not yet</button>
+  </div>`;
 }
 
 /**
@@ -1401,7 +1418,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
-    if (ev.target.id === 'overlay' && overlay === 'settings') {
+    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift')) {
       overlay = null;
       render();
     }
@@ -1561,7 +1578,9 @@ document.addEventListener('click', async (ev) => {
       return playVersions(i, 0);
     }
     case 'guess': state.guess = el.dataset.date; persist(); return render();
-    case 'reveal': return reveal();
+    case 'reveal': overlay = 'lift'; return renderOverlay();
+    case 'reveal-now': overlay = null; renderOverlay(); return reveal();
+    case 'lift-cancel': overlay = null; return renderOverlay();
   }
 });
 
