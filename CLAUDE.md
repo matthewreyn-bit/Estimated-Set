@@ -121,7 +121,7 @@ Done:
   that point (`state.resume`, `player.play(i, f, at)`), opening on Now playing. Cleared at the end of the show or on a new show.
 - **The whole original night** (owner's request, Dec 19: "a listening companion... make it easy to get to the
   original shows upon discovery"; meant to complement Relisten, not copy it). No extra button (owner: no clutter):
-  when the show isn't a mystery, the date + venue are links (`.night-link`, dotted underline + ›): the Tonight card
+  when the show isn't a mystery, the date + venue are links (`.night-link`, marked by ›; the dotted underline was dropped Dec 20, owner): the Tonight card
   title and the Now playing header open the template's whole night at the same setlist position; the song's own
   "from <date> · venue" line (sources shown) opens that song's night at that song, tagged. The Shows tab has an
   "Original" button per show. `originalShow()` in

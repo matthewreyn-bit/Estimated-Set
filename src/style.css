@@ -644,3 +644,5 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 .card.label.log .card-head { margin-top: 0; }
 /* Lift the curtain as a red outline on white (owner's pick C, Dec 20) */
 .card.label .card-head .lift-btn { background: #fff; color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
+/* no dotted underline on the date + venue links: the › arrow says they can be tapped (owner, Dec 20) */
+.night-link, .np-of .night-link.always .tick-in b { text-decoration: none; }
