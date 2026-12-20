@@ -521,3 +521,12 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
   background: none; border: 1.5px solid #d9a441; border-radius: 26px; height: 48px; width: 100%; }
 .cw-done:active { transform: scale(0.98); }
 @media (max-width: 360px) { .cw-date { font-size: 50px; } .cw-venue { font-size: 26px; } }
+
+/* Now playing: the curtain's wallpaper as a relief in the blue (owner, Dec 20: relief, not colour) */
+body[data-view='playing'] #view { position: relative; isolation: isolate; }
+body[data-view='playing'] #view::before {
+  content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 820px; pointer-events: none;
+  background: var(--relief) 0 0 / 132px 165px repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 70%, transparent 100%);
+}

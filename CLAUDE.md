@@ -218,6 +218,10 @@ Done:
   then shows the night's date, venue and city in Limelight gold on a stepped-corner card, with the guess verdict. The
   music keeps playing; the button ("Back to the encore" / "Back to the music") closes it. A tap skips to the card;
   Reduce Motion goes straight to it. Replaced the old encore toast.
+- **Relief wallpaper on Now playing** (owner, Dec 20): the curtain's wallpaper tile, drawn as a relief (dark shadow +
+  faint lit edge in the navy, no gold; `reliefUrl()` in curtain.js, set as `--relief` by main.js) behind the title,
+  progress bar and controls (`body[data-view='playing'] #view::before`, fading out above the tape log). The owner
+  wants it as relief, not colour, wherever it appears in the app's blue fields.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

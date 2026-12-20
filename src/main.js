@@ -10,7 +10,10 @@ import { prepareEra, buildGhostShow, originalShow, playQueue, nightsUsed, makeRn
 import { icon } from './icons.js';
 import { createPlayer, appleWebKit } from './player.js';
 import { playOpening } from './opening.js';
-import { playCurtain } from './curtain.js';
+import { playCurtain, reliefUrl } from './curtain.js';
+
+// the curtain's wallpaper pressed into the blue of Now playing (owner, Dec 20)
+document.documentElement.style.setProperty('--relief', reliefUrl());
 
 // The opening plays when the app opens, not after its own reloads (an update, the Enhanced switch).
 const SKIP_OPENING = 'estimated-setlist:skip-opening';

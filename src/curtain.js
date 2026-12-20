@@ -6,10 +6,10 @@
 const GOLD = 'url(#cw-g)';
 
 /** One tile of the wallpaper: the icon (shafts of light, stepped flame, open door, water) as gold lines. */
-function tile() {
+function tile(C = GOLD, doorFill = '#ffe2a0') {
   const cx = 60, door = 98;
-  const ln = (x1, y1, x2, y2, w = 1.4, o = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GOLD}" stroke-width="${w}" opacity="${o}"/>`;
-  const pl = (pts, w = 1.6, o = 1) => `<polyline points="${pts}" fill="none" stroke="${GOLD}" stroke-width="${w}" opacity="${o}"/>`;
+  const ln = (x1, y1, x2, y2, w = 1.4, o = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C}" stroke-width="${w}" opacity="${o}"/>`;
+  const pl = (pts, w = 1.6, o = 1) => `<polyline points="${pts}" fill="none" stroke="${C}" stroke-width="${w}" opacity="${o}"/>`;
   let s = '';
   for (const a of [-66, -48, -30, -14, 14, 30, 48, 66]) {
     const r = (Math.PI * a) / 180;
@@ -27,7 +27,7 @@ function tile() {
   };
   s += pl(flame(1), 1.8) + pl(flame(0.74), 1.3, 0.85) + pl(flame(0.5), 1.1, 0.7);
   // the open door
-  s += `<rect x="${cx - 8}" y="${door - 24}" width="16" height="24" fill="#ffe2a0" opacity="0.22"/>`;
+  s += `<rect x="${cx - 8}" y="${door - 24}" width="16" height="24" fill="${doorFill}" opacity="0.22"/>`;
   s += pl(`${cx - 10},${door} ${cx - 10},${door - 26} ${cx + 10},${door - 26} ${cx + 10},${door}`, 1.8);
   s += pl(`${cx - 7},${door} ${cx - 7},${door - 23} ${cx + 7},${door - 23} ${cx + 7},${door}`, 1.1, 0.8);
   s += pl(`${cx - 7},${door} ${cx - 13},${door + 3} ${cx - 13},${door - 25} ${cx - 7},${door - 23}`, 1.2);
@@ -42,7 +42,7 @@ function tile() {
   for (let i = 0; i < 4; i++) s += ln(cx - 14 + i * 2, door + 6 + i * 8, cx + 14 - i * 2, door + 6 + i * 8, 1.3, 0.8);
   // deco joins between tiles
   for (const [x, y] of [[0, 0], [120, 0], [0, 150], [120, 150]]) {
-    s += `<polygon points="${x},${y - 6} ${x + 6},${y} ${x},${y + 6} ${x - 6},${y}" fill="none" stroke="${GOLD}" stroke-width="1.2"/>`;
+    s += `<polygon points="${x},${y - 6} ${x + 6},${y} ${x},${y + 6} ${x - 6},${y}" fill="none" stroke="${C}" stroke-width="1.2"/>`;
   }
   return s + ln(0, 18, 0, 132, 0.8, 0.45) + ln(18, 0, 102, 0, 0.8, 0.45);
 }
@@ -76,6 +76,19 @@ const T_UP = [0.7, 3.0], T_FLASH = [3.3, 3.9, 4.9], T_CARD = [4.3, 5.2];
  * Show the reveal over the app. { date, venue, city, verdict, encore, button } (date/venue/city as shown).
  * Resolves when the card's button is tapped.
  */
+/**
+ * The same wallpaper as a relief for the app's blue fields (owner, Dec 20: "more of a relief element than a
+ * color element"): every line pressed into the navy as a soft shadow with a faint lit edge. A data: URL.
+ */
+export function reliefUrl() {
+  const t = (c) => tile(c, 'none');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" viewBox="0 0 120 150">` +
+    `<g transform="translate(1.1 1.1)">${t('rgba(0,0,0,0.55)')}</g>` +
+    `<g transform="translate(-0.6 -0.6)">${t('rgba(160,190,255,0.16)')}</g>` +
+    `${t('rgba(20,38,80,0.9)')}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
 export function playCurtain({ date, venue, city, verdict = '', encore = true, button = 'Back to the music' }) {
   document.getElementById('curtain-show')?.remove();
   const box = document.createElement('div');
