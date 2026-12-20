@@ -2,7 +2,8 @@ name: Record track sound fingerprints
 
 # Run by hand (Actions tab > this workflow > Run workflow). For every track, records the loudness in 32 frequency
 # bands every 0.5 s at its start and end (scripts/dump_features.py), so where tuning and crowd noise begin and end
-# can be worked out without decoding the Internet Archive's audio again. Results are a build artifact per year.
+# can be worked out without decoding the Internet Archive's audio again. Each year's results go to its own branch,
+# features-YEAR (one commit, replaced on each run), not to main.
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +12,7 @@ on:
         default: '["1972","1973","1974","1977","1978"]'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   record:
@@ -29,8 +30,12 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install numpy
       - run: python scripts/dump_features.py ${{ matrix.year }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: features-${{ matrix.year }}
-          path: features/features-${{ matrix.year }}.npz
-          retention-days: 30
+      - name: Commit to the features-YEAR branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan features-${{ matrix.year }}
+          git rm -rq --cached .
+          git add -f features/features-${{ matrix.year }}.npz
+          git commit -qm "Track sound fingerprints for ${{ matrix.year }}"
+          git push -f origin features-${{ matrix.year }}

@@ -3,7 +3,7 @@
 re-worked) without decoding the Internet Archive's audio again: for every 0.5 s, the loudness in 32 frequency bands
 (dB, rounded), for the first HEAD_S s of each track's first file, the last TAIL_S s of its last file, and the whole of
 each tape's separate tuning tracks (`rec.intro`, examples of tuning and crowd). Written to features/features-YEAR.npz
-(uploaded by .github/workflows/features.yml as a build artifact, not committed).
+(.github/workflows/features.yml commits it to the branch features-YEAR, not to main).
 
     python3 scripts/dump_features.py 1977
 """

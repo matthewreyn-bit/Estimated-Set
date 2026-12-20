@@ -223,7 +223,7 @@ async function loadEra(key) {
  * the tape does. Not for Same song shows (they start on the song). The player fetches that piece from the end of the
  * file (`tail`).
  */
-const TUNING_TAIL = 15;
+const TUNING_TAIL = 10;
 function withTuning(e, ghost) {
   // only where the tuning runs into the song with no break (owner: seamless first; else a load pause between them)
   if (ghost.versions || !player.joinsFiles) return e;
