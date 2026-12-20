@@ -157,14 +157,16 @@ export function reliefUrl() {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-export function playCurtain({ date, venue, city, verdict = '', encore = true, button = 'Back to the music' }) {
+export function playCurtain({ date, venue, city, verdict = '', win = false, encore = true, button = 'Back to the music' }) {
   document.getElementById('curtain-show')?.remove();
   const box = document.createElement('div');
   box.id = 'curtain-show';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', `The night's show: ${date}, ${venue}, ${city}`);
-  box.innerHTML = `${wallpaper()}<div class="cw-sweep"></div>
-    <div class="cw-card">
+  // a right guess (owner's pick B, Dec 21): the card turns gold, rays pressed in from its centre, and a burst of
+  // gold light flares out behind it over the wallpaper
+  box.innerHTML = `${wallpaper()}<div class="cw-sweep"></div>${win ? '<div class="cw-burst" aria-hidden="true"></div>' : ''}
+    <div class="cw-card${win ? ' win' : ''}">
       <p class="cw-eyebrow">The night's show</p>
       <p class="cw-date cw-gold">${esc(date)}</p>
       <p class="cw-venue cw-gold">${esc(venue)}</p>
@@ -179,7 +181,7 @@ export function playCurtain({ date, venue, city, verdict = '', encore = true, bu
     <div class="cw-flash" aria-hidden="true"></div>`;
   document.body.appendChild(box);
   const $ = (c) => box.querySelector(c);
-  const curtain = $('.cw-curtain'), words = $('.cw-encore'), sweep = $('.cw-sweep'), flash = $('.cw-flash'), card = $('.cw-card');
+  const curtain = $('.cw-curtain'), words = $('.cw-encore'), sweep = $('.cw-sweep'), flash = $('.cw-flash'), card = $('.cw-card'), burst = $('.cw-burst');
 
   const frame = (t) => {
     curtain.style.transform = `translateY(${-ease(clamp((t - T_UP[0]) / (T_UP[1] - T_UP[0]))) * 104}%)`;
@@ -191,6 +193,11 @@ export function playCurtain({ date, venue, city, verdict = '', encore = true, bu
     card.style.opacity = c;
     card.style.transform = `translateY(calc(-50% + ${((1 - ease(c)) * 14).toFixed(1)}px))`;
     card.style.pointerEvents = c > 0.5 ? 'auto' : 'none';
+    if (burst) {
+      const b = clamp((t - T_CARD[0]) / (T_CARD[1] - T_CARD[0] + 0.6));
+      burst.style.opacity = clamp(b * 1.6);
+      burst.style.transform = `translate(-50%, -50%) scale(${(0.35 + 0.65 * ease(b)).toFixed(3)})`;
+    }
   };
   let raf = 0;
   const END = T_FLASH[2] + 0.1;

@@ -572,6 +572,7 @@ function reveal(auto = false) {
     venue: shortVenue(tpl.venue),
     city: place(tpl),
     verdict: !g ? '' : g === tpl.date ? 'You got it!' : `You guessed ${fmtDate(g)} ${guessed ? shortVenue(guessed.venue) : ''}.`.replace(' .', '.'),
+    win: !!g && g === tpl.date,
     encore: auto,
     button: auto && state.playing ? 'Back to the encore' : 'Back to the music',
   });

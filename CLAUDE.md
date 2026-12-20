@@ -247,6 +247,10 @@ Done:
   `@fontsource/poiret-one`, latin 400 only; owner, Dec 21: Limelight was "too fat and thick", picked of Poiret One / Italiana /
   thin Josefin), loaded ahead 3 s after start (`document.fonts.load` in main.js) so the reveal never shows a stand-in. `tile()` (the old icon
   tile) stays only for `reliefUrl`.
+  **A right guess** (owner's pick B of three, Dec 21): the card turns gold with fine rays pressed in from its centre (like
+  the original night band), navy embossed date and venue, a red "YOU GOT IT!", and a burst of wide gold rays flares out
+  behind it over the wallpaper as the card appears (`win` in playCurtain, `.cw-card.win`, `.cw-burst`). A wrong guess or no
+  guess keeps the navy card.
 - **Relief wallpaper on every blue background** (owner, Dec 20): the sky gradient had been hidden since the opening's
   inline black on html/body (negative z-index layers paint under a body background); now the page colour is on html
   and body is transparent (style.css). Over the sky, on every screen, one psychedelic picture made from the encore wallpaper's elements (`src/psych.js`,
