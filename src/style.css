@@ -548,9 +548,9 @@ body::after {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: var(--relief) center bottom / cover no-repeat;
 }
-.orig-banner p span { display: block; font-size: 12.5px; margin-top: 2px; }
+.orig-banner p span { display: block; font: 600 15px/1.2 var(--display); margin-top: 3px; }
 /* the typewriter, like the set labels, the buttons and the About page (owner, Dec 20) */
-.orig-banner p b { display: block; font: 700 17px/1.2 var(--type); letter-spacing: 2px; text-transform: uppercase; }
+.orig-banner p b { display: block; font: 600 22px/1.15 var(--display); letter-spacing: 0.3px; }
 /* the gold "original night" band: the pattern denser, text centred */
 .orig-banner {
   justify-content: center; text-align: center;
@@ -624,8 +624,8 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
   background:
     repeating-conic-gradient(from -90deg at 50% 135%, rgba(120,78,0,0.20) 0 0.35deg, rgba(255,255,235,0.50) 0.35deg 0.7deg, transparent 0.7deg 2.6deg),
     linear-gradient(180deg, #f6d98b, #e9b95c); }
-#update-ready b { display: block; font: 400 20px/1.15 var(--marquee); letter-spacing: 0.5px; }
-#update-ready span { display: block; font: 700 11px var(--type); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+#update-ready b { display: block; font: 600 21px/1.15 var(--display); letter-spacing: 0.3px; }
+#update-ready span { display: block; font: 600 13px var(--display); margin-top: 1px; }
 /* The tape log without its strips (owner, Dec 20: the retro tape log banners no longer fit, and "The setlist"
    heading was redundant): no navy strip on top, no "Side B" strip, just each set's name in red, centred, in spaced
    capitals over a dotted blue line (owner's pick A), typewritten (owner: to match the buttons and the About page). Now playing and the Mystery page alike. */

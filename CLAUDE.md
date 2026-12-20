@@ -439,6 +439,10 @@ Done:
   `original: true, versions: true`, `isVersions()`): gold band "Same song, 3 nights", "Back to…" returns to your show,
   each setlist row shows its night, no Rebuild or Save show. A mystery song's own night reads "The mystery night / not
   yet revealed" on the card; playing it reveals it. Relisten/Archive links now follow the song playing (`src.date`).
+  A song in a segue run comes with its whole run (owner, Dec 21: Scarlet > Fire, Help > Slip > Franklin's): `segueRun` in
+  engine.js (Drums and Space end a run), the other nights must play the same run back to back with segues; the setlist
+  groups each night under its date. Gold banners (original night, 3 nights, Update ready) are in Josefin, the
+  song-title lettering (owner, Dec 21); the Back button stays typewritten.
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).

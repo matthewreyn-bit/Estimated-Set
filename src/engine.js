@@ -339,18 +339,36 @@ export function playQueue(era, ghost) {
 }
 
 /**
- * Other nights of the same year to hear a song on (owner, Dec 21: "Same song, 3 nights" from a hearted song).
- * Nights where the song has a track of its own (its first time that night), best sound tier first, never `keepDate`;
- * one from the early part of the year and one from the late part, so the versions show how the song changed.
- * Returns up to `n` [{ date, srcPos }].
+ * The segue run a song belongs to on its night (owner, Dec 21: Scarlet > Fire, Help > Slip > Franklin's stay together),
+ * as [first, last] positions. Drums and Space start or end a run here: a whole second-set suite would be an hour a night.
  */
-export function versionNights(era, name, keepDate, rng = makeRng(), n = 2) {
+export function segueRun(show, p) {
+  const f = show.flat;
+  if (!f[p]) return [p, p];
+  const jam = (q) => f[q].name === 'Drums' || f[q].name === 'Space';
+  let a = p, b = p;
+  if (!jam(p)) {
+    while (a > 0 && f[a - 1].segue && f[a - 1].set === f[p].set && !jam(a - 1)) a--;
+    while (b < f.length - 1 && f[b].segue && f[b + 1].set === f[p].set && !jam(b + 1)) b++;
+  }
+  return [a, b];
+}
+
+/**
+ * Other nights of the same year to hear a song (or a segue run) on (owner, Dec 21: "Same song, 3 nights" from a hearted
+ * song). Nights that played the whole run back to back, segued, each song on its own track(s); best sound tier first;
+ * never `keepDate`; one from the early part of the year and one from the late part, so the versions show how the
+ * song changed. Returns up to `n` [{ date, srcPos }] (srcPos: the run's first song).
+ */
+export function versionNights(era, names, keepDate, rng = makeRng(), n = 2) {
   prepareEra(era);
+  if (typeof names === 'string') names = [names];
   let cands = [];
   for (const show of era.shows) {
     if (!show.rec || show.date === keepDate) continue;
-    const p = show.flat.findIndex((s) => s.name === name);
-    if (p >= 0 && cleanAudio(show, p, 1)) cands.push({ show, p });
+    const p = show.flat.findIndex((s, q) => s.name === names[0] && playsRunAt(show, q, names) &&
+      names.every((_, k) => k === names.length - 1 || show.flat[q + k].segue));
+    if (p >= 0) cands.push({ show, p });
   }
   if (cands.length) {
     const best = Math.min(...cands.map((c) => soundGrade(c.show)));
@@ -370,10 +388,16 @@ export function versionNights(era, name, keepDate, rng = makeRng(), n = 2) {
   return out.slice(0, n).sort((a, b) => (a.show.date < b.show.date ? -1 : 1)).map((c) => ({ date: c.show.date, srcPos: c.p }));
 }
 
-/** A show-shaped object that plays one song from several nights in a row (played like a whole night: `original`). */
-export function versionsShow(era, name, picks) {
+/**
+ * A show-shaped object that plays one song (or segue run) from several nights in a row, played like a whole night
+ * (`original`). `picks`: [{ date, srcPos, label }], each night's songs grouped under its label.
+ */
+export function versionsShow(era, names, picks) {
+  prepareEra(era);
   return {
-    era: era.era, template: picks[0].date, seed: 0, original: true, versions: true, song: name,
-    items: picks.map((x) => ({ name, setLabel: 'Same song, 3 nights', segue: false, kind: 'own', date: x.date, srcPos: x.srcPos })),
+    era: era.era, template: picks[0].date, seed: 0, original: true, versions: true, song: names.join(' > '),
+    items: picks.flatMap((x) => names.map((name, k) => ({
+      name, setLabel: x.label, segue: k < names.length - 1, kind: 'own', date: x.date, srcPos: x.srcPos + k,
+    }))),
   };
 }
