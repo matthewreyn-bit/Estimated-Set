@@ -14,12 +14,20 @@
          vite.config.js. opening.js takes the title over and fades the scene in over it. It hides itself after 8 s in
          case the app's code never runs. -->
     <meta name="theme-color" content="#0F1D3D" />
+    <!-- the app's own reloads (an update) skip the opening: the cover is then the white the opening ended on -->
+    <script>try { if (sessionStorage.getItem('estimated-setlist:skip-opening')) document.documentElement.className = 'skip'; } catch (e) {}</script>
     <style>
       /*title-font*/
       html, body { background: #000; margin: 0; }
       #pre { position: fixed; inset: 0; z-index: 1001; background: #000; display: grid; place-items: center; animation: pre-out 0.4s 8s forwards; }
       .pre-title { margin: 0; font: 400 44px/1.1 Limelight, serif; color: #fff; text-align: center; letter-spacing: 0.5px; }
       @keyframes pre-out { to { opacity: 0; visibility: hidden; } }
+      .skip #pre { background: #fff; } .skip .pre-title { display: none; }
+      #pre.gone { transition: opacity 0.35s; opacity: 0; pointer-events: none; }
+      /* the opening's own rules, here so it never waits for the stylesheet (opening.js) */
+      #opening { position: fixed; inset: 0; z-index: 1000; overflow: hidden; touch-action: none; }
+      #opening svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+      #opening .op-white { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
     </style>
   </head>
   <body>

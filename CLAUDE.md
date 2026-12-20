@@ -264,6 +264,14 @@ Done:
   trims served, service workers blocked in Playwright or they bypass page.route): every change reads applause about
   2.5 s, crowd about 3.5 s, first note at 0.84-1.3 of normal level, on both paths. Same-tape joins are unchanged.
 - Era buttons in time order (owner): 1972–74, 1977, 1978, 1989–90, Any era.
+- **No white page before the opening** (owner, Dec 20: "the white page before the graphic loads is really
+  distracting"): the built page's stylesheet link was render-blocking, so Safari painted nothing (white) until the
+  CSS downloaded, and every deploy has a new CSS file. vite.config.js `stylesheet-not-blocking` loads it as
+  `media="print"` and switches it on at load; the title on black (#pre, inline styles) paints at once. The
+  opening's three CSS rules are inline in index.html; `cssReady()` (opening.js) holds the reveal of the app (opening
+  end, or the skip path) until the stylesheet is in. The app's own reloads (update) set `html.skip` from an inline
+  head script, so their cover is white (what the opening ended on) and fades off once styled. Tested with the CSS
+  held back 3 s: title at 0.3 s, opening normal, app styled when shown.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

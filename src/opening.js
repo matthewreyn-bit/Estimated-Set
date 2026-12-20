@@ -37,6 +37,13 @@ const mix = (a, b, x) => a + (b - a) * x;
  * the screen is fully white (or the opening is over, skipped or not shown): an update found on opening
  * reloads the page then, so it never cuts the animation off halfway.
  */
+/** Resolves when the stylesheet has arrived (vite.config.js loads it without blocking the first paint). */
+export function cssReady() {
+  const l = document.querySelector('link[rel="stylesheet"][media="print"]');
+  if (!l) return Promise.resolve();
+  return new Promise((r) => { l.addEventListener('load', r, { once: true }); l.addEventListener('error', r, { once: true }); setTimeout(r, 6000); });
+}
+
 export function playOpening() {
   let atWhite;
   const white_ = new Promise((r) => { atWhite = r; });
@@ -69,6 +76,10 @@ export function playOpening() {
     if (done) return;
     done = true;
     atWhite();
+    // never uncover the app before its stylesheet is in (on a slow connection the opening holds at white)
+    cssReady().then(() => reveal(fast));
+  };
+  const reveal = (fast) => {
     cancelAnimationFrame(raf);
     box.style.transition = `opacity ${fast ? 0.3 : 0}s`;
     box.style.opacity = '0';

@@ -21,6 +21,17 @@ export default defineConfig({
       } },
     },
     {
+      // Nothing waits for the stylesheet (owner, Dec 20: "the white page before the graphic loads"): a stylesheet
+      // link in the head keeps Safari from painting anything, the title on black included, until it has downloaded,
+      // and every new build has a new one. Loaded as 'print' and switched on when it arrives, it blocks nothing;
+      // #pre covers the page meanwhile and main.js waits for it before uncovering the app (cssReady).
+      name: 'stylesheet-not-blocking',
+      apply: 'build',
+      transformIndexHtml: { order: 'post', handler(html) {
+        return html.replace(/<link rel="stylesheet"([^>]*?)>/g, `<link rel="stylesheet"$1 media="print" onload="this.media='all'">`);
+      } },
+    },
+    {
       name: 'version-file',
       generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD }) });

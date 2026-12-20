@@ -9,7 +9,7 @@ import './style.css';
 import { prepareEra, buildGhostShow, originalShow, playQueue, nightsUsed, makeRng } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer, appleWebKit } from './player.js';
-import { playOpening } from './opening.js';
+import { playOpening, cssReady } from './opening.js';
 import { playCurtain } from './curtain.js';
 import { psychUrl } from './psych.js';
 import { setupTrip, toggleTrip } from './trip.js';
@@ -24,7 +24,13 @@ const SKIP_OPENING = 'estimated-setlist:skip-opening';
 let opening = null;
 if (sessionStorage.getItem(SKIP_OPENING)) {
   sessionStorage.removeItem(SKIP_OPENING);
-  document.getElementById('pre')?.remove(); // no opening: show the app (the page's dark cover, index.html)
+  // no opening: uncover the app (index.html's cover) once its stylesheet is in, so it never shows unstyled
+  cssReady().then(() => {
+    const pre = document.getElementById('pre');
+    if (!pre) return;
+    pre.classList.add('gone');
+    setTimeout(() => pre.remove(), 400);
+  });
 } else opening = playOpening();
 checkForUpdate({ opening });
 // a copy of the app kept on the phone, so it opens without waiting for the internet (public/sw.js)
