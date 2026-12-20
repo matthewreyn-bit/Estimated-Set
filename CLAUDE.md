@@ -247,8 +247,9 @@ Done:
   Data: 1972 86 shows (94% of songs with audio), 1973 72 (92%), 1974 40 (96%); every show has a recording.
   build_data.py learned the Weather Report Suite (one track usually holds the Prelude and Part 1, sometimes Let It
   Grow: `WRS_*`, extra alignment options) and `NOT_BY_POSITION` (titles that must never fill a gap by position:
-  Run For The Roses, God Is Gonna Understand, Nobody's Jam). No trims for these years yet (run the trims workflow
-  for 1972 1973 1974).
+  Run For The Roses, God Is Gonna Understand, Nobody's Jam). Trims merged Dec 20 (trims workflow run for 1972 1973
+  1974): 1972 339 skips (median 9.5 s) and 1369 cuts (median 30.5 s, 1331 used); 1973 270 / 1087 (1050 used); 1974
+  136 / 688 (668 used). 1989–90 have no trims yet.
 - **1989–90** (same day, same way): 1989 73 shows (98% of songs with audio), 1990 74 (97%). The matcher now keeps
   "<song> Reprise" setlist names apart from the song (Playing In The Band vs its Reprise had swallowed 25 PITBs),
   plus aliases for The Mighty Quinn and Man Smart, Woman Smarter. Long segue runs mean about 40% of songs come from
@@ -298,6 +299,8 @@ Done:
   Owner, after re-adding: a split-second Safari address bar after the flash. That was the update reload (a deploy had
   just gone out); a reload in a full-screen web app shows the bar. Opened from the icon (`navigator.standalone` /
   `display-mode: standalone`), the app never reloads for an update now: the next open gets it (open twice to test).
+- A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
+  revealed and a mystery a mystery (`keepMystery: true`).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
