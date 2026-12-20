@@ -117,11 +117,12 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width=
         {"".join(texts)}
       </g>
     </g>
+    <radialGradient id="doorglow" cx="512" cy="630" r="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#fff4ec"/><stop offset="1" stop-color="#ff9fae"/>
+    </radialGradient>
     <g id="door">
       <rect x="436" y="494" width="152" height="222" fill="url(#gold)"/>
-      <rect x="452" y="510" width="120" height="206" fill="#fffbe8"/>
-      <path fill="url(#gold)" d="M452 510 L452 716 L496 690 L496 536 Z"/>
-      <circle cx="484" cy="620" r="6" fill="#8a5a10"/>
+      <rect x="452" y="510" width="120" height="206" fill="url(#doorglow)"/>
     </g>
     <g id="scene"><use href="#fire"/><use href="#light"/><use href="#door"/></g>
     <g id="mirror" transform="translate(0 {2 * HORIZON}) scale(1 -1)"><use href="#scene"/></g>
@@ -150,7 +151,6 @@ scene = scene.replace('<g fill="url(#shaft)" opacity="0.6">', '<g id="op-shafts"
 scene = scene.replace('viewBox="0 0 1024 1024" width="1024" height="1024">', 'viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true">')
 scene = scene.replace('<rect y="708" width="1024" height="14" fill="#d42a2a"/>\n</svg>', f'''<g id="op-titles" clip-path="url(#skyonly)" font-family="Limelight, serif" font-weight="400"
      stroke="rgba(110,20,40,0.35)" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round"></g>
-  <use href="#door"/>
   <rect y="708" width="1024" height="14" fill="#d42a2a"/>
   <!-- the fade to white: a dawn of the icon's pinks and peaches rising from just above the horizon -->
   <linearGradient id="op-dawn-g" x1="0" y1="0" x2="0" y2="1">

@@ -162,11 +162,11 @@ export function playOpening() {
         const r = R0 * Math.exp(GROW * (t - f.t0));
         const rad = (f.a * Math.PI) / 180;
         const px = (OX + r * Math.sin(rad)).toFixed(1);
-        const py = (OY - r * Math.cos(rad)).toFixed(1);
+        const py = (630 - r * Math.cos(rad)).toFixed(1);
         // warm and bright near the door, cool and faint toward the edges, as the names in the icon
         const warm = clamp(1 - r / 700);
         const col = `rgb(${Math.round(mix(160, 255, warm))},${Math.round(mix(180, 243, warm))},${Math.round(mix(220, 200, warm))})`;
-        const op = clamp(x / 0.06) * mix(1, 0.2, clamp((r - 300) / 700));
+        const op = smooth(clamp((r - 55) / 80)) * mix(1, 0.2, clamp((r - 300) / 700));
         f.el.setAttribute('x', px);
         f.el.setAttribute('y', py);
         f.el.setAttribute('font-size', (SIZE * r).toFixed(2));
