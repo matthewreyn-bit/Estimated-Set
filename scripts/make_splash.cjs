@@ -1,6 +1,7 @@
 // Launch screens for the Home Screen icon (owner, Dec 20: "it still turns white... once the app is saved to the home
 // screen"). An iPhone opening the icon as a web app shows a launch picture, white unless the page names one for that
-// exact screen size. Each picture is the page's first paint: "Estimated Setlist" in Limelight on black (index.html #pre).
+// exact screen size. Each picture is plain black: with the title in it, the title jumped a little when the page took
+// over (the iPhone lays the picture out slightly differently; owner, Dec 20), so the page draws the title itself.
 // Run: node scripts/make_splash.cjs  (writes public/splash/*.png and prints the <link> tags for index.html)
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -17,7 +18,7 @@ const SIZES = [
   for (const [w, h, r] of SIZES) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: r });
     await p.setContent(`<style>@font-face{font-family:L;src:url(data:font/woff2;base64,${font})}html,body{margin:0;height:100%;background:#000}
-      body{display:grid;place-items:center}p{margin:0;font:400 44px/1.1 L;color:#fff;text-align:center;letter-spacing:.5px}</style><p>Estimated<br>Setlist</p>`);
+      body{display:grid;place-items:center}p{margin:0;font:400 44px/1.1 L;color:#fff;text-align:center;letter-spacing:.5px}</style>`);
     await p.evaluate(() => document.fonts.ready);
     const name = `splash-${w * r}x${h * r}.png`;
     await p.screenshot({ path: path.join(__dirname, '../public/splash', name) });
