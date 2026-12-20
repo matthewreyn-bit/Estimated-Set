@@ -443,6 +443,11 @@ Done:
   engine.js (Drums and Space end a run), the other nights must play the same run back to back with segues; the setlist
   groups each night under its date. Gold banners (original night, 3 nights, Update ready) are in Josefin, the
   song-title lettering (owner, Dec 21); the Back button stays typewritten.
+- **Same-tape joins skip MP3 silence** (owner, Dec 21: gaps in the original night though one source): `quietEdge` in
+  player.js measures near-digital silence (|x| < 3e-4, at most 80 ms) at the end of the old track and the start of the
+  next, and the memory join skips both (log: "same-tape join: N ms of MP3 silence skipped"). Chromium's decoder already
+  trims MP3 delay/padding (measured: 0 ms), so this only acts where a decoder doesn't. Other gaps would be fallbacks to
+  plain loads ("loading it" lines in the log): ask the owner for the log after a gap.
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).

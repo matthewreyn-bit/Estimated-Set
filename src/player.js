@@ -808,7 +808,12 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const p = prep;
     const u = p.u;
     const now = ctx.currentTime;
-    const when = kind === 'join' ? now + Math.max(0, left) : now;
+    // same tape: the MP3 silence at the end of this track and the start of the next isn't on the tape (owner, Dec 21:
+    // "sometimes gaps even though they come from the same source"), so the join skips both
+    const tail = kind === 'join' && br?.eof && br.last?.buf ? quietEdge(br.last.buf, true) : 0;
+    const head = kind === 'join' && inFor(u) === 0 && p.off === 0 ? quietEdge(p.buf, false) : 0;
+    if (tail + head > 0.002) note(`same-tape join: ${Math.round((tail + head) * 1000)} ms of MP3 silence skipped`);
+    const when = kind === 'join' ? now + Math.max(0, left - tail) : now;
     const g = ctx.createGain();
     const lv = ctx.createGain();
     lv.gain.value = levelOf(u);
@@ -831,7 +836,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       old.linearRampToValueAtTime(0, when);
     }
     if (ob) retire(ob, when + (kind === 'blend' ? dur : 0.01) + 0.1);
-    const off = Math.max(0, inFor(u) - p.off);
+    const off = Math.max(0, inFor(u) - p.off) + head;
     const src = ctx.createBufferSource();
     src.buffer = p.buf;
     const pg = ctx.createGain();
@@ -848,6 +853,24 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     prep = null;
     note(`${why}: ${kind}, from memory`);
     pump(br);
+  }
+
+  /**
+   * Seconds of near-digital silence at the start (or end) of decoded audio, at most 80 ms: the MP3 encoder's delay and
+   * padding, which a real tape never has (its hiss is far louder). Measured, so it works whether or not the phone's
+   * decoder already trims them.
+   */
+  function quietEdge(buf, fromEnd) {
+    const n = buf.length;
+    const lim = Math.min(n, Math.round(0.08 * buf.sampleRate));
+    const ch = [];
+    for (let c = 0; c < buf.numberOfChannels; c++) ch.push(buf.getChannelData(c));
+    let k = 0;
+    for (; k < lim; k++) {
+      const i = fromEnd ? n - 1 - k : k;
+      if (ch.some((d) => Math.abs(d[i]) > 3e-4)) break;
+    }
+    return k / buf.sampleRate;
   }
 
   function dropPiece(b, piece) {
