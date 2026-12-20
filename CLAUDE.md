@@ -308,7 +308,8 @@ Done:
   title, then went): likely the phone tinting a bar with `theme-color` (navy). index.html now says black (`#theme`) and
   main.js switches it to the navy 0.6 s after the opening ends (or once styled when it's skipped). Owner: still there. Second likely cause: the page colour (html, `--deep` blue) shows at any edge the page doesn't cover
   yet while the phone settles the full-screen app; it now stays black until the app shows (`html:not(.shown)` in
-  index.html, class added with the theme switch). Awaiting the owner.
+  index.html, class added with the theme switch). Owner, after deleting and re-adding the icon: gone (that test had the
+  black theme colour; the black page colour went out a minute later as extra cover).
 - **Door as a glowing frame** (owner, Dec 20, mockup version 2): the door and knob are gone; the gold frame holds a round
   glow, white in the middle to pink at the edges (`doorglow` in make_icon.py, icon and opening). In the opening the
   titles are drawn over the scene and come out of the doorway: they start at the glow's centre (y 630) and fade in as
