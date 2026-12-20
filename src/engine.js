@@ -187,8 +187,20 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
    */
   const openers = (a, cands) => {
     if (a !== 0) return cands;
-    const first = cands.filter((c) => c.p === 0);
-    return first.length ? first : cands;
+    const opened = cands.filter((c) => c.p === 0);
+    // no night opened with it: any night whose track has a measured lead-in still starts like a tape
+    const first = opened.length ? opened : cands;
+    // and among those, nights whose own track starts with crowd and tuning (owner, Dec 21: "make sure first song always
+    // starts with crowd noise and tuning"): 2 = the track analysis found 5 s or more before the first note; 1 = no
+    // separate tuning track on the tape (its tuning is likely in the song's track); 0 = the tape split the tuning off
+    // into its own track, so the song's track starts right on the music (14 of 15 such shows checked)
+    const lead = (c) => {
+      const t = c.show.rec.tracks[c.show.trackAt[c.p]];
+      if ((era.trims?.[`${c.show.rec.id}/${t?.f[0]}`]?.in ?? 0) >= 5) return 2;
+      return (c.show.rec.intro || []).length ? 0 : 1;
+    };
+    const best = Math.max(...first.map(lead));
+    return first.filter((c) => lead(c) === best);
   };
 
   function takeRun(a, len, cands) {

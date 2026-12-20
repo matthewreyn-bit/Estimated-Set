@@ -330,6 +330,15 @@ Done:
   opening tracks first (owner: too much, and the crowd must come from the same track as the song, not stitched on).
   The data still lists those tracks (`rec.intro`, [{f, len}], build_data.py, in the match reports); nothing uses them.
   The trims analysis labels tuning as music, so it can't measure tuning.
+  Owner, Dec 21: "make sure first song always starts with crowd noise and tuning". Found: on tapes whose tuning is its own
+  track (`rec.intro`), the first song's track almost never has a lead-in (1 of 15 per year with a measured one). `openers`
+  now also ranks the opener nights: 5 s or more before the first note per the trims (`era.trims`, main.js loads them) >
+  no separate tuning track > tuning split off; and with no opener night, nights with a measured lead-in first. Measured
+  over 5 seeds of every show: a measured lead-in went from 16-50% of shows to 67-90%; split-off tuning is 1-5%. Test in
+  engine.test.js. Playback checked the same day with fake live tapes (8 s crowd, music, applause, trims served), 150-200 s
+  recorded each: iPhone path and desktop path, a mystery show and an original night: first sound after 0.1 s (mystery,
+  from memory) or 0.7-1.2 s (an original night tapped on Shows loads plainly), 8 s of crowd before the first note, every
+  change from memory (blend between nights, same-sample join on one tape), no silence over 0.15 s anywhere.
 - **Owner's log, Dec 21:** a piece of a song fetched mid-file "didn't decode (null)" on iPhone and the song fell back
   to a plain load (a drop). Pieces now start at the first whole MP3 frame (`fromFrame`: a frame counts only when the
   next two follow where its length says), and a piece that still fails is fetched again from 16 KB earlier (twice)

@@ -268,3 +268,18 @@ test('song index lists only nights with the song on its own track', () => {
   assert.ok(v.length > 100);
   for (const x of v) assert.ok(cleanAudio(yearsData[x.date.slice(0, 4)].byDate[x.date], x.srcPos, 1));
 });
+
+test('the first song comes from a night that opened with it, and whose track starts with crowd and tuning', () => {
+  const tpl = show('1977-01-01', ['Bertha', 'Deal']);
+  const opened = show('1977-01-02', ['Bertha', 'Deal']); // opened with it, no lead-in found
+  const lead = show('1977-01-03', ['Bertha', 'Deal']); // opened with it, 9 s before the first note
+  const split = show('1977-01-04', ['Bertha', 'Deal']); // opened with it, but the tape split the tuning off
+  split.rec.intro = [{ f: 'tuning.mp3', len: 60 }];
+  const mid = show('1977-01-05', ['Deal', 'Bertha']); // played it later in the show
+  const e = era(tpl, opened, lead, split, mid);
+  e.trims = { [`${lead.rec.id}/t0.mp3`]: { in: 9 } };
+  runs(40, (s) => assert.equal(buildGhostShow(e, tpl, s).items[0].date, '1977-01-03'));
+  delete e.trims;
+  runs(40, (s) => assert.notEqual(buildGhostShow(e, tpl, s).items[0].date, '1977-01-04')); // never the split-off one
+  runs(40, (s) => assert.notEqual(buildGhostShow(e, tpl, s).items[0].date, '1977-01-05')); // nor a mid-show one
+});
