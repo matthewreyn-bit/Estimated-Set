@@ -55,7 +55,7 @@ const ERAS = [
   { key: '1978', label: '1978', ready: true },
   // off the app for now (owner, Dec 20); the data stays in public/data. Turn back on: ready: true, drop hidden
   { key: '1989-90', label: '1989–90', years: ['1989', '1990'], ready: false, hidden: true },
-  { key: 'any', label: 'Any era', ready: false },
+  { key: 'any', label: 'Any era', ready: false, hidden: true }, // off the app for now (owner, Dec 20)
 ];
 const LS_STATE = 'ghost-setlist:state';
 const LS_SAVED = 'ghost-setlist:saved';
