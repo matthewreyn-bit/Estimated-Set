@@ -225,7 +225,7 @@ Done:
   Mystery page setlist is the tape log (`.card.label.log`), its fine print is white bold typewriter (was too light
   on the sunset); the About (gear) sheet is the liner notes (`.sheet-modal.label`, double rules). Owner's pick C, Dec 21: its strip is the
   show card's plain navy rays (no words), the onion-arch lattice is behind it too, the title "About Estimated Setlist" is
-  Limelight on one line (23 px, 20 px on narrow phones), and all the rest is typewritten (fine print smaller and grey). It opens with an introduction (two paragraphs in Josefin, centred navy, `.intro`) set off by a dotted rule with a red diamond (`.intro-rule`; owner's pick B, Dec 21); the sections below are "Why Estimated?" and "Foretell the night". The sheet fills the screen on the same paper, with nothing of the page behind it (owner, Dec 21).
+  Limelight on one line (23 px, 20 px on narrow phones), and all the rest is typewritten (fine print smaller and grey). It opens with an introduction (two paragraphs in Josefin, centred navy, `.intro`) set off by a dotted rule with a red diamond (`.intro-rule`; owner's pick B, Dec 21); the sections below are "Foretell the night" (no "Prophecy not guaranteed" since Dec 21) and "Why Estimated?", then the same dotted rule with the red diamond before the settings (owner, Dec 21). The sheet fills the screen on the same paper, with nothing of the page behind it (owner, Dec 21).
   With sources shown in a mystery, songs from the mystery night read a red "?" in the dates column (was "??/??/??"),
   with a key "? = the mystery night" above the dates on Now playing and the Mystery page (`srcKey()`; owner, Dec 19). The
   "Tap a song to play it" hint was removed (tapping a song is standard in music apps).
