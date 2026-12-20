@@ -228,7 +228,7 @@ Done:
   an Art Nouveau pattern ("I don't like the flowery pattern") and the wallpaper tile repeated at 132, 56 and 36 px.
   The gold "original night" band has straight rays of light fanning up from below the title, pressed into the gold
   (a repeating conic gradient in style.css; owner: "more linear", citing the "Get Shown the Light" box set, whose
-  artwork couldn't be viewed here, so it follows the title's idea, not the artwork); title in Josefin capitals letter-spaced like the set labels (owner, Dec 20; was Limelight 26 px), centred,
+  artwork couldn't be viewed here, so it follows the title's idea, not the artwork); title in typewriter capitals like the set labels (owner, Dec 20; was Limelight 26 px), centred,
   "one tape, start to finish" beneath.
 - **Psychedelic mode** (owner's design, Dec 20, mockup 7; `src/trip.js`, `#trip` / `#come-down` in style.css): a secret,
   three quick taps (within 0.7 s) on the song title on Now playing. A circle opens from the door onto a colour-shifting
@@ -318,7 +318,7 @@ Done:
 - **Tape log without strips** (owner, Dec 20: "not sure the retro tape log banners fit in any more"; after mockups of
   blue ray banners, picked plain red set labels, and dropped "The setlist" heading as redundant): no navy strip on top
   of the Now playing setlist or the Mystery page's tape log, no "Side B" strip; each set's name ("Set 1", "Set 2",
-  "Encore") is centred red Josefin capitals, letter-spaced, over a dotted blue line (end of style.css). The show card
+  "Encore") is centred red typewriter capitals, letter-spaced (Josefin first, then the typewriter to match the buttons and About page), over a dotted blue line (end of style.css). The show card
   keeps its "RECORDING · REEL 1 OF 3" strip (owner likes it).
 - **Onion-arch lattice on the white labels** (owner's pick A of five, Dec 20: "a very subtle, dense geometric art nouveau
   pattern... very small, very subtle"): `.card.label, .sheet.label` in style.css, a 12x16 px tile of interlocking ogee

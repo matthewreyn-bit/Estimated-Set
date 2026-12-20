@@ -540,8 +540,8 @@ body::after {
   background: var(--relief) center bottom / cover no-repeat;
 }
 .orig-banner p span { display: block; font-size: 12.5px; margin-top: 2px; }
-/* the same lettering as the setlist's set labels (owner, Dec 20): Josefin capitals, letter-spaced */
-.orig-banner p b { display: block; font: 700 16px/1.2 var(--display); letter-spacing: 3.5px; text-transform: uppercase; }
+/* the typewriter, like the set labels, the buttons and the About page (owner, Dec 20) */
+.orig-banner p b { display: block; font: 700 17px/1.2 var(--type); letter-spacing: 2px; text-transform: uppercase; }
 /* the gold "original night" band: the pattern denser, text centred */
 .orig-banner {
   justify-content: center; text-align: center;
@@ -617,10 +617,10 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 #update-ready span { display: block; font: 700 11px var(--type); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
 /* The tape log without its strips (owner, Dec 20: the retro tape log banners no longer fit, and "The setlist"
    heading was redundant): no navy strip on top, no "Side B" strip, just each set's name in red, centred, in spaced
-   capitals over a dotted blue line (owner's pick A). Now playing and the Mystery page alike. */
+   capitals over a dotted blue line (owner's pick A), typewritten (owner: to match the buttons and the About page). Now playing and the Mystery page alike. */
 .sheet.label { padding-top: 26px; }
 .card.label.log { padding-top: 26px; }
 .sheet.label::before, .card.label.log::before { content: none; display: none; }
 .sheet.label .sheet-head { justify-content: flex-end; border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
-.sheet.label .set-label, .card.label .set-label { text-align: center; font: 700 13px var(--display); letter-spacing: 3.5px; text-transform: uppercase; color: var(--red);
+.sheet.label .set-label, .card.label .set-label { text-align: center; font: 700 14px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--red);
   margin: 18px 0 6px; padding-bottom: 8px; border-bottom: 1.5px dotted var(--blue); }
