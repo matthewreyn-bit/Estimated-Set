@@ -279,6 +279,11 @@ Done:
   opening starting, `TITLE_ONLY_MS`, the usual case), it reloads at once and the new page plays the opening from the
   same black title; only a late find waits for the white and skips the opening. Tested (Chromium, service worker on,
   slow assets): black from 0 to 2.3 s through the reload, then the opening; no blank white.
+  Owner, then: from the link in Safari there's no white, but from the Home Screen icon there is ("none of the other
+  apps on my phone have this"): the icon opens as a web app, whose launch screen is white unless the page names a
+  launch picture for that exact screen. `scripts/make_splash.cjs` renders the title on black for 14 iPhone screen
+  sizes into `public/splash/` and prints the `apple-touch-startup-image` links in index.html; status bar
+  `black-translucent`; manifest background black. Needs deleting and re-adding the icon to take effect.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
