@@ -222,6 +222,12 @@ Done:
   faint lit edge in the navy, no gold; `reliefUrl()` in curtain.js, set as `--relief` by main.js) behind the title,
   progress bar and controls (`body[data-view='playing'] #view::before`, fading out above the tape log). The owner
   wants it as relief, not colour, wherever it appears in the app's blue fields.
+- **Sky back, with an Art Nouveau relief** (owner, Dec 20: "the blue background is too flat"): the sky gradient had been
+  hidden since the opening's inline black on html/body (negative z-index layers paint under a body background). Now the
+  page colour is on html and body is transparent (style.css). `src/patterns.js` draws an Art Nouveau tile (whiplash stem,
+  curling tendrils, leaf, bud) as shadow + light only, so the sky's colours carry on: `body::after` everywhere except Now
+  playing (which keeps the Deco relief), and denser and deeper on the gold "original night" band, whose text is centred
+  on two lines.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

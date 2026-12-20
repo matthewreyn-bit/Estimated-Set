@@ -19,9 +19,13 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+/* the page colour sits on html, so the sky layers (body::before/after, z-index -1) show above it. With a background
+   on body they were hidden behind it (the inline black for the opening title made html opaque): owner, Dec 20,
+   "the blue background is too flat" */
+html { background: var(--deep); }
 body {
   font-family: var(--body);
-  background: var(--deep);
+  background: transparent;
   color: var(--white);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -530,3 +534,18 @@ body[data-view='playing'] #view::before {
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 70%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0, #000 70%, transparent 100%);
 }
+
+/* Art Nouveau relief over the sky (owner, Dec 20: the blue was too flat). Shadow and light only, so the sky's
+   colours carry on underneath. Now playing keeps its Deco relief at the top instead. */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--sky-relief) 0 0 / 150px 200px repeat;
+}
+body[data-view='playing']::after { display: none; }
+.orig-banner p span { display: block; font-size: 12.5px; }
+/* the gold "original night" band: the pattern denser, text centred */
+.orig-banner {
+  justify-content: center; text-align: center;
+  background: var(--gold-relief) 0 0 / 45px 60px repeat, linear-gradient(180deg, #f6d98b, #e9b95c);
+}
+.orig-banner p { flex: 1 1 100%; text-wrap: balance; }

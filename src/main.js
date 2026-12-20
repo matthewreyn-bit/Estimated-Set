@@ -11,9 +11,13 @@ import { icon } from './icons.js';
 import { createPlayer, appleWebKit } from './player.js';
 import { playOpening } from './opening.js';
 import { playCurtain, reliefUrl } from './curtain.js';
+import { skyRelief, goldRelief } from './patterns.js';
 
 // the curtain's wallpaper pressed into the blue of Now playing (owner, Dec 20)
 document.documentElement.style.setProperty('--relief', reliefUrl());
+// Art Nouveau relief over the sky and on the gold band (owner, Dec 20)
+document.documentElement.style.setProperty('--sky-relief', skyRelief());
+document.documentElement.style.setProperty('--gold-relief', goldRelief());
 
 // The opening plays when the app opens, not after its own reloads (an update, the Enhanced switch).
 const SKIP_OPENING = 'estimated-setlist:skip-opening';
@@ -722,7 +726,7 @@ function playingView() {
       <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
     </div>
   </header>
-  ${g.original ? `<div class="orig-banner"><p><b>The original night</b> · one tape, start to finish</p>${backButton()}</div>` : ''}
+  ${g.original ? `<div class="orig-banner"><p><b>The original night</b><span>one tape, start to finish</span></p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <h2 class="np-title">${esc(names)}</h2>
