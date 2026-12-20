@@ -811,16 +811,17 @@ function tonightView() {
   const tpl = template();
   const g = state.ghost;
   const n = g.items.length;
-  // first set's name on the left, Lift the curtain on the right, like Set 1 and Show sources on Now playing (owner, Dec 20)
+  // Lift the curtain beside the title; Set 1 and Show sources share the next row, as on Now playing (owner, Dec 21)
   const lift = hidden() ? `<button class="lift-btn" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>` : '';
-  // revealed, that spot holds Show sources, exactly as on Now playing; in a mystery Show sources stays down by the "more" link
-  const head = `<div class="sheet-head card-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${lift}</div>`;
-  // the key to the red '?' just under the Set 1 row, on the right, as on Now playing (owner, Dec 20)
-  const key = srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : '';
-  const preview = head + key + (state.showAll || (g.versions && n <= 3)
+  const head = `<div class="sheet-head card-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${g.versions ? '' : sourcesButton()}</div>`;
+  // the key to the red '?' at the bottom of the setlist (owner, Dec 21)
+  const key = srcKey() ? `<p class="sheet-hint card-key">${srcKey()}</p>` : '';
+  // while a show plays, the whole setlist (owner, Dec 21); before, the first three songs and "+ N more"
+  const whole = state.showAll || state.cur >= 0 || (g.versions && n <= 3);
+  const preview = head + (whole
     ? setlistGroups((it, i) => songRow(it, i), { skipFirstLabel: true })
-    : g.items.slice(0, 3).map((it, i) => songRow(it, i)).join(''));
-  const moreBtn = n <= 3 ? '<span></span>'
+    : g.items.slice(0, 3).map((it, i) => songRow(it, i)).join('')) + key;
+  const moreBtn = n <= 3 || state.cur >= 0 ? '<span></span>'
     : state.showAll ? '<button class="more" data-action="show-all" aria-expanded="true">Show less</button>'
     : `<button class="more" data-action="show-all" aria-expanded="false">+ ${n - 3} more · see the whole setlist</button>`;
   const title = g.versions ? esc(g.song) : hidden() ? 'Mystery Show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
@@ -838,8 +839,8 @@ function tonightView() {
   </header>
   <section class="card label">
     <p class="eyebrow">${g.versions ? esc(vTitle(g)) : g.original ? 'The original night' : hidden() ? 'Mystery mode' : "Tonight's show"}</p>
-    <h2 class="show-title">${hidden() || g.original ? title
-      : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2>
+    <div class="title-row"><h2 class="show-title">${hidden() || g.original ? title
+      : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2>${lift}</div>
     <p class="show-sub">${sub}</p>
     <div class="preview">${preview}<div class="more-row">${moreBtn}</div></div>
     <div class="card-actions" ${state.cur >= 0 && g.versions ? 'hidden' : ''}>
