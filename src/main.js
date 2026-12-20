@@ -451,7 +451,7 @@ async function playOriginal(date, eraKey = state.eraKey, startPos = null, tagPos
       pos: c ? { entry: c.entry, file: c.file, t } : null };
   }
   // the mystery night itself: hearing it gives the answer away
-  if (state.mix && date === state.mix.ghost.template) state.mix.revealed = true;
+  if (state.mix && date === state.mix.ghost.template) { state.mix.revealed = true; revealSaved(state.mix.ghost); }
   const was = curEntry();
   const t = state.resume ? state.resume.t : player.time().t;
   const fileIdx = state.resume ? state.resume.file : state.fileIdx || 0;
@@ -533,6 +533,12 @@ function linkText(html) {
 const relistenUrl = (date) => `https://relisten.net/grateful-dead/${date.replace(/-/g, '/')}`;
 
 // ----------------------------------------------------------------- mystery ---
+/** Once a show's mystery is revealed (or the show was picked by name), its saved copies show their night too. */
+function revealSaved(g) {
+  let changed = false;
+  for (const s of state.saved) if (s.mystery && s.ghost.template === g.template && s.ghost.seed === g.seed) { s.mystery = false; changed = true; }
+  if (changed) localStorage.setItem(LS_SAVED, JSON.stringify(state.saved));
+}
 function maybeAutoReveal() {
   const it = state.ghost.items[curItemIndex()];
   if (hidden() && it?.setLabel === 'Encore') reveal(true);
@@ -541,6 +547,7 @@ function maybeAutoReveal() {
 function reveal(auto = false) {
   state.revealed = true;
   persist();
+  revealSaved(state.ghost);
   const tpl = template();
   render();
   $('#overlay').scrollTop = 0;
@@ -568,7 +575,8 @@ function toggleSave() {
     state.saved = state.saved.filter((s) => !(s.ghost.template === g.template && s.ghost.seed === g.seed));
     toast('Removed from Saved.');
   } else {
-    state.saved.unshift({ eraKey: state.eraKey, ghost: g, savedAt: Date.now() });
+    // a mystery saved before it's revealed stays a mystery in the Saved tab until it is (owner, Dec 21)
+    state.saved.unshift({ eraKey: state.eraKey, ghost: g, savedAt: Date.now(), mystery: hidden() });
     toast('Saved. Find it in the Saved tab.');
   }
   localStorage.setItem(LS_SAVED, JSON.stringify(state.saved));
@@ -579,6 +587,7 @@ async function openSaved(i) {
   state.eraKey = s.eraKey;
   state.era = await loadEra(s.eraKey);
   setGhost(s.ghost);
+  if (state.mystery && !s.mystery) { state.revealed = true; persist(); } // one you saved knowing the night opens revealed
   go('tonight');
 }
 
@@ -845,10 +854,10 @@ function savedView() {
     .map((s, i) => {
       const e = eras[s.eraKey];
       const tpl = e?.byDate[s.ghost.template];
-      const name = tpl ? `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}` : s.ghost.template;
+      const name = s.mystery ? `Mystery show · ${esc(groupOf(s.eraKey)?.label || s.eraKey)}` : tpl ? `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}` : s.ghost.template;
       const nights = new Set(s.ghost.items.map((x) => x.date)).size;
       return `<div class="saved-row">
-        <button class="sr-main" data-action="open-saved" data-i="${i}"><b>${name}</b><small>${s.eraKey} · ${s.ghost.items.length} songs ${s.ghost.original ? '· the original night' : `from ${nights} nights`} · saved ${new Date(s.savedAt).toLocaleDateString()}</small></button>
+        <button class="sr-main" data-action="open-saved" data-i="${i}"><b>${name}</b><small>${s.mystery ? 'not yet revealed' : s.eraKey} · ${s.ghost.items.length} songs ${s.ghost.original ? '· the original night' : `from ${nights} nights`} · saved ${new Date(s.savedAt).toLocaleDateString()}</small></button>
         <button class="round small-x" data-action="del-saved" data-i="${i}" aria-label="Delete">${icon('x')}</button>
       </div>`;
     })

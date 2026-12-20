@@ -380,7 +380,9 @@ Done:
   for shafts and titles reaching up. On a tall screen the dawn grows taller so it still warms the top. Title and white unchanged.
 - **Heart beside the song title** on Now playing (owner's pick A of three, Dec 21: heart and gear were crowded, stacked in
   the top-right corner): `.np-title-row`, `.np-heart` (salmon filled when saved); the gear stays alone top right. The heart
-  saves mystery shows too. Open question for the owner: the Saved tab lists a saved mystery by its date and venue (a spoiler).
+  saves mystery shows too: one saved before it's revealed reads "Mystery show · 1977 / not yet revealed" in the Saved tab
+  (owner, Dec 21; `mystery` on the saved entry) until it is revealed (`revealSaved`, from `reveal()` or hearing its whole
+  night); one saved knowing the night opens revealed.
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).
