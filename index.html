@@ -39,11 +39,17 @@
     <meta name="theme-color" content="#000000" id="theme" />
     <!-- the app's own reloads (an update) skip the opening: the cover is then the white the opening ended on -->
     <script>try { if (sessionStorage.getItem('estimated-setlist:skip-opening')) document.documentElement.className = 'skip'; } catch (e) {}</script>
+    <!-- opened from the Home Screen, the title is centred on the screen itself, so it doesn't move while the phone settles
+         the full-screen app's height at launch (owner, Dec 21: "the title still jumps on the black page") -->
+    <script>try { if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) { var d = document.documentElement; d.classList.add('app'); d.style.setProperty('--pre-mid', Math.max(screen.width, screen.height) / 2 + 'px'); } } catch (e) {}</script>
     <style>
       /*title-font*/
       html, body { background: #000; margin: 0; } html { color-scheme: dark; } html:not(.shown) { background: #000 !important; }
       #pre { position: fixed; inset: 0; z-index: 1001; background: #000; display: grid; place-items: center; animation: pre-out 0.4s 8s forwards; }
       .pre-title { margin: 0; font: 400 44px/1.1 Limelight, serif; color: #fff; text-align: center; letter-spacing: 0.5px; }
+      /* hidden until its own lettering is ready: a first frame in a stand-in font is laid out narrower, then shifts */
+      html:not(.font-ok) .pre-title { visibility: hidden; }
+      .app .pre-title { position: fixed; left: 0; right: 0; top: var(--pre-mid); transform: translateY(-50%); }
       @keyframes pre-out { to { opacity: 0; visibility: hidden; } }
       .skip #pre { background: #fff; } .skip .pre-title { display: none; }
       #pre.gone { transition: opacity 0.35s; opacity: 0; pointer-events: none; }
@@ -55,6 +61,8 @@
   </head>
   <body>
     <div id="pre"><p class="pre-title">Estimated<br>Setlist</p></div>
+    <script>(function () { var d = document.documentElement, ok = function () { d.classList.add('font-ok'); };
+      try { document.fonts.load('400 44px Limelight').then(ok, ok); } catch (e) { ok(); } setTimeout(ok, 800); })();</script>
     <!-- portrait only (owner, Dec 21): iPhones can't lock a web app's orientation, so a phone turned sideways gets this cover -->
     <div id="turn" aria-hidden="true"><div class="turn-card"><svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M29 44h6"/><path d="M10 40a24 24 0 0 0 14 18"/><path d="M19 58l5 0 0-5"/></svg><p>Turn your phone upright</p><i class="turn-rule"></i><small>The music keeps playing</small></div></div>
     <div id="app">

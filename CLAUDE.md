@@ -199,6 +199,13 @@ Done:
   index.html; vite.config.js `opening-title` embeds the Limelight woff2 as base64, `order: 'pre'`, so it needs no
   download), and playOpening keeps the title on top while the scene fades in under it (0.7 s, shafts already lit).
   The scene is no longer in the page itself. The title then stays alone on black 1.2 s more (`TITLE_HOLD`, owner).
+  Owner, Dec 21: "the title still jumps on the black page". Two causes found and fixed: (1) the first frame laid the title out
+  in a stand-in font (180 px wide, then 248 px in Limelight); the title is now hidden until `document.fonts.load` says
+  Limelight is ready (`html.font-ok`, 800 ms fallback). (2) From the Home Screen the phone settles the full-screen app's
+  height at launch, and a title centred on the page's height moves with it; there (`html.app`: `navigator.standalone` or
+  display-mode standalone) the title is fixed at the screen's own centre (`--pre-mid` = half of screen height) and
+  opening.js leaves it there. Tested: one position from first paint through the opening, with the page height changed
+  800 > 844 px mid-title.
 - **Opens without waiting for the internet** (owner, Dec 19): `public/sw.js`, a service worker registered in main.js
   (not in dev). It keeps the app's own files only (never the Archive's audio): the page from the kept copy at once
   and refreshed in the background (with the new build's /assets/ fetched too, so it opens offline next time);

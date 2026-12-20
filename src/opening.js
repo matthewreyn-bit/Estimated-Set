@@ -61,7 +61,9 @@ export function playOpening() {
   box.innerHTML = `${scene}<div class="op-white"></div>`;
   const title = pre?.querySelector('.pre-title');
   if (title) {
-    title.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;pointer-events:none';
+    // from the Home Screen it is already fixed at the screen's centre (index.html .app): leave it exactly there
+    if (document.documentElement.classList.contains('app')) title.style.pointerEvents = 'none';
+    else title.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;pointer-events:none';
     box.appendChild(title);
   }
   const svg = box.querySelector('svg');
