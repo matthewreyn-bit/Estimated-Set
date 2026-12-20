@@ -672,9 +672,13 @@ function tonightView() {
   const tpl = template();
   const g = state.ghost;
   const n = g.items.length;
-  const preview = state.showAll
-    ? setlistGroups((it, i) => songRow(it, i))
-    : g.items.slice(0, 3).map((it, i) => songRow(it, i)).join('');
+  // first set's name on the left, Lift the curtain on the right, like Set 1 and Show sources on Now playing (owner, Dec 20)
+  const lift = hidden() ? `<button class="lift-btn" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>` : '';
+  // revealed, that spot holds Show sources, exactly as on Now playing; in a mystery Show sources stays down by the "more" link
+  const head = `<div class="sheet-head card-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${lift || sourcesButton()}</div>`;
+  const preview = head + (state.showAll
+    ? setlistGroups((it, i) => songRow(it, i), { skipFirstLabel: true })
+    : g.items.slice(0, 3).map((it, i) => songRow(it, i)).join(''));
   const moreBtn = n <= 3 ? '<span></span>'
     : state.showAll ? '<button class="more" data-action="show-all" aria-expanded="true">Show less</button>'
     : `<button class="more" data-action="show-all" aria-expanded="false">+ ${n - 3} more · see the whole setlist</button>`;
@@ -695,8 +699,7 @@ function tonightView() {
     <h2 class="show-title">${hidden() || g.original ? title
       : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2>
     <p class="show-sub">${sub}</p>
-    ${hidden() ? `<button class="lift-btn" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>` : ''}
-    <div class="preview">${preview}<div class="more-row">${moreBtn}${sourcesButton('small')}</div></div>
+    <div class="preview">${preview}<div class="more-row">${moreBtn}${lift ? sourcesButton('small') : ''}</div></div>
     <div class="card-actions">
       <button class="btn-play" data-action="play-show">${icon('play')}<span>${state.cur >= 0 ? 'Back to the show' : g.original ? 'Play the whole night' : 'Play this show'}</span></button>
       ${g.original

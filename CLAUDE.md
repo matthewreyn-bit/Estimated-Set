@@ -325,6 +325,9 @@ Done:
   both, and the mystery key ("? = the mystery night") sits just under it on the right, over the dates (owner's pick B:
   the button had covered the key, and the top had too much room). `setlistGroups(rowFn, { skipFirstLabel })`. Set 2 and
   the encore line up on the left too (owner), and so do the Mystery page's.
+  The show card (Tonight) does the same (owner, Dec 20: "Lift the curtain" should sit where Show sources does): a
+  "Set 1" row with the dotted line, collapsed or expanded, and on its right "Lift the curtain" in a mystery (Show sources
+  then stays by the "+ N more" link) or Show sources once revealed (`.card-head`, `tonightView`).
 - **Onion-arch lattice on the white labels** (owner's pick A of five, Dec 20: "a very subtle, dense geometric art nouveau
   pattern... very small, very subtle"): `.card.label, .sheet.label` in style.css, a 12x16 px tile of interlocking ogee
   arches with a dot in each, navy at 11% alpha, 0.6 px lines. Show card, Mystery page tape log and Now playing setlist;

@@ -633,3 +633,9 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
   margin: 18px 0 6px; padding-bottom: 8px; border-bottom: 1.5px dotted var(--blue); }
 /* every set lines up on the left like Set 1, on Now playing and the Mystery page (owner, Dec 20) */
 .sheet.label .set-label, .card.label .set-label { text-align: left; }
+/* the show card's first set shares its row with Lift the curtain, like Set 1 and Show sources on Now playing (owner, Dec 20) */
+.card.label .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 36px;
+  margin: 14px 0 4px; padding-bottom: 8px; border-bottom: 1.5px dotted var(--blue); }
+.card.label .card-head .set-label { margin: 0; padding: 0; border: 0; text-align: left; }
+.card.label .card-head .lift-btn { margin: 0; min-height: 36px; padding: 6px 12px; border-radius: 18px; font-size: 13px; letter-spacing: 0; white-space: nowrap; }
+.card.label .card-head .lift-btn span { color: inherit; font-size: inherit; }
