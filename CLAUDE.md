@@ -327,7 +327,8 @@ Done:
   the encore line up on the left too (owner), and so do the Mystery page's.
   The show card (Tonight) does the same (owner, Dec 20: "Lift the curtain" should sit where Show sources does): a
   "Set 1" row with the dotted line, collapsed or expanded, and on its right "Lift the curtain" in a mystery (Show sources
-  then stays by the "+ N more" link) or Show sources once revealed (`.card-head`, `tonightView`).
+  then stays by the "+ N more" link) or Show sources once revealed (`.card-head`, `tonightView`). Lift the curtain there is a red outline on white (owner's pick C
+  of navy, red, red outline, plain outline).
   The mystery key ("? = the mystery night", sources shown) sits just under that row on the right on all three: show
   card, Now playing and the Mystery page (which also got the Set 1 row; its key used to sit above Set 1). Owner, Dec 20.
 - **Onion-arch lattice on the white labels** (owner's pick A of five, Dec 20: "a very subtle, dense geometric art nouveau

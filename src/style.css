@@ -642,3 +642,5 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 /* the mystery key under the first set's row, on the right, the same on the show card, Now playing and the Mystery page */
 .card.label .sheet-hint { justify-content: flex-end; margin: 0 0 2px; font: 12px var(--type); }
 .card.label.log .card-head { margin-top: 0; }
+/* Lift the curtain as a red outline on white (owner's pick C, Dec 20) */
+.card.label .card-head .lift-btn { background: #fff; color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
