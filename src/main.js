@@ -11,12 +11,9 @@ import { icon } from './icons.js';
 import { createPlayer, appleWebKit } from './player.js';
 import { playOpening } from './opening.js';
 import { playCurtain, reliefUrl } from './curtain.js';
-import { goldRelief } from './patterns.js';
 
 // the curtain's wallpaper pressed into every blue background (owner, Dec 20)
 document.documentElement.style.setProperty('--relief', reliefUrl());
-// geometric relief on the gold band (owner, Dec 20)
-document.documentElement.style.setProperty('--gold-relief', goldRelief());
 
 // The opening plays when the app opens, not after its own reloads (an update, the Enhanced switch).
 const SKIP_OPENING = 'estimated-setlist:skip-opening';
