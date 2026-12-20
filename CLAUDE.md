@@ -295,6 +295,9 @@ Done:
   Still white from the icon, never from the link: iOS seems to ignore the launch settings for web apps. **Owner's
   choice (option B): keep full screen, accept the brief launch flash.** (Option A, Safari with no flash, was pushed and
   reverted.) Android/Chrome: `standalone` installs as an app with a splash from the manifest (black background + icon).
+  Owner, after re-adding: a split-second Safari address bar after the flash. That was the update reload (a deploy had
+  just gone out); a reload in a full-screen web app shows the bar. Opened from the icon (`navigator.standalone` /
+  `display-mode: standalone`), the app never reloads for an update now: the next open gets it (open twice to test).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

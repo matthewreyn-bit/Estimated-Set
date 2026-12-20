@@ -1084,7 +1084,10 @@ async function checkForUpdate({ opening = null } = {}) {
     u.searchParams.set('v', build);
     // Found while the title is still alone on black (the usual case: the check takes a moment): reload at once, and
     // the new page plays the opening from the same black title, so nothing flashes (owner, Dec 20).
-    if (opening && performance.now() - openedAt > TITLE_ONLY_MS) {
+    // Opened from the Home Screen icon: never reload (owner, Dec 20: the reload showed Safari's address bar for a
+    // moment). The phone has already kept the new version (sw.js), so the next open is the new one.
+    const fromIcon = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    if (fromIcon || (opening && performance.now() - openedAt > TITLE_ONLY_MS)) {
       // found too late to swap pages unseen: no reload now (owner, Dec 20: any white is jarring). The phone has
       // already kept the new version (sw.js refreshes its copy on every open), so the next open is the new one.
       sessionStorage.removeItem(key);
