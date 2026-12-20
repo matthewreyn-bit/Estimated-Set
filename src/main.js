@@ -393,7 +393,9 @@ function endOfShow() {
   stop();
   clearPosition();
   if (hidden()) reveal(true);
-  if (isVersions()) return toast(`${vNights(state.ghost) === 2 ? "That's both." : `That's all ${numWord(vNights(state.ghost))}.`}${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000), render();
+  // after the last version: straight back to the show you came from, playing on from where you left it (owner, Dec 21)
+  if (isVersions() && state.mix) return backToMix({ play: true });
+  if (isVersions()) return toast(`${vNights(state.ghost) === 2 ? "That's both." : `That's all ${numWord(vNights(state.ghost))}.`}`, 5000), render();
   if (isOriginal()) return toast(`That's the whole night.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000), render();
   toast("That's the show. Reshuffle for a new set of nights, or Surprise me for a new show.", 5000);
   render();
@@ -534,7 +536,7 @@ function startAtSame(was, target, fileIdx, t) {
   playEntry(Math.max(0, target), same ? fileIdx : 0, same ? Math.max(0, t - 1) : null);
 }
 
-async function backToMix() {
+async function backToMix({ play = false } = {}) {
   const m = state.mix;
   if (!m) return;
   const name = backName();
@@ -564,6 +566,10 @@ async function backToMix() {
   }
   persist();
   go('playing');
+  if (play) {
+    togglePlay();
+    return toast(`Back to ${name}.`);
+  }
   toast(`Back to ${name}. Tap play to carry on.`);
 }
 
