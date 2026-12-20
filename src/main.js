@@ -216,6 +216,30 @@ async function loadEra(key) {
   return eras[key];
 }
 
+/**
+ * The show starts like the tape (owner, Dec 21: "Yes add tape tuning"): when the first song is its tape's first song but
+ * that tape has its tuning on a track of its own (`rec.intro`) and the song's own track has no lead-in (under 5 s before
+ * the first note), the show starts on the last TUNING_TAIL s of that tuning track and runs straight into the song, as
+ * the tape does. Not for Same song shows (they start on the song). The player fetches that piece from the end of the
+ * file (`tail`).
+ */
+const TUNING_TAIL = 15;
+function withTuning(e, ghost) {
+  if (ghost.versions) return e;
+  const show = state.era?.byDate[e.date];
+  const intro = show?.rec?.intro;
+  const last = intro?.[intro.length - 1];
+  if (!last || show.trackAt?.[0] !== e.track || (e.trimIn ?? 0) >= 5 || !(last.len >= 5)) return e;
+  return {
+    ...e,
+    files: [last.f, ...e.files],
+    urls: [`https://archive.org/download/${e.id}/${encodeURIComponent(last.f)}`, ...e.urls],
+    trimIn: undefined,
+    introAt: Math.max(0, last.len - TUNING_TAIL),
+    introLen: last.len,
+  };
+}
+
 function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
   if (!keepPlayer) stop();
   // leaving the whole-night mode any other way than the "Back to…" button lets the show you came from go
@@ -232,14 +256,15 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
   state.ghost = ghost;
   state.resume = null;
   state.showAll = false;
-  state.queue = playQueue(state.era, ghost).map((e) => {
+  state.queue = playQueue(state.era, ghost).map((e, i) => {
     const t = state.era.trims || {};
     // Safety limits: the analysis can mistake a soft ending for leftover tape, so a cut over 60 s is used
     // only when the music then stays away for 20 s or more (the song is clearly over).
     const tin = t[`${e.id}/${e.files[0]}`]?.in;
     const end = t[`${e.id}/${e.files[e.files.length - 1]}`] || {};
     const cutOk = end.cut <= MAX_TRIM_CUT || end.gap >= LONG_GAP_TRIM;
-    return { ...e, trimIn: tin <= MAX_TRIM_IN ? tin : undefined, trimCut: cutOk ? end.cut : undefined, trimGap: cutOk ? end.gap : undefined };
+    const out = { ...e, trimIn: tin <= MAX_TRIM_IN ? tin : undefined, trimCut: cutOk ? end.cut : undefined, trimGap: cutOk ? end.gap : undefined };
+    return i === 0 ? withTuning(out, ghost) : out;
   });
   if (!keepPlayer) {
     player.setQueue(state.queue);

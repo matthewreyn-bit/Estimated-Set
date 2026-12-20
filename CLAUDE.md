@@ -330,7 +330,17 @@ Done:
   same tape), or from 12 s before the first note where the trims analysis found it (`FIRST_PRE`, `inFor`/`preroll` for
   unit 0 in player.js), with a soft fade in. Tried and dropped the same day: playing up to 90 s of the tape's separate
   opening tracks first (owner: too much, and the crowd must come from the same track as the song, not stitched on).
-  The data still lists those tracks (`rec.intro`, [{f, len}], build_data.py, in the match reports); nothing uses them.
+  The data still lists those tracks (`rec.intro`, [{f, len}], build_data.py, in the match reports).
+  **Tape tuning** (owner, Dec 21: "Yes add tape tuning"): when the first song is its tape's first song, the tape has its
+  tuning on a track of its own and the song's track has under 5 s before the first note, the show starts on the last 15 s
+  of that tuning track and runs straight into the song (`withTuning` in main.js prepends the file to queue entry 0 with
+  `introAt`/`introLen`; not for Same song shows). player.js: the segment is `tail`, `inFor(0)` = `introAt`, a 2.5 s fade
+  in, the level comes from the song's file (`levelUrl`). prefetch.js `fetchTail` keeps the file's last 640 KB (suffix
+  Range) under `<url>#tail`; Content-Range isn't readable across sites, so `decodeOpening(..., tail)` places it at the
+  file's length (from the data) less what decodes, from the first whole frame. Tested with fake tapes (5/3/77, 82 s
+  tuning track, and 5/1/77, 16 s): iPhone path from memory ("decoded from memory... (16 s)", then "next song: join, from
+  memory", match 1.00), plain first load, and desktop streaming: no silence over 0.15 s. With Enhanced off on iPhone the
+  tuning-to-song change is a load gap (one element).
   The trims analysis labels tuning as music, so it can't measure tuning.
   Owner, Dec 21: "make sure first song always starts with crowd noise and tuning". Found: on tapes whose tuning is its own
   track (`rec.intro`), the first song's track almost never has a lead-in (1 of 15 per year with a measured one). `openers`

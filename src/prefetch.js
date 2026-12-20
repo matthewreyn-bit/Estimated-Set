@@ -108,6 +108,30 @@ async function fetchOpening(url) {
   return h;
 }
 
+export const TAIL = 640 * 1024; // bytes kept from the end of a tape's tuning track (~25 s or more)
+
+/**
+ * The end of `url` (a tape's tuning track, played into the first song), kept in `openings` under `key`, with where those
+ * bytes start in the file (`start`: 0 = from its start).
+ */
+async function fetchTail(url, key) {
+  const res = await fetch(url, { headers: { Range: `bytes=-${TAIL}` } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (res.url && res.url !== url) resolved.set(url, res.url);
+  // the part's place in the file isn't readable across sites (Content-Range isn't exposed), so `start` only says
+  // whether these bytes begin the file (0) or not (1); a server that ignores the range sends the whole file: keep its end
+  let bytes, start;
+  if (res.status === 206) {
+    bytes = await readAll(res, TAIL);
+    start = bytes.length < TAIL ? 0 : 1;
+  } else {
+    const all = await readAll(res, 64 * 1024 * 1024);
+    start = Math.max(0, all.length - TAIL);
+    bytes = all.slice(start);
+  }
+  openings.set(key, { bytes, url: res.url || url, complete: true, tail: true, start });
+}
+
 /** Just the header of `url` (enough to find the middle of the file), when openings aren't kept. */
 async function fetchHead(url) {
   const res = await fetch(resolved.get(url) || url, { headers: { Range: 'bytes=0-65535' } });
@@ -154,7 +178,8 @@ export function createPrefetcher({ want, busy, onLevel }) {
         inflight.add(job.url);
         try {
           let h = null;
-          if (openings.has(job.url)) h = parseMp3Head(openings.get(job.url).bytes);
+          if (job.tail) await fetchTail(job.src, job.url);
+          else if (openings.has(job.url)) h = parseMp3Head(openings.get(job.url).bytes);
           else if (job.opening !== false) h = await fetchOpening(job.url);
           else h = await fetchHead(job.url);
           if (job.level && !measured.has(job.url)) {

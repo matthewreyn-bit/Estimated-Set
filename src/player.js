@@ -275,9 +275,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     while (u > 0 && units[u - 1].rec === units[u].rec) u--;
     return u;
   }
+  const tailKey = (url) => `${url}#tail`; // where the end of a tuning track is kept in openings
+  /** The file whose level a stretch of one tape plays at: its first, or the song after the tape's tuning track. */
+  function levelUrl(u) {
+    const k = units[runStart(u)].segs[0];
+    return segs[k].tail && segs[k + 1] ? segs[k + 1].url : segs[k].url;
+  }
   function levelOf(u) {
     const unit = units[u];
-    return unit ? levels.get(segs[units[runStart(u)].segs[0]].url) ?? 1 : 1;
+    return unit ? levels.get(levelUrl(u)) ?? 1 : 1;
   }
   function setLevel(deck, v, glide) {
     if (!deck.g) return;
@@ -295,10 +301,17 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       const order = [];
       const firstOfUnit = new Set(units.filter((_, i) => newNight(i)).map((u) => u.segs[0]));
       const add = (k) => {
-        if (segs[k].file !== 0) return;
-        const level = graphWanted() && firstOfUnit.has(k);
+        const s = segs[k];
+        const afterTuning = s.file === 1 && segs[k - 1]?.tail; // the first song, after the tape's tuning track
+        if (s.file !== 0 && !afterTuning) return;
         const opening = useMse || oneDeck(); // iPhone: openings in memory so a tapped song starts at once
-        if (opening || level) order.push({ url: segs[k].url, opening, level });
+        // the tuning track: its last seconds, from the end of the file; it is quiet, so the song's level is used
+        if (s.tail) {
+          if (opening) order.push({ url: tailKey(s.url), src: s.url, opening, tail: true, level: false });
+          return;
+        }
+        const level = graphWanted() && firstOfUnit.has(afterTuning ? k - 1 : k);
+        if (opening || level) order.push({ url: s.url, opening, level });
       };
       for (let k = from; k < segs.length; k++) add(k);
       for (let k = from - 1; k >= 0; k--) add(k);
@@ -307,7 +320,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     busy: () => loading,
     onLevel(url) {
       for (const d of decks) {
-        if (d.unit >= 0 && segs[units[runStart(d.unit)].segs[0]].url === url) setLevel(d, levels.get(url), d === active && playing);
+        if (d.unit >= 0 && levelUrl(d.unit) === url) setLevel(d, levels.get(url), d === active && playing);
       }
     },
   });
@@ -334,12 +347,14 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const s = segs[units[u].segs[0]];
     // the show's start plays as the tape has it: crowd and tuning, from the track's start or at most FIRST_PRE s before
     // the music where the analysis found it (owner, Dec 21: 90 s of opening was too much)
+    if (u === 0 && s.tail) return s.introAt; // the last seconds of the tape's own tuning track, then the song
     if (u === 0) return s.trimIn ? Math.max(0, s.trimIn - FIRST_PRE) : 0;
     return newNight(u) && s.file === 0 && s.trimIn ? Math.max(0, s.trimIn - PRE) : 0;
   }
   /** Seconds of crowd before the first note when unit u starts from inFor(u) (0: unknown, assume music at once). */
   function preroll(u) {
     const s = segs[units[u].segs[0]];
+    if (u === 0 && s.tail) return 3.5; // the tuning fades in over 2.5 s
     if (u === 0) return s.trimIn ? Math.min(s.trimIn, FIRST_PRE) + 1 : 2.5; // a soft fade in over the crowd
     return newNight(u) && s.file === 0 && s.trimIn ? Math.min(s.trimIn, PRE) + 1 : 0;
   }
@@ -649,6 +664,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return queue.flatMap((e, entry) => e.urls.map((url, file) => ({
       entry, file, url, rec: e.id,
       trimIn: file === 0 ? e.trimIn : undefined,
+      // the tape's own tuning track, played from introAt (its last seconds) into the first song (main.js withTuning)
+      ...(file === 0 && e.introAt != null ? { tail: true, introAt: e.introAt, introLen: e.introLen } : {}),
       trimCut: file === e.urls.length - 1 ? e.trimCut : undefined,
       trimGap: file === e.urls.length - 1 ? e.trimGap : undefined,
     })));
@@ -673,9 +690,20 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   }
 
   /** Decode a song's opening (the first bytes of its file) from `at` s on: { buf, mono, off, next, eof }. */
-  async function decodeOpening(bytes, at, min = 8, max = BRIDGE_SECS + 2, complete = false) {
-    const audio = await decodeBytes(bytes);
+  async function decodeOpening(bytes, at, min = 8, max = BRIDGE_SECS + 2, complete = false, tail = null) {
+    // tail: the end of a file (the tape's tuning track; tail.start 0 = the whole file); where it starts in the file is the
+    // file's length less what decodes
+    const mid = tail && tail.start > 0;
+    const audio = await decodeBytes(mid ? fromFrame(bytes) : bytes);
     const sr = audio.sampleRate;
+    const base = mid ? Math.max(0, tail.fileLen - audio.length / sr) : 0;
+    if (tail) {
+      const from = Math.max(0, Math.floor((at - base - 0.5) * sr));
+      const n = audio.length - from;
+      if (n < sr * min) throw new Error('opening too short');
+      const { buf, mono } = copyAudio(audio, from, n);
+      return { buf, mono, off: base + from / sr, next: Infinity, len: base + audio.length / sr, eof: true };
+    }
     const from = Math.max(0, Math.floor((at - 0.5) * sr));
     // keep only what's needed (the owner's log, Dec 19: 51 s were kept for a 30 s opening; memory counts on iPhone)
     const n = Math.min(audio.length - from, Math.floor(sr * max));
@@ -738,7 +766,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   function jumpFromMemory(k) {
     const s = segs[k];
     const u = s?.unit;
-    const o = s && openings.get(s.url);
+    const o = s && openings.get(s.tail ? tailKey(s.url) : s.url);
     // the first song of a session too (Dec 20: Play waited 2-9 s for the Archive though its opening was in memory);
     // the audio engine may still be waking up from this very tap, so it is awaited below
     const first = cur < 0;
@@ -748,7 +776,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const token = ++jumpToken;
     const t0 = performance.now();
     const awake = first && ctx.state !== 'running' ? ctx.resume().catch(() => {}) : null;
-    Promise.all([decodeOpening(o.bytes, inFor(u), 4, 20, o.complete), awake]).then(([ready]) => {
+    Promise.all([decodeOpening(o.bytes, inFor(u), 4, 20, o.complete, o.tail ? { start: o.start, fileLen: s.introLen } : null), awake]).then(([ready]) => {
       if (token !== jumpToken) return;
       if (!canBridge()) return playSeg(k);
       if (!resolved.has(s.url) && o.url) resolved.set(s.url, o.url);
