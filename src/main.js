@@ -964,7 +964,8 @@ document.addEventListener('click', async (ev) => {
       if (state.cur < 0) playEntry(0);
       return go('playing');
     case 'reshuffle':
-      setGhost(buildGhostShow(state.era, template(), (Math.random() * 2 ** 32) >>> 0, { bestSound: state.bestSound, keepSegues: state.keepSegues }), { keepMystery: false });
+      // same setlist, new nights: a revealed show stays revealed, a mystery stays a mystery (and keeps your guess)
+      setGhost(buildGhostShow(state.era, template(), (Math.random() * 2 ** 32) >>> 0, { bestSound: state.bestSound, keepSegues: state.keepSegues }), { keepMystery: true });
       toast('Rebuilt from a new set of nights.');
       return render();
     case 'surprise': surprise(); return render();
@@ -977,6 +978,9 @@ document.addEventListener('click', async (ev) => {
       state.eraKey = el.dataset.date.slice(0, 4); // a show's own year, also in a grouped era
       state.era = await loadEra(state.eraKey);
       rebuild(el.dataset.date);
+      // you chose this show, so it's no mystery (owner, Dec 20); Mystery mode stays on for the next surprise
+      state.revealed = true;
+      persist();
       return go('tonight');
     case 'whole-night': {
       const pos = el.dataset.pos === '' || el.dataset.pos == null ? null : +el.dataset.pos;
