@@ -172,11 +172,12 @@ function pickYear(k) {
 
 async function loadEra(key) {
   if (!eras[key]) {
-    const res = await fetch(`data/era-${key}.json`);
+    const v = typeof __BUILD__ === 'undefined' ? '' : `?v=${__BUILD__}`; // a new build fetches fresh data (see sw.js)
+    const res = await fetch(`data/era-${key}.json${v}`);
     if (!res.ok) throw new Error(`Couldn't load ${key} data`);
     eras[key] = prepareEra(await res.json());
     // where the music starts and ends in each track (optional: playback works without it)
-    eras[key].trims = await fetch(`data/trims-${key}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    eras[key].trims = await fetch(`data/trims-${key}.json${v}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   }
   return eras[key];
 }

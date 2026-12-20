@@ -202,7 +202,9 @@ Done:
   reload (`?v=<build>`) takes the page from the network first, and only then are old builds' files let go (never
   while an older page may still need them: a first version broke exactly so in testing). Tested: opens offline in
   ~0.1 s; an old kept copy finds the new build and reloads into it. If something about updates ever looks stuck,
-  bump `CACHE` in sw.js.
+  bump `CACHE` in sw.js. Year data is asked for with `?v=<build>` (loadEra): when the kept copy came from another build,
+  sw.js takes it from the network first and drops the old copy, so a data fix lands on the first open after an update
+  (owner, Dec 21: a fixed song stayed struck out until a second open).
 - **Show card as a tape box label** (owner's pick, Dec 19, of card catalog / concert ticket / tape box label;
   replaced the tape strips): `.card.label` in style.css, double red and blue rules, a navy "RECORDING · REEL 1 OF
   3 · 7½ IPS · STEREO" strip, typewritten eyebrow and place (Courier Prime, OFL, `--type`), dotted lines.

@@ -81,6 +81,19 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const kept = await cache.match(req, { ignoreSearch: !immutable });
+    // data asked for by a newer build (?v=<build>) than the kept copy came from: from the network first, so a data fix
+    // lands on the first open after an update, not the second (owner, Dec 21: a song fixed in the data stayed struck out)
+    const v = url.searchParams.get('v');
+    if (kept && v && (kept.url ? new URL(kept.url).searchParams.get('v') : null) !== v) {
+      try {
+        const res = await fromNetwork(req, cache);
+        if (res.ok) {
+          for (const r of await cache.keys()) if (r.url !== req.url && new URL(r.url).pathname === url.pathname) await cache.delete(r);
+          return res;
+        }
+      } catch { /* offline: the copy */ }
+      return kept;
+    }
     if (kept) {
       if (!immutable) e.waitUntil(fromNetwork(req, cache).catch(() => {}));
       return kept;
