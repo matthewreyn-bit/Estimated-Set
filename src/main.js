@@ -153,7 +153,10 @@ function plainEra() {
 }
 /** What the "Back to…" button calls the show you came from (the word "mix" isn't used in the app). */
 const backName = () => (state.mix && state.mystery && !state.mix.revealed ? 'the mystery show' : 'your Estimated Setlist');
-const backButton = () => (isOriginal() && state.mix
+const backButton = () => (isVersions()
+  // comparing versions: stop any time and choose what's next (owner, Dec 21)
+  ? '<button class="back-mix" data-action="done-comparing">Done comparing</button>'
+  : isOriginal() && state.mix
   ? `<button class="back-mix" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : '');
 const curEntry = () => state.queue[state.cur];
 const curItemIndex = () => (curEntry() ? curEntry().items[0] : -1);
@@ -393,9 +396,12 @@ function endOfShow() {
   stop();
   clearPosition();
   if (hidden()) reveal(true);
-  // after the last version: straight back to the show you came from, playing on from where you left it (owner, Dec 21)
-  if (isVersions() && state.mix) return backToMix({ play: true });
-  if (isVersions()) return toast(`${vNights(state.ghost) === 2 ? "That's both." : `That's all ${numWord(vNights(state.ghost))}.`}`, 5000), render();
+  // after the last version: a card with what to do next (owner, Dec 21: "That's all three.")
+  if (isVersions()) {
+    overlay = 'after';
+    state.afterMode = 'end';
+    return render();
+  }
   if (isOriginal()) return toast(`That's the whole night.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000), render();
   toast("That's the show. Reshuffle for a new set of nights, or Surprise me for a new show.", 5000);
   render();
@@ -1078,7 +1084,7 @@ function versionsCard(s, i) {
  * Play a "Same song" show (3 nights, across the years, or your picks) from its k-th night. Like a whole night:
  * "Back to…" returns to your show. `list`: [{ date, srcPos, label }] in date order.
  */
-async function startVersions(names, list, k, { title, sub } = {}) {
+async function startVersions(names, list, k, { title, sub } = {}, from = {}) {
   if (!isOriginal()) {
     const c = player.current || (state.resume && { entry: state.resume.entry, file: state.resume.file });
     const t = state.resume ? state.resume.t : Math.floor(player.time().t);
@@ -1091,6 +1097,7 @@ async function startVersions(names, list, k, { title, sub } = {}) {
   const g = versionsShow(state.era, names, list);
   if (title) g.title = title;
   if (sub) g.sub = sub;
+  Object.assign(g, from);
   setGhost(g, { keepMystery: true });
   persist();
   playEntry(Math.max(0, state.queue.findIndex((e) => e.items.includes(k * names.length))));
@@ -1106,7 +1113,8 @@ async function playVersions(i, k) {
   const { names } = runNames(s);
   const years = state.versionsSpan === 'years';
   return startVersions(names, list, k, years
-    ? { title: 'Same song, across the years', sub: `${names.join(' > ')}, ${vSpan({ items: list })}` } : {});
+    ? { title: 'Same song, across the years', sub: `${names.join(' > ')}, ${vSpan({ items: list })}` } : {},
+  { saved: { date: s.date, pos: s.pos } });
 }
 
 // ------------------------------------------------------------------ Songs tab ---
@@ -1185,7 +1193,7 @@ function playPicks() {
     .sort((a, b) => (a.date < b.date ? -1 : 1));
   if (!list.length) return;
   for (const v of list) v.label = fmtDate(v.date);
-  return startVersions([name], list, 0, { title: 'Your picks', sub: `${name}, ${list.length} night${list.length === 1 ? '' : 's'} back to back` });
+  return startVersions([name], list, 0, { title: 'Your picks', sub: `${name}, ${list.length} night${list.length === 1 ? '' : 's'} back to back` }, { picks: true });
 }
 
 function tabsView() {
@@ -1194,13 +1202,14 @@ function tabsView() {
   return t('tonight', 'home', 'Tonight') + t('playing', 'music', 'Playing') + t('shows', 'list', 'Shows') + t('songs', 'search', 'Songs') + t('saved', 'heart', 'Saved');
 }
 
-let overlay = null; // 'mystery' | 'settings'
+let overlay = null; // 'mystery' | 'settings' | 'after' (what next, after comparing versions)
 function renderOverlay() {
   const el = $('#overlay');
   el.hidden = !overlay;
   document.body.classList.toggle('locked', !!overlay);
   if (overlay === 'mystery') el.innerHTML = mysteryView();
   else if (overlay === 'settings') el.innerHTML = settingsView();
+  else if (overlay === 'after') el.innerHTML = afterView();
   el.className = (overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
@@ -1209,6 +1218,42 @@ function renderOverlay() {
     el.addEventListener('scroll', () => el.classList.toggle('stuck', el.scrollTop > 12), { passive: true });
   }
 }
+
+/**
+ * What next, after comparing versions (owner's design, Dec 21, styled like the turn-your-phone cover): at the end of the
+ * last one ("That's all three.") or any time from "Done comparing" ("Done comparing?", the music plays on underneath).
+ */
+function afterView() {
+  const g = state.ghost;
+  if (!g?.versions) return '';
+  const end = state.afterMode === 'end';
+  const n = vNights(g);
+  const dates = [...new Set(g.items.map((x) => x.date))];
+  const k = dates.indexOf(curEntry()?.date) + 1;
+  const head = end ? (n === 1 ? "That's it." : n === 2 ? "That's both." : `That's all ${numWord(n)}.`) : 'Done comparing?';
+  const sub = end ? `${esc(g.song)} · ${vSpan(g)}` : k ? `Night ${k} of ${n} ${state.playing ? 'is playing' : 'is paused'}` : esc(g.song);
+  let where = 'where you left off';
+  const m = state.mix;
+  if (m?.pos && eras[m.eraKey]) {
+    const e = playQueue(eras[m.eraKey], m.ghost)[m.pos.entry];
+    const it = e && m.ghost.items[e.items[0]];
+    if (it) where = `${esc(it.setLabel)} · song ${e.items[0] + 1} · where you left off`;
+  }
+  const opt = (action, label, small = '', main = false) =>
+    `<button class="after-opt ${main ? 'main' : ''}" data-action="${action}">${label}${small ? `<small>${small}</small>` : ''}</button>`;
+  const again = n === 1 ? 'Hear it again' : n === 2 ? 'Hear both again' : n === 3 ? 'Hear these three again' : 'Hear these again';
+  return `<div class="after-card" role="dialog" aria-label="${head}">
+    <h2>${head}</h2><span class="sub">${sub}</span><i class="after-rule" aria-hidden="true"></i>
+    ${end ? '' : opt('close-overlay', 'Keep listening')}
+    ${m ? opt('after-back', `Back to ${backName()}`, where, true) : ''}
+    ${g.picks ? opt('after-other', 'Pick other nights', esc(g.song))
+      : savedIndex(g) >= 0 ? opt('after-new', `${n === 3 ? 'Three' : 'Some'} new nights`, `${esc(g.song)}, other nights of ${vSpan(g)}`) : ''}
+    ${opt('after-again', again)}
+    ${opt('after-find', 'Find another song')}
+  </div>`;
+}
+/** The saved song a "Same song, 3 nights" show came from, as its index in Saved (-1 if gone). */
+const savedIndex = (g) => (g?.saved ? state.savedSongs.findIndex((x) => x.date === g.saved.date && x.pos === g.saved.pos) : -1);
 
 function mysteryView() {
   const tpl = template();
@@ -1417,6 +1462,27 @@ document.addEventListener('click', async (ev) => {
       return;
     }
     case 'close-overlay': overlay = null; return render();
+    case 'done-comparing': overlay = 'after'; state.afterMode = 'mid'; return render();
+    case 'after-back': overlay = null; return backToMix({ play: true });
+    case 'after-again': overlay = null; playEntry(0); return go('playing');
+    case 'after-find':
+      overlay = null;
+      state.songTitle = null;
+      state.songPicks = [];
+      return go('songs');
+    case 'after-other':
+      overlay = null;
+      state.songTitle = state.ghost.song;
+      state.songPicks = [];
+      return go('songs');
+    case 'after-new': {
+      const i = savedIndex(state.ghost);
+      overlay = null;
+      if (i < 0) return render();
+      state.versionsSpan = 'year';
+      versionsFor(state.savedSongs[i], i, true);
+      return playVersions(i, 0);
+    }
     case 'guess': state.guess = el.dataset.date; persist(); return render();
     case 'reveal': return reveal();
   }

@@ -448,9 +448,13 @@ Done:
   years": the hearted version plus one night from each of three other years (`yearNights` in engine.js, best sound,
   same segue run), "Play all four", band "Same song, across the years". A run only some years played gives fewer nights
   (a note says so: e.g. Estimated Prophet > Eyes, 6/8/77, only 1978 has it).
-- **After the last version** (owner's pick, Dec 21): a Same song show (3 nights, or Your picks) that ends goes straight
-  back to the show you came from and plays on from where you left it (`endOfShow` > `backToMix({ play: true })`, toast
-  "Back to <show>."). With no show to go back to it stops with "That's all three."
+- **What next, after comparing** (owner's design, Dec 21; replaced a straight jump back to the show, built minutes before):
+  a Same song show (3 nights or Your picks) that ends opens a card styled like the turn-your-phone cover (`afterView`,
+  `#overlay.after`, `.after-card`): "That's all three." with Back to <your show> (set · song · where you left off,
+  `backToMix({ play: true })`), Three new nights (saved song: `g.saved`, `savedIndex`) or Pick other nights (Your picks:
+  `g.picks`, opens that song in the Songs tab), Hear these three again, Find another song. The gold band's (and Tonight
+  card's) button reads "Done comparing" while comparing (`backButton()`), and opens the same card any time as "Done
+  comparing?" with Keep listening on top; the music plays on underneath (owner: it was hard to get back to the show).
 - **Songs tab** (owner, Dec 21, mockup approved; between Shows and Saved, magnifier icon): search titles (empty search
   lists the 25 most played), tap a title for every night it has its own track (`songVersions` in engine.js), year chips,
   tap rows to pick (up to 10), "Play N back to back" (`playPicks`, band "Your picks"; single songs, segues not added).

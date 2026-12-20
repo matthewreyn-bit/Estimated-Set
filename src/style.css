@@ -772,3 +772,25 @@ body.music-on #update-ready { display: none; }
 .pick-bar .btn-play { flex: 1; justify-content: center; }
 .pick-bar .reshuffle-btn { background: #fff; }
 body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); }
+
+/* ---------- What next, after comparing versions (owner, Dec 21): the turn-your-phone cover's night-time Art Deco ---------- */
+#overlay.after { display: grid; place-items: center; padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);
+  color: #d8d8d8; background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.75) 100%), var(--fan-grey) center / 60px 90px repeat, #0a0a0b; }
+.after-card { position: relative; width: 100%; max-width: 340px; padding: 30px 30px 26px; text-align: center; background: rgba(8, 8, 9, 0.92);
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px); }
+.after-card::before, .after-card::after { content: ''; position: absolute; pointer-events: none; }
+.after-card::before { inset: 6px; border: 1.5px solid #9a9a9a;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); }
+.after-card::after { inset: 11px; border: 1px solid rgba(154, 154, 154, 0.45);
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); }
+.after-card h2 { margin: 0; font: 400 36px/1.1 'Poiret One', var(--marquee); letter-spacing: 2px;
+  background: linear-gradient(180deg, #fff 0%, #d6d6d6 40%, #8f8f8f 75%, #cfcfcf 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.after-card .sub { display: block; margin-top: 8px; font: 400 15px 'Poiret One', var(--marquee); letter-spacing: 3px; text-transform: uppercase; color: #a8a8a8; }
+.after-rule { display: block; height: 12px; width: 70%; margin: 14px auto 16px; position: relative;
+  background: linear-gradient(90deg, transparent, #8a8a8a 20%, #8a8a8a 80%, transparent) center / 100% 1.5px no-repeat; }
+.after-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; background: #d0d0d0; transform: translate(-50%, -50%) rotate(45deg); }
+.after-opt { position: relative; z-index: 1; display: block; width: 100%; margin: 0 0 10px; padding: 11px 12px; border: 1px solid #8f8f8f; border-radius: 2px;
+  background: rgba(255, 255, 255, 0.03); color: #e6e6e6; font: 400 20px/1.15 'Poiret One', var(--marquee); letter-spacing: 1px; text-align: center; }
+.after-opt small { display: block; margin-top: 3px; font: 400 12.5px 'Poiret One', var(--marquee); letter-spacing: 2px; text-transform: uppercase; color: #bdbdbd; }
+.after-opt.main { border-color: #d8d8d8; background: rgba(255, 255, 255, 0.1); color: #fff; }
+.after-opt:active { background: rgba(255, 255, 255, 0.18); }
