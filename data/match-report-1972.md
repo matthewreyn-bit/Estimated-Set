@@ -236,8 +236,8 @@ Using `gd72-09-23.sbd.jeffm.2201.sbeok.shnf` (SBD, quality: sbd), audio for 100%
 Using `gd72-09-24.sbd.jeffm.2202.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 27 songs
 
 ## 1972-09-26 Stanley Theatre, Jersey City
-Using `gd72-09-26.sbd.unknown.156.sbeok.shnf` (SBD, quality: sbd), audio for 79% of 29 songs
-- no audio for: Box Of Rain, Cumberland Blues, Around And Around, Jack Straw, Bertha, Johnny B. Goode
+Using `gd72-09-26.sbd.unknown.156.sbeok.shnf` (SBD, quality: sbd), audio for 83% of 29 songs
+- no audio for: Box Of Rain, Cumberland Blues, Around And Around, Jack Straw, Bertha
 
 ## 1972-09-27 Stanley Theatre, Jersey City
 Using `gd72-09-27.sbd.vernon.18106.sbeok.shnf` (SBD, quality: sbd), audio for 92% of 25 songs
@@ -349,7 +349,6 @@ Using `gd1972-12-31.sbd.bertha-ashley.26559.sbeok.shnf` (SBD, quality: sbd), aud
 - unknown track `gd72-12-31Berthad1t01.mp3` titled 'NYE Countdown >'
 - unknown track `gd72-12-31Berthad1t11.mp3` titled "KSAN's DJ, El Paso"
 - unknown track `gd72-12-31Berthad1t13.mp3` titled 'equipment malfunction'
-- unknown track `gd72-12-31Berthad3t08.mp3` titled 'thanks Bill Graham'
 - track `gd72-12-31Berthad1t11.mp3` ("KSAN's DJ, El Paso") taken as El Paso, by position
 
 ## Fuzzy name matches (check these)

@@ -273,11 +273,8 @@ Using `gd78-12-30.sbd.miller.18092.sbeok.shnf` (SBD, Miller, quality: sbd), audi
 - no audio for: Jam
 
 ## 1978-12-31 Winterland, San Francisco
-Using `gd1978-12-31.139554.sbd.gaswirt.miller.sirmick.flac1644` (SBD, Miller, quality: sbd), audio for 96% of 27 songs
+Using `gd1978-12-31.139554.sbd.gaswirt.miller.sirmick.flac1644` (SBD, Miller, quality: sbd), audio for 100% of 27 songs
 - unknown track `gd1978-12-31s1t01.mp3` titled 'countdown (1)'
-- unknown track `gd1978-12-31s3t11.mp3` titled 'Bill Graham namechecking the band'
-- unknown track `gd1978-12-31s3t12.mp3` titled 'And We Bid You Good Night > more from Bill Graham.'
-- no audio for: And We Bid You Good Night
 
 ## Fuzzy name matches (check these)
 - 'Estimate Prophet ->' → Estimated Prophet

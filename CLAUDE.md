@@ -300,6 +300,11 @@ Done:
   memory path (`startBridge(..., din)`). Tested with fake live tapes (crowd 6 s, tonal music 20 s, applause 8 s,
   trims served, service workers blocked in Playwright or they bypass page.route): every change reads applause about
   2.5 s, crowd about 3.5 s, first note at 0.84-1.3 of normal level, on both paths. Same-tape joins are unchanged.
+- **Song + talk track labels** (owner, Dec 21: "And We Bid You Good Night" was struck out on 12/31/78): its track is
+  labelled "And We Bid You Good Night > more from Bill Graham.", and "Bill Graham" (now in `NOISE_WORDS`) made the whole
+  label noise. `Namer.track` now splits a label that reads as noise and keeps its song parts. Rebuilt every year: only
+  three shows changed, all for the better: 12/31/78 now 100% (the song plays), 9/26/72 gains Johnny B. Goode ("26 Miles
+  Tuning > Johnny B. Goode"), 10/29/77 Saint Stephen carries the tape's "Drums/Bass" after it (as an extra Drums).
 - Era buttons in time order (owner): 1972–74, 1977, 1978, 1989–90, Any era.
   The "Any era · soon" button is hidden too (owner, Dec 20: `hidden: true` in `ERAS`).
   **1989–90 is off the app for now** (owner, Dec 20, after hearing it has no trims yet): `ready: false, hidden: true`

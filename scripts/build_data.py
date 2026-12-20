@@ -221,7 +221,7 @@ ALIASES = {
 }
 # Words that mark a track as not-a-song (tuning, repairs, filler from other shows...).
 NOISE_WORDS = re.compile(r"\b(tun(e|ing)|tune up|repairs?|banter|crowd|funic\w*|finic\w*|take a step back|"
-                         r"filler|radio|talk|announce\w*|applause|exercise|solo|bass|billy mickey and phil)\b")
+                         r"filler|radio|talk|announce\w*|applause|exercise|solo|bass|billy mickey and phil|bill graham)\b")
 
 
 def norm(title):
@@ -300,9 +300,14 @@ class Namer:
             names = ([WRS_PRE] if pre else []) + ([WRS_ONE] if one else []) + ([WRS_LIG] if "let it grow" in raw else [])
             return names if (pre or one) else [WRS_PRE, WRS_ONE]
         whole = self.one(title)
+        parts = [p for p in SPLIT.split(title) if p.strip()]
+        # "And We Bid You Good Night > more from Bill Graham.": a song followed by talk is the song, not noise
+        if whole == "NOISE" and len(parts) > 1:
+            names = [n for n in (self.one(p) for p in parts) if n != "NOISE"]
+            if names and all(names):
+                return names
         if whole:
             return [whole]
-        parts = [p for p in SPLIT.split(title) if p.strip()]
         if len(parts) > 1:
             names = [self.one(p) for p in parts]
             names = [n for n in names if n != "NOISE"]
