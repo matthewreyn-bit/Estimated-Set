@@ -4,17 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Opening Relisten…</title>
-<style>html,body{margin:0;height:100%;background:#0f1d3d;color:#fff;font:16px system-ui,sans-serif;display:grid;place-items:center;text-align:center}a{color:#f6c86b}</style>
+<title>Relisten</title>
+<style>html,body{margin:0;height:100%;background:#0f1d3d;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;text-align:center}a{display:block;margin:18px;color:#f6c86b}</style>
 </head>
 <body>
-<p id="msg">Opening the show on Relisten…</p>
+<div>
+<a id="go" href="https://relisten.net/">Open the show on Relisten</a>
+<a href="./">Back to Estimated Setlist</a>
+</div>
 <script>
-  // Relisten's iPhone app takes over relisten.net links and opens on its home screen, not the show (owner, Dec 21).
-  // A page that forwards to the site opens the website instead: iOS hands a link to an app only when it is tapped.
+  // Only older copies of the app link here (owner, Dec 21: forwarding from inside the full-screen app did nothing).
+  // The show's player page on Relisten (/embed/...) is one Relisten's iPhone app leaves to the browser.
   var d = new URLSearchParams(location.search).get('d') || '';
-  if (/^\d{4}\/\d{2}\/\d{2}$/.test(d)) location.replace('https://relisten.net/grateful-dead/' + d);
-  else document.getElementById('msg').textContent = 'No show date given.';
+  if (/^\d{4}\/\d{2}\/\d{2}$/.test(d)) document.getElementById('go').href = 'https://relisten.net/embed/grateful-dead/' + d;
 </script>
 </body>
 </html>

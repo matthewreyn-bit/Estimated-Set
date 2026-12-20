@@ -551,8 +551,9 @@ function linkText(html) {
   return `${html.slice(0, k + 1)}<span class="nowrap">${html.slice(k + 1)}<span class="chev">&nbsp;›</span></span>`;
 }
 
-// through our own page, so Relisten's website opens and not its app (which lands on its home screen: see relisten.html)
-const relistenUrl = (date) => `relisten.html?d=${date.replace(/-/g, '/')}`;
+// the show's player page on Relisten's website: their iPhone app takes over every other relisten.net link and opens on its
+// home screen, not the show (owner, Dec 21), but it leaves /embed/ pages to the browser
+const relistenUrl = (date) => `https://relisten.net/embed/grateful-dead/${date.replace(/-/g, '/')}`;
 
 // ----------------------------------------------------------------- mystery ---
 /** Once a show's mystery is revealed (or the show was picked by name), its saved copies show their night too. */
