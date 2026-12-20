@@ -231,7 +231,9 @@ Done:
   music keeps playing; the button ("Back to the encore" / "Back to the music") closes it. A tap skips to the card;
   Reduce Motion goes straight to it. Replaced the old encore toast.
   The velvet has a very fine gold damask pressed in (owner, Dec 21: "very subtle... conform to the billows", must still
-  read as a red curtain): `damaskUrl()` in curtain.js, a diamond trellis with a stepped flame in each diamond, drawn in
+  read as a red curtain; then "more linear and more vertical... wrap better around the folds"): `damaskUrl()` in curtain.js, a 56x100 px
+  tile: four fine vertical pinstripes per fold, a tall narrow diamond trellis, a tall slim stepped flame (one inside another, on a
+  short base) in each diamond, and a small long diamond where the trellis lines cross, all drawn in
   the cloth's flat coordinates and laid onto each 56 px fold with x = 28 (1 - cos(pi u)), so it squeezes into the dark
   valleys and spreads on the lit crest; `.cw-velvet::after` at 0.42 opacity with a mask that fades it out in the valleys.
   Wallpaper redone (owner, Dec 21). First a lattice of gold fire circles over pressed fans and arches (built, then

@@ -500,7 +500,7 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
     linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.35)),
     repeating-linear-gradient(90deg, #4a0610 0px, #8e0f1c 14px, #d0262c 26px, #e2443e 30px, #b31a24 38px, #6a0914 52px, #4a0610 56px); }
 /* the fine gold damask, following the folds: strongest on each lit crest, gone in the valleys (owner, Dec 21) */
-.cw-velvet::after { content: ''; position: absolute; inset: 0; background: var(--damask) 0 0 / 56px 44px repeat; opacity: 0.42;
+.cw-velvet::after { content: ''; position: absolute; inset: 0; background: var(--damask) 0 0 / 56px 100px repeat; opacity: 0.42;
   -webkit-mask: repeating-linear-gradient(90deg, transparent 0, rgba(0,0,0,0.25) 9px, #000 22px, #000 34px, rgba(0,0,0,0.25) 47px, transparent 56px);
   mask: repeating-linear-gradient(90deg, transparent 0, rgba(0,0,0,0.25) 9px, #000 22px, #000 34px, rgba(0,0,0,0.25) 47px, transparent 56px); }
 .cw-fringe { position: absolute; left: 0; right: 0; bottom: 0; height: 30px;
