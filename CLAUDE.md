@@ -502,6 +502,11 @@ Done:
   when under 4 s of music is left; `AHEAD` 25 > 45 s. A next song's opening gets 20 s and is asked again up to 3 times
   (`retryOpening`). Tested with a fake Archive that never answers one piece: asked again at 10 s, joined, no gap.
   The same log's plain loads at song ends and page restarts came from versions before Dec 21's fixes (Update taps).
+- **Simpler show card** (owner, Dec 21, "very cluttered"; pick B of two, over showing the whole setlist): no Show sources
+  button on the Tonight card (it stays on the Now playing setlist and in About), no fine print under Reshuffle, and the red
+  button shows only before the show starts ("Play this show"); while a show plays the player bar at the bottom opens Now
+  playing, so "Back to the show" (which did only that) is gone. Still three songs and "+ N more". While comparing and
+  playing, the empty button row is hidden (`.card-actions[hidden]`).
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).

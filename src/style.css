@@ -812,3 +812,5 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .after-show:active { transform: none; background: rgba(15, 29, 61, 0.05); }
 .after-link { display: block; margin: 8px auto 0; padding: 8px 12px; background: none; border: 0; font: 700 13px var(--type); letter-spacing: 0.5px;
   text-transform: uppercase; color: var(--deep); text-decoration: underline dotted; text-underline-offset: 4px; }
+/* show card while comparing and playing: no buttons left in the row, so no empty row (owner's pick B, Dec 21) */
+.card-actions[hidden] { display: none; }

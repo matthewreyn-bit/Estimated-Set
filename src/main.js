@@ -814,7 +814,7 @@ function tonightView() {
   // first set's name on the left, Lift the curtain on the right, like Set 1 and Show sources on Now playing (owner, Dec 20)
   const lift = hidden() ? `<button class="lift-btn" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>` : '';
   // revealed, that spot holds Show sources, exactly as on Now playing; in a mystery Show sources stays down by the "more" link
-  const head = `<div class="sheet-head card-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${lift || sourcesButton()}</div>`;
+  const head = `<div class="sheet-head card-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${lift}</div>`;
   // the key to the red '?' just under the Set 1 row, on the right, as on Now playing (owner, Dec 20)
   const key = srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : '';
   const preview = head + key + (state.showAll || (g.versions && n <= 3)
@@ -841,16 +841,15 @@ function tonightView() {
     <h2 class="show-title">${hidden() || g.original ? title
       : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2>
     <p class="show-sub">${sub}</p>
-    <div class="preview">${preview}<div class="more-row">${moreBtn}${lift ? sourcesButton('small') : ''}</div></div>
-    <div class="card-actions">
-      <button class="btn-play" data-action="play-show">${icon('play')}<span>${state.cur >= 0 ? (g.versions ? 'Now playing' : 'Back to the show') : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>
+    <div class="preview">${preview}<div class="more-row">${moreBtn}</div></div>
+    <div class="card-actions" ${state.cur >= 0 && g.versions ? 'hidden' : ''}>
+      ${state.cur >= 0 ? '' : `<button class="btn-play" data-action="play-show">${icon('play')}<span>${g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>`}
       ${g.versions ? '' : g.original
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('shuffle')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="Reshuffle: same setlist, new nights">${icon('shuffle')}<span>Reshuffle</span></button>`}
       ${g.versions ? '' : `<button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>`}
     </div>
     ${backButton()}
-    ${g.versions ? '' : `<p class="fine reshuffle-hint">${g.original ? 'Rebuild plays this setlist with every song from a different night.' : 'Reshuffle keeps this setlist and picks new nights for every song.'}</p>`}
   </section>
   <section class="panel">
     <div>
