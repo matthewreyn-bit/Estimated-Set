@@ -876,6 +876,7 @@ function tonightView() {
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="Reshuffle: same setlist, new nights">${icon('shuffle')}<span>Reshuffle</span></button>`}
       ${g.versions ? '' : `<button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>`}
     </div>
+    ${g.versions ? '' : `<p class="fine reshuffle-hint">${g.original ? 'Rebuild plays this setlist with every song from a different night.' : 'Reshuffle keeps this setlist and picks new nights for every song.'}</p>`}
     ${backButton()}
   </section>
   <section class="panel">
@@ -1063,7 +1064,7 @@ function versionsFor(s, i, fresh = false) {
     const rng = makeRng((Math.random() * 2 ** 32) >>> 0);
     versionPicks.set(key, span === 'years'
       ? yearNights(Object.fromEntries(readyYears().map((y) => [y, eras[y]])), names, s.date.slice(0, 4), rng)
-      : versionNights(era, names, s.date, rng));
+      : versionNights(era, names, s.date, rng, 2, (versionPicks.get(key) || []).map((v) => v.date)));
   }
   const list = [{ date: s.date, srcPos: first, mine: true }, ...versionPicks.get(key)].sort((x, y) => (x.date < y.date ? -1 : 1));
   for (const v of list) v.label = names.length > 1 || span === 'years' ? (v.mine && s.mystery ? 'The mystery night' : fmtDate(v.date)) : 'Same song, 3 nights';

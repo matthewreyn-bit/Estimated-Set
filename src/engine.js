@@ -372,7 +372,7 @@ export function segueRun(show, p) {
  * never `keepDate`; one from the early part of the year and one from the late part, so the versions show how the
  * song changed. Returns up to `n` [{ date, srcPos }] (srcPos: the run's first song).
  */
-export function versionNights(era, names, keepDate, rng = makeRng(), n = 2) {
+export function versionNights(era, names, keepDate, rng = makeRng(), n = 2, avoid = []) {
   prepareEra(era);
   if (typeof names === 'string') names = [names];
   let cands = [];
@@ -387,6 +387,23 @@ export function versionNights(era, names, keepDate, rng = makeRng(), n = 2) {
     cands = cands.filter((c) => soundGrade(c.show) === best);
   }
   cands.sort((a, b) => (a.show.date < b.show.date ? -1 : 1));
+  // "New nights" (owner, Dec 21: it seemed not to work): nights not just shown come first, so a tap always changes them
+  // when the year has others; the ones just shown fill in only when there aren't enough
+  const shown = new Set(avoid);
+  const fresh = cands.filter((c) => !shown.has(c.show.date));
+  if (shown.size && fresh.length < cands.length) {
+    const rest = cands.filter((c) => shown.has(c.show.date));
+    const out = [];
+    const left = fresh.slice();
+    while (out.length < n && left.length) out.push(left.splice(Math.floor(rng() * left.length), 1)[0]);
+    while (out.length < n && rest.length) out.push(rest.splice(Math.floor(rng() * rest.length), 1)[0]);
+    if (fresh.length >= 6 && n === 2) {
+      const third = Math.floor(fresh.length / 3);
+      const early = rng.pick(fresh.slice(0, third));
+      out.splice(0, 2, early, rng.pick(fresh.slice(-third)));
+    }
+    return out.sort((a, b) => (a.show.date < b.show.date ? -1 : 1)).map((c) => ({ date: c.show.date, srcPos: c.p }));
+  }
   let out;
   if (n === 2 && cands.length >= 2) {
     const third = Math.max(1, Math.floor(cands.length / 3));

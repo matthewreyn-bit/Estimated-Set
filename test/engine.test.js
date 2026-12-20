@@ -283,3 +283,13 @@ test('the first song comes from a night that opened with it, and whose track sta
   runs(40, (s) => assert.notEqual(buildGhostShow(e, tpl, s).items[0].date, '1977-01-04')); // never the split-off one
   runs(40, (s) => assert.notEqual(buildGhostShow(e, tpl, s).items[0].date, '1977-01-05')); // nor a mid-show one
 });
+
+test('New nights brings nights not just shown, whenever the year has others', () => {
+  const era = yearsData['1977'];
+  for (let seed = 1; seed <= 20; seed++) {
+    const first = versionNights(era, ['Bertha'], '1977-05-09', rngFor(seed));
+    const again = versionNights(era, ['Bertha'], '1977-05-09', rngFor(seed + 100), 2, first.map((x) => x.date));
+    assert.equal(again.length, 2);
+    for (const x of again) assert.ok(!first.some((f) => f.date === x.date), `seed ${seed}: ${x.date} shown again`);
+  }
+});

@@ -367,7 +367,7 @@ Done:
   Tested with fake tapes with 40 s of crowd before each song: first song 10 s of crowd, each change ~8 s, all from memory,
   no silence, iPhone and desktop paths. Original nights (one tape) still play exactly as recorded. Not verifiable here by
   ear: a soft song opening may rarely be clipped; ask the owner to report any.
- "didn't decode (null)" on iPhone and the song fell back
+- **Owner's log, Dec 21:** a piece of a song fetched mid-file "didn't decode (null)" on iPhone and the song fell back
   to a plain load (a drop). Pieces now start at the first whole MP3 frame (`fromFrame`: a frame counts only when the
   next two follow where its length says), and a piece that still fails is fetched again from 16 KB earlier (twice)
   before giving up. A song that ends before a tick starts the next one from memory (the phone slows timers in the
@@ -557,6 +557,11 @@ Done:
   beside the title (`.title-row`, the dotted line under both; the title wraps under 380 px); Show sources is back on the Set 1
   row; the "? = the mystery night" key sits at the bottom of the setlist (`.card-key`). Lift the curtain and Show sources are
   the same size (138 x 32 px, text centred) and end at the dotted line's edge (measured at 375/390/430 px).
+- **Owner, Dec 21:** "the reshuffle button on the mystery show doesn't have the explanation": the note under the buttons is
+  back ("Reshuffle keeps this setlist and picks new nights for every song."; "Rebuild plays..." on an original night).
+  "New nights" on the Saved tab's Same song card "doesn't work": it ran, but often picked the same nights (always, when a
+  song had under 6 nights of the best sound). `versionNights(..., avoid)` now takes the nights just shown and picks others
+  first; test in engine.test.js.
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).
