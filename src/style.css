@@ -823,7 +823,10 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .card.label .title-row .lift-btn span { color: inherit; font-size: inherit; }
 .card.label .card-key { text-align: right; margin: 8px 0 0; }
 .card.label .title-row .show-title { white-space: nowrap; }
-.card.label .title-row .lift-btn { padding: 5px 9px; font-size: 11.5px; letter-spacing: 0; gap: 5px; min-height: 32px; }
 .card.label .title-row { gap: 8px; }
-.card.label .title-row .lift-btn svg { width: 15px; height: 15px; }
 @media (max-width: 379px) { .card.label .title-row .show-title { white-space: normal; } }
+/* Lift the curtain and Show sources the same size, text centred, inside the card's edge (owner, Dec 21) */
+.card.label:not(.log) .title-row .lift-btn, .card.label:not(.log) .card-head .src-btn {
+  flex: none; width: 138px; min-height: 32px; height: 32px; padding: 0 6px; gap: 5px; justify-content: center;
+  font-size: 11px; letter-spacing: 0; border-radius: 16px; }
+.card.label:not(.log) .title-row .lift-btn svg, .card.label:not(.log) .card-head .src-btn svg { width: 14px; height: 14px; }
