@@ -206,6 +206,8 @@ Done:
   display-mode standalone) the title is fixed at the screen's own centre (`--pre-mid` = half of screen height) and
   opening.js leaves it there. Tested: one position from first paint through the opening, with the page height changed
   800 > 844 px mid-title.
+  The title then fades in over 0.7 s (owner, same day; a CSS animation with `backwards` fill, so the opening's own inline
+  fade-out isn't slowed), and `TITLE_HOLD` went 1.2 > 1.9 s so it still stays fully lit about 1.2 s.
 - **Opens without waiting for the internet** (owner, Dec 19): `public/sw.js`, a service worker registered in main.js
   (not in dev). It keeps the app's own files only (never the Archive's audio): the page from the kept copy at once
   and refreshed in the background (with the new build's /assets/ fetched too, so it opens offline next time);
