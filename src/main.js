@@ -10,10 +10,11 @@ import { prepareEra, buildGhostShow, originalShow, playQueue, nightsUsed, makeRn
 import { icon } from './icons.js';
 import { createPlayer, appleWebKit } from './player.js';
 import { playOpening } from './opening.js';
-import { playCurtain, reliefUrl } from './curtain.js';
+import { playCurtain } from './curtain.js';
+import { psychUrl } from './psych.js';
 
-// the curtain's wallpaper pressed into every blue background (owner, Dec 20)
-document.documentElement.style.setProperty('--relief', reliefUrl());
+// the wallpaper's elements as one psychedelic relief behind every screen (owner, Dec 20)
+document.documentElement.style.setProperty('--relief', psychUrl());
 
 // The opening plays when the app opens, not after its own reloads (an update, the Enhanced switch).
 const SKIP_OPENING = 'estimated-setlist:skip-opening';

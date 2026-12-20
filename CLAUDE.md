@@ -220,10 +220,13 @@ Done:
   Reduce Motion goes straight to it. Replaced the old encore toast.
 - **Relief wallpaper on every blue background** (owner, Dec 20): the sky gradient had been hidden since the opening's
   inline black on html/body (negative z-index layers paint under a body background); now the page colour is on html
-  and body is transparent (style.css). Over the sky, on every screen, the encore curtain's wallpaper tile as a relief
-  (`reliefUrl()` in curtain.js, `--relief`, `body::after`): shadow + faint lit edge only, no colour, every line the same
-  strength, no fade, drawn small at 36 x 45 px (owner: "darker, no fade within the pattern", then "a lot smaller so the overall pattern is more dense"; the curtain itself unchanged; an Art Nouveau pattern was tried and rejected: "I
-  don't like the flowery pattern"). The gold "original night" band has straight rays of light fanning up from below the title, pressed into the gold
+  and body is transparent (style.css). Over the sky, on every screen, one psychedelic picture made from the encore wallpaper's elements (`src/psych.js`,
+  `psychUrl()`, `--relief`, `body::after`, sized to cover, anchored at the bottom): stepped flame outlines rippling out
+  from the open door ring after ring, shafts of light swirling out from it, the water warping below. Not a repeating
+  tile (owner: "a more psychedelic pattern that is NOT based on a tessellation"). Relief only: shadow + faint lit edge,
+  every line the same strength, no fade (owner: "darker, no fade within the pattern"). Tried and rejected on the way:
+  an Art Nouveau pattern ("I don't like the flowery pattern") and the wallpaper tile repeated at 132, 56 and 36 px.
+  The gold "original night" band has straight rays of light fanning up from below the title, pressed into the gold
   (a repeating conic gradient in style.css; owner: "more linear", citing the "Get Shown the Light" box set, whose
   artwork couldn't be viewed here, so it follows the title's idea, not the artwork); title in Limelight 26 px, centred,
   "one tape, start to finish" beneath.
