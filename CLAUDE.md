@@ -218,16 +218,13 @@ Done:
   then shows the night's date, venue and city in Limelight gold on a stepped-corner card, with the guess verdict. The
   music keeps playing; the button ("Back to the encore" / "Back to the music") closes it. A tap skips to the card;
   Reduce Motion goes straight to it. Replaced the old encore toast.
-- **Relief wallpaper on Now playing** (owner, Dec 20): the curtain's wallpaper tile, drawn as a relief (dark shadow +
-  faint lit edge in the navy, no gold; `reliefUrl()` in curtain.js, set as `--relief` by main.js) behind the title,
-  progress bar and controls (`body[data-view='playing'] #view::before`, fading out above the tape log). The owner
-  wants it as relief, not colour, wherever it appears in the app's blue fields.
-- **Sky back, with an Art Nouveau relief** (owner, Dec 20: "the blue background is too flat"): the sky gradient had been
-  hidden since the opening's inline black on html/body (negative z-index layers paint under a body background). Now the
-  page colour is on html and body is transparent (style.css). `src/patterns.js` draws an Art Nouveau tile (whiplash stem,
-  curling tendrils, leaf, bud) as shadow + light only, so the sky's colours carry on: `body::after` everywhere except Now
-  playing (which keeps the Deco relief), and denser and deeper on the gold "original night" band, whose text is centred
-  on two lines.
+- **Relief wallpaper on every blue background** (owner, Dec 20): the sky gradient had been hidden since the opening's
+  inline black on html/body (negative z-index layers paint under a body background); now the page colour is on html
+  and body is transparent (style.css). Over the sky, on every screen, the encore curtain's wallpaper tile as a relief
+  (`reliefUrl()` in curtain.js, `--relief`, `body::after`): shadow + faint lit edge only, no colour, every line the same
+  strength, no fade (owner: "darker, no fade within the pattern"; an Art Nouveau pattern was tried and rejected: "I
+  don't like the flowery pattern"). The gold "original night" band has a dense geometric relief (small chevrons and
+  diamonds, `src/patterns.js`), its title in Limelight 26 px, centred, "one tape, start to finish" beneath.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

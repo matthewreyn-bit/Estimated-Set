@@ -81,11 +81,12 @@ const T_UP = [0.7, 3.0], T_FLASH = [3.3, 3.9, 4.9], T_CARD = [4.3, 5.2];
  * color element"): every line pressed into the navy as a soft shadow with a faint lit edge. A data: URL.
  */
 export function reliefUrl() {
-  const t = (c) => tile(c, 'none');
+  // even all over (owner, Dec 20: "darker, with no fade within the pattern"): no per-line opacity, no colour,
+  // just a shadow below each line and a faint lit edge above it
+  const t = (c) => tile(c, 'none').replace(/ opacity="[^"]*"/g, '');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" viewBox="0 0 120 150">` +
-    `<g transform="translate(1.1 1.1)">${t('rgba(0,0,0,0.55)')}</g>` +
-    `<g transform="translate(-0.6 -0.6)">${t('rgba(160,190,255,0.16)')}</g>` +
-    `${t('rgba(20,38,80,0.9)')}</svg>`;
+    `<g transform="translate(1 1)">${t('rgba(0,0,0,0.26)')}</g>` +
+    `<g transform="translate(-0.5 -0.5)">${t('rgba(255,255,255,0.045)')}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
