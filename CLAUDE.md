@@ -237,7 +237,9 @@ Done:
   straight-line flame standing in each (`linearFlame`), a V of lines under each fan narrowing to the next row's fan,
   every other row shifted half a fan; every fan drawn in the 8 neighbouring tiles too so nothing is cut at the seams.
   Lines shade pale pink > salmon > mauve > blue-grey (`cw-dusk`, repeats per row). The light drifting up after the
-  curtain (`.cw-sweep`) is unchanged (owner likes it). The night's card keeps its gold lettering. `tile()` (the old icon
+  curtain (`.cw-sweep`) is unchanged (owner likes it). The night's card keeps its gold colour; its date and venue are in Poiret One (OFL,
+  `@fontsource/poiret-one`, latin 400 only; owner, Dec 21: Limelight was "too fat and thick", picked of Poiret One / Italiana /
+  thin Josefin), loaded ahead 3 s after start (`document.fonts.load` in main.js) so the reveal never shows a stand-in. `tile()` (the old icon
   tile) stays only for `reliefUrl`.
 - **Relief wallpaper on every blue background** (owner, Dec 20): the sky gradient had been hidden since the opening's
   inline black on html/body (negative z-index layers paint under a body background); now the page colour is on html

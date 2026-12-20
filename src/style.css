@@ -522,8 +522,9 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
   clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 11px 100%, 0 calc(100% - 11px), 0 11px); }
 .cw-gold { background: linear-gradient(180deg, #fff1c4 0%, #f6d27a 35%, #c8913a 70%, #f0c66a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .cw-eyebrow { font: 700 12.5px var(--type); letter-spacing: 3px; color: var(--salmon); margin: 0 0 14px; text-transform: uppercase; }
-.cw-date { font: 400 60px/1 var(--marquee); margin: 0 0 6px; letter-spacing: 1px; }
-.cw-venue { font: 400 30px/1.15 var(--marquee); margin: 0 0 10px; }
+/* thin Art Deco lettering for the night (owner, Dec 21: Limelight was "too fat and thick"; picked Poiret One of three) */
+.cw-date { font: 400 58px/1 'Poiret One', var(--marquee); margin: 0 0 6px; letter-spacing: 2px; }
+.cw-venue { font: 400 31px/1.15 'Poiret One', var(--marquee); margin: 0 0 10px; letter-spacing: 1.5px; }
 .cw-city { font: 600 17px var(--display); letter-spacing: 1px; color: #e9dcc0; margin: 0 0 6px; }
 .cw-verdict { font: 700 13px var(--type); letter-spacing: 1px; color: #ffd9a0; margin: 16px 0 0; }
 .cw-rule { height: 12px; margin: 14px auto; width: 70%; position: relative;

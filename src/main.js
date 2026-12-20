@@ -1,5 +1,6 @@
 import '@fontsource/josefin-sans/600.css'; // song titles; the only weight loaded, so titles show it
 import '@fontsource/limelight/400.css';
+import '@fontsource/poiret-one/latin-400.css'; // the reveal card's date and venue (owner's pick, Dec 21)
 import '@fontsource/courier-prime/400.css';
 import '@fontsource/courier-prime/700.css';
 import '@fontsource/inter/400.css';
@@ -276,6 +277,8 @@ const player = createPlayer({
 
 // for checking playback from the browser console: estimatedSetlist.player.seamless
 window.estimatedSetlist = { player };
+// fetch the reveal card's typeface ahead of time, so the night never shows in a stand-in font first
+setTimeout(() => document.fonts?.load("400 31px 'Poiret One'").catch(() => {}), 3000);
 
 function playEntry(i, fileIdx = 0, at = null) {
   state.resume = null;
