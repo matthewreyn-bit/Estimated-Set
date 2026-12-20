@@ -992,7 +992,7 @@ function mysteryView() {
 
 function settingsView() {
   return `<div class="sheet-modal label" role="dialog" aria-label="About Estimated Setlist">
-    <div class="sheet-head"><div class="strip" aria-hidden="true">Liner notes · about this tape</div><h3>About Estimated Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
+    <div class="sheet-head"><div class="strip" aria-hidden="true"></div><h3>About Estimated Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
     <p>Estimated Setlist takes a real Grateful Dead setlist and plays it in order, with every song from a different night of the same era. Songs joined by segues stay together and come from one night.</p>
     <p class="about-more"><b>Why "Estimated"?</b>The name tips its hat to <i>Estimated Prophet</i>. The band first played it in February 1977, at the very show that opens this app's 1977 shelf. The app's picture comes from the same visionary mood: fire on the water, a door glowing open at the horizon, and beams of light carrying the titles of the songs.</p>
     <p class="about-more"><b>How it works, roughly</b>One setlist, a different night for every song. Guess the original night if your visions allow. Results are estimated. Prophecy not guaranteed.</p>

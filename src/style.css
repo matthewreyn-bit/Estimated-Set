@@ -89,7 +89,7 @@ svg { display: block; }
 }
 /* a very fine Art Nouveau lattice of onion arches pressed faintly into the white of the show card and the tape log
    (owner's pick A, Dec 20: "very small, very subtle") */
-.card.label, .sheet.label { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2712%27%20height%3D%2716%27%20viewBox%3D%270%200%2012%2016%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27rgba%2815%2C29%2C61%2C0.11%29%27%20stroke-width%3D%270.6%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M6%200%20C6%204%200%204%200%208%20C0%2012%206%2012%206%2016%20M6%200%20C6%204%2012%204%2012%208%20C12%2012%206%2012%206%2016%27%2F%3E%3Ccircle%20cx%3D%276%27%20cy%3D%278%27%20r%3D%270.9%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 12px 16px, #fff; }
+.card.label, .sheet.label, .sheet-modal.label { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2712%27%20height%3D%2716%27%20viewBox%3D%270%200%2012%2016%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27rgba%2815%2C29%2C61%2C0.11%29%27%20stroke-width%3D%270.6%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M6%200%20C6%204%200%204%200%208%20C0%2012%206%2012%206%2016%20M6%200%20C6%204%2012%204%2012%208%20C12%2012%206%2012%206%2016%27%2F%3E%3Ccircle%20cx%3D%276%27%20cy%3D%278%27%20r%3D%270.9%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 12px 16px, #fff; }
 .sheet.label::before {
   content: 'TAPE LOG · SIDE A · 7½ IPS · STEREO'; position: absolute; top: 12px; left: 12px; right: 12px;
   padding: 9px 0 8px; text-align: center; white-space: nowrap; overflow: hidden;
@@ -708,3 +708,17 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
   .turn-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; background: #d0d0d0; transform: translate(-50%, -50%) rotate(45deg); }
   .turn-card small { font: 400 15px 'Poiret One', var(--marquee); letter-spacing: 3px; text-transform: uppercase; color: #a8a8a8; }
 }
+
+/* the About sheet (owner's pick C, Dec 21): the show card's plain ray strip on top (no words), the onion-arch lattice,
+   the title in the app-name lettering on one line, everything else typewritten like notes typed for a tape box */
+.sheet-modal.label .strip { height: 33px; padding: 0; margin: 4px 0 12px; font-size: 0;
+  background: repeating-conic-gradient(from -90deg at 50% 320%, rgba(0,0,20,0.35) 0 0.3deg, rgba(255,255,255,0.14) 0.3deg 0.6deg, transparent 0.6deg 1.9deg), var(--deep); }
+#overlay.settings .sheet-modal.label .sheet-head { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2712%27%20height%3D%2716%27%20viewBox%3D%270%200%2012%2016%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27rgba%2815%2C29%2C61%2C0.11%29%27%20stroke-width%3D%270.6%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M6%200%20C6%204%200%204%200%208%20C0%2012%206%2012%206%2016%20M6%200%20C6%204%2012%204%2012%208%20C12%2012%206%2012%206%2016%27%2F%3E%3Ccircle%20cx%3D%276%27%20cy%3D%278%27%20r%3D%270.9%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 12px 16px, #fff; }
+.sheet-modal.label .sheet-head h3 { flex: 1 1 auto; min-width: 0; margin: 0; white-space: nowrap;
+  font: 400 23px/1.1 var(--marquee); color: var(--deep); text-transform: none; letter-spacing: 0.3px; }
+.sheet-modal.label > p, .sheet-modal.label .about-more { font: 400 15px/1.55 var(--type); color: #222; }
+.sheet-modal.label .about-more b, .sheet-modal.label > p > b { font: 700 12px var(--type); color: var(--red); letter-spacing: 1px; text-transform: uppercase; }
+.sheet-modal.label .setting b { font: 700 13px var(--type); text-transform: uppercase; letter-spacing: 0.5px; }
+.sheet-modal.label .setting small { font: 400 13.5px/1.45 var(--type); color: #555; }
+.sheet-modal.label > p.fine { font: 400 12.5px/1.5 var(--type); color: var(--muted); }
+@media (max-width: 360px) { .sheet-modal.label .sheet-head h3 { font-size: 20px; } }

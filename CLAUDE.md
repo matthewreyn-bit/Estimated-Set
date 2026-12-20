@@ -217,7 +217,9 @@ Done:
   (incl. the Mystery page), Josefin Sans for song and show names, the typewriter for every button, label and small
   detail (tabs, chips, guesses, set labels, times, dates in Shows, mini player line), Inter for sentences. The
   Mystery page setlist is the tape log (`.card.label.log`), its fine print is white bold typewriter (was too light
-  on the sunset); the About (gear) sheet is the liner notes (`.sheet-modal.label`, double rules, navy strip).
+  on the sunset); the About (gear) sheet is the liner notes (`.sheet-modal.label`, double rules). Owner's pick C, Dec 21: its strip is the
+  show card's plain navy rays (no words), the onion-arch lattice is behind it too, the title "About Estimated Setlist" is
+  Limelight on one line (23 px, 20 px on narrow phones), and all the rest is typewritten (fine print smaller and grey).
   With sources shown in a mystery, songs from the mystery night read a red "?" in the dates column (was "??/??/??"),
   with a key "? = the mystery night" above the dates on Now playing and the Mystery page (`srcKey()`; owner, Dec 19). The
   "Tap a song to play it" hint was removed (tapping a song is standard in music apps).
