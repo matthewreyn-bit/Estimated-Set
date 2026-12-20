@@ -500,7 +500,7 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
   letter-spacing: 3px; color: #f6d27a; text-shadow: 0 2px 0 #5a0710, 0 0 18px rgba(246, 210, 122, 0.35); }
 .cw-encore small { display: block; font: 700 13px var(--type); letter-spacing: 3px; margin-top: 10px; color: #ffd9a0; text-transform: uppercase; }
 .cw-valance { position: absolute; left: 0; right: 0; top: 0; height: calc(34px + env(safe-area-inset-top));
-  background: linear-gradient(180deg, #2a0a12, #120509); border-bottom: 2px solid #d9a441;
+  background: linear-gradient(180deg, var(--deep), #16306a); border-bottom: 2px solid #d9a441; /* blue under the diamonds, not red (owner, Dec 20) */
   box-shadow: 0 2px 0 var(--deep), 0 4px 0 #b8862f, 0 6px 14px rgba(0,0,0,0.6); }
 .cw-valance::after { content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 12px; opacity: 0.8;
   background: repeating-linear-gradient(135deg, transparent 0 6px, #d9a441 6px 7.5px), repeating-linear-gradient(45deg, transparent 0 6px, #d9a441 6px 7.5px); }
