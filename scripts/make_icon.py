@@ -149,7 +149,23 @@ scene = svg.replace(f'<g fill="url(#namefade)" font-family="Limelight, serif" fo
 scene = re.sub(r"<style>@font-face.*?</style>", "", scene, flags=re.S)
 scene = scene.replace('<g fill="url(#shaft)" opacity="0.6">', '<g id="op-shafts" fill="url(#shaft)" opacity="0">')
 scene = scene.replace('viewBox="0 0 1024 1024" width="1024" height="1024">', 'viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true">')
-scene = scene.replace('<rect y="708" width="1024" height="14" fill="#d42a2a"/>\n</svg>', f'''<g id="op-titles" clip-path="url(#skyonly)" font-family="Limelight, serif" font-weight="400"
+# Lightly carved flames (owner's pick G, Dec 20: "more subtle" embossing): two soft contour lines inside the outer
+# flame and one inside the inner flame, each a shadow below and a lit edge above, kept out of the doorway.
+FIRE_OUT = re.search(r'<path fill="#d42a2a" d="([^"]+)"', svg).group(1)
+FIRE_IN = re.search(r'<path fill="#ffb3a8" d="([^"]+)"', svg).group(1)
+def contours(d, ks):
+    return "".join(f'<path vector-effect="non-scaling-stroke" d="{d}" transform="translate(512 716) scale({k}) translate(-512 -716)"/>' for k in ks)
+def emboss(inner, dark, light, w):
+    return (f'<g fill="none" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round">'
+            f'<g transform="translate(1.8 1.8)" stroke="rgba(40,0,20,{dark})">{inner}</g>'
+            f'<g transform="translate(-1.3 -1.3)" stroke="rgba(255,255,255,{light})">{inner}</g></g>')
+CARVING = f'''<g id="op-carving">
+    <clipPath id="cf-out"><path d="{FIRE_OUT}"/></clipPath><clipPath id="cf-in"><path d="{FIRE_IN}"/></clipPath>
+    <mask id="cf-nodoor" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><rect x="436" y="494" width="152" height="222" fill="#000"/></mask>
+    <g mask="url(#cf-nodoor)"><g clip-path="url(#cf-out)">{emboss(contours(FIRE_OUT, [0.86, 0.72]), 0.16, 0.16, 1.6)}</g><g clip-path="url(#cf-in)">{emboss(contours(FIRE_IN, [0.82]), 0.1, 0.25, 1.5)}</g></g>
+  </g>
+  '''
+scene = scene.replace('<rect y="708" width="1024" height="14" fill="#d42a2a"/>\n</svg>', f'''{CARVING}<g id="op-titles" clip-path="url(#skyonly)" font-family="Limelight, serif" font-weight="400"
      stroke="rgba(110,20,40,0.35)" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round"></g>
   <rect y="708" width="1024" height="14" fill="#d42a2a"/>
   <!-- the fade to white: a dawn of the icon's pinks and peaches rising from just above the horizon -->

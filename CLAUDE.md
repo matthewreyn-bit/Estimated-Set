@@ -315,6 +315,10 @@ Done:
   yet while the phone settles the full-screen app; it now stays black until the app shows (`html:not(.shown)` in
   index.html, class added with the theme switch). Owner, after deleting and re-adding the icon: gone (that test had the
   black theme colour; the black page colour went out a minute later as extra cover).
+- **Carved flames in the opening** (owner, Dec 20: the opening "looking flat"; after a first set of embossed patterns
+  felt cluttered, picked G of the subtler set): `CARVING` in make_icon.py (opening scene only, not the icon), two soft
+  contour lines inside the outer flame (scaled 0.86, 0.72 from the door's foot) and one inside the inner flame (0.82),
+  each a faint shadow below and lit edge above, clipped to its flame and kept out of the doorway. Not reflected in the water.
 - **Door as a glowing frame** (owner, Dec 20, mockup version 2): the door and knob are gone; the gold frame holds a round
   glow, white in the middle to pink at the edges (`doorglow` in make_icon.py, icon and opening). In the opening the
   titles are drawn over the scene and come out of the doorway: they start at the glow's centre (y 630) and fade in as
