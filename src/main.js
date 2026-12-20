@@ -573,7 +573,8 @@ function linkText(html) {
   return `${html.slice(0, k + 1)}<span class="nowrap">${html.slice(k + 1)}<span class="chev">&nbsp;›</span></span>`;
 }
 
-const relistenUrl = (date) => `https://relisten.net/grateful-dead/${date.replace(/-/g, '/')}`;
+// through our own page, so Relisten's website opens and not its app (which lands on its home screen: see relisten.html)
+const relistenUrl = (date) => `relisten.html?d=${date.replace(/-/g, '/')}`;
 
 // ----------------------------------------------------------------- mystery ---
 /** Once a show's mystery is revealed (or the show was picked by name), its saved copies show their night too. */

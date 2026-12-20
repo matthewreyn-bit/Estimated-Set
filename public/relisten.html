@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Opening Relisten…</title>
+<style>html,body{margin:0;height:100%;background:#0f1d3d;color:#fff;font:16px system-ui,sans-serif;display:grid;place-items:center;text-align:center}a{color:#f6c86b}</style>
+</head>
+<body>
+<p id="msg">Opening the show on Relisten…</p>
+<script>
+  // Relisten's iPhone app takes over relisten.net links and opens on its home screen, not the show (owner, Dec 21).
+  // A page that forwards to the site opens the website instead: iOS hands a link to an app only when it is tapped.
+  var d = new URLSearchParams(location.search).get('d') || '';
+  if (/^\d{4}\/\d{2}\/\d{2}$/.test(d)) location.replace('https://relisten.net/grateful-dead/' + d);
+  else document.getElementById('msg').textContent = 'No show date given.';
+</script>
+</body>
+</html>

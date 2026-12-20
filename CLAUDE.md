@@ -141,7 +141,9 @@ Done:
   player treats it as one recording (no trims inside, segues/joins as recorded). The mix you came from is kept in
   `state.mix` (with your place) and "Back to your mix" returns to it; the song you came from is tagged "The version
   you heard in your mix" (`state.fromPos`). "Rebuild" turns the night into a mix. Small links to Relisten and the
-  Archive appear only in this mode. Mystery: hearing a non-mystery night keeps the mystery; hearing the mystery
+  Archive appear only in this mode. The Relisten link goes through `public/relisten.html?d=YYYY/MM/DD`, which forwards to
+  relisten.net/grateful-dead/YYYY/MM/DD: with Relisten's iPhone app installed, a direct link opened the app on its home
+  screen, not the show (owner, Dec 21, even with the app closed). sw.js only answers navigations to the app's own page. Mystery: hearing a non-mystery night keeps the mystery; hearing the mystery
   night itself reveals it. On iPhone with Enhanced off, songs of a whole night still have a load gap between them;
   with Enhanced on they are bridged (joins). Owner, Dec 19: the blend Peggy-O > Looks Like Rain was clean on
   iPhone, but a change inside a whole night sounded abrupt (no log sent). Changes since: one level per stretch of

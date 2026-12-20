@@ -56,7 +56,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return; // the Archive's audio, and anything else elsewhere
   if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('/sw.js')) return;
 
-  if (req.mode === 'navigate') {
+  if (req.mode === 'navigate' && /\/(index\.html)?$/.test(url.pathname)) { // the app's page, not relisten.html
     // one copy of the page, whatever the address says (?v=..., #...)
     const key = new Request(new URL('./', self.registration.scope).href);
     e.respondWith((async () => {
