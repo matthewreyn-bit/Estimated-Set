@@ -315,6 +315,10 @@ Done:
   yet while the phone settles the full-screen app; it now stays black until the app shows (`html:not(.shown)` in
   index.html, class added with the theme switch). Owner, after deleting and re-adding the icon: gone (that test had the
   black theme colour; the black page colour went out a minute later as extra cover).
+- **Onion-arch lattice on the white labels** (owner's pick A of five, Dec 20: "a very subtle, dense geometric art nouveau
+  pattern... very small, very subtle"): `.card.label, .sheet.label` in style.css, a 12x16 px tile of interlocking ogee
+  arches with a dot in each, navy at 11% alpha, 0.6 px lines. Show card, Mystery page tape log and Now playing setlist;
+  not the About sheet.
 - **Carved flames in the opening** (owner, Dec 20: the opening "looking flat"; after a first set of embossed patterns
   felt cluttered, picked G of the subtler set): `CARVING` in make_icon.py (opening scene only, not the icon), two soft
   contour lines inside the outer flame (scaled 0.86, 0.72 from the door's foot) and one inside the inner flame (0.82),
