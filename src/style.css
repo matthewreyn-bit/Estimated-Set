@@ -551,6 +551,8 @@ body::after {
     linear-gradient(180deg, #f6d98b, #e9b95c);
 }
 .orig-banner p { flex: 1 1 100%; text-wrap: balance; }
+/* clear of the gear under the heart (owner, Dec 20: the gear sat on the band's corner) */
+.np-top + .orig-banner { margin-top: 62px; }
 
 
 /* ---------------------------------------------------------------- psychedelic mode (trip.js) ---
