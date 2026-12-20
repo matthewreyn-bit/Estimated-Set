@@ -1,6 +1,6 @@
 # Estimated Setlist: start here
 
-A phone-friendly web app that plays a real Grateful Dead setlist (1972–74, 1977 or 1978) in order, with every
+A phone-friendly web app that plays a real Grateful Dead setlist (1972–74, 1977, 1978 or 1989–90) in order, with every
 song taken from a different night of the same year. Audio streams from the Internet Archive.
 
 - **Live site:** https://matthewreyn-bit.github.io/Estimated-Set/
@@ -248,7 +248,11 @@ Done:
   build_data.py learned the Weather Report Suite (one track usually holds the Prelude and Part 1, sometimes Let It
   Grow: `WRS_*`, extra alignment options) and `NOT_BY_POSITION` (titles that must never fill a gap by position:
   Run For The Roses, God Is Gonna Understand, Nobody's Jam). No trims for these years yet (run the trims workflow
-  for 1972 1973 1974). 1989–90 setlists are in data/ but not built yet.
+  for 1972 1973 1974).
+- **1989–90** (same day, same way): 1989 73 shows (98% of songs with audio), 1990 74 (97%). The matcher now keeps
+  "<song> Reprise" setlist names apart from the song (Playing In The Band vs its Reprise had swallowed 25 PITBs),
+  plus aliases for The Mighty Quinn and Man Smart, Woman Smarter. Long segue runs mean about 40% of songs come from
+  the original night with "Keep segues together" on (vs 27% for 1977).
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

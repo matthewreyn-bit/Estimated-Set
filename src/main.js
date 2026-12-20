@@ -36,7 +36,7 @@ const ERAS = [
   { key: '1978', label: '1978', ready: true },
   // grouped eras (owner, Dec 20): each show stays inside its own year; the group only picks which year
   { key: '1972-74', label: '1972–74', years: ['1972', '1973', '1974'], ready: true },
-  { key: '1989-90', label: '1989–90', years: ['1989', '1990'], ready: false },
+  { key: '1989-90', label: '1989–90', years: ['1989', '1990'], ready: true },
   { key: 'any', label: 'Any era', ready: false },
 ];
 const LS_STATE = 'ghost-setlist:state';

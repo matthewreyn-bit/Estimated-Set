@@ -97,6 +97,12 @@ NOISE = {
 # Track-title spellings that don't reduce to the gdshowsdb name by normalising alone.
 ALIASES = {
     "playing": "Playing In The Band",
+    "the mighty quinn": "Quinn The Eskimo",
+    "mighty quinn": "Quinn The Eskimo",
+    "man smart woman smarter": "Man Smart (Woman Smarter)",
+    "man smart women smarter": "Man Smart (Woman Smarter)",
+    "women are smarter": "Man Smart (Woman Smarter)",
+    "man smart": "Man Smart (Woman Smarter)",
     "the stranger two souls in communion": "Two Souls In Communion",
     "the stranger": "Two Souls In Communion",
     "rockin pneumonia the boogie woogie flu": "Rockin' Pneumonia",
@@ -250,9 +256,11 @@ NOT_BY_POSITION = {"run for the roses", "god is gonna understand", "nobodys jam"
 class Namer:
     def __init__(self, canon_names):
         self.canon = {}
-        for n in canon_names:
+        self.names = set(canon_names)
+        # a "<song> Reprise" setlist name normalises like the song itself: the song keeps the plain key
+        for n in sorted(canon_names, key=lambda n: "reprise" in n.lower()):
             k = norm(n)
-            self.canon[k] = n
+            self.canon.setdefault(k, n)
             if k.startswith("the "):
                 self.canon.setdefault(k[4:], n)
         for k, v in ALIASES.items():
@@ -265,7 +273,10 @@ class Namer:
         if not k:
             return None
         if k in self.canon:
-            return self.canon[k]
+            hit = self.canon[k]
+            if "reprise" in piece.lower() and f"{hit} Reprise" in self.names:
+                return f"{hit} Reprise"
+            return hit
         if k in NOISE or NOISE_WORDS.search(k) or any(k.startswith(n + " ") and k[len(n):].strip() in NOISE for n in NOISE):
             return "NOISE"
         if k in self.canon:
