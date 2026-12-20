@@ -794,3 +794,7 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .after-opt small { display: block; margin-top: 3px; font: 400 12.5px 'Poiret One', var(--marquee); letter-spacing: 2px; text-transform: uppercase; color: #bdbdbd; }
 .after-opt.main { border-color: #d8d8d8; background: rgba(255, 255, 255, 0.1); color: #fff; }
 .after-opt:active { background: rgba(255, 255, 255, 0.18); }
+
+/* iPhones zoom the whole page in when you type in a box with text under 16 px, and the zoom stays on the next screen
+   (owner, Dec 21: after picking songs, Now playing was "too big, you have to zoom"). 16 px stops it. */
+.search { font-size: 16px; }

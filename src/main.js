@@ -716,6 +716,8 @@ const sourcesButton = (extra = '') => isOriginal() ? '' :
 
 // ----------------------------------------------------------------- render ---
 function go(view) {
+  // leaving a search box: close the keyboard (and any zoom it brought)
+  if (document.activeElement?.matches?.('input')) document.activeElement.blur();
   state.view = view;
   render();
   window.scrollTo(0, 0);
