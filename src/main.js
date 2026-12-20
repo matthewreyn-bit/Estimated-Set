@@ -186,6 +186,14 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
   // leaving the whole-night mode any other way than the "Back to…" button lets the show you came from go
   if (!ghost.original && ghost !== state.mix?.ghost) state.mix = null;
   if (!ghost.original) state.fromPos = null;
+  // a song that had no recording when this show was built may have one now (a data fix: owner, Dec 21, 12/31/78's
+  // And We Bid You Good Night stayed struck out in a show built before the fix): take it from the original night's
+  // own track, when that track holds this song alone
+  const tplShow = state.era?.byDate[ghost.template];
+  if (tplShow?.trackAt) ghost.items.forEach((it, i) => {
+    const t = tplShow.trackAt[i];
+    if (it.kind === 'none' && t != null && tplShow.rec.tracks[t].pos.length === 1) Object.assign(it, { kind: 'own', date: tplShow.date, srcPos: i });
+  });
   state.ghost = ghost;
   state.resume = null;
   state.showAll = false;
