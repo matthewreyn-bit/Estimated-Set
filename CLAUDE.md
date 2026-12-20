@@ -230,12 +230,15 @@ Done:
   then shows the night's date, venue and city in Limelight gold on a stepped-corner card, with the guess verdict. The
   music keeps playing; the button ("Back to the encore" / "Back to the music") closes it. A tap skips to the card;
   Reduce Motion goes straight to it. Replaced the old encore toast.
-  Wallpaper redone (owner, Dec 21: "not dense enough or layered enough"; picked layout 2 of six mockups): circles of
-  fire in gold piping, each the opening's two flame outlines (`FLAME_OUT`/`FLAME_IN`, copied from opening-scene.svg)
-  turned around a ring, tips out, the glowing door in the middle (`fireCircle`); large ones on a square lattice four
-  across (97.5 px tile, `fireTile`), a small one where four meet. Behind them, pressed into the blue (shadow + lit edge,
-  no colour): fine Art Deco fans (`fanTile`) and a circles-and-arches grid lined up with the fire circles (`archTile`),
-  after two pictures the owner sent. `tile()` (the old icon tile) stays only for `reliefUrl`.
+  Wallpaper redone (owner, Dec 21). First a lattice of gold fire circles over pressed fans and arches (built, then
+  replaced the same day: "more elegant, less gold... the blue background and the sky's colours... a more linear version
+  of the flame"). Now version 1 of three linear mockups, after a black-and-pink Art Deco picture the owner sent: a fan
+  arcade in fine 1 px lines on the blue sky (`arcade()`, 60x90 tile): rows of half-circle fans with rays, a stepped
+  straight-line flame standing in each (`linearFlame`), a V of lines under each fan narrowing to the next row's fan,
+  every other row shifted half a fan; every fan drawn in the 8 neighbouring tiles too so nothing is cut at the seams.
+  Lines shade pale pink > salmon > mauve > blue-grey (`cw-dusk`, repeats per row). The light drifting up after the
+  curtain (`.cw-sweep`) is unchanged (owner likes it). The night's card keeps its gold lettering. `tile()` (the old icon
+  tile) stays only for `reliefUrl`.
 - **Relief wallpaper on every blue background** (owner, Dec 20): the sky gradient had been hidden since the opening's
   inline black on html/body (negative z-index layers paint under a body background); now the page colour is on html
   and body is transparent (style.css). Over the sky, on every screen, one psychedelic picture made from the encore wallpaper's elements (`src/psych.js`,

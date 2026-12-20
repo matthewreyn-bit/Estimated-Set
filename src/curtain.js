@@ -47,52 +47,30 @@ function tile(C = GOLD, doorFill = '#ffe2a0') {
   return s + ln(0, 18, 0, 132, 0.8, 0.45) + ln(18, 0, 102, 0, 0.8, 0.45);
 }
 
-// The wallpaper behind the curtain (owner, Dec 21: "not dense enough or layered enough"; picked layout 2 of the
-// mockups): circles of fire in gold piping, each the opening's two flame outlines turned around a ring, tips out,
-// the glowing door in the middle. Large ones on a square lattice, a small one in every gap where four meet. Behind
-// them, pressed into the blue with no colour of its own: fine Art Deco fans, and over those a grid of circles and
-// arches lined up with the fire circles.
-const FLAME_OUT = 'M512 140 C 560 230 640 270 668 380 C 690 300 676 260 664 230 C 760 320 800 450 778 560 C 762 640 720 690 690 716 L 334 716 C 304 690 262 640 246 560 C 226 470 250 380 320 300 C 316 350 330 400 356 430 C 360 330 440 250 512 140 Z';
-const FLAME_IN = 'M512 300 C 548 370 610 410 622 490 C 640 450 638 420 630 396 C 690 460 704 560 684 630 C 672 674 650 700 632 716 L 392 716 C 374 700 352 674 340 630 C 322 570 336 500 380 450 C 380 490 392 520 410 540 C 414 460 466 390 512 300 Z';
-const FLAME_W = 544.7, FLAME_H = 576; // the outer outline's size; both share the foot at (512, 716)
-const f2 = (v) => +v.toFixed(3);
-
-function fireCircle(cx, cy, R, n) {
-  const r0 = R * 0.36, k = (R - r0) / FLAME_H;
-  const kx = Math.min(k, (2 * Math.PI * (r0 + (R - r0) * 0.3)) / n / FLAME_W * 0.92); // flames side by side, not overlapping
-  const fl = (d, sx, sy, w, o) => `<path d="${d}" transform="scale(${f2(sx)} ${f2(sy)}) translate(-512 -716)" stroke-width="${w}" opacity="${o}" vector-effect="non-scaling-stroke"/>`;
-  const one = fl(FLAME_OUT, kx, k, 1.5, 1) + fl(FLAME_IN, kx * 0.98, k * 0.98, 0.9, 0.75);
-  let g = `<g transform="translate(${cx} ${cy})" fill="none" stroke="${GOLD}" stroke-linejoin="round">`;
-  for (let i = 0; i < n; i++) g += `<g transform="rotate(${f2((360 * i) / n)}) translate(0 ${f2(-r0)})">${one}</g>`;
-  g += `<circle r="${f2(r0 * 0.94)}" stroke-width="1.6"/><circle r="${f2(r0 * 0.78)}" stroke-width="0.8" opacity="0.8"/>`;
-  g += `<circle r="${f2(r0 * 0.55)}" fill="url(#cw-door)" stroke="none"/>`;
-  g += `<rect x="${f2(-r0 * 0.22)}" y="${f2(-r0 * 0.42)}" width="${f2(r0 * 0.44)}" height="${f2(r0 * 0.84)}" stroke-width="1.3"/>`;
-  return g + `<circle r="${f2(R * 1.04)}" stroke-width="1.1" opacity="0.9"/></g>`;
-}
-
-const S = 97.5; // one tile of the lattice: four across a 390-wide phone
-const fireTile = () => fireCircle(S / 2, S / 2, 45, 10) + [[0, 0], [S, 0], [0, S], [S, S]].map(([x, y]) => fireCircle(x, y, 15, 6)).join('');
-
-/** Pressed in: a shadow below right, a faint lit edge above left. */
-const pressed = (d, w) => `<g fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">` +
-  `<path d="${d}" transform="translate(1.2 1.2)" stroke="rgba(0,0,18,0.55)"/><path d="${d}" transform="translate(-0.6 -0.6)" stroke="rgba(150,190,255,0.22)"/></g>`;
-function fanTile(T) { // two rows of fans, the second shifted half a fan: a tile T wide, 1.5 T high
+// The wallpaper behind the curtain (owner, Dec 21: "more elegant, less gold... the blue background and the sky's
+// colours... a more linear version of the flame"; picked version 1 of three, after a black-and-pink Art Deco picture
+// they sent): a fan arcade in fine lines on the app's blue sky. Rows of half-circle fans, each with a stepped,
+// straight-line flame standing in it; below each fan a V of lines narrows to the fan in the next row, every other
+// row shifted half a fan. Lines shade from pale pink through salmon and mauve, the sky's dusk colours.
+const f2 = (v) => +v.toFixed(2);
+const seg = (a, b, c, d) => `M${f2(a)} ${f2(b)}L${f2(c)} ${f2(d)}`;
+/** The flame in straight lines: stepped sides, a point on top. Foot centre (x, y), half-width w, height h. */
+const linearFlame = (x, y, w, h) => 'M' + [[-w, 0], [-w, -0.34], [-0.68 * w, -0.5], [-0.68 * w, -0.64], [-0.36 * w, -0.78], [-0.36 * w, -0.88], [0, -1],
+  [0.36 * w, -0.88], [0.36 * w, -0.78], [0.68 * w, -0.64], [0.68 * w, -0.5], [w, -0.34], [w, 0]]
+  .map(([a, k], i) => `${f2(x + a)} ${f2(y + (i === 0 || i === 12 ? 0 : k * h))}`).join('L') + 'Z';
+const FAN_W = 60, FAN_H = 90; // one tile: a fan row and the half-shifted row below it
+function arcade() {
   let d = '';
-  for (const [x, y] of [[0, 0], [-T / 2, 0.75 * T], [T / 2, 0.75 * T]]) {
-    const cx = x + T / 2, by = y + T * 0.72;
-    d += `M${x} ${by}H${x + T}M${x} ${y}V${by}`;
-    for (const a of [-70, -50, -30, -12, 12, 30, 50, 70]) {
-      const r = (Math.PI * a) / 180;
-      d += `M${cx} ${f2(by - 4)}L${f2(cx + T * 0.48 * Math.sin(r))} ${f2(by - 4 - T * 0.62 * Math.cos(r))}`;
-    }
-    d += `M${f2(cx - T * 0.14)} ${f2(by - 4)}L${f2(cx - T * 0.14)} ${f2(by - T * 0.48)}L${cx} ${f2(by - T * 0.62)}L${f2(cx + T * 0.14)} ${f2(by - T * 0.48)}L${f2(cx + T * 0.14)} ${f2(by - 4)}`;
+  // each fan is also drawn one tile over in every direction, so shapes crossing the tile's edge continue
+  for (const dx of [-FAN_W, 0, FAN_W]) for (const dy of [-FAN_H, 0, FAN_H]) for (const [x0, y0] of [[0, 0], [FAN_W / 2, FAN_H / 2]]) {
+    const ox = x0 + dx, oy = y0 + dy, cx = ox + FAN_W / 2, by = oy + FAN_H / 2, r = FAN_W / 2;
+    d += `M${ox} ${by}A${r} ${r} 0 0 1 ${ox + FAN_W} ${by}` + seg(ox, by, ox + FAN_W, by);
+    for (let i = 1; i < 12; i++) { const a = (Math.PI * i) / 12; d += seg(cx, by, cx - r * Math.cos(a), by - r * Math.sin(a)); }
+    d += linearFlame(cx, by, 7, 26) + linearFlame(cx, by, 4, 16);
+    d += seg(ox, by, cx, oy + FAN_H) + seg(ox + FAN_W, by, cx, oy + FAN_H) + seg(cx, by, cx, oy + FAN_H);
+    for (const k of [0.17, 0.34]) d += seg(ox + FAN_W * k, by, ox + FAN_W * k, by + FAN_H * k) + seg(ox + FAN_W * (1 - k), by, ox + FAN_W * (1 - k), by + FAN_H * k);
   }
   return d;
-}
-function archTile(T) { // a circle in the middle, arches meeting over it, an eye shape across it
-  const r = T / 2, c = T * 0.13;
-  return `M0 0V${T}M0 ${r}A${r} ${r} 0 0 1 ${r} 0A${r} ${r} 0 0 1 ${T} ${r}M0 ${r}A${r} ${f2(r * 0.55)} 0 0 0 ${T} ${r}` +
-    `M${f2(r + c)} ${r}A${c} ${c} 0 1 0 ${f2(r - c)} ${r}A${c} ${c} 0 1 0 ${f2(r + c)} ${r}M${r} ${f2(r + c)}V${T}`;
 }
 
 const wallpaper = () => `<svg class="cw-wall" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -100,19 +78,14 @@ const wallpaper = () => `<svg class="cw-wall" viewBox="0 0 390 844" preserveAspe
     <linearGradient id="cw-sky" x1="0" y1="0" x2="0.3" y2="1">
       <stop offset="0" stop-color="#0f1d3d"/><stop offset="0.45" stop-color="#1a3f8a"/><stop offset="0.75" stop-color="#1f4fa3"/><stop offset="1" stop-color="#0f1d3d"/>
     </linearGradient>
-    <linearGradient id="cw-g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff1c4"/><stop offset="0.4" stop-color="#e9bd5c"/><stop offset="1" stop-color="#a8772a"/>
+    <linearGradient id="cw-dusk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${FAN_H / 2}" spreadMethod="reflect">
+      <stop offset="0" stop-color="#fde9e9"/><stop offset="0.45" stop-color="#ffb3a8"/><stop offset="0.8" stop-color="#c58fae"/><stop offset="1" stop-color="#8aa3d0"/>
     </linearGradient>
-    <filter id="cw-glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <radialGradient id="cw-door"><stop offset="0" stop-color="#fff"/><stop offset="0.6" stop-color="#fff4ec"/><stop offset="1" stop-color="#ff9fae" stop-opacity="0.85"/></radialGradient>
-    <pattern id="cw-p" width="${S}" height="${S}" patternUnits="userSpaceOnUse">${fireTile()}</pattern>
-    <pattern id="cw-fans" width="26" height="39" patternUnits="userSpaceOnUse">${pressed(fanTile(26), 0.9)}</pattern>
-    <pattern id="cw-arch" width="${S}" height="${S}" patternUnits="userSpaceOnUse">${pressed(archTile(S), 1.4)}</pattern>
-    <radialGradient id="cw-vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient>
+    <pattern id="cw-p" width="${FAN_W}" height="${FAN_H}" patternUnits="userSpaceOnUse" x="15"><path d="${arcade()}" fill="none" stroke="url(#cw-dusk)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/></pattern>
+    <radialGradient id="cw-vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>
   </defs>
   <rect width="390" height="844" fill="url(#cw-sky)"/>
-  <rect width="390" height="844" fill="url(#cw-fans)"/><rect width="390" height="844" fill="url(#cw-arch)"/>
-  <g filter="url(#cw-glow)"><rect width="390" height="844" fill="url(#cw-p)"/></g>
+  <rect width="390" height="844" fill="url(#cw-p)"/>
   <rect width="390" height="844" fill="url(#cw-vig)"/>
 </svg>`;
 
