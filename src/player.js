@@ -65,7 +65,7 @@ const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitA
  * it stopped songs from playing on the owner's iPhone (Dec 2026); there songs play the way that
  * is known to work (plain playback, with streaming only for segue runs).
  */
-export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onLoading, onBlocked, seamless = true, enhanced = !appleWebKit() } = {}) {
+export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onLoading, onBlocked, seamless = true, enhanced = true } = {}) {
   // kept across page reloads (turning Enhanced playback on reloads the page)
   const LS_LOG = 'estimated-setlist:log';
   const log = (() => { try { return JSON.parse(localStorage.getItem(LS_LOG)) || []; } catch { return []; } })();

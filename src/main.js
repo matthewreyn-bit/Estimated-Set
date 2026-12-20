@@ -8,7 +8,7 @@ import '@fontsource/inter/700.css';
 import './style.css';
 import { prepareEra, buildGhostShow, originalShow, playQueue, nightsUsed, makeRng } from './engine.js';
 import { icon } from './icons.js';
-import { createPlayer, appleWebKit } from './player.js';
+import { createPlayer } from './player.js';
 import { playOpening, cssReady } from './opening.js';
 import { playCurtain } from './curtain.js';
 import { psychUrl } from './psych.js';
@@ -67,7 +67,7 @@ const LS_POS = 'estimated-setlist:position'; // the song and time last played, t
 const MAX_TRIM_IN = 45; // seconds of tuning skipped at most at the start of a track (the whole part analysed)
 const MAX_TRIM_CUT = 60; // a longer cut is used only after a long break in the music (LONG_GAP_TRIM)
 const LONG_GAP_TRIM = 20; // seconds without music after the song: clearly over, not a soft passage
-const LS_ENHANCED = 'estimated-setlist:enhanced'; // unset: automatic (off on iPhone and Safari)
+const LS_ENHANCED = 'estimated-setlist:enhanced'; // unset: on everywhere (owner, Dec 20; was off on iPhone and Safari)
 
 // ------------------------------------------------------------------- state ---
 const state = {
@@ -244,7 +244,7 @@ async function switchEra(key) {
 // ------------------------------------------------------------------- audio ---
 const enhancedPref = load(LS_ENHANCED, null);
 const player = createPlayer({
-  enhanced: enhancedPref ?? !appleWebKit(),
+  enhanced: enhancedPref ?? true,
   onBlocked: () => toast('Tap play to start.'),
   onTrack(entry, file) {
     state.cur = entry;

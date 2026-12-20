@@ -24,7 +24,9 @@ Done:
   "Show sources" button (Tonight card and the Now playing setlist header) or the switch in the About (gear) screen turns them back on: dates, venues, the
   "Segue kept" notes and the "rebuilt from N nights" counts. It is stored per device in localStorage.
   Testers need it on to report wrong songs.
-- **Defaults:** Mystery mode on ("Lift the curtain" reveals the show), sources hidden, Best sound on.
+- **Defaults:** Mystery mode on ("Lift the curtain" reveals the show), sources hidden, Best sound on, Enhanced playback on
+  everywhere, iPhones included (owner, Dec 20; it had been off on Apple's engine). A phone where someone moved the
+  switch keeps its own choice (`estimated-setlist:enhanced`).
 - **Best sound** (owner's request, a deliberate addition to rules 3 and 5): each recording has a `grade`
   (`sbd` = soundboard or matrix, `aud` = audience tape rated 4+ by listeners or a Miller transfer, `rough`).
   The engine picks at random among nights of the best grade that has the song, so audience tapes are used only
@@ -84,7 +86,7 @@ Done:
   (`catchUp`, 0.5-2x, muted), then takes over with a 0.4 s blend. Log lines: "opening ready in memory",
   "next song: blend, from memory", "handed over from memory (lined up: -2452 > 9 > 0 ms)". If the element
   isn't playing when the opening runs out, the song loads plainly from that point. Tested in Chromium with
-  an iPhone user agent; awaiting the owner's iPhone test. Enhanced is still off by default on Apple.
+  an iPhone user agent; awaiting the owner's iPhone test. Enhanced is on by default everywhere since Dec 20.
 - **Tapping a song in the setlist** (owner, Dec 19: "huge lags"): only the next song's opening was in memory, so a
   tapped song further on waited 2-9 s for the Archive. With Enhanced on, iPhones now also keep the first ~15 s
   (384 KB) of every song in the queue (prefetch.js, `opening: useMse || oneDeck()`), and `jumpFromMemory` decodes
