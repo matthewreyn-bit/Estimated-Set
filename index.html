@@ -10,6 +10,11 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <!-- Launch pictures for the Home Screen icon: the title on black, not the iPhone's white (scripts/make_splash.cjs) -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- dark: the web view is painted black, not white, in the moment before the page draws (the stylesheet sets
+         light back once it loads, so the app's own colours are unchanged) -->
+    <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="apple-touch-startup-image" href="./splash/splash-640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
     <link rel="apple-touch-startup-image" href="./splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
@@ -34,7 +39,7 @@
     <script>try { if (sessionStorage.getItem('estimated-setlist:skip-opening')) document.documentElement.className = 'skip'; } catch (e) {}</script>
     <style>
       /*title-font*/
-      html, body { background: #000; margin: 0; }
+      html, body { background: #000; margin: 0; } html { color-scheme: dark; }
       #pre { position: fixed; inset: 0; z-index: 1001; background: #000; display: grid; place-items: center; animation: pre-out 0.4s 8s forwards; }
       .pre-title { margin: 0; font: 400 44px/1.1 Limelight, serif; color: #fff; text-align: center; letter-spacing: 0.5px; }
       @keyframes pre-out { to { opacity: 0; visibility: hidden; } }

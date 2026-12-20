@@ -1083,11 +1083,12 @@ async function checkForUpdate({ opening = null } = {}) {
     const u = new URL(location.href);
     u.searchParams.set('v', build);
     // Found while the title is still alone on black (the usual case: the check takes a moment): reload at once, and
-    // the new page plays the opening from the same black title, so nothing flashes (owner, Dec 20). Found later: wait
-    // until the opening has turned white, and the new page skips it.
+    // the new page plays the opening from the same black title, so nothing flashes (owner, Dec 20).
     if (opening && performance.now() - openedAt > TITLE_ONLY_MS) {
-      await opening;
-      try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
+      // found too late to swap pages unseen: no reload now (owner, Dec 20: any white is jarring). The phone has
+      // already kept the new version (sw.js refreshes its copy on every open), so the next open is the new one.
+      sessionStorage.removeItem(key);
+      return false;
     }
     location.replace(u.toString());
     return true;

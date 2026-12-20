@@ -284,6 +284,11 @@ Done:
   launch picture for that exact screen. `scripts/make_splash.cjs` renders the title on black for 14 iPhone screen
   sizes into `public/splash/` and prints the `apple-touch-startup-image` links in index.html; status bar
   `black-translucent`; manifest background black. Needs deleting and re-adding the icon to take effect.
+  Owner: still a white flash, shorter ("more jarring"). Added `apple-mobile-web-app-capable` (the icon already opened
+  full screen, per their screenshots; launch pictures may need it) and `color-scheme: dark` in index.html (meta + inline
+  html rule), so the web view is painted black, not white, before the page draws; style.css sets `color-scheme: light`
+  back on html, so the app looks as before. An update found after the title phase no longer reloads at all (it was a
+  white cover): the service worker has already kept the new version for the next open.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
