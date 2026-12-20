@@ -41,7 +41,7 @@
     <script>try { if (sessionStorage.getItem('estimated-setlist:skip-opening')) document.documentElement.className = 'skip'; } catch (e) {}</script>
     <style>
       /*title-font*/
-      html, body { background: #000; margin: 0; } html { color-scheme: dark; }
+      html, body { background: #000; margin: 0; } html { color-scheme: dark; } html:not(.shown) { background: #000 !important; }
       #pre { position: fixed; inset: 0; z-index: 1001; background: #000; display: grid; place-items: center; animation: pre-out 0.4s 8s forwards; }
       .pre-title { margin: 0; font: 400 44px/1.1 Limelight, serif; color: #fff; text-align: center; letter-spacing: 0.5px; }
       @keyframes pre-out { to { opacity: 0; visibility: hidden; } }
