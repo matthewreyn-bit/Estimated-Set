@@ -327,7 +327,10 @@ Done:
   before giving up. A song that ends before a tick starts the next one from memory (the phone slows timers in the
   background: the next song loaded plainly, 2.4 s of silence) now starts it from memory in `onEnded`.
   The Update ready button hides while music plays (`body.music-on`): tapping it reloads the page, which stops the music.
-  The log also showed the page often "ended by the phone" in the background; cause not known yet.
+  The log's "ended by the phone" lines were mostly false: "app in the background" is often written just after "page
+  closed", and the check only looked at the last line (now the last three). An Update ready tap is logged ("Update ready
+  tapped: refreshing to..."), and the same update isn't offered again in that session (a stale page right after a
+  deploy could otherwise loop). Owner, Dec 21: the app restarted from the title 2-3 times in a row, always with no music.
 - **Portrait only** (owner, Dec 21): manifest `"orientation":
   "portrait"` (Android). iPhones can't lock a web app's orientation, so a phone turned sideways (landscape, height up to
   520 px) gets a cover (`#turn` in index.html, style.css): the encore wallpaper's fans in black and greys (`fanGreyUrl()`

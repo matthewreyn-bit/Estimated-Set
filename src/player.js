@@ -76,7 +76,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     try { localStorage.setItem(LS_LOG, JSON.stringify(log)); } catch {}
   };
   // Did the last page close normally, or did the phone end it (memory, a crash)? pagehide marks a normal close.
-  const last = log[log.length - 1] || '';
+  // (look at the last few lines: "app in the background" is often written just after "page closed")
+  const last = log.slice(-3).join('\n');
   if (log.length && !/page closed|--- page loaded/.test(last)) note('(the last page was ended by the phone, not closed: no "page closed" after it)');
   note(`--- page loaded, enhanced ${enhanced ? 'on' : 'off'}, streaming ${seamless && mseSupported() && !appleWebKit() ? 'yes' : 'no'}`);
   if (typeof window !== 'undefined') window.addEventListener('pagehide', (e) => note(`page closed${e.persisted ? ' (kept for later)' : ''}`));
@@ -1133,6 +1134,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     get levelMatching() { return graphWanted(); },
     get enhanced() { return enhanced; },
     get log() { return log.slice(); },
+    /** Add a line to the playback log (app events from main.js). */
+    note,
     get seamless() { return useMse; },
     /** queue: entries from playQueue(); each entry has urls[] and id (recording). */
     setQueue(queue) {

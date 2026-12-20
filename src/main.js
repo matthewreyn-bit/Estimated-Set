@@ -1233,7 +1233,10 @@ function updateButton(u) {
   b.type = 'button';
   b.innerHTML = '<b>Update ready</b><span>tap to refresh</span>';
   b.addEventListener('click', () => {
+    player.note(`Update ready tapped: refreshing to the version of ${u.searchParams.get('v')}`);
     try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
+    // if the website still hands back the old version for a few minutes after a deploy, don't offer the same update again
+    try { sessionStorage.setItem('estimated-setlist:updated-to', u.searchParams.get('v')); } catch {}
     savePosition();
     location.replace(u.toString());
   });
