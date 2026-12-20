@@ -61,10 +61,11 @@ svg { display: block; }
   box-shadow: inset 0 0 0 7px #fff, inset 0 0 0 9px var(--red), inset 0 0 0 11px #fff, inset 0 0 0 12px var(--blue),
     0 6px 18px rgba(15, 29, 61, 0.35);
 }
+/* the navy strip at the top, without words since Dec 20 (owner): fine rays fanning up from below, the original night
+   band's pattern made smaller to suit the thin strip */
 .card.label::before {
-  content: 'RECORDING · REEL 1 OF 3 · 7½ IPS · STEREO'; position: absolute; top: 12px; left: 12px; right: 12px;
-  padding: 9px 0 8px; text-align: center; white-space: nowrap; overflow: hidden;
-  background: var(--deep); color: #fff; font: 700 10.5px var(--display); letter-spacing: 2px;
+  content: ''; position: absolute; top: 12px; left: 12px; right: 12px; height: 33px;
+  background: repeating-conic-gradient(from -90deg at 50% 320%, rgba(0,0,20,0.35) 0 0.3deg, rgba(255,255,255,0.14) 0.3deg 0.6deg, transparent 0.6deg 1.9deg), var(--deep);
 }
 .card.label .eyebrow { font-family: var(--type); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; font-size: 12px; }
 .card.label .show-title { border-bottom: 1.5px dotted var(--blue); padding-bottom: 6px; }
@@ -382,7 +383,7 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 #opening .op-white { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 /* narrow phones (iPhone SE): keep the label strips on one line */
 @media (max-width: 360px) {
-  .card.label::before, .sheet.label::before { letter-spacing: 0.8px; font-size: 10px; }
+  .sheet.label::before { letter-spacing: 0.8px; font-size: 10px; }
 }
 /* Now playing: the header, the Mystery pill and the song's place in typewriter lettering too (owner, Dec 19) */
 .np-of, .np-of b, .np-of .night-link { font-family: var(--type); }
