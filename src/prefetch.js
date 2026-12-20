@@ -108,6 +108,39 @@ async function fetchOpening(url) {
   return h;
 }
 
+/** The file's length in seconds from its MP3 header, when the header says (Xing/Info frame count). */
+export const headLen = (h) => (h?.frames ? (h.frames * h.spf) / h.sampleRate : null);
+
+/**
+ * Where to start fetching a file to play it from `at` s (2 s before, so the decoder settles), from its MP3 header:
+ * { offset: byte, base: the time there (an estimate, to about a frame for steady bit rates, within ~0.5 s otherwise) },
+ * or null when the header can't say or `at` is near the start (the opening already holds it).
+ */
+export function midStart(h, at) {
+  const len = headLen(h);
+  if (!h?.bytes || !len || at < 8 || at > len - 4) return null;
+  const t = at - 2;
+  const pct = Math.min(99.999, (t / len) * 100);
+  const i = Math.floor(pct);
+  const frac = h.toc ? (h.toc[i] + ((i < 99 ? h.toc[i + 1] : 256) - h.toc[i]) * (pct - i)) / 256 : pct / 100;
+  return { offset: h.audioStart + Math.floor(frac * h.bytes), base: t, len };
+}
+
+/**
+ * The part of `url` a song starts in when it starts well into its file (after the tape's tuning, Dec 21): HEAD bytes
+ * from 2 s before `at`, kept in `openings` under `key` with { start, base, len, at }. Needs the file's opening (its
+ * header) first.
+ */
+async function fetchAt(url, key, at) {
+  const h = parseMp3Head(openings.get(url)?.bytes || new Uint8Array(0));
+  const plan = midStart(h, at);
+  if (!plan) throw new Error('no header');
+  const res = await fetch(resolved.get(url) || url, { headers: { Range: `bytes=${plan.offset}-${plan.offset + HEAD - 1}` } });
+  if (res.status !== 206) throw new Error(`HTTP ${res.status}`);
+  const bytes = await readAll(res, HEAD);
+  openings.set(key, { bytes, url: res.url || url, complete: bytes.length < HEAD, start: plan.offset, base: plan.base, len: plan.len, at });
+}
+
 export const TAIL = 640 * 1024; // bytes kept from the end of a tape's tuning track (~25 s or more)
 
 /**
@@ -179,6 +212,7 @@ export function createPrefetcher({ want, busy, onLevel }) {
         try {
           let h = null;
           if (job.tail) await fetchTail(job.src, job.url);
+          else if (job.at != null) await fetchAt(job.src, job.url, job.at);
           else if (openings.has(job.url)) h = parseMp3Head(openings.get(job.url).bytes);
           else if (job.opening !== false) h = await fetchOpening(job.url);
           else h = await fetchHead(job.url);

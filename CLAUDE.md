@@ -353,7 +353,21 @@ Done:
   recorded each: iPhone path and desktop path, a mystery show and an original night: first sound after 0.1 s (mystery,
   from memory) or 0.7-1.2 s (an original night tapped on Shows loads plainly), 8 s of crowd before the first note, every
   change from memory (blend between nights, same-sample join on one tape), no silence over 0.15 s anywhere.
-- **Owner's log, Dec 21:** a piece of a song fetched mid-file "didn't decode (null)" on iPhone and the song fell back
+- **About 10 s of crowd and tuning between songs** (owner, Dec 21: "some of the gaps are like 30 seconds... say ~10
+  seconds", unless it's the original night's own tape): the first analysis labelled tuning as music, so long tuning stayed.
+  `.github/workflows/features.yml` (run by hand) records a sound fingerprint per track (32-band loudness every 0.5 s, first
+  90 s / last 150 s, plus the separate tuning tracks) to branches `features-YEAR` (artifacts can't be downloaded from a
+  cloud session). `scripts/find_tuning.py` (numpy + scikit-learn, run locally after fetching those files into `features/`,
+  gitignored) trains a logistic regression on the tuning tracks vs the middles of songs (about 90% right per half second
+  on unseen tapes), finds where 10 s of the band playing starts/ends, walks back/forward over soft openings/endings, and
+  rewrites `trims-YEAR.json` (keeping old values where it finds nothing). 1972-78: 380-800 starts per year now skip tuning
+  (median 6.5-12 s), most track ends found. Player: `MAX_TRIM_IN` 45 > 85, `PRE` 3 > 6 (crowd before the new song's first
+  note), `FIRST_PRE` 12 > 10, tape tuning start 15 > 10 s. A song starting well into its file is fetched from there
+  (`midStart`/`fetchAt` in prefetch.js, `#at` openings; prepareBridge uses a Range), so it still starts from memory.
+  Tested with fake tapes with 40 s of crowd before each song: first song 10 s of crowd, each change ~8 s, all from memory,
+  no silence, iPhone and desktop paths. Original nights (one tape) still play exactly as recorded. Not verifiable here by
+  ear: a soft song opening may rarely be clipped; ask the owner to report any.
+ "didn't decode (null)" on iPhone and the song fell back
   to a plain load (a drop). Pieces now start at the first whole MP3 frame (`fromFrame`: a frame counts only when the
   next two follow where its length says), and a piece that still fails is fetched again from 16 KB earlier (twice)
   before giving up. A song that ends before a tick starts the next one from memory (the phone slows timers in the
