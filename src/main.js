@@ -21,7 +21,7 @@ document.documentElement.style.setProperty('--relief', psychUrl());
 
 // The opening plays when the app opens, not after its own reloads (an update, the Enhanced switch).
 const SKIP_OPENING = 'estimated-setlist:skip-opening';
-const TITLE_ONLY_MS = 1000; // the opening shows only the title on black for its first 1.9 s (opening.js TITLE_HOLD)
+const TITLE_ONLY_MS = 1000; // the opening shows only the title on black for its first 2.6 s (opening.js TITLE_HOLD)
 let openedAt = 0;
 // The opening starts at once; meanwhile check this is the newest version. An old saved copy reloads itself
 // once the opening has turned white, so the reload never cuts it off (the new page then skips it).

@@ -49,8 +49,8 @@
       .pre-title { margin: 0; font: 400 44px/1.1 Limelight, serif; color: #fff; text-align: center; letter-spacing: 0.5px; }
       /* hidden until its own lettering is ready: a first frame in a stand-in font is laid out narrower, then shifts */
       html:not(.font-ok) .pre-title { visibility: hidden; }
-      /* then it fades in (owner, Dec 21); an animation, not a transition, so the opening's own fade-out isn't slowed */
-      .font-ok .pre-title { animation: pre-in 0.7s ease-out backwards; }
+      /* then it fades in, a moment after the page shows so the launch flash doesn't hide it (owner, Dec 21); an animation, not a transition, so the opening's own fade-out isn't slowed */
+      .font-ok .pre-title { animation: pre-in 1.2s ease-in-out 0.35s backwards; }
       @keyframes pre-in { from { opacity: 0; } }
       .app .pre-title { position: fixed; left: 0; right: 0; top: var(--pre-mid); transform: translateY(-50%); }
       @keyframes pre-out { to { opacity: 0; visibility: hidden; } }

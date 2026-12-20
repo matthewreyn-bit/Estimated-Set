@@ -22,8 +22,8 @@ const GAP = 1.6; // space between titles, in units of font size
 const FLIGHT = Math.log(R1 / R0) / GROW;
 
 // timeline, seconds
-const T_SCENE = 0.7, T_BEAMS = [0.3, 1.1], T_WHITE = [2.45, 3.55], T_HOLD = 3.75, T_APP = [3.75, 4.6];
-const TITLE_HOLD = 1.9; // seconds the title stays alone on black before the scene fades in (owner, Dec 19; +0.7 s for its fade-in, Dec 21)
+const T_SCENE = 1.8, T_BEAMS = [0.3, 1.1], T_WHITE = [2.45, 3.55], T_HOLD = 3.75, T_APP = [3.75, 4.6];
+const TITLE_HOLD = 2.6; // seconds the title stays alone on black before the scene fades in (owner, Dec 19; + its 1.55 s fade-in, Dec 21)
 const VIEW_W = 640; // the least of the scene's 1024 width that shows (the fire spans 262-800)
 const HORIZON = 708; // just above the horizon line (make_icon.py: 716, the red line from 708)
 const END = T_APP[1];
