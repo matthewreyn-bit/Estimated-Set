@@ -463,6 +463,18 @@ Done:
   `.after-date`, each the complete original night from its start via `playOriginal(date, year, 0, pos)`, the compared
   song tagged; the mystery night reads "?" and reveals it), Pick a new original show (opens the Shows tab on that year).
   "Hear these three again" and "A new show" were tried and dropped.
+  Streamlined the same day (owner: "complicated"; picked layout B of three): Back to <your show> (red, main), "The complete
+  shows" (one row per compared night: date, short venue = first part of the name + city, state, "play ›"; the mystery night
+  reads "?" / "The mystery night · reveals it"), "Or start something new": Compare another song (Songs tab), and a Keep
+  listening link (mid only). Pick other nights, Create a new mystery show and Pick a new original show left the card (their
+  actions `after-new`, `after-other`, `after-mystery`, `after-shows` stay in main.js, unused). Style: the show card's tape
+  label (white lattice, red and blue rules, navy ray strip, typewriter buttons) over the app blurred (owner's pick over the
+  black-and-white Art Deco, which read like the turn-your-phone cover, a gold card and a navy-and-gold one).
+  **Complete shows from the pages** (owner, Dec 21): while comparing, the Now playing source line (date · venue) opens that
+  night's complete show (`after-night`), and each night in the setlists (Tonight card, Now playing) ends with a red
+  "Complete show of <date> ›" link (`.night-full`, `setlistGroups`; the Tonight card lists every row for 3 or fewer).
+  The Tonight card's red button reads "Now playing" while comparing (it only opens that page; "Back to the show" confused
+  the owner next to Done comparing), and Done comparing is centred under it.
 - **Versions start from memory** (owner, Dec 21: "a gap" with the versions): measured with fake tapes (crowd, music,
   applause, trims) on an iPhone setup, changes between versions blend from memory with no silence, like a normal show;
   the gap was the start: Play all three loaded the first version from the Archive (2-9 s). The card now fetches each

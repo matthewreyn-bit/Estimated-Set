@@ -1274,7 +1274,7 @@ function afterView() {
     ${m ? opt('after-back', `Back to ${backName()}`, where, true) : ''}
     <span class="after-sec">${n === 1 ? 'The complete show' : 'The complete shows'}</span>
     ${nights}
-    <span class="after-sec">Or</span>
+    <span class="after-sec">Or start something new</span>
     ${opt('after-find', 'Compare another song', 'back to Songs')}
     ${end ? '' : '<button class="after-link" data-action="close-overlay">Keep listening</button>'}
   </div>`;

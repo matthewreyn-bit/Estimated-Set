@@ -773,57 +773,44 @@ body.music-on #update-ready { display: none; }
 .pick-bar .reshuffle-btn { background: #fff; }
 body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); }
 
-/* ---------- What next, after comparing versions (owner, Dec 21): the turn-your-phone cover's night-time Art Deco ---------- */
-#overlay.after { display: grid; place-items: center; padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);
-  color: #d8d8d8; background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.75) 100%), var(--fan-grey) center / 60px 90px repeat, #0a0a0b; }
-.after-card { position: relative; width: 100%; max-width: 340px; padding: 30px 30px 26px; text-align: center; background: rgba(8, 8, 9, 0.92);
-  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px); }
-.after-card::before, .after-card::after { content: ''; position: absolute; pointer-events: none; }
-.after-card::before { inset: 6px; border: 1.5px solid #9a9a9a;
-  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); }
-.after-card::after { inset: 11px; border: 1px solid rgba(154, 154, 154, 0.45);
-  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); }
-.after-card h2 { margin: 0; font: 400 36px/1.1 'Poiret One', var(--marquee); letter-spacing: 2px;
-  background: linear-gradient(180deg, #fff 0%, #d6d6d6 40%, #8f8f8f 75%, #cfcfcf 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.after-card .sub { display: block; margin-top: 8px; font: 400 15px 'Poiret One', var(--marquee); letter-spacing: 3px; text-transform: uppercase; color: #a8a8a8; }
-.after-rule { display: block; height: 12px; width: 70%; margin: 14px auto 16px; position: relative;
-  background: linear-gradient(90deg, transparent, #8a8a8a 20%, #8a8a8a 80%, transparent) center / 100% 1.5px no-repeat; }
-.after-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; background: #d0d0d0; transform: translate(-50%, -50%) rotate(45deg); }
-.after-opt { position: relative; z-index: 1; display: block; width: 100%; margin: 0 0 10px; padding: 11px 12px; border: 1px solid #8f8f8f; border-radius: 2px;
-  background: rgba(255, 255, 255, 0.03); color: #e6e6e6; font: 400 20px/1.15 'Poiret One', var(--marquee); letter-spacing: 1px; text-align: center; }
-.after-opt small { display: block; margin-top: 3px; font: 400 12.5px 'Poiret One', var(--marquee); letter-spacing: 2px; text-transform: uppercase; color: #bdbdbd; }
-.after-opt.main { border-color: #d8d8d8; background: rgba(255, 255, 255, 0.1); color: #fff; }
-.after-opt:active { background: rgba(255, 255, 255, 0.18); }
 
 /* iPhones zoom the whole page in when you type in a box with text under 16 px, and the zoom stays on the next screen
    (owner, Dec 21: after picking songs, Now playing was "too big, you have to zoom"). 16 px stops it. */
 .search { font-size: 16px; }
-.after-opt.after-night { text-align: left; padding: 10px 14px; }
-.after-opt.after-night b { font-weight: 400; font-size: 21px; }
-.after-back { position: relative; z-index: 1; margin-top: 6px; padding: 6px 12px; font: 400 15px 'Poiret One', var(--marquee); letter-spacing: 2px;
-  text-transform: uppercase; color: #bdbdbd; }
-.after-card { padding-top: 24px; padding-bottom: 20px; }
-.after-card h2 { font-size: 32px; }
-.after-card .after-rule { margin: 10px auto 12px; }
-.after-card .after-opt { padding: 9px 12px; margin-bottom: 8px; }
-.after-sec { position: relative; z-index: 1; display: block; margin: 16px 0 8px; font: 400 13px 'Poiret One', var(--marquee); letter-spacing: 3px;
-  text-transform: uppercase; color: #9d9d9d; }
-.after-rule + .after-sec { margin-top: 0; }
-.after-dates { display: flex; gap: 8px; margin-top: 9px; }
-.after-date { flex: 1; padding: 8px 0 7px; border: 1px solid #b5b5b5; font: 400 17px 'Poiret One', var(--marquee); letter-spacing: 1px; color: #fff;
-  background: rgba(255, 255, 255, 0.07); }
-.after-date:active { background: rgba(255, 255, 255, 0.2); }
 /* comparing versions: a link under each night to its complete show (owner, Dec 21) */
 .night-full { display: block; margin: 2px 0 6px auto; padding: 6px 2px; background: none; border: 0; font-family: var(--type);
   font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--red);
   text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
 /* Tonight card while comparing: Done comparing centred under the buttons (owner, Dec 21) */
 .card .back-mix[data-action="done-comparing"] { display: flex; width: fit-content; margin: 12px auto 0; }
-/* What next card, owner's pick B (Dec 21): each compared night as a row (date, short venue, play) */
-.after-card .after-opt.after-show { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 9px 14px; }
-.after-show > span:first-child { font-size: 21px; }
-.after-show small { letter-spacing: 0.8px; font-size: 12px; }
-.after-show .go { font: 700 12px var(--type); letter-spacing: 0.5px; color: #ccc; white-space: nowrap; }
-.after-rule + .after-opt.main + .after-sec { margin-top: 14px; }
-.after-link { position: relative; z-index: 1; display: block; margin: 8px auto 0; padding: 8px 12px; background: none; border: 0;
-  font: 400 19px 'Poiret One', var(--marquee); color: #ddd; text-decoration: underline dotted; text-underline-offset: 5px; }
+
+/* ---------- What next, after comparing versions (owner, Dec 21): the show card's tape label (owner's pick, over the
+   black-and-white Art Deco, gold, and navy-and-gold versions), floating over the app, blurred ---------- */
+#overlay.after { display: grid; place-items: center; padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);
+  background: rgba(6, 14, 38, 0.6); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.after-card { position: relative; width: 100%; max-width: 360px; padding: 58px 24px 22px; border-radius: 2px; color: var(--ink);
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2712%27%20height%3D%2716%27%20viewBox%3D%270%200%2012%2016%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27rgba%2815%2C29%2C61%2C0.11%29%27%20stroke-width%3D%270.6%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M6%200%20C6%204%200%204%200%208%20C0%2012%206%2012%206%2016%20M6%200%20C6%204%2012%204%2012%208%20C12%2012%206%2012%206%2016%27%2F%3E%3Ccircle%20cx%3D%276%27%20cy%3D%278%27%20r%3D%270.9%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 12px 16px, #fff;
+  box-shadow: inset 0 0 0 7px #fff, inset 0 0 0 9px var(--red), inset 0 0 0 11px #fff, inset 0 0 0 12px var(--blue), 0 6px 18px rgba(15, 29, 61, 0.35); }
+.after-card::before { content: ''; position: absolute; top: 12px; left: 12px; right: 12px; height: 33px; pointer-events: none;
+  background: repeating-conic-gradient(from -90deg at 50% 320%, rgba(0,0,20,0.35) 0 0.3deg, rgba(255,255,255,0.14) 0.3deg 0.6deg, transparent 0.6deg 1.9deg), var(--deep); }
+.after-card h2 { margin: 0; font: 600 28px/1.15 'Josefin Sans', sans-serif; color: var(--deep); }
+.after-card .sub { display: block; margin-top: 4px; font: 400 13px var(--type); color: #333; }
+.after-rule { display: block; margin: 10px 0 14px; border-bottom: 1.5px dotted var(--blue); }
+.after-sec { display: block; margin: 14px 0 2px; padding-bottom: 6px; border-bottom: 1px dotted var(--blue);
+  font: 700 12.5px var(--type); letter-spacing: 1px; text-transform: uppercase; color: var(--red); }
+.after-opt { display: block; width: 100%; margin: 0 0 8px; padding: 10px 16px; border: 1.5px solid var(--deep); border-radius: 26px; background: #fff;
+  color: var(--deep); font: 700 14px var(--type); letter-spacing: 0.5px; text-transform: uppercase; text-align: center; }
+.after-opt small { display: block; margin-top: 3px; font: 400 11.5px var(--type); letter-spacing: 0; text-transform: none; color: #555; }
+.after-opt.main { padding: 12px 16px; border-color: var(--red); background: var(--red); color: #fff; }
+.after-opt.main small { color: #ffe3dc; }
+.after-opt:active { transform: scale(0.98); }
+.after-sec + .after-opt { margin-top: 10px; }
+/* each compared night as a setlist row: date, short venue (first part of the name, city, state), play */
+.after-card .after-opt.after-show { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 2px;
+  border: 0; border-bottom: 1px dotted #c9ced8; border-radius: 0; background: none; text-align: left; text-transform: none; letter-spacing: 0;
+  font: 600 18px 'Josefin Sans', sans-serif; color: var(--ink); }
+.after-show small { font: 400 12.5px Inter, sans-serif; color: #555; }
+.after-show .go { font: 700 12.5px var(--type); color: var(--red); white-space: nowrap; }
+.after-show:active { transform: none; background: rgba(15, 29, 61, 0.05); }
+.after-link { display: block; margin: 8px auto 0; padding: 8px 12px; background: none; border: 0; font: 700 13px var(--type); letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--deep); text-decoration: underline dotted; text-underline-offset: 4px; }
