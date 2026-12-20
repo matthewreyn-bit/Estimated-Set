@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { locate, catchUp, bytesFor } from '../src/bridge.js';
+import { locate, bytesFor } from '../src/bridge.js';
 
 function noise(n, seed = 1) {
   const a = new Float32Array(n);
@@ -27,11 +27,6 @@ test('bridge: unrelated audio scores low', () => {
   assert.ok(r.score < 0.2, `score ${r.score}`);
 });
 
-test('bridge: catch-up rate closes the gap and stays within limits', () => {
-  for (const behind of [0.01, -0.02, 0.4, -0.4, 3, -3]) {
-    const { rate, hold } = catchUp(behind);
-    assert.ok(rate >= 0.5 && rate <= 2);
-    assert.ok(Math.abs((rate - 1) * hold - behind) < 1e-9);
-  }
+test('bridge: opening size covers the asked seconds, within a cap', () => {
   assert.ok(bytesFor(30) >= 30 * 32000 && bytesFor(1000) === 4 * 1024 * 1024);
 });

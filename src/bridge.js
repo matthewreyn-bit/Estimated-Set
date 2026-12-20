@@ -1,13 +1,11 @@
 // Seamless song changes on iPhone ("bridging").
 //
-// iPhone can't start a second, preloaded audio element (it reports 'ended' at 0.0 s), so the
-// player keeps one element for the whole show. To avoid a silent wait while that element loads
-// the next song, the opening of the next song (~30 s) is fetched and decoded ahead of time.
-// At the change it plays from memory through Web Audio, blended over the end of the old song,
-// while the element loads the same song behind it (muted). Once the element plays, the two are
-// lined up by comparing their sound (cross-correlation of what each is playing), the element is
-// nudged into step with a slightly faster or slower playback rate, and then it takes over with a
-// short blend. Because both play the very same recording in step, the take-over can't be heard.
+// iPhone can't start a second, preloaded audio element (it reports 'ended' at 0.0 s), and the one
+// element can't be held in step with anything else (owner's logs, Dec 19). So with Enhanced playback
+// songs play from memory through Web Audio: the next song's opening (~30 s) is fetched and decoded
+// ahead of time, and while it plays the rest of the file is fetched and decoded in pieces. Each piece
+// starts a little before the last one ends; `locate` finds where its sound matches, and the two are
+// joined on the same sample, so the joins can't be heard.
 //
 // This file holds the parts that don't need a browser (so they can be tested in Node).
 
@@ -58,15 +56,6 @@ export function locate(snap, ref, around, radius, d = 8) {
   return { pos: finePos, score: fine };
 }
 
-/**
- * Playback rate and how long to hold it so a stream `behind` seconds behind catches up
- * (negative: ahead, so it slows down). Rates stay within 0.5-2 (the element is muted meanwhile).
- */
-export function catchUp(behind) {
-  const rate = Math.max(0.5, Math.min(2, 1 + behind / 1.5));
-  const hold = rate === 1 ? 0 : behind / (rate - 1);
-  return { rate, hold };
-}
 
 /** Bytes of a song's opening to fetch so that `secs` seconds are covered (up to 320 kbit/s). */
 export const bytesFor = (secs) => Math.min(4 * 1024 * 1024, Math.ceil(secs * 40000));

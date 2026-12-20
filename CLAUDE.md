@@ -101,6 +101,18 @@ Done:
   an element ahead is paused for exactly that long (pick-up time learned as `comp`), one behind jumps 1.2 s past
   the bridge first; it waits 0.8 s after each move (analyser window). Unaligned hand-overs switch in 0.15 s.
   Tested (Chromium): -2429 > hold > -37 > hold > -14 ms. The mini player says "??/??/?? · the mystery night", not "?".
+  Owner's log, Dec 19 (6th): still "not lined up in time" (-531 > hold 491 > -777 > hold 737 > 635: each pause landed
+  the element 0.5-1.4 s off), plus a garbled start when the rest of a song wasn't ready. **So there is no hand-over any
+  more (Dec 20): with Enhanced on, iPhone songs play from memory start to finish.** While a song plays, the next ~25 s
+  of its file are fetched (Range requests, 640 KB, each overlapping the last by 128 KB), decoded, located in the end of
+  the previous piece by matching the sound (`join` in player.js, `locate`), and joined on the same sample with a 10 ms
+  blend. The audio element only loops a second of silence, muted (`keepAlive`), so the phone still treats the page as
+  playing (lock screen, background). Same-tape songs still join exactly at the end (no blend); nights blend 2 s.
+  Log lines: "the rest of the song is streaming into memory (joined on the same sample, match 1.00)"; if a piece fails,
+  the song loads plainly when memory runs out. Pausing, seeking or a resumed show still play plainly from the element
+  (a load wait) until the next song change. Tested in Chromium (iPhone user agent, fake MP3 tapes, output recorded and
+  followed through the source files): 70 s across two joins with no repeat or skip; 5 night changes; a same-tape join
+  exact to the sample.
   A song from the original night (kind `own`) is labelled "date · tonight", not "· own" (owner, Dec 19).
 - **Pick up where you left off** (owner's request, Dec 19): the song and second playing are saved every 5 s,
   on song change and when the app goes to the background (`estimated-setlist:position`, tied to the show's
