@@ -7,9 +7,11 @@ Using `gd1974-02-22.114556.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio
 
 ## 1974-02-23 Winterland, San Francisco
 Using `gd1974-02-23.sbd.miller.115607.flac16` (SBD, Miller, quality: sbd), audio for 100% of 30 songs
+- opening before the first song: `gd74-02-23d1t01.mp3` (25 s)
 
 ## 1974-02-24 Winterland, San Francisco
 Using `gd1974-02-24.sbd.miller.116902.flac16` (SBD, Miller, quality: sbd), audio for 100% of 28 songs
+- opening before the first song: `gd74-02-24d1t01.mp3` (98 s)
 
 ## 1974-03-23 Cow Palace, Daly City
 Using `gd1974-03-23.sbd.clugston-orf.1995.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 32 songs
@@ -81,6 +83,7 @@ Using `gd1974-05-25.sbd.jmiller.205.sbeok.shnf` (SBD, Miller, quality: sbd), aud
 
 ## 1974-06-08 Oakland-Alameda County Coliseum Stadium, Oakand
 Using `gd1974-06-08.sbd.miller.97268.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 22 songs
+- opening before the first song: `gd74-06-08d1t01.mp3` (110 s)
 
 ## 1974-06-16 State Fairgrounds, Des Moines
 Using `gd74-06-16.sbd.fink.17701.sbeok.shnf` (SBD, quality: sbd), audio for 93% of 29 songs
@@ -105,6 +108,7 @@ Using `gd1974-06-22.sbd.miller.90200.sbeok.flac16` (SBD, Miller, quality: sbd), 
 ## 1974-06-23 Jai-Alai Fronton, Miami
 Using `gd74-06-23.sbd.cribbs.16780.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 26 songs
 - unknown track `gd74-06-23d1t04.mp3` titled 'Tico Tico'
+- opening before the first song: `gd74-06-23d1t01.mp3` (191 s)
 
 ## 1974-06-26 Providence Civic Center, Providence
 Using `gd1974-06-26.140081.sbd.miller.patched.flac1644` (SBD, Miller, quality: sbd), audio for 93% of 28 songs
@@ -188,6 +192,7 @@ Using `gd74-09-18.sbd.miller.20732.sbeok.shnf` (SBD, Miller, quality: sbd), audi
 
 ## 1974-09-20 Palais des Sports, Paris
 Using `gd1974-09-20.131529.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio for 100% of 26 songs
+- opening before the first song: `gd74-09-20d1t01.mp3` (47 s)
 
 ## 1974-09-21 Palais des Sports, Paris
 Using `gd74-09-21.sbd.miller.30654.sbeok.flacf` (SBD, Miller, quality: sbd), audio for 92% of 24 songs
@@ -204,11 +209,13 @@ Using `gd1974-10-16.sbd.patched.eaton-miller.90145.sbeok.flac16` (SBD, Miller, q
 Using `gd1974-10-17.140588.SBD.Gastwirt.Miller.Noel.t-flac1644` (SBD, Miller, quality: sbd), audio for 100% of 28 songs
 - unknown track `gd74-10-17.s1t16.mp3` titled 'Phil & Ned'
 - track `gd74-10-17.s1t16.mp3` ('Phil & Ned') taken as Seastones, by position
+- opening before the first song: `gd74-10-17.s1t01.mp3` (25 s)
 
 ## 1974-10-18 Winterland, San Francisco
 Using `gd1974-10-18.sbd.miller.110771.flac16` (SBD, Miller, quality: sbd), audio for 93% of 28 songs
 - unknown track `gd74-10-18s1t04.mp3` titled 'Beer Barrel Polka'
 - no audio for: Drums, Dark Star
+- opening before the first song: `gd74-10-18s1t01.mp3` (28 s)
 
 ## 1974-10-19 Winterland, San Francisco
 Using `gd74-10-19.sbd.miller.21927.sbeok.shnf` (SBD, Miller, quality: sbd), audio for 97% of 32 songs
@@ -218,6 +225,7 @@ Using `gd74-10-19.sbd.miller.21927.sbeok.shnf` (SBD, Miller, quality: sbd), audi
 
 ## 1974-10-20 Winterland, San Francisco
 Using `gd1974-10-20.sbd.smith-lee.GEMS.97193.flac16` (SBD, quality: sbd), audio for 100% of 29 songs
+- opening before the first song: `gd74-10-20.GEMS.d1t01.mp3` (46 s)
 
 ## Fuzzy name matches (check these)
 - '04 Beait It On Down The Line' → Beat It On Down The Line

@@ -207,6 +207,7 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
     const cutOk = end.cut <= MAX_TRIM_CUT || end.gap >= LONG_GAP_TRIM;
     return { ...e, trimIn: tin <= MAX_TRIM_IN ? tin : undefined, trimCut: cutOk ? end.cut : undefined, trimGap: cutOk ? end.gap : undefined };
   });
+  withOpening(state.queue, ghost);
   if (!keepPlayer) {
     player.setQueue(state.queue);
     state.cur = -1;
@@ -217,6 +218,30 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
   }
   state.guesses = pickGuesses();
   persist();
+}
+
+const OPENING_MAX = 90; // seconds of a tape's own opening played at most before the first song
+/**
+ * The show starts like a real tape (owner, Dec 21: "never jumping into the song right away, like a studio album"): the
+ * first song plays from the very start of its track (the player skips nothing there), and when it opened its own night
+ * on a tape that keeps the opening (tuning, crowd, an announcement) in tracks of its own, the last 90 s of those play first.
+ */
+function withOpening(queue, ghost) {
+  const e = queue[0];
+  const it = ghost.items[e?.items[0]];
+  if (!e || e.items[0] !== 0 || it.srcPos !== 0) return;
+  const intro = state.era.byDate[it.date]?.rec?.intro;
+  if (!intro?.length) return;
+  let k = intro.length - 1, total = intro[k].len;
+  while (k > 0 && total < OPENING_MAX) total += intro[--k].len;
+  const files = intro.slice(k).map((x) => x.f);
+  Object.assign(e, {
+    files: [...files, ...e.files],
+    urls: [...files.map((f) => `https://archive.org/download/${e.id}/${encodeURIComponent(f)}`), ...e.urls],
+    len: e.len == null ? null : e.len + total,
+    trimIn: undefined,
+    startAt: Math.max(0, total - OPENING_MAX),
+  });
 }
 
 function rebuild(templateDate) {

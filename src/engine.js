@@ -181,9 +181,19 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
     return ok.length ? ok : cands;
   }
 
+  /**
+   * Owner's addition (Dec 21): the show's first song comes from a night where it opened the show too, when one
+   * did, so it starts with that night's crowd and tuning, like the start of a real tape.
+   */
+  const openers = (a, cands) => {
+    if (a !== 0) return cands;
+    const first = cands.filter((c) => c.p === 0);
+    return first.length ? first : cands;
+  };
+
   function takeRun(a, len, cands) {
     // rule 6 inside a run: a run starting with Drums prefers the previous song's night
-    let pool = cands;
+    let pool = openers(a, cands);
     if (T[a].name === 'Drums') {
       const pd = prevDate(a);
       const same = cands.filter((c) => c.show.date === pd);
@@ -218,6 +228,7 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
     const pd = prevDate(i);
     const notPrev = cands.filter((c) => c.show.date !== pd);
     if (notPrev.length) cands = notPrev;
+    cands = openers(i, cands);
     if (cands.length) {
       const nights = [...new Set(cands.map((c) => c.show.date))];
       const night = rng.pick(nights);

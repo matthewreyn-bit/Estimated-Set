@@ -38,9 +38,11 @@ Using `gd1972-03-26.133303.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio
 
 ## 1972-03-27 Academy of Music, New York
 Using `gd1972-03-27.132366.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio for 100% of 24 songs
+- opening before the first song: `gd72-03-27d1t01.mp3` (115 s)
 
 ## 1972-03-28 Academy of Music, New York
 Using `gd1972-03-28.132729.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio for 100% of 27 songs
+- opening before the first song: `gd72-03-28d1t01.mp3` (77 s)
 
 ## 1972-04-07 Empire Pool, London
 Using `gd72-04-07.aud.sirmick.31329.sbeok.flacf` (AUD, quality: rough), audio for 80% of 30 songs
@@ -77,6 +79,7 @@ Using `gd72-04-24.sbd-aud.cotsman.16332.sbeok.shnf` (MTX, quality: sbd), audio f
 - track `gd72-04-24d2t07.mp3` ('It Hurts Me Too') not used
 - track `gd72-04-24d2t08.mp3` ('El Paso') not used
 - no audio for: He's Gone, Hurts Me Too, El Paso
+- opening before the first song: `gd72-04-24d1t01.mp3` (108 s)
 
 ## 1972-04-26 Jahrhunderthalle, Frankfurt
 Using `gd1972-04-26.136637.sbd.mr.sirmickflac1648` (SBD, quality: sbd), audio for 90% of 30 songs
@@ -146,6 +149,7 @@ Using `gd72-05-26.sbd.hollister.12758.sbeok.shnf` (SBD, quality: sbd), audio for
 
 ## 1972-06-17 Hollywood Bowl, Hollywood
 Using `gd1972-06-17.shure.melton.miller.116272.flac16` (AUD, Miller, quality: aud), audio for 100% of 21 songs
+- opening before the first song: `gd72-06-17s1t01.mp3` (156 s)
 
 ## 1972-07-16 Dillon Stadium, Hartford
 Using `gd72-07-16.sbd-aud.cotsman.11258.sbeok.shnf` (MTX, quality: sbd), audio for 100% of 28 songs
@@ -164,12 +168,14 @@ Using `gd1972-07-22.sbd.miller.94112.sbeok.flac16` (SBD, Miller, quality: sbd), 
 
 ## 1972-07-25 Paramount Theatre, Portland
 Using `gd1972-07-25.sbd.miller.124017.flac16` (SBD, Miller, quality: sbd), audio for 100% of 28 songs
+- opening before the first song: `gd72-07-25d1t01.mp3` (66 s)
 
 ## 1972-07-26 Paramount Theatre, Portland
 Using `gd72-07-26.sbd.popi.8957.sbeok.shnf` (SBD, quality: sbd), audio for 96% of 28 songs
 - unknown track `gd72-07-26d4t04.mp3` titled 'One More Saturday'
 - track `gd72-07-26d3t03.mp3` ('Dark Star') not used
 - no audio for: One More Saturday Night
+- opening before the first song: `gd72-07-26d1t01.mp3` (115 s)
 
 ## 1972-08-12 Sacramento Memorial Auditorium, Sacramento
 Using `gd72-08-12.sbd.hamilton.3327.sbeok.shnf` (SBD, quality: sbd), audio for 96% of 26 songs
@@ -190,10 +196,12 @@ Using `gd72-08-24.sbd.miller.18093.sbeok.shnf` (SBD, Miller, quality: sbd), audi
 ## 1972-08-25 Berkeley Community Theater, Berkeley
 Using `gd1972-08-25.sbd.miller.92840.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 84% of 19 songs
 - no audio for: Stella Blue, One More Saturday Night, Sugar Magnolia
+- opening before the first song: `gd72-08-25d1t01.mp3` (60 s)
 
 ## 1972-08-27 Old Renaissance Faire Grounds, Veneta
 Using `gd72-08-27.sbd.orf.3328.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 20 songs
 - unknown track `gd1972-08-27d2t02-orf.mp3` titled 'Stage Annoucements'
+- opening before the first song: `gd1972-08-27d1t01-orf.mp3` (254 s)
 
 ## 1972-09-03 Folsom Field, University of Colorado Boulder, Boulder
 Using `gd1972-09-03.sbd.gems.101143.flac16` (SBD, quality: sbd), audio for 94% of 32 songs
@@ -207,6 +215,7 @@ Using `gd1972-09-03.sbd.gems.101143.flac16` (SBD, quality: sbd), audio for 94% o
 ## 1972-09-09 Hollywood Palladium, Hollywood
 Using `gd1972-09-09.sbd.miller.105458.flac16` (SBD, Miller, quality: sbd), audio for 100% of 23 songs
 - unknown track `gd72-09-09d3t07.mp3` titled 'Stars And Stripes Forever'
+- opening before the first song: `gd72-09-09d1t01.mp3` (38 s)
 
 ## 1972-09-10 Hollywood Palladium, Hollywood
 Using `gd1972-09-10.163863.sbd.miller.gems.flac16` (SBD, Miller, quality: sbd), audio for 100% of 22 songs
@@ -224,6 +233,7 @@ Using `gd72-09-17.sbd.hamilton.154.sbeok.shnf` (SBD, quality: sbd), audio for 92
 
 ## 1972-09-19 Roosevelt Stadium, Jersey City
 Using `gd1972-09-19.154185.aud.deal.smith.clugston.flac16` (AUD, quality: rough), audio for 100% of 23 songs
+- opening before the first song: `gd72-09-19 s1t01 Crowd_Tuning.mp3` (63 s)
 
 ## 1972-09-21 Spectrum, Philadelphia
 Using `gd72-09-21.sbd.masse.7296.sbeok.shnf` (SBD, quality: sbd), audio for 96% of 28 songs
@@ -248,6 +258,7 @@ Using `gd1972-09-28.sbd.miller.94268.sbeok.flac16` (SBD, Miller, quality: sbd), 
 
 ## 1972-09-30 Soccer Field, American University, Washington
 Using `gd72-09-30.sbd.unknown.5681.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 24 songs
+- opening before the first song: `gd72-09-30d1t01.mp3` (93 s)
 
 ## 1972-10-02 Springfield Civic Center Arena, Springfield
 Using `gd1972-10-02.sbd.gans.miller.112864.flac16` (SBD, Miller, quality: sbd), audio for 100% of 31 songs
@@ -275,9 +286,11 @@ Using `gd1972-10-21.set2-partial.sbd.miller.94409.sbeok.flac16` (SBD, Miller, qu
 ## 1972-10-23 Performing Arts Center, Milwaukee
 Using `gd1972-10-23.sonyecm250.unknown.miller.98958.sbeok.flac16` (AUD, Miller, quality: aud), audio for 100% of 28 songs
 - unknown track `gd72-10-23d2t11.mp3` titled "Weir's Story"
+- opening before the first song: `gd72-10-23d1t01.mp3` (67 s)
 
 ## 1972-10-24 Performing Arts Center, Milwaukee
 Using `gd1972-10-24.sonyecm250.unknown.miller.97614.sbeok.flac16` (AUD, Miller, quality: aud), audio for 100% of 25 songs
+- opening before the first song: `gd72-10-24d1t01.mp3` (192 s)
 
 ## 1972-10-26 Music Hall, Cincinnati
 Using `gd1972-10-26.sbd.miller.32717.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 92% of 25 songs
@@ -304,6 +317,7 @@ Using `gd72-11-14.sbd.miller.22024.sbeok.shnf` (SBD, Miller, quality: sbd), audi
 
 ## 1972-11-15 Civic Center Music Hall, Oklahoma City
 Using `gd1972-11-15.sbd.miller.110631.flac16` (SBD, Miller, quality: sbd), audio for 100% of 27 songs
+- opening before the first song: `gd72-11-15d1t01.mp3` (288 s)
 
 ## 1972-11-17 Century II Convention Hall, Wichita
 Using `gd72-11-17.sbd.warner.15982.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 25 songs

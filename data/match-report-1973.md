@@ -43,13 +43,16 @@ Using `gd73-02-28.sbd.weiner.15386.sbeok.shnf` (SBD, quality: sbd), audio for 85
 
 ## 1973-03-15 Nassau Veterans Memorial Coliseum, Uniondale
 Using `gd73-03-15.sbd.cotsman.14035.sbeok.shnf` (MTX, quality: sbd), audio for 100% of 26 songs
+- opening before the first song: `gd73-03-15d1t01.mp3` (59 s)
 
 ## 1973-03-16 Nassau Veterans Memorial Coliseum, Uniondale
 Using `gd1973-03-16.sbd.miller.79186.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 25 songs
+- opening before the first song: `gd73-03-16d1t01.mp3` (70 s)
 
 ## 1973-03-19 Nassau Veterans Memorial Coliseum, Uniondale
 Using `gd1973-03-19.141309.patched.sbd.mr.miller.flac1644` (SBD, Miller, quality: sbd), audio for 97% of 30 songs
 - no audio for: Nobody's Fault But Mine
+- opening before the first song: `01Introduction.mp3` (13 s)
 
 ## 1973-03-21 Utica Memorial Auditorium, Utica
 Using `gd73-03-21.sbd.miller.29263.sbeok.flac` (SBD, Miller, quality: sbd), audio for 100% of 30 songs
@@ -130,6 +133,7 @@ Using `gd73-06-30.sbd.Jerugim.177.sbefail.shnf` (SBD, quality: sbd), audio for 1
 
 ## 1973-07-01 Universal Amphitheatre, Universal City
 Using `gd1973-07-01.127028.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio for 100% of 20 songs
+- opening before the first song: `gd73-07-01d1t01.mp3` (54 s)
 
 ## 1973-07-27 Grand Prix Racecourse, Watkins Glen
 Using `gd73-07-27.sbd.miller.27779.sbeok.flacf` (SBD, Miller, quality: sbd), audio for 100% of 11 songs
@@ -140,12 +144,15 @@ Using `gd73-07-28.sbd.weiner.14196.sbeok.shnf` (SBD, quality: sbd), audio for 96
 - unknown track `GD73-07-28d4t03.mp3` titled 'Mountain Jam'
 - track `GD73-07-28d2t02.mp3` ('Around and Around') not used
 - no audio for: Truckin'
+- opening before the first song: `GD73-07-28d1t01.mp3` (20 s)
 
 ## 1973-07-31 Roosevelt Stadium, Jersey City
 Using `gd73-07-31.aud.weiner.gdADT12.12883.sbeok.shnf` (AUD, quality: aud), audio for 100% of 26 songs
+- opening before the first song: `gd73-07-31d1t01.mp3` (454 s)
 
 ## 1973-08-01 Roosevelt Stadium, Jersey City
 Using `gd73-08-01.sbd.cotsman.12222.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 22 songs
+- opening before the first song: `gd73-08-01d1t01.mp3` (47 s)
 
 ## 1973-09-07 Nassau Veterans Memorial Coliseum, Uniondale
 Using `gd73-09-07.sbd.cotsman.19893.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 22 songs

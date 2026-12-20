@@ -439,7 +439,7 @@ def match_recording(setlist, files, namer):
     tape flip ('Drums //', '// Drums') becomes one track with two files.
     """
     files = sorted(files, key=lambda f: f["name"])
-    items, notes = [], []
+    items, notes, intro = [], [], []
     for f in files:
         title = f.get("title") or ""
         if re.search(r"\bfiller\b", title, re.I):
@@ -451,6 +451,8 @@ def match_recording(setlist, files, namer):
             items.append({"files": [f], "names": [], "opts": [], "title": title, "blank": True})
             continue
         if names == ["NOISE"]:
+            if not items:
+                intro.append(f)  # tuning, crowd or an introduction before the first song: the start of the show
             continue
         # continuation of the previous song across a tape flip
         if items and items[-1]["names"] and len(names) == 1 and items[-1]["names"][-1] == names[0] and (
@@ -529,7 +531,11 @@ def match_recording(setlist, files, namer):
     missing = [setlist[k] for k in range(m) if k not in covered]
     if missing:
         notes.append("no audio for: " + ", ".join(missing))
-    return tracks, covered, notes
+    # the tape's own opening (crowd, tuning, an announcement), kept only when the show's first song follows it
+    lead = []
+    if tracks and tracks[0]["pos"][0] == 0 and all(parse_len(f.get("length")) for f in intro):
+        lead = [{"f": f["name"], "len": parse_len(f.get("length"))} for f in intro]
+    return tracks, covered, notes, lead
 
 
 def build_year(year):
@@ -545,12 +551,12 @@ def build_year(year):
             if n >= MAX_CANDIDATES and best and best["coverage"] >= 0.75:
                 break
             files = item_files(doc["identifier"])
-            tracks, covered, notes = match_recording(setlist, files, namer)
+            tracks, covered, notes, intro = match_recording(setlist, files, namer)
             cov = len(covered) / len(setlist)
             tried.append((doc["identifier"], cov))
             kind = rec_kind(doc)
             cand = {"id": doc["identifier"], "sbd": kind == "sbd", "kind": kind, "miller": is_miller(doc),
-                    "grade": grade(doc, kind), "tracks": tracks, "coverage": cov, "notes": notes}
+                    "grade": grade(doc, kind), "tracks": tracks, "coverage": cov, "notes": notes, "intro": intro}
             if best is None or cov > best["coverage"] + 1e-9:
                 best = cand
             if cov >= GOOD_COVERAGE:
@@ -568,6 +574,9 @@ def build_year(year):
             show["rec"] = {"id": best["id"], "sbd": best["sbd"], "kind": best["kind"], "miller": best["miller"],
                            "grade": best["grade"],
                            "tracks": best["tracks"]}
+            if best["intro"]:
+                show["rec"]["intro"] = best["intro"]
+                report.append("- opening before the first song: " + ", ".join(f"`{x['f']}` ({x['len']:.0f} s)" for x in best["intro"]))
         report.append("")
         print(f"{show['date']}: {best['id'] if best else '-'} {best['coverage'] if best else 0:.0%}", file=sys.stderr)
     if namer.fuzzy_used:

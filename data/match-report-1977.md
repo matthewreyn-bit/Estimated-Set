@@ -46,18 +46,23 @@ Using `gd1977-04-30.sonyECM33p.moore.vernon.4949.sbeok.shnf` (AUD, quality: aud)
 ## 1977-05-01 The Palladium, New York
 Using `gd77-05-01.moore.minches.17953.sbeok.shnf` (AUD, quality: rough), audio for 100% of 20 songs
 - unknown track `gd77-05-01d3t02.mp3` titled 'Beer Barrel Polka'
+- opening before the first song: `gd77-05-01d1t01.mp3` (16 s)
 
 ## 1977-05-03 The Palladium, New York
 Using `gd1977-05-03.aud.glassberg.motb.0042.86241.flac16` (AUD, quality: aud), audio for 100% of 24 songs
+- opening before the first song: `gd1977-05-03.motb.0042.d1t01.mp3` (82 s)
 
 ## 1977-05-04 The Palladium, New York
 Using `gd1977-05-04.sbd.miller.91970.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 17 songs
+- opening before the first song: `gd77-05-04d1t01.mp3` (184 s)
 
 ## 1977-05-05 New Haven Coliseum Veterans Memorial Coliseum, New Haven
 Using `gd1977-05-05.123485.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio for 100% of 19 songs
+- opening before the first song: `gd77-05-05d1t01.mp3` (123 s)
 
 ## 1977-05-07 Boston Garden, Boston
 Using `gd1977-05-07.sbd.miller.88525.flac16` (SBD, Miller, quality: sbd), audio for 100% of 20 songs
+- opening before the first song: `gd77-05-07d1t01.mp3` (231 s)
 
 ## 1977-05-08 Barton Hall, Cornell University, Ithaca
 Using `gd1977-05-08.sbd.cantor.sacks.266.shnf` (SBD, quality: sbd), audio for 100% of 20 songs
@@ -74,6 +79,7 @@ Using `gd1977-05-12.shure96.gatto.110253.flac16` (AUD, quality: rough), audio fo
 
 ## 1977-05-13 Auditorium Theatre, Chicago
 Using `gd77-05-13.sbd.miller.9393.sbeok.shnf` (SBD, Miller, quality: sbd), audio for 100% of 20 songs
+- opening before the first song: `gd1977-05-13d1t01.mp3` (155 s)
 
 ## 1977-05-15 St. Louis Arena, St. Louis
 Using `gd1977-05-15.28916.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 21 songs
@@ -95,9 +101,11 @@ Using `gd1977-05-21.139573.sbd.gastwirt.miller.sirmick.flac1644` (SBD, Miller, q
 
 ## 1977-05-22 Sportatorium, Pembroke Pines
 Using `gd1977-05-22.140278.sbd.miller.flac2496` (SBD, Miller, quality: sbd), audio for 100% of 23 songs
+- opening before the first song: `01FuniculiFunicula.mp3` (64 s)
 
 ## 1977-05-25 Mosque, Richmond
 Using `gd1977-05-25.sbd.miller.87591.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 22 songs
+- opening before the first song: `gd77-05-25d1t01.mp3` (45 s)
 
 ## 1977-05-26 Baltimore Civic Center, Baltimore
 Using `gd77-05-26.sbd.sacks.3224.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 21 songs
@@ -120,6 +128,7 @@ Using `gd1977-06-09.28614.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 1
 
 ## 1977-09-03 Raceway Park, Englishtown
 Using `gd77-09-03.sbd.unk.276.sbefixed.shnf` (SBD, quality: sbd), audio for 100% of 19 songs
+- opening before the first song: `gd77-09-03d1t101-fixed.mp3` (20 s)
 
 ## 1977-09-28 Paramount Northwest Theatre, Seattle
 Using `gd1977-09-28.157428.aud.motb.0229.flac16` (AUD, quality: aud), audio for 100% of 21 songs
@@ -135,6 +144,7 @@ Using `gd1977-10-01.123211.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio
 Using `gd1977-10-02.123102.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio for 100% of 19 songs
 - unknown track `gd77-10-02d2t02.mp3` titled 'tmp'
 - track `gd77-10-02d2t02.mp3` ('tmp') taken as Samson And Delilah, by position
+- opening before the first song: `gd77-10-02d1t01.mp3` (55 s)
 
 ## 1977-10-06 Activity Center, Arizona State University, Tempe
 Using `gd77-10-06.sbd.gorinsky.5804.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 20 songs
@@ -146,6 +156,7 @@ Using `gd1977-10-07.sbd-set2.miller.79020.sbeok.flac16` (SBD, Miller, quality: s
 ## 1977-10-09 McNichols Sports Arena, Denver
 Using `gd1977-10-09.sbd.miller.88961.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 95% of 20 songs
 - no audio for: Casey Jones
+- opening before the first song: `gd77-10-09d1t01.mp3` (142 s)
 
 ## 1977-10-11 Lloyd Noble Center, University of Oklahoma, Norman
 Using `gd1977-10-11.sbd.miller.87514.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 17 songs
@@ -155,6 +166,7 @@ Using `gd77-10-12.sbd.cotsman.19291.sbeok.shnf` (SBD, quality: sbd), audio for 1
 
 ## 1977-10-14 Hofheinz Pavilion, Houston
 Using `gd1977-10-14.sbd.fixed.miller.110419.flac16` (SBD, Miller, quality: sbd), audio for 100% of 21 songs
+- opening before the first song: `gd77-10-14d1t01.mp3` (201 s)
 
 ## 1977-10-15 Moody Coliseum, Southern Methodist University (SMU), Dallas
 Using `gd77-10-15.sbd.cotsman.19154.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 18 songs
@@ -171,6 +183,7 @@ Using `gd1977-10-29.sbd.miller.92085.sbeok.flac16` (SBD, Miller, quality: sbd), 
 
 ## 1977-10-30 Assembly Hall, Indiana University, Bloomington
 Using `gd1977-10-30.sbd.miller.99765.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 19 songs
+- opening before the first song: `gd77-10-30d1t01.mp3` (266 s)
 
 ## 1977-11-01 Cobo Arena, Detroit
 Using `gd1977-11-01.sbd.miller.82574.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 18 songs
@@ -188,6 +201,7 @@ Using `gd77-11-04.sbd.unknown.2595.sbeok.shnf` (SBD, quality: sbd), audio for 10
 ## 1977-11-05 Rochester Community War Memorial, Rochester
 Using `gd77-11-05.sbd.clugston.6934.sbeok.shnf` (SBD, quality: sbd), audio for 90% of 20 songs
 - no audio for: Jam, Drums
+- opening before the first song: `gd77-11-05d1t01.mp3` (171 s)
 
 ## 1977-11-06 Broome County Arena, Binghamton
 Using `gd1977-11-06.139055.SBD.Miller.Noel.t-flac16` (SBD, Miller, quality: sbd), audio for 100% of 23 songs
@@ -199,6 +213,7 @@ Using `gd1977-12-27.137166.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio
 ## 1977-12-29 Winterland, San Francisco
 Using `gd77-12-29.sbd.cousinit.20370.sbeok.shnf` (SBD, quality: sbd), audio for 91% of 23 songs
 - no audio for: Playing In The Band, Johnny B. Goode
+- opening before the first song: `gd77-12-29d1t01.mp3` (51 s)
 
 ## 1977-12-30 Winterland, San Francisco
 Using `gd1977-12-30.132379.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio for 100% of 18 songs

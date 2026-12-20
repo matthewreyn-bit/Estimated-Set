@@ -309,6 +309,14 @@ Done:
   label noise. `Namer.track` now splits a label that reads as noise and keeps its song parts. Rebuilt every year: only
   three shows changed, all for the better: 12/31/78 now 100% (the song plays), 9/26/72 gains Johnny B. Goode ("26 Miles
   Tuning > Johnny B. Goode"), 10/29/77 Saint Stephen carries the tape's "Drums/Bass" after it (as an extra Drums).
+- **The show starts like a real tape** (owner, Dec 21: "never jumping into the song right away, like a studio album"):
+  the first song comes from a night where it also opened the show, when one did (`openers` in engine.js, a deliberate
+  addition to rules 3 and 5: 80-93% of shows now), and plays from the very start of its track, with a 1.5 s fade in
+  (`inFor`/`preroll` for unit 0 in player.js; nothing is skipped there). Most tapes (263 of 338) keep the opening crowd
+  and tuning inside the first song's track; 66 keep it in tracks of their own before it, now in the data as
+  `rec.intro` ([{f, len}], build_data.py, listed in the match reports), and `withOpening` in main.js plays the last 90 s
+  of those first (`OPENING_MAX`, `startAt`). The trims analysis can't tell tuning from music (it labels tuning as
+  music), so it isn't used for this.
 - **Portrait only** (owner, Dec 21): manifest `"orientation":
   "portrait"` (Android). iPhones can't lock a web app's orientation, so a phone turned sideways (landscape, height up to
   520 px) gets a cover (`#turn` in index.html, style.css): the encore wallpaper's fans in black and greys (`fanGreyUrl()`

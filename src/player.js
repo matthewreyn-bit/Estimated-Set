@@ -328,11 +328,13 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   /** Seconds into unit u to start from when it follows a different night. */
   function inFor(u) {
     const s = segs[units[u].segs[0]];
+    if (u === 0) return s.startAt || 0; // the show's start plays as the tape has it: crowd, tuning and all
     return newNight(u) && s.file === 0 && s.trimIn ? Math.max(0, s.trimIn - PRE) : 0;
   }
   /** Seconds of crowd before the first note when unit u starts from inFor(u) (0: unknown, assume music at once). */
   function preroll(u) {
     const s = segs[units[u].segs[0]];
+    if (u === 0) return 2.5; // a soft 1.5 s fade in over the crowd
     return newNight(u) && s.file === 0 && s.trimIn ? Math.min(s.trimIn, PRE) + 1 : 0;
   }
   /** How long the new song fades in: done before its first note; a click-free start when that isn't known. */
@@ -635,6 +637,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return queue.flatMap((e, entry) => e.urls.map((url, file) => ({
       entry, file, url, rec: e.id,
       trimIn: file === 0 ? e.trimIn : undefined,
+      startAt: file === 0 ? e.startAt : undefined,
       trimCut: file === e.urls.length - 1 ? e.trimCut : undefined,
       trimGap: file === e.urls.length - 1 ? e.trimGap : undefined,
     })));
@@ -1052,7 +1055,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const s = segs[k];
     if (!s) return;
     cancelBridge();
-    if (at == null) at = s.j === 0 && s.file === 0 ? s.trimIn || 0 : 0;
+    if (at == null) at = s.entry === 0 && s.file === 0 ? s.startAt || 0 : s.j === 0 && s.file === 0 ? s.trimIn || 0 : 0;
     finishFade();
     transitioning = false;
     const b = active.unit === s.unit && !active.failed ? bound(active, s.j) : null;

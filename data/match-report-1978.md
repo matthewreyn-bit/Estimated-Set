@@ -3,6 +3,7 @@
 ## 1978-01-06 Swing Auditorium, San Bernardino
 Using `gd1978-01-06.170740.sbd.menke.miller.clugston.flac2496` (SBD, Miller, quality: sbd), audio for 100% of 17 songs
 - unknown track `gd78-01-06 s1t03 Broken string_noodling_hunter joke.mp3` titled "Phil's broken string, noodling, Weir's hunter joke"
+- opening before the first song: `gd78-01-06 s1t01 Crowd_Tuning.mp3` (272 s)
 
 ## 1978-01-07 Community Concourse Golden Hall, San Diego
 Using `gd1978-01-07.152609.sbd.miller.flac1644` (SBD, Miller, quality: sbd), audio for 100% of 18 songs
@@ -16,13 +17,16 @@ Using `gd1978-01-10.133619.sbd.miller.flac24` (SBD, Miller, quality: sbd), audio
 
 ## 1978-01-11 Shrine Auditorium, Los Angeles
 Using `gd1978-01-11.135498.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio for 100% of 18 songs
+- opening before the first song: `gd78-01-11d1t01.mp3` (121 s)
 
 ## 1978-01-13 Arlington Theatre, Santa Barbara
 Using `gd1978-01-13.135501.sbd.miller.flac24` (SBD, Miller, quality: sbd), audio for 95% of 20 songs
 - no audio for: Space
+- opening before the first song: `gd78-01-13d1t01.mp3` (63 s)
 
 ## 1978-01-14 Bakersfield Civic Auditorium, Bakersfield
 Using `gd1978-01-14.135522.sbd.miller.flac24` (SBD, Miller, quality: sbd), audio for 100% of 16 songs
+- opening before the first song: `gd78-01-14s1t01.mp3` (97 s)
 
 ## 1978-01-15 Selland Arena, Fresno
 Using `gd78-01-15.sbd-aud.citsman.13252.sbeok.shnf` (MTX, quality: sbd), audio for 100% of 16 songs
@@ -37,6 +41,7 @@ Using `gd78-01-18.sbd.cotsman.13101.sbeok.shnf` (SBD, quality: sbd), audio for 1
 ## 1978-01-22 MacArthur Court, University of Oregon, Eugene
 Using `gd1978-01-22.sbd.miller.110632.flac16` (SBD, Miller, quality: sbd), audio for 95% of 21 songs
 - no audio for: Space
+- opening before the first song: `gd78-01-22d1t01.mp3` (52 s)
 
 ## 1978-01-30 Uptown Theatre, Chicago
 Using `gd1978-01-30.sbd.miller.32255.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 20 songs
@@ -80,16 +85,19 @@ Using `gd78-04-11.sbd.miller.18099.sbeok.shnf` (SBD, Miller, quality: sbd), audi
 
 ## 1978-04-12 Cameron Indoor Stadium, Duke University, Durham
 Using `gd1978-04-12.sbd.miller.106985.flac16` (SBD, Miller, quality: sbd), audio for 100% of 21 songs
+- opening before the first song: `gd78-04-12d1t01.mp3` (40 s)
 
 ## 1978-04-14 Cassell Coliseum, Virginia Tech, Blacksburg
 Using `gd1978-04-14.sbd.miller.83717.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 19 songs
 - unknown track `gd78-04-14d2t03.mp3` titled 'Smokestack Lightning tease'
+- opening before the first song: `gd78-04-14d1t01.mp3` (82 s)
 
 ## 1978-04-15 William and Mary Hall, College Of William and Mary, Williamsburg
 Using `gd1978-04-15.sbd.miller.33683.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 17 songs
 
 ## 1978-04-16 Huntington Civic Center, Huntington
 Using `gd1978-04-16.sbd.miller.82273.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 19 songs
+- opening before the first song: `gd78-04-16d1t01.mp3` (47 s)
 
 ## 1978-04-18 Pittsburgh Civic Arena, Pittsburgh
 Using `gd78-04-18.sbd.cotsman.14036.sbeok.shnf` (SBD, quality: sbd), audio for 100% of 17 songs
@@ -100,6 +108,7 @@ Using `gd1978-04-19.sbd.gans.miller.9121.shnf` (SBD, Miller, quality: sbd), audi
 ## 1978-04-21 Rupp Arena, University of Kentucky, Lexington
 Using `gd1978-04-21.sbd.miller.97501.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 90% of 20 songs
 - no audio for: Stayin' Alive Jam, U.S. Blues
+- opening before the first song: `gd78-04-21d1t01.mp3` (50 s)
 
 ## 1978-04-22 Nashville Municipal Auditorium, Nashville
 Using `gd1978-04-22.133786.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio for 100% of 19 songs
@@ -107,9 +116,11 @@ Using `gd1978-04-22.133786.sbd.miller.flac16` (SBD, Miller, quality: sbd), audio
 ## 1978-04-24 Horton Field House, Illinois State University, Normal
 Using `gd1978-04-24.sbd.miller.97543.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 20 songs
 - unknown track `gd78-04-24d1t04.mp3` titled "Stayin' Alive tease ->"
+- opening before the first song: `gd78-04-24d1t01.mp3` (63 s)
 
 ## 1978-05-05 Thompson Arena, Dartmouth College, Hanover
 Using `gd1978-05-05.sbd.miller.112180.flac16` (SBD, Miller, quality: sbd), audio for 100% of 21 songs
+- opening before the first song: `gd78-05-05d1t01.mp3` (151 s)
 
 ## 1978-05-06 Patrick Gymnasium, University of Vermont, Burlington
 Using `gd78-05-06.sbd-aud.cotsman.13726.sbeok.shnf` (MTX, quality: sbd), audio for 100% of 19 songs
@@ -129,6 +140,7 @@ Using `gd78-05-11.sbd.miller.16333.sbeok.shnf` (SBD, Miller, quality: sbd), audi
 
 ## 1978-05-13 Spectrum, Philadelphia
 Using `gd1978-05-13.173708.sony.ecm99a.rolfe.miller.clugston.flac2496` (AUD, Miller, quality: aud), audio for 100% of 19 songs
+- opening before the first song: `gd78-05-13 s1t01 Crowd_Tuning.mp3` (223 s)
 
 ## 1978-05-14 Providence Civic Center, Providence
 Using `gd1978-05-14.sbd.miller.108996.flac16` (SBD, Miller, quality: sbd), audio for 100% of 18 songs
@@ -148,9 +160,11 @@ Using `gd78-06-25.sbd.cotsman.7048.sbefail.shnf` (SBD, quality: sbd), audio for 
 
 ## 1978-07-01 Arrowhead Stadium, Kansas City
 Using `gd1978-07-01.sonyecm54p.wagner.minches.97424.flac16` (AUD, quality: aud), audio for 100% of 16 songs
+- opening before the first song: `gd1978-07-01d1t001.mp3` (124 s)
 
 ## 1978-07-03 St. Paul Civic Center Arena, St. Paul
 Using `gd1978-07-03.aud.unknown.120130.sbeok.flac16` (AUD, quality: aud), audio for 100% of 18 songs
+- opening before the first song: `gd78-07-03d1t01.mp3` (84 s)
 
 ## 1978-07-05 Omaha Civic Auditorium, Omaha
 Using `gd78-07-05.sony.wiley.11481.sbeok.shnf` (AUD, quality: aud), audio for 95% of 22 songs
@@ -165,10 +179,12 @@ Using `gd1978-07-08.sbd.miller.106070.flac16` (SBD, Miller, quality: sbd), audio
 
 ## 1978-08-30 Red Rocks Amphitheatre, Morrison
 Using `gd1978-08-30.145135.sony.ecm270.nak301.severson.miller.clugston.flac1648` (AUD, Miller, quality: aud), audio for 100% of 18 songs
+- opening before the first song: `gd78-08-30 s1t01 Crowd.mp3` (301 s)
 
 ## 1978-08-31 Red Rocks Amphitheatre, Morrison
 Using `gd1978-08-31.sbd.miller.125882.flac16` (SBD, Miller, quality: sbd), audio for 90% of 21 songs
 - no audio for: Nobody's Fault But Mine, Not Fade Away
+- opening before the first song: `gd78-08-31d1t01.mp3` (127 s)
 
 ## 1978-09-02 Giants Stadium, East Rutherford
 Using `gd1978-09-02.sbd.miller.106818.flac16` (SBD, Miller, quality: sbd), audio for 100% of 19 songs
@@ -185,6 +201,7 @@ Using `gd1978-09-16.sbd.miller.88314.sbeok.flac16` (SBD, Miller, quality: sbd), 
 
 ## 1978-10-17 Winterland, San Francisco
 Using `gd1978-10-17.sbd.miller.89257.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 17 songs
+- opening before the first song: `gd78-10-17d1t01.mp3` (115 s)
 
 ## 1978-10-18 Winterland, San Francisco
 Using `gd1978-10-18.sbd.miller.89335.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 22 songs
@@ -193,16 +210,19 @@ Using `gd1978-10-18.sbd.miller.89335.sbeok.flac16` (SBD, Miller, quality: sbd), 
 Using `gd1978-10-20.sbd.miller.92542.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 20 songs
 - unknown track `gd78-10-20d2t02.mp3` titled './-'
 - track `gd78-10-20d2t02.mp3` ('./-') taken as Mississippi Half Step, by position
+- opening before the first song: `gd78-10-20d1t01.mp3` (49 s)
 
 ## 1978-10-21 Winterland, San Francisco
 Using `gd1978-10-21.sbd.miller.89721.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 100% of 20 songs
 - unknown track `gd78-10-21d1t02.mp3` titled 'Hamza el Din Song #1'
 - unknown track `gd78-10-21d1t03.mp3` titled 'Hamza el Din Song #2'
+- opening before the first song: `gd78-10-21d1t01.mp3` (67 s)
 
 ## 1978-10-22 Winterland, San Francisco
 Using `gd1978-10-22.sbd.miller.92567.sbeok.flac16` (SBD, Miller, quality: sbd), audio for 94% of 18 songs
 - unknown track `gd78-10-22d1t02.mp3` titled 'Hamza el-Din'
 - no audio for: Mind Left Body Jam
+- opening before the first song: `gd78-10-22d1t01.mp3` (92 s)
 
 ## 1978-11-11 NBC Studios, New York
 **No usable recording.** Tried: 
@@ -214,6 +234,7 @@ Using `gd78-11-13.aud.wiley.11483.sbeok.shnf` (AUD, quality: aud), audio for 95%
 
 ## 1978-11-14 Music Hall, Boston
 Using `gd1978-11-14.nak300.rolfe.miller.100205.sbeok.flac16` (AUD, Miller, quality: aud), audio for 100% of 20 songs
+- opening before the first song: `gd78-11-14d1t01.mp3` (88 s)
 
 ## 1978-11-16 Uptown Theatre, Chicago
 Using `gd78-11-16.nak300.wiley.11487.sbeok.shnf` (AUD, quality: rough), audio for 100% of 20 songs
@@ -257,6 +278,7 @@ Using `gd1978-12-19.121940.sony54p.wagner.miller.flac24` (AUD, Miller, quality: 
 
 ## 1978-12-21 The Summit, Houston
 Using `gd1978-12-21.170803.sbd.miller.flac1648` (SBD, Miller, quality: sbd), audio for 100% of 24 songs
+- opening before the first song: `01. Tuning.mp3` (40 s)
 
 ## 1978-12-22 Dallas Convention Center Arena, Dallas
 Using `gd78-12-22.aud.cotsman.14562.sbeok.shnf` (AUD, quality: rough), audio for 94% of 18 songs
