@@ -530,7 +530,7 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
    darker; even all over, no fade). Shadow and light only, so the sky's colours carry on underneath. */
 body::after {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: var(--relief) 0 0 / 132px 165px repeat;
+  background: var(--relief) 0 0 / 56px 70px repeat;
 }
 .orig-banner p span { display: block; font-size: 12.5px; margin-top: 2px; }
 .orig-banner p b { font-family: var(--marquee); font-size: 26px; line-height: 1.1; letter-spacing: 0.5px; }

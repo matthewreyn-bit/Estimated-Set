@@ -222,7 +222,7 @@ Done:
   inline black on html/body (negative z-index layers paint under a body background); now the page colour is on html
   and body is transparent (style.css). Over the sky, on every screen, the encore curtain's wallpaper tile as a relief
   (`reliefUrl()` in curtain.js, `--relief`, `body::after`): shadow + faint lit edge only, no colour, every line the same
-  strength, no fade (owner: "darker, no fade within the pattern"; an Art Nouveau pattern was tried and rejected: "I
+  strength, no fade, drawn small at 56 x 70 px (owner: "darker, no fade within the pattern", then "a lot smaller so the overall pattern is more dense"; the curtain itself unchanged; an Art Nouveau pattern was tried and rejected: "I
   don't like the flowery pattern"). The gold "original night" band has a dense geometric relief (small chevrons and
   diamonds, `src/patterns.js`), its title in Limelight 26 px, centred, "one tape, start to finish" beneath.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds

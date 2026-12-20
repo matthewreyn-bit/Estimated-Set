@@ -83,10 +83,13 @@ const T_UP = [0.7, 3.0], T_FLASH = [3.3, 3.9, 4.9], T_CARD = [4.3, 5.2];
 export function reliefUrl() {
   // even all over (owner, Dec 20: "darker, with no fade within the pattern"): no per-line opacity, no colour,
   // just a shadow below each line and a faint lit edge above it
-  const t = (c) => tile(c, 'none').replace(/ opacity="[^"]*"/g, '');
+  // drawn small (owner: "a lot smaller so the overall pattern is more dense"), so lines and the shadow's offset
+  // are thicker in the tile's own units to stay crisp at that size
+  const t = (c) => tile(c, 'none').replace(/ opacity="[^"]*"/g, '')
+    .replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${(+w * 1.7).toFixed(2)}"`);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150" viewBox="0 0 120 150">` +
-    `<g transform="translate(1 1)">${t('rgba(0,0,0,0.26)')}</g>` +
-    `<g transform="translate(-0.5 -0.5)">${t('rgba(255,255,255,0.045)')}</g></svg>`;
+    `<g transform="translate(2 2)">${t('rgba(0,0,0,0.26)')}</g>` +
+    `<g transform="translate(-1 -1)">${t('rgba(255,255,255,0.045)')}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
