@@ -8,6 +8,8 @@
 // - data/*.json (setlists, trims): from the copy at once, refreshed in the background.
 // - version.json: always from the network (it is how the app finds out about updates).
 const CACHE = 'estimated-setlist-v1';
+// The page is handed over as soon as it arrives; its new files are kept afterwards (owner, Dec 20: an update reload
+// used to wait for every new file, one after another, on a white screen).
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
@@ -23,10 +25,17 @@ async function fromNetwork(req, cache) {
  * The page from the network, kept. `prune`: this page is the one being shown, so files of older builds it no longer
  * uses are let go (never while an older page is still running: it may still need its files).
  */
-async function page(key, cache, prune = false) {
+async function page(key, cache, prune = false, e = null) {
   const res = await fromNetwork(key, cache);
   if (!res.ok) return res;
-  const used = new Set((await res.clone().text()).match(/assets\/[^"' )]+/g) || []);
+  const keep = keepFiles(res.clone(), key, cache, prune);
+  if (e) e.waitUntil(keep.catch(() => {}));
+  else await keep;
+  return res;
+}
+
+async function keepFiles(res, key, cache, prune) {
+  const used = new Set((await res.text()).match(/assets\/[^"' )]+/g) || []);
   // the new page's own code and styles, kept now so it opens even if the next visit has no internet
   for (const a of used) {
     const r = new Request(new URL(a, key.url).href);
@@ -38,7 +47,6 @@ async function page(key, cache, prune = false) {
       if (m && !used.has(m[0])) await cache.delete(r);
     }
   }
-  return res;
 }
 
 self.addEventListener('fetch', (e) => {
@@ -55,7 +63,7 @@ self.addEventListener('fetch', (e) => {
       const cache = await caches.open(CACHE);
       if (url.searchParams.has('v')) {
         try {
-          const res = await page(key, cache, true);
+          const res = await page(key, cache, true, e);
           if (res.ok) return res;
         } catch { /* offline: the copy */ }
       }
@@ -64,7 +72,7 @@ self.addEventListener('fetch', (e) => {
         e.waitUntil(page(key, cache).catch(() => null)); // fresh for next time
         return kept;
       }
-      return (await page(key, cache, true).catch(() => null)) || fetch(req);
+      return (await page(key, cache, true, e).catch(() => null)) || fetch(req);
     })());
     return;
   }

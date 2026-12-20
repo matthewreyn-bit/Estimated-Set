@@ -19,6 +19,8 @@ document.documentElement.style.setProperty('--relief', psychUrl());
 
 // The opening plays when the app opens, not after its own reloads (an update, the Enhanced switch).
 const SKIP_OPENING = 'estimated-setlist:skip-opening';
+const TITLE_ONLY_MS = 1000; // the opening shows only the title on black for its first 1.2 s (opening.js TITLE_HOLD)
+let openedAt = 0;
 // The opening starts at once; meanwhile check this is the newest version. An old saved copy reloads itself
 // once the opening has turned white, so the reload never cuts it off (the new page then skips it).
 let opening = null;
@@ -31,7 +33,10 @@ if (sessionStorage.getItem(SKIP_OPENING)) {
     pre.classList.add('gone');
     setTimeout(() => pre.remove(), 400);
   });
-} else opening = playOpening();
+} else {
+  openedAt = performance.now();
+  opening = playOpening();
+}
 checkForUpdate({ opening });
 // a copy of the app kept on the phone, so it opens without waiting for the internet (public/sw.js)
 if ('serviceWorker' in navigator && !import.meta.env.DEV) navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1077,9 +1082,13 @@ async function checkForUpdate({ opening = null } = {}) {
     sessionStorage.setItem(key, build);
     const u = new URL(location.href);
     u.searchParams.set('v', build);
-    // the new page skips the opening; an update found on opening waits until it has turned white
-    if (opening) await opening;
-    try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
+    // Found while the title is still alone on black (the usual case: the check takes a moment): reload at once, and
+    // the new page plays the opening from the same black title, so nothing flashes (owner, Dec 20). Found later: wait
+    // until the opening has turned white, and the new page skips it.
+    if (opening && performance.now() - openedAt > TITLE_ONLY_MS) {
+      await opening;
+      try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
+    }
     location.replace(u.toString());
     return true;
   } catch {}

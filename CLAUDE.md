@@ -272,6 +272,13 @@ Done:
   end, or the skip path) until the stylesheet is in. The app's own reloads (update) set `html.skip` from an inline
   head script, so their cover is white (what the opening ended on) and fades off once styled. Tested with the CSS
   held back 3 s: title at 0.3 s, opening normal, app styled when shown.
+  Owner, after: "still seeing white on my phone". Two more causes, both on the update path (after every deploy):
+  sw.js answered the `?v=` update reload only after downloading every new asset one after another (white tab all that
+  time); now the page is handed over at once and its files are kept in `waitUntil` (`keepFiles`). And the update
+  reload came at the end of the opening (white): now, found while the title is still alone on black (within 1 s of the
+  opening starting, `TITLE_ONLY_MS`, the usual case), it reloads at once and the new page plays the opening from the
+  same black title; only a late find waits for the white and skips the opening. Tested (Chromium, service worker on,
+  slow assets): black from 0 to 2.3 s through the reload, then the opening; no blank white.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
