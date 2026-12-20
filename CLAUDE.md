@@ -253,6 +253,17 @@ Done:
   "<song> Reprise" setlist names apart from the song (Playing In The Band vs its Reprise had swallowed 25 PITBs),
   plus aliases for The Mighty Quinn and Man Smart, Woman Smarter. Long segue runs mean about 40% of songs come from
   the original night with "Keep segues together" on (vs 27% for 1977).
+- **Changing nights like a live tape** (owner, Dec 20: Peggy-O > Jack Straw was smooth "but Jack Straw faded in after
+  the song had started... more like a studio album rather than a tape from a live show"; wants "a bit of crowd noise
+  between"). player.js `PRE`, `RING_MORE`, `OUT_FADE`, `preroll`, `inDur`, `outDur`: where the analysis found where
+  the music starts (`trimIn`), the new song starts 3 s earlier still (about 4 s of crowd before the first note) and
+  fades in over that crowd, done 1 s before the first note, so the first note is at full volume; where nothing is
+  known it starts at full volume (50 ms ramp). The old song keeps 3 s more applause (within the analysed gap,
+  `trimGap`) and fades out over 3 s under the new one. Both the element path (`fading.din/dout`) and the iPhone
+  memory path (`startBridge(..., din)`). Tested with fake live tapes (crowd 6 s, tonal music 20 s, applause 8 s,
+  trims served, service workers blocked in Playwright or they bypass page.route): every change reads applause about
+  2.5 s, crowd about 3.5 s, first note at 0.84-1.3 of normal level, on both paths. Same-tape joins are unchanged.
+- Era buttons in time order (owner): 1972–74, 1977, 1978, 1989–90, Any era.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 

@@ -21,7 +21,13 @@ import { MseStream, mseSupported, parseMp3Head } from './mse.js';
 import { createPrefetcher, levels, openings, resolved } from './prefetch.js';
 import { locate, bytesFor } from './bridge.js';
 
-const CROSSFADE = 2.0; // seconds, between different nights
+const CROSSFADE = 2.0; // seconds, between different nights when nothing is known about where the music is
+// Changing nights like a live tape (owner, Dec 20: "a bit of crowd noise between... like a tape from a live show,
+// not a studio album"): the old song keeps more of its applause, the new one starts on the crowd before its first
+// note, and the blend happens over the crowd, so the new song's first note is always at full volume.
+const PRE = 3; // seconds of crowd/tuning kept before the music where the analysis found where it starts
+const RING_MORE = 3; // seconds of applause kept on top of the analysis' 2 s after the last note
+const OUT_FADE = 3; // seconds the old song's applause takes to fade under the new one
 const SKIP_BLEND = 0.3; // seconds, when the listener skips to a song already in memory
 const JOIN_LEAD = 0.06; // seconds early to start the next file on the same tape (plain mode)
 const TICK = 50; // ms
@@ -322,14 +328,26 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   /** Seconds into unit u to start from when it follows a different night. */
   function inFor(u) {
     const s = segs[units[u].segs[0]];
-    return newNight(u) && s.file === 0 ? s.trimIn || 0 : 0;
+    return newNight(u) && s.file === 0 && s.trimIn ? Math.max(0, s.trimIn - PRE) : 0;
   }
+  /** Seconds of crowd before the first note when unit u starts from inFor(u) (0: unknown, assume music at once). */
+  function preroll(u) {
+    const s = segs[units[u].segs[0]];
+    return newNight(u) && s.file === 0 && s.trimIn ? Math.min(s.trimIn, PRE) + 1 : 0;
+  }
+  /** How long the new song fades in: done before its first note; a click-free start when that isn't known. */
+  const inDur = (u) => Math.max(0.05, Math.min(2.5, preroll(u) - 1));
+  /** How long the old song fades out under the new one: longer over known applause. */
+  const outDur = (u) => (cutFor(u) ? OUT_FADE : CROSSFADE);
   /** Seconds to drop before the end of unit u when the next unit is another night. */
   function cutFor(u) {
     const unit = units[u];
     const last = segs[unit.segs[unit.segs.length - 1]];
     const next = units[u + 1];
-    return next && next.rec !== unit.rec && last.trimCut ? last.trimCut : 0;
+    if (!(next && next.rec !== unit.rec && last.trimCut)) return 0;
+    // keep more of the applause, but never into what follows the gap (the analysis keeps 2 s of it)
+    const more = Math.min(RING_MORE, Math.max(0, (last.trimGap ?? 6) - 2 - 1));
+    return Math.max(0, last.trimCut - more);
   }
 
   /** Where seg j of the deck's unit sits on the deck's timeline. */
@@ -476,7 +494,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     transitioning = false;
     setCur(units[next.unit].segs[0]);
     if (kind === 'blend') {
-      fading = { from: old, to: next, start: performance.now(), dur: CROSSFADE * 1000 };
+      fading = { from: old, to: next, start: performance.now(), din: inDur(next.unit) * 1000, dout: outDur(old.unit) * 1000 };
     } else {
       release(old);
       old.unit = -1;
@@ -486,11 +504,12 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
 
   function tick() {
     if (fading) {
-      const x = Math.min(1, (performance.now() - fading.start) / fading.dur);
+      const t = performance.now() - fading.start;
+      const xi = Math.min(1, t / fading.din), xo = Math.min(1, t / fading.dout);
       // equal-power curves keep the loudness steady through the blend
-      setVol(fading.to, Math.sin((x * Math.PI) / 2));
-      setVol(fading.from, Math.cos((x * Math.PI) / 2));
-      if (x >= 1) finishFade();
+      setVol(fading.to, Math.sin((xi * Math.PI) / 2));
+      setVol(fading.from, Math.cos((xo * Math.PI) / 2));
+      if (xi >= 1 && xo >= 1) finishFade();
     }
     if (!playing || cur < 0) return onTime?.();
     if (br) {
@@ -512,8 +531,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (canBridge()) {
       // fetch the next song's opening in time, and at the change play it from memory
       if (prep?.u !== u + 1 && (left < 90 || performance.now() - (active.startedAt || 0) > 3000)) prepareBridge(u + 1);
-      if (prep?.u === u + 1 && prep.status === 'ready' && left <= (kind === 'join' ? 0.25 : CROSSFADE)) {
-        return startBridge(kind === 'join' ? 'join' : 'blend', left);
+      if (prep?.u === u + 1 && prep.status === 'ready' && left <= (kind === 'join' ? 0.25 : outDur(u))) {
+        return startBridge(kind === 'join' ? 'join' : 'blend', left, outDur(u), 'next song', inDur(u + 1));
       }
     }
     if (cut && left <= 0) {
@@ -535,7 +554,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     }
     if (standby.unit !== u + 1) preloadNext();
     const ready = standby.unit === u + 1 && !standby.failed && standby.el.readyState >= 3;
-    if (ready && left <= (kind === 'blend' ? CROSSFADE : JOIN_LEAD)) handOver(kind);
+    if (ready && left <= (kind === 'blend' ? outDur(u) : JOIN_LEAD)) handOver(kind);
   }
 
   /** A streamed song that hasn't started 10 s after Play: give up on streaming, play it plainly. */
@@ -617,6 +636,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       entry, file, url, rec: e.id,
       trimIn: file === 0 ? e.trimIn : undefined,
       trimCut: file === e.urls.length - 1 ? e.trimCut : undefined,
+      trimGap: file === e.urls.length - 1 ? e.trimGap : undefined,
     })));
   }
 
@@ -746,7 +766,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   const XF = 0.01; // seconds of blend at a join between pieces
 
   /** Play the next song's opening from memory: blended over the old song, or joined right at its end. */
-  function startBridge(kind, left, dur = CROSSFADE, why = 'next song') {
+  function startBridge(kind, left, dur = CROSSFADE, why = 'next song', din = dur) {
     const p = prep;
     const u = p.u;
     const now = ctx.currentTime;
@@ -762,7 +782,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     old.setValueAtTime(old.value, now);
     if (kind === 'blend') {
       g.gain.setValueAtTime(0, when);
-      g.gain.linearRampToValueAtTime(1, when + dur);
+      g.gain.linearRampToValueAtTime(1, when + din);
       old.linearRampToValueAtTime(0, when + dur);
     } else {
       // same tape, next track: no transition at all, just the next track right at the end of this one
@@ -952,8 +972,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       const cut = cutFor(u);
       const left = b.len != null ? b.len - cut - bridgePos() : Infinity;
       if (prep?.u !== u + 1 && (left < 90 || performance.now() - b.started > 3000)) prepareBridge(u + 1);
-      if (prep?.u === u + 1 && prep.status === 'ready' && left <= (kind === 'join' ? 0.25 : CROSSFADE)) {
-        return startBridge(kind, left);
+      if (prep?.u === u + 1 && prep.status === 'ready' && left <= (kind === 'join' ? 0.25 : outDur(u))) {
+        return startBridge(kind, left, outDur(u), 'next song', inDur(u + 1));
       }
       if (cut && left <= 0) {
         note(`song ${segs[cur].entry + 1}: music over, ${cut}s of leftover tape skipped`);
