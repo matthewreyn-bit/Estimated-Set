@@ -448,6 +448,12 @@ Done:
   next, and the memory join skips both (log: "same-tape join: N ms of MP3 silence skipped"). Chromium's decoder already
   trims MP3 delay/padding (measured: 0 ms), so this only acts where a decoder doesn't. Other gaps would be fallbacks to
   plain loads ("loading it" lines in the log): ask the owner for the log after a gap.
+- **Hung downloads** (owner's log, Dec 21: a song playing from memory waited minutes on one Range request, ran out and
+  reloaded with 3-12 s of silence, twice in 15 min): each piece now gets 10 s (+5 s per retry) before it is asked for
+  again (`PIECE_WAIT`, AbortController, log "a piece of the song was slow to download... asking again"), and gives up only
+  when under 4 s of music is left; `AHEAD` 25 > 45 s. A next song's opening gets 20 s and is asked again up to 3 times
+  (`retryOpening`). Tested with a fake Archive that never answers one piece: asked again at 10 s, joined, no gap.
+  The same log's plain loads at song ends and page restarts came from versions before Dec 21's fixes (Update taps).
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).

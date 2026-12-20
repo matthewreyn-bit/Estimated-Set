@@ -35,7 +35,9 @@ const BRIDGE_SECS = 30; // seconds of the next song's opening kept in memory (iP
 const FIRST_PRE = 12; // seconds of crowd at most before the first note of the show's first song, when it's known
 const CHUNK = 640 * 1024; // bytes of a song fetched at a time while it plays from memory (~25 s)
 const OVERLAP = 128 * 1024; // bytes each piece repeats of the one before, to find the exact join
-const AHEAD = 25; // seconds of music kept ready ahead of what's playing
+const AHEAD = 45; // seconds of music kept ready ahead of what's playing (was 25: owner's log, Dec 21, one slow download
+// emptied it and the song reloaded with 3-12 s of silence)
+const PIECE_WAIT = 10000; // ms a piece of a song may take to download before it is asked for again
 
 function canFadeVolume() {
   try {
@@ -536,7 +538,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (!Number.isFinite(left)) return;
     if (canBridge()) {
       // fetch the next song's opening in time, and at the change play it from memory
-      if (prep?.u !== u + 1 && (left < 90 || performance.now() - (active.startedAt || 0) > 3000)) prepareBridge(u + 1);
+      if ((prep?.u !== u + 1 || retryOpening(u + 1)) && (left < 90 || performance.now() - (active.startedAt || 0) > 3000)) prepareBridge(u + 1);
       if (prep?.u === u + 1 && prep.status === 'ready' && left <= (kind === 'join' ? 0.25 : outDur(u))) {
         return startBridge(kind === 'join' ? 'join' : 'blend', left, outDur(u), 'next song', inDur(u + 1));
       }
@@ -760,15 +762,21 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return true;
   }
 
+  /** A next song's opening that failed to load is asked for again, 5 s later, up to 3 times (owner's log, Dec 21). */
+  const retryOpening = (u) => prep?.u === u && prep.status === 'failed' && (prep.tries || 0) < 3 && performance.now() - prep.at > 5000;
+
   /** Fetch and decode the opening of unit u (from where it will start), ready to play from memory. */
   async function prepareBridge(u) {
     const s = segs[units[u].segs[0]];
     const at = inFor(u);
-    const p = (prep = { u, status: 'loading' });
+    const tries = prep?.u === u ? (prep.tries || 0) + 1 : 0;
+    const p = (prep = { u, status: 'loading', tries, at: performance.now() });
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 20000);
     try {
       let bytes, complete;
       {
-        const res = await fetch(resolved.get(s.url) || s.url);
+        const res = await fetch(resolved.get(s.url) || s.url, { signal: ac.signal });
         if (!res.ok) throw new Error(`download ${res.status}`);
         if (res.url) resolved.set(s.url, res.url);
         const limit = bytesFor(at + BRIDGE_SECS);
@@ -783,8 +791,11 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     } catch (e) {
       if (prep === p) {
         p.status = 'failed';
-        note(`next song's opening not loaded: ${e?.message || e}`);
+        p.at = performance.now();
+        note(`next song's opening not loaded: ${ac.signal.aborted ? 'no answer in 20 s' : e?.message || e}${tries < 3 ? ' (will ask again)' : ''}`);
       }
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -894,16 +905,25 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (b.endT - ctx.currentTime > AHEAD) { await sleep(500); continue; }
       const a = Math.max(0, b.next - OVERLAP);
       let bytes;
+      // a download that hangs is dropped and asked for again (owner's log, Dec 21: one never came, and the song ran
+      // out of memory 2 minutes later); the wait grows a little each time, and gives up only when memory is nearly out
+      const ac = new AbortController();
+      const wait = PIECE_WAIT + 5000 * Math.min(3, b.tries || 0);
+      const timer = setTimeout(() => ac.abort(), wait);
       try {
-        const res = await fetch(b.url, { headers: { Range: `bytes=${a}-${a + CHUNK - 1}` } });
+        const res = await fetch(b.url, { headers: { Range: `bytes=${a}-${a + CHUNK - 1}` }, signal: ac.signal, cache: 'no-store' });
         if (res.status !== 206) throw new Error(res.status === 200 ? 'no range support' : `download ${res.status}`);
         bytes = new Uint8Array(await res.arrayBuffer());
       } catch (e) {
         if (br !== b) return;
         b.tries = (b.tries || 0) + 1;
-        if (b.tries > 3) return fail(b, `the rest of the song didn't download (${e?.message || e})`);
-        await sleep(1000 * b.tries);
+        const why = ac.signal.aborted ? `no answer in ${wait / 1000} s` : e?.message || e;
+        if (/range support|download 4/.test(why) || (b.tries > 3 && remaining(b) < 4)) return fail(b, `the rest of the song didn't download (${why})`);
+        note(`a piece of the song was slow to download (${why}): asking again (${b.tries})`);
+        await sleep(300 * b.tries);
         continue;
+      } finally {
+        clearTimeout(timer);
       }
       if (br !== b) return;
       b.tries = 0;
@@ -1041,7 +1061,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       const kind = next.rec === units[u].rec ? 'join' : 'blend';
       const cut = cutFor(u);
       const left = b.len != null ? b.len - cut - bridgePos() : Infinity;
-      if (prep?.u !== u + 1 && (left < 90 || performance.now() - b.started > 3000)) prepareBridge(u + 1);
+      if ((prep?.u !== u + 1 || retryOpening(u + 1)) && (left < 90 || performance.now() - b.started > 3000)) prepareBridge(u + 1);
       if (prep?.u === u + 1 && prep.status === 'ready' && left <= (kind === 'join' ? 0.25 : outDur(u))) {
         return startBridge(kind, left, outDur(u), 'next song', inDur(u + 1));
       }
