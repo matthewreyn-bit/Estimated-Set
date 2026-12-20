@@ -97,6 +97,10 @@ NOISE = {
 # Track-title spellings that don't reduce to the gdshowsdb name by normalising alone.
 ALIASES = {
     "playing": "Playing In The Band",
+    "the stranger two souls in communion": "Two Souls In Communion",
+    "the stranger": "Two Souls In Communion",
+    "rockin pneumonia the boogie woogie flu": "Rockin' Pneumonia",
+    "rockin pneumonia and the boogie woogie flu": "Rockin' Pneumonia",
     "pitb": "Playing In The Band",
     "playing reprise": "Playing In The Band",
     "playing in the band reprise": "Playing In The Band",
@@ -233,6 +237,16 @@ def norm(title):
 SPLIT = re.compile(r"\s*(?:-+>|>+|\u2192|/|\+)\s*")
 
 
+WRS_PRE, WRS_ONE, WRS_LIG = "Weather Report Suite Prelude", "Weather Report Suite Part 1", "Let It Grow"
+ALIASES.update({"wrs prelude": WRS_PRE, "wrs part 1": WRS_ONE, "weather report prelude": WRS_PRE,
+                "weather report suite part one": WRS_ONE, "weather report suite part #1": WRS_ONE,
+                "weather report suite part": WRS_ONE})
+
+
+# Titles checked in the 1972-74 reports that must never fill a gap by position (another song or a jam).
+NOT_BY_POSITION = {"run for the roses", "god is gonna understand", "nobodys jam", "//nobodys jam"}
+
+
 class Namer:
     def __init__(self, canon_names):
         self.canon = {}
@@ -268,6 +282,12 @@ class Namer:
         """Map a track title to a list of standard song names, ['NOISE'], or None (unknown)."""
         if not title:
             return None
+        # "Weather Report Suite" on its own is a track holding the Prelude and Part 1 (often Let It Grow too)
+        raw = title.lower()
+        if "weather report" in raw or re.search(r"\bwrs\b", raw):
+            pre, one = "prelude" in raw, "part" in raw
+            names = ([WRS_PRE] if pre else []) + ([WRS_ONE] if one else []) + ([WRS_LIG] if "let it grow" in raw else [])
+            return names if (pre or one) else [WRS_PRE, WRS_ONE]
         whole = self.one(title)
         if whole:
             return [whole]
@@ -425,6 +445,9 @@ def match_recording(setlist, files, namer):
         trimmed = [n for n in names if n not in ("Drums", "Space")]
         if trimmed and trimmed != names:
             opts.append(trimmed)  # setlists often leave out a Drums/Space that the tape includes
+        if names == [WRS_PRE, WRS_ONE]:
+            # the whole suite in one track: with Let It Grow inside it, or a setlist that names only part of it
+            opts += [[WRS_PRE, WRS_ONE, WRS_LIG], [WRS_ONE, WRS_LIG], [WRS_ONE], [WRS_PRE]]
         items.append({"files": [f], "names": names, "opts": opts, "title": title})
 
     n, m = len(items), len(setlist)
@@ -474,6 +497,8 @@ def match_recording(setlist, files, namer):
     for b, it in enumerate(items):
         if not it.get("blank") or (b - 1) not in by_item or (b + 1) not in by_item:
             continue
+        if norm(it["title"]).strip(" >-/") in NOT_BY_POSITION:
+            continue  # a different song (or a jam) that the setlist doesn't name: never stand it in for another
         prev, nxt = tracks[by_item[b - 1]], tracks[by_item[b + 1]]
         gap = prev["pos"][-1] + 1
         if nxt["pos"][0] == gap + 1 and gap not in covered and not prev.get("extra"):

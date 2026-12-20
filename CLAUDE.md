@@ -1,6 +1,6 @@
 # Estimated Setlist: start here
 
-A phone-friendly web app that plays a real 1977 or 1978 Grateful Dead setlist in order, with every
+A phone-friendly web app that plays a real Grateful Dead setlist (1972–74, 1977 or 1978) in order, with every
 song taken from a different night of the same year. Audio streams from the Internet Archive.
 
 - **Live site:** https://matthewreyn-bit.github.io/Estimated-Set/
@@ -239,6 +239,16 @@ Done:
   while playing. The scrolling banner (`.np-of`) hides, the song title gets a dark glow, the tape log border glows.
   "✕ Come down" (always shown while it's on, above the mini player when that shows) or the same three taps shrink it
   back into the door. Never remembered: reopening gives the normal look. Reduce Motion: a still version.
+- **1972–74** (owner, Dec 20: "both grouped eras", 1972–74 first; "same year as the setlist"): `ERAS` entries can
+  have `years`; the group chip only chooses the year (`pickYear`, weighted by nights with a recording), and every
+  show is built from its own year's nights exactly like 1977. `state.eraKey` is always a single year; `groupOf`,
+  `yearsOf`, `eraLabel()` (mystery texts say "1972–74", not the year), `showByDate`. Mystery guesses are drawn from
+  all years of the group so the dates don't give the year away. The Shows tab lists all three years together.
+  Data: 1972 86 shows (94% of songs with audio), 1973 72 (92%), 1974 40 (96%); every show has a recording.
+  build_data.py learned the Weather Report Suite (one track usually holds the Prelude and Part 1, sometimes Let It
+  Grow: `WRS_*`, extra alignment options) and `NOT_BY_POSITION` (titles that must never fill a gap by position:
+  Run For The Roses, God Is Gonna Understand, Nobody's Jam). No trims for these years yet (run the trims workflow
+  for 1972 1973 1974). 1989–90 setlists are in data/ but not built yet.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
@@ -274,11 +284,11 @@ from the brief still applies. Open decisions belong to the owner (brief section 
 | Player: two decks, crossfades, Web Audio route, fallback | `src/player.js` |
 | Background loading of song openings, tape level measurement | `src/prefetch.js` (tests: `test/level.test.js`) |
 | Seamless streaming of same-tape runs (MP3 header reader) | `src/mse.js` (tests: `test/mse.test.js`) |
-| App data loaded by the browser | `public/data/era-1977.json`, `era-1978.json` |
+| App data loaded by the browser | `public/data/era-<year>.json` |
 | Data builder (setlists + Internet Archive matching) | `scripts/build_data.py` |
 | Track start/end analysis (runs in GitHub Actions) | `scripts/analyze_trims.py`, `.github/workflows/trims.yml` |
 | Per-show matching report, to review after a data rebuild | `data/match-report-*.md` |
-| Source setlists (gdshowsdb YAML, MIT) | `data/1977.yaml`, `data/1978.yaml` |
+| Source setlists (gdshowsdb YAML, MIT; `data/gdshowsdb/` in jefmsmit/gdshowsdb) | `data/<year>.yaml` |
 | Deploy (tests, build, GitHub Pages on every push to `main`) | `.github/workflows/pages.yml` |
 | Screenshots of the screens | `docs/screenshots/` |
 

@@ -34,8 +34,9 @@ if ('serviceWorker' in navigator && !import.meta.env.DEV) navigator.serviceWorke
 const ERAS = [
   { key: '1977', label: '1977', ready: true },
   { key: '1978', label: '1978', ready: true },
-  { key: '1972-74', label: '1972–74', ready: false },
-  { key: '1989-90', label: '1989–90', ready: false },
+  // grouped eras (owner, Dec 20): each show stays inside its own year; the group only picks which year
+  { key: '1972-74', label: '1972–74', years: ['1972', '1973', '1974'], ready: true },
+  { key: '1989-90', label: '1989–90', years: ['1989', '1990'], ready: false },
   { key: 'any', label: 'Any era', ready: false },
 ];
 const LS_STATE = 'ghost-setlist:state';
@@ -132,6 +133,22 @@ function toast(msg, ms = 3500) {
 }
 
 // -------------------------------------------------------------------- data ---
+const groupOf = (k) => ERAS.find((e) => e.key === k || e.years?.includes(k));
+const yearsOf = (k) => groupOf(k)?.years || [k];
+/** The era as the listener chose it: "1972–74" for a 1973 show in that group (doesn't give the year away). */
+const eraLabel = () => groupOf(state.eraKey)?.label || state.eraKey;
+const showByDate = (d) => eras[d.slice(0, 4)]?.byDate[d];
+const loadGroup = (k) => Promise.all(yearsOf(k).map(loadEra));
+
+/** In a grouped era, a year at random, weighted by how many of its nights have a recording. */
+function pickYear(k) {
+  const ys = yearsOf(k);
+  const w = ys.map((y) => eras[y].shows.filter((s) => s.rec).length);
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < ys.length; i++) if ((r -= w[i]) < 0) return ys[i];
+  return ys[ys.length - 1];
+}
+
 async function loadEra(key) {
   if (!eras[key]) {
     const res = await fetch(`data/era-${key}.json`);
@@ -177,6 +194,10 @@ function rebuild(templateDate) {
 }
 
 function surprise() {
+  if (groupOf(state.eraKey)?.years) {
+    state.eraKey = pickYear(state.eraKey);
+    state.era = eras[state.eraKey];
+  }
   const choices = state.era.shows.filter((s) => s.rec && s.date !== state.ghost?.template);
   rebuild(makeRng((Math.random() * 2 ** 32) >>> 0).pick(choices).date);
 }
@@ -185,7 +206,8 @@ function pickGuesses() {
   const tpl = template();
   if (!tpl) return [];
   const rng = makeRng(state.ghost.seed ^ 0x9e3779b9);
-  const others = state.era.shows.filter((s) => s !== tpl && s.rec);
+  // decoys from every year of a grouped era, so the dates don't give the year away
+  const others = yearsOf(state.eraKey).flatMap((y) => eras[y]?.shows || []).filter((s) => s !== tpl && s.rec);
   const out = new Set([tpl.date]);
   while (out.size < Math.min(4, others.length + 1)) out.add(rng.pick(others).date);
   return [...out].sort();
@@ -194,8 +216,9 @@ function pickGuesses() {
 async function switchEra(key) {
   const e = ERAS.find((x) => x.key === key);
   if (!e?.ready) return toast(`${e.label} is coming soon, once its recordings have been checked.`);
-  state.eraKey = key;
-  state.era = await loadEra(key);
+  await loadGroup(key);
+  state.eraKey = e.years ? pickYear(key) : key;
+  state.era = eras[state.eraKey];
   surprise();
   render();
 }
@@ -386,7 +409,7 @@ function updateMediaSession() {
   navigator.mediaSession.metadata = new MediaMetadata({
     title: e.items.map((i) => state.ghost.items[i].name).join(' > '),
     artist: !state.showSources ? 'Grateful Dead' : it.kind === 'own' && hidden() ? 'Grateful Dead · mystery night' : `Grateful Dead · ${fmtDate(src.date)} ${src.city}`,
-    album: hidden() ? `Estimated Setlist · mystery ${state.eraKey} show` : `Estimated Setlist · ${fmtDate(tpl.date)} ${shortVenue(tpl.venue)}`,
+    album: hidden() ? `Estimated Setlist · mystery ${eraLabel()} show` : `Estimated Setlist · ${fmtDate(tpl.date)} ${shortVenue(tpl.venue)}`,
   });
   navigator.mediaSession.setActionHandler('play', togglePlay);
   navigator.mediaSession.setActionHandler('pause', togglePlay);
@@ -502,7 +525,7 @@ function reveal(auto = false) {
   $('#overlay').scrollTop = 0;
   // the encore curtain rises on the night's show (curtain.js); the music plays on underneath
   const g = state.guess;
-  const guessed = g ? state.era.byDate[g] : null;
+  const guessed = g ? showByDate(g) : null;
   playCurtain({
     date: fmtDate(tpl.date),
     venue: shortVenue(tpl.venue),
@@ -641,7 +664,7 @@ function tonightView() {
     : `<button class="more" data-action="show-all" aria-expanded="false">+ ${n - 3} more · see the whole setlist</button>`;
   const title = hidden() ? 'Mystery Show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
   const sub = hidden()
-    ? `${state.eraKey} · ${n} songs${rebuilt(g)}`
+    ? `${eraLabel()} · ${n} songs${rebuilt(g)}`
     : `${esc(place(tpl))} · ${n} songs${g.original ? ' · the whole night, as played' : rebuilt(g)}`;
   return `
   <header class="top">
@@ -676,7 +699,7 @@ function tonightView() {
   </section>
   <p class="section-label">Pull versions from</p>
   <div class="chips">
-    ${ERAS.map((e) => `<button class="chip ${e.key === state.eraKey ? 'on' : ''} ${e.ready ? '' : 'soon'}" data-action="era" data-era="${e.key}" ${e.ready ? '' : 'aria-disabled="true"'}>${e.label}${e.ready ? '' : '<small>soon</small>'}</button>`).join('')}
+    ${ERAS.map((e) => `<button class="chip ${e.key === groupOf(state.eraKey)?.key ? 'on' : ''} ${e.ready ? '' : 'soon'}" data-action="era" data-era="${e.key}" ${e.ready ? '' : 'aria-disabled="true"'}>${e.label}${e.ready ? '' : '<small>soon</small>'}</button>`).join('')}
   </div>
   <button class="btn-outline" data-action="surprise">Surprise me — pick another show</button>`;
 }
@@ -718,7 +741,7 @@ function playingView() {
   <header class="np-top">
     <button class="round ghost-btn" data-action="go" data-view="tonight" aria-label="Back to Tonight">${icon('chevronDown')}</button>
     <div class="np-of">
-      ${hidden() ? `<span class="tick always"><span class="tick-in">Playing a mystery show · <b>${state.eraKey} · can you name it?</b></span></span>`
+      ${hidden() ? `<span class="tick always"><span class="tick-in">Playing a mystery show · <b>${eraLabel()} · can you name it?</b></span></span>`
         : g.original ? `<span class="tick always"><span class="tick-in">Playing the whole night · <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</b></span></span>`
         : `<button class="night-link tick always" data-action="whole-night" data-date="${tpl.date}" data-pos="${i}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}, at this song"><span class="tick-in">Playing the setlist of <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}<span class="chev">&nbsp;›</span></b></span></button>`}
     </div>
@@ -772,8 +795,8 @@ function miniView() {
 
 function showsView() {
   const q = state.showsQuery.trim().toLowerCase();
-  const browseKey = state.browseKey || state.eraKey;
-  const rows = eras[browseKey].shows
+  const browseKey = state.browseKey || groupOf(state.eraKey)?.key || state.eraKey;
+  const rows = yearsOf(browseKey).flatMap((y) => eras[y]?.shows || [])
     .filter((s) => !q || `${fmtDate(s.date)} ${s.date} ${s.venue} ${s.city} ${s.state}`.toLowerCase().includes(q))
     .map((s) => {
       const n = s.flat.length;
@@ -832,7 +855,7 @@ function mysteryView() {
   const tpl = template();
   const g = state.ghost;
   const guessName = (d) => {
-    const s = state.era.byDate[d];
+    const s = showByDate(d);
     const v = shortVenue(s.venue);
     const school = /universit|college/i.test(v)
       ? v.replace(/\(.*?\)|\b(university|college|of|the)\b|,/gi, ' ').replace(/\s+/g, ' ').trim()
@@ -854,7 +877,7 @@ function mysteryView() {
       <span class="spacer"></span>
     </header>
     <h2 class="myst-title">Mystery show</h2>
-    <p class="myst-sub">${state.eraKey}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
+    <p class="myst-sub">${eraLabel()}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
     ${result}
     <section class="card myst-card label log">${srcKey() ? `<p class="sheet-hint myst-key">${srcKey()}</p>` : ''}${setlistGroups((it, k) => songRow(it, k, { compact: true }))}</section>
     ${state.revealed ? '' : `
@@ -921,7 +944,7 @@ document.addEventListener('click', async (ev) => {
   const a = el.dataset.action;
   switch (a) {
     case 'go':
-      if (el.dataset.view === 'shows') state.browseKey = state.eraKey;
+      if (el.dataset.view === 'shows') state.browseKey = groupOf(state.eraKey)?.key || state.eraKey;
       return go(el.dataset.view);
     case 'play-show':
       if (state.cur < 0) playEntry(0);
@@ -933,11 +956,11 @@ document.addEventListener('click', async (ev) => {
     case 'surprise': surprise(); return render();
     case 'era': return switchEra(el.dataset.era);
     case 'era-browse':
-      await loadEra(el.dataset.era);
+      await loadGroup(el.dataset.era);
       state.browseKey = el.dataset.era;
       return render();
     case 'pick-show':
-      state.eraKey = state.browseKey || state.eraKey;
+      state.eraKey = el.dataset.date.slice(0, 4); // a show's own year, also in a grouped era
       state.era = await loadEra(state.eraKey);
       rebuild(el.dataset.date);
       return go('tonight');
@@ -945,7 +968,7 @@ document.addEventListener('click', async (ev) => {
       const pos = el.dataset.pos === '' || el.dataset.pos == null ? null : +el.dataset.pos;
       return playOriginal(el.dataset.date, state.eraKey, pos, el.dataset.tag === '1' ? pos : null);
     }
-    case 'play-original': return playOriginal(el.dataset.date, state.browseKey || state.eraKey);
+    case 'play-original': return playOriginal(el.dataset.date, el.dataset.date.slice(0, 4));
     case 'back-mix': return backToMix();
     case 'rebuild-this': return rebuildThis();
     case 'toggle': return togglePlay();
@@ -1058,8 +1081,9 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
 (async function boot() {
   const saved = load(LS_STATE, {});
   state.mystery = saved.mysteryOn ?? true; // Mystery mode is the default
-  state.eraKey = ERAS.find((e) => e.key === saved.eraKey && e.ready) ? saved.eraKey : '1977';
+  state.eraKey = /^\d{4}$/.test(saved.eraKey || '') && groupOf(saved.eraKey)?.ready ? saved.eraKey : '1977';
   try {
+    await loadGroup(state.eraKey);
     state.era = await loadEra(state.eraKey);
     await Promise.all(state.saved.map((s) => loadEra(s.eraKey).catch(() => null)));
   } catch (err) {
