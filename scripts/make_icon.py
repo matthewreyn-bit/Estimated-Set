@@ -178,6 +178,12 @@ scene = scene.replace('<rect y="708" width="1024" height="14" fill="#d42a2a"/>\n
   </linearGradient>
   <rect id="op-dawn" x="0" y="{HORIZON - 8}" width="1024" height="0" fill="url(#op-dawn-g)" opacity="0"/>
 </svg>''')
+# Tall screens (owner, Dec 21: the full-screen app cropped the sides): opening.js widens the view past the square,
+# so the scene goes on above it (and, as cover, below): the night sky's top and the sea's bottom are the same navy, with
+# more stars overhead, and the shafts and titles may reach up into it.
+scene = scene.replace('<rect width="1024" height="1024" fill="url(#sky)"/>', '<rect x="-1024" y="-1024" width="3072" height="3072" fill="#0f1d3d"/>\n  <rect width="1024" height="1024" fill="url(#sky)"/>\n  <g fill="#fff" opacity="0.85"><circle cx="230" cy="-40" r="4"/><circle cx="640" cy="-90" r="5"/><circle cx="420" cy="-170" r="3.5"/><circle cx="850" cy="-200" r="4"/><circle cx="90" cy="-150" r="3.5"/><circle cx="560" cy="-260" r="3"/><circle cx="330" cy="-320" r="4"/><circle cx="760" cy="-330" r="3.5"/><circle cx="180" cy="-400" r="3"/><circle cx="600" cy="-440" r="4"/><circle cx="470" cy="-30" r="2.5"/><circle cx="940" cy="-60" r="3"/><circle cx="280" cy="-240" r="2.5"/><circle cx="710" cy="-480" r="3"/></g>', 1)
+scene = scene.replace('<clipPath id="skyonly"><rect width="1024" height="716"/></clipPath>', '<clipPath id="skyonly"><rect x="-1024" y="-1024" width="3072" height="1740"/></clipPath>', 1)
+assert 'y="-1024" width="3072" height="1740"' in scene and 'cy="-320"' in scene
 assert "op-titles" in scene and "namefade)\" font-family" not in scene and "@font-face" not in scene
 (ROOT / "src/opening-scene.svg").write_text(scene)
 print("wrote design/icon.svg and src/opening-scene.svg,", len(texts), "lines of names,", len(names), "venues")

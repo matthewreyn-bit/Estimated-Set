@@ -24,6 +24,7 @@ const FLIGHT = Math.log(R1 / R0) / GROW;
 // timeline, seconds
 const T_SCENE = 0.7, T_BEAMS = [0.3, 1.1], T_WHITE = [2.45, 3.55], T_HOLD = 3.75, T_APP = [3.75, 4.6];
 const TITLE_HOLD = 1.2; // seconds the title stays alone on black before the scene fades in (owner, Dec 19)
+const VIEW_W = 640; // the least of the scene's 1024 width that shows (the fire spans 262-800)
 const HORIZON = 708; // just above the horizon line (make_icon.py: 716, the red line from 708)
 const END = T_APP[1];
 
@@ -65,6 +66,19 @@ export function playOpening() {
   }
   const svg = box.querySelector('svg');
   svg.style.opacity = '0';
+  // Framing (owner, Dec 21): the square scene filled the screen's height, so on a tall phone in full screen only
+  // the middle 46% of its width showed and the fire was cut at the sides. Show at least VIEW_W of its width; the
+  // scene goes on above and below the square (make_icon.py), so the rest of a tall screen is night sky.
+  let dawnTop = 0; // the top of the screen, in scene units: on a tall screen the dawn reaches past it, warm to the top
+  const fit = () => {
+    const a = innerHeight / Math.max(1, innerWidth);
+    if (a * VIEW_W <= 1024) { svg.setAttribute('viewBox', '0 0 1024 1024'); dawnTop = 0; return; }
+    const vh = a * VIEW_W, y0 = 1024 - vh; // all the extra height goes to the sky (the sea's reflections end at 1024)
+    svg.setAttribute('viewBox', `${((1024 - VIEW_W) / 2).toFixed(1)} ${y0.toFixed(1)} ${VIEW_W} ${vh.toFixed(1)}`);
+    dawnTop = Math.min(0, y0);
+  };
+  fit();
+  addEventListener('resize', fit);
   box.querySelector('#op-shafts').setAttribute('opacity', '0.6');
   document.body.appendChild(box);
   pre?.remove();
@@ -84,7 +98,7 @@ export function playOpening() {
     box.style.transition = `opacity ${fast ? 0.3 : 0}s`;
     box.style.opacity = '0';
     box.style.pointerEvents = 'none';
-    setTimeout(() => box.remove(), fast ? 350 : 0);
+    setTimeout(() => { box.remove(); removeEventListener('resize', fit); }, fast ? 350 : 0);
   };
   box.addEventListener('pointerdown', (e) => { e.preventDefault(); finish(true); });
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && finish(false), { once: true });
@@ -178,7 +192,7 @@ export function playOpening() {
       // a dawn of the icon's pinks and peaches rises from just above the horizon, brightening to white,
       // then the app shows through
       const w = clamp((t - T_WHITE[0]) / (T_WHITE[1] - T_WHITE[0]));
-      const H = mix(30, 1150, smooth(w)); // how high it reaches (the band's horizon sits at 74% of it)
+      const H = mix(30, dawnTop < 0 ? (HORIZON - dawnTop) / 0.44 : 1150, smooth(w)); // how high it reaches (the band's horizon sits at 74% of it)
       dawn.setAttribute('y', (HORIZON - 0.74 * H).toFixed(1));
       dawn.setAttribute('height', (H * 1.0).toFixed(1));
       dawn.setAttribute('opacity', clamp(w * 3).toFixed(3));

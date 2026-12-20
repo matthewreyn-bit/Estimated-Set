@@ -373,6 +373,11 @@ Done:
   glow, white in the middle to pink at the edges (`doorglow` in make_icon.py, icon and opening). In the opening the
   titles are drawn over the scene and come out of the doorway: they start at the glow's centre (y 630) and fade in as
   they pass the frame (opacity from r 55 to 135 in opening.js), instead of appearing from behind the door.
+- **Opening framing on tall screens** (owner, Dec 21: the picture was "cropped on the left and right... a lot closer than
+  before", since the icon opens full screen and the square scene zoomed to the taller height): opening.js `fit()` shows at
+  least `VIEW_W` (640) of the scene's 1024 width, with all the extra height going to the sky (bottom stays at the sea's
+  1024). make_icon.py extends the opening scene (not the icon): navy beyond the square, more stars overhead, the sky clip
+  for shafts and titles reaching up. On a tall screen the dawn grows taller so it still warms the top. Title and white unchanged.
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).
