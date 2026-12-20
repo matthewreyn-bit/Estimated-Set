@@ -797,6 +797,12 @@ function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
       if (!(first && skipFirstLabel)) out.push(`<div class="set-label">${esc(label)}</div>`);
     }
     out.push(rowFn(it, i));
+    // comparing versions: each night ends with a link to its complete show (owner, Dec 21)
+    const nx = state.ghost.items[i + 1];
+    if (isVersions() && it.date && (!nx || nx.date !== it.date)) {
+      const first = state.ghost.items.find((x) => x.date === it.date);
+      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}">Complete show of ${fmtDate(it.date)}<span class="chev">&nbsp;›</span></button>`);
+    }
   });
   return out.join('');
 }
@@ -811,7 +817,7 @@ function tonightView() {
   const head = `<div class="sheet-head card-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${lift || sourcesButton()}</div>`;
   // the key to the red '?' just under the Set 1 row, on the right, as on Now playing (owner, Dec 20)
   const key = srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : '';
-  const preview = head + key + (state.showAll
+  const preview = head + key + (state.showAll || (g.versions && n <= 3)
     ? setlistGroups((it, i) => songRow(it, i), { skipFirstLabel: true })
     : g.items.slice(0, 3).map((it, i) => songRow(it, i)).join(''));
   const moreBtn = n <= 3 ? '<span></span>'
@@ -911,7 +917,7 @@ function playingView() {
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <div class="np-title-row"><h2 class="np-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'heartFill' : 'heart')}</button></div>
-  ${g.original ? `<p class="np-src orig-src"><b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>` : ''}
+  ${g.original ? `<p class="np-src orig-src">${g.versions ? `<button class="night-link" data-action="after-night" data-date="${src.date}" data-pos="${g.items.find((x) => x.date === src.date).srcPos}" aria-label="Hear the complete show of ${fmtDate(src.date)}">${linkText(`<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`)}</button>` : `<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>` : ''}
   ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
   ${g.original ? `<p class="np-link">Also on <a href="${relistenUrl(src.date)}" target="_blank" rel="noopener">Relisten ↗</a> · <a href="https://archive.org/details/${encodeURIComponent(src.rec.id)}" target="_blank" rel="noopener">Internet Archive ↗</a></p>` : ''}
@@ -1252,13 +1258,7 @@ function afterView() {
   }
   const opt = (action, label, small = '', main = false) =>
     `<button class="after-opt ${main ? 'main' : ''}" data-action="${action}">${label}${small ? `<small>${small}</small>` : ''}</button>`;
-  // the owner's order and layout (Dec 21): two groups; the nights compared as one-tap dates (a complete show each)
-  const firsts = dates.map((d) => g.items.find((x) => x.date === d));
-  const dateBtns = firsts.map((x) => {
-    const myst = m && !m.revealed && state.mystery && x.date === m.ghost.template;
-    return `<button class="after-date" data-action="after-night" data-date="${x.date}" data-pos="${x.srcPos}"
-      aria-label="${myst ? 'The mystery night (reveals it)' : `The complete show of ${fmtDate(x.date)}`}">${myst ? '?' : fmtDate(x.date)}</button>`;
-  }).join('');
+  // the owner's order and layout (Dec 21): two groups; complete shows are linked from the setlists instead
   return `<div class="after-card" role="dialog" aria-label="${head}">
     <h2>${head}</h2><span class="sub">${sub}</span><i class="after-rule" aria-hidden="true"></i>
     <span class="after-sec">Keep comparing</span>
@@ -1268,8 +1268,7 @@ function afterView() {
     ${opt('after-find', 'Find another song')}
     <span class="after-sec">Or go to a show</span>
     ${m ? opt('after-back', `Back to ${backName()}`, where, true) : ''}
-    <div class="after-opt after-shows-box">${n === 1 ? 'Its complete show' : 'One of these complete shows'}<small>start to finish</small>
-      <div class="after-dates">${dateBtns}</div></div>
+    ${opt('after-mystery', 'Create a new mystery show', `a ${eraLabelFor(g.template.slice(0, 4))} setlist · can you name the night?`)}
     ${opt('after-shows', 'Pick a new original show', `any show of ${eraLabelFor(g.template.slice(0, 4))} ›`)}
   </div>`;
 }
@@ -1493,6 +1492,15 @@ document.addEventListener('click', async (ev) => {
       const pos = +el.dataset.pos;
       // the complete show from its start; the song you compared stays marked in its setlist
       return playOriginal(el.dataset.date, el.dataset.date.slice(0, 4), 0, pos);
+    }
+    case 'after-mystery': {
+      overlay = null;
+      const key = groupOf(state.eraKey)?.key || state.eraKey;
+      state.mix = null;
+      state.mystery = true;
+      await loadGroup(key);
+      surprise();
+      return go('tonight');
     }
     case 'after-shows':
       overlay = null;
