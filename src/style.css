@@ -606,6 +606,11 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 .about-more b { display: block; font-family: var(--type); font-weight: 700; font-size: 13px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--red); margin-bottom: 2px; }
 
 /* a new version is waiting: switch when you like (main.js updateButton) */
-#update-ready { position: fixed; z-index: 960; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 10px);
+/* at the bottom, above the tabs (and the mini player): at the top, full screen from the icon, iOS blurs everything
+   under the clock and island, well past the safe area (owner, Dec 20: "blurred out by the banner at the top") */
+#update-ready { position: fixed; z-index: 960; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
   padding: 9px 16px; border-radius: 20px; background: var(--deep); color: #ffd06b; font: 700 12.5px var(--type); letter-spacing: .5px;
   text-transform: uppercase; white-space: nowrap; box-shadow: 0 0 0 1.5px #ffd06b, 0 6px 18px rgba(0,0,0,.45); }
+body:has(#mini:not([hidden])) #update-ready { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); }
+body.trip #update-ready { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 64px); }
+body.trip:has(#mini:not([hidden])) #update-ready { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 134px); }
