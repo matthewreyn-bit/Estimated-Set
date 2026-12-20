@@ -457,10 +457,17 @@ Done:
   `g.picks`, opens that song in the Songs tab), Hear these three again, Find another song. The gold band's (and Tonight
   card's) button reads "Done comparing" while comparing (`backButton()`), and opens the same card any time as "Done
   comparing?" with Keep listening on top; the music plays on underneath (owner: it was hard to get back to the show).
-  Added the same day (owner's request, layout B of two, Claude's pick): "Hear one of these nights" opens a second step,
-  "Which night?" (`state.afterStep`), listing each night with venue; one plays that whole night from the song
-  (`playOriginal`, so its Back returns to your show). "A new show" builds a new show (a mystery with Mystery mode on)
-  from the year compared and opens Tonight.
+  Reworked the same day (owner's order, Claude's recommended layout): two groups. "Keep comparing": Keep listening (mid
+  only), Pick other nights (saved song: three new nights; Your picks: back to that song's list), Find another song. "Or go
+  to a show": Back to <your show> (highlighted), One of these complete shows (the compared nights as one-tap dates,
+  `.after-date`, each the complete original night from its start via `playOriginal(date, year, 0, pos)`, the compared
+  song tagged; the mystery night reads "?" and reveals it), Pick a new original show (opens the Shows tab on that year).
+  "Hear these three again" and "A new show" were tried and dropped.
+- **Versions start from memory** (owner, Dec 21: "a gap" with the versions): measured with fake tapes (crowd, music,
+  applause, trims) on an iPhone setup, changes between versions blend from memory with no silence, like a normal show;
+  the gap was the start: Play all three loaded the first version from the Archive (2-9 s). The card now fetches each
+  version's opening ahead (`warmOpenings` in prefetch.js, `warm`/`trackUrl` in main.js; picked nights in the Songs tab
+  too), so Play starts in ~0.3 s ("first song's opening decoded from memory"). Still a cut from the song playing, not a blend.
 - **Fans behind the title page** (owner, Dec 21, "visible", 0.35): index.html `.pre-fans` inside `#pre`, the turn cover's
   grey fans (`fanGreyUrl()`, embedded at build by vite.config.js `/*pre-fans*/`, ~15 KB, ~5 KB compressed), masked
   lighter toward the middle. opening.js moves it into the opening under the scene with the title, so nothing jumps or

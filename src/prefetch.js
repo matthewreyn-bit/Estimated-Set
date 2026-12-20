@@ -181,3 +181,16 @@ export function createPrefetcher({ want, busy, onLevel }) {
     stop() { stopped = true; },
   };
 }
+
+/**
+ * Fetch the openings of songs about to be offered (the Same song card, picked nights), one after another, so a tap on
+ * Play starts from memory instead of waiting for the Archive (owner, Dec 21: a gap before the versions).
+ */
+const warming = new Set();
+export async function warmOpenings(urls) {
+  for (const url of urls) {
+    if (openings.has(url) || warming.has(url)) continue;
+    warming.add(url);
+    try { await fetchOpening(url); } catch {} finally { warming.delete(url); }
+  }
+}

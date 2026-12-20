@@ -802,3 +802,14 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .after-opt.after-night b { font-weight: 400; font-size: 21px; }
 .after-back { position: relative; z-index: 1; margin-top: 6px; padding: 6px 12px; font: 400 15px 'Poiret One', var(--marquee); letter-spacing: 2px;
   text-transform: uppercase; color: #bdbdbd; }
+.after-card { padding-top: 24px; padding-bottom: 20px; }
+.after-card h2 { font-size: 32px; }
+.after-card .after-rule { margin: 10px auto 12px; }
+.after-card .after-opt { padding: 9px 12px; margin-bottom: 8px; }
+.after-sec { position: relative; z-index: 1; display: block; margin: 16px 0 8px; font: 400 13px 'Poiret One', var(--marquee); letter-spacing: 3px;
+  text-transform: uppercase; color: #9d9d9d; }
+.after-rule + .after-sec { margin-top: 0; }
+.after-dates { display: flex; gap: 8px; margin-top: 9px; }
+.after-date { flex: 1; padding: 8px 0 7px; border: 1px solid #b5b5b5; font: 400 17px 'Poiret One', var(--marquee); letter-spacing: 1px; color: #fff;
+  background: rgba(255, 255, 255, 0.07); }
+.after-date:active { background: rgba(255, 255, 255, 0.2); }

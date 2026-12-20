@@ -12,6 +12,7 @@ import { icon } from './icons.js';
 import { createPlayer } from './player.js';
 import { playOpening, cssReady } from './opening.js';
 import { playCurtain, fanGreyUrl } from './curtain.js';
+import { warmOpenings } from './prefetch.js';
 import { psychUrl } from './psych.js';
 import { setupTrip, toggleTrip } from './trip.js';
 
@@ -400,7 +401,6 @@ function endOfShow() {
   if (isVersions()) {
     overlay = 'after';
     state.afterMode = 'end';
-    state.afterStep = null;
     return render();
   }
   if (isOriginal()) return toast(`That's the whole night.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000), render();
@@ -1049,6 +1049,13 @@ function runLength(sh, first, n) {
   }
   return len;
 }
+/** The Archive address of the track holding song srcPos of that night (as playQueue writes it). */
+function trackUrl(date, srcPos) {
+  const sh = showByDate(date);
+  const t = sh?.rec?.tracks[sh.trackAt[srcPos]];
+  return t ? `https://archive.org/download/${sh.rec.id}/${encodeURIComponent(t.f[0])}` : null;
+}
+const warm = (pairs) => setTimeout(() => warmOpenings(pairs.map(([d, p]) => trackUrl(d, p)).filter(Boolean)), 0);
 const playAllLabel = (n) => (n === 2 ? 'Play both' : `Play all ${numWord(n)}`);
 function versionsCard(s, i) {
   const span = state.versionsSpan;
@@ -1058,6 +1065,7 @@ function versionsCard(s, i) {
   if (!list) return `<div class="card label log versions">${seg}<p class="fine">Loading…</p></div>`;
   const { names } = runNames(s);
   const song = names.join(' > ');
+  warm(list.map((v) => [v.date, v.srcPos])); // so Play starts from memory
   const ys = list.map((v) => v.date.slice(0, 4)).sort();
   const when = span === 'years' ? `${ys[0]}–${ys[ys.length - 1].slice(2)}` : s.date.slice(0, 4);
   const rows = list.map((v, k) => {
@@ -1244,31 +1252,25 @@ function afterView() {
   }
   const opt = (action, label, small = '', main = false) =>
     `<button class="after-opt ${main ? 'main' : ''}" data-action="${action}">${label}${small ? `<small>${small}</small>` : ''}</button>`;
-  // step two (owner's pick B, Dec 21): which of these nights to hear whole, from this song
-  if (state.afterStep === 'nights') {
-    const firsts = dates.map((d) => g.items.find((x) => x.date === d));
-    return `<div class="after-card" role="dialog" aria-label="Which night?">
-      <h2>Which night?</h2><span class="sub">the whole show, from this song</span><i class="after-rule" aria-hidden="true"></i>
-      ${firsts.map((x) => {
-        const sh = showByDate(x.date);
-        const myst = m && !m.revealed && state.mystery && x.date === m.ghost.template;
-        return `<button class="after-opt after-night" data-action="after-night" data-date="${x.date}" data-pos="${x.srcPos}">
-          <b>${myst ? 'The mystery night' : fmtDate(x.date)}</b><small>${myst ? 'hearing it gives the answer away' : `${esc(sh.venue)} · ${esc(place(sh))}`}</small></button>`;
-      }).join('')}
-      <button class="after-back" data-action="after-step" data-step="">‹ Back</button>
-    </div>`;
-  }
-  const again = n === 1 ? 'Hear it again' : n === 2 ? 'Hear both again' : n === 3 ? 'Hear these three again' : 'Hear these again';
+  // the owner's order and layout (Dec 21): two groups; the nights compared as one-tap dates (a complete show each)
+  const firsts = dates.map((d) => g.items.find((x) => x.date === d));
+  const dateBtns = firsts.map((x) => {
+    const myst = m && !m.revealed && state.mystery && x.date === m.ghost.template;
+    return `<button class="after-date" data-action="after-night" data-date="${x.date}" data-pos="${x.srcPos}"
+      aria-label="${myst ? 'The mystery night (reveals it)' : `The complete show of ${fmtDate(x.date)}`}">${myst ? '?' : fmtDate(x.date)}</button>`;
+  }).join('');
   return `<div class="after-card" role="dialog" aria-label="${head}">
     <h2>${head}</h2><span class="sub">${sub}</span><i class="after-rule" aria-hidden="true"></i>
+    <span class="after-sec">Keep comparing</span>
     ${end ? '' : opt('close-overlay', 'Keep listening')}
-    ${m ? opt('after-back', `Back to ${backName()}`, where, true) : ''}
-    ${opt('after-step" data-step="nights', n === 1 ? 'Hear the whole night' : 'Hear one of these nights', 'the whole show, from this song ›')}
-    ${opt('after-show', 'A new show', `a new ${state.mystery ? 'mystery' : 'show'} from ${eraLabelFor(g.template.slice(0, 4))}`)}
-    ${g.picks ? opt('after-other', 'Pick other nights', esc(g.song))
-      : savedIndex(g) >= 0 ? opt('after-new', `${n === 3 ? 'Three' : 'Some'} new nights`, `${esc(g.song)}, other nights of ${vSpan(g)}`) : ''}
-    ${opt('after-again', again)}
+    ${g.picks ? opt('after-other', 'Pick other nights', `${esc(g.song)} · choose from the list`)
+      : savedIndex(g) >= 0 ? opt('after-new', 'Pick other nights', `${esc(g.song)}, ${numWord(n)} new nights`) : ''}
     ${opt('after-find', 'Find another song')}
+    <span class="after-sec">Or go to a show</span>
+    ${m ? opt('after-back', `Back to ${backName()}`, where, true) : ''}
+    <div class="after-opt after-shows-box">${n === 1 ? 'Its complete show' : 'One of these complete shows'}<small>start to finish</small>
+      <div class="after-dates">${dateBtns}</div></div>
+    ${opt('after-shows', 'Pick a new original show', `any show of ${eraLabelFor(g.template.slice(0, 4))} ›`)}
   </div>`;
 }
 /** The saved song a "Same song, 3 nights" show came from, as its index in Saved (-1 if gone). */
@@ -1456,7 +1458,10 @@ document.addEventListener('click', async (ev) => {
       const at = state.songPicks.indexOf(k);
       if (at >= 0) state.songPicks.splice(at, 1);
       else if (state.songPicks.length >= MAX_PICKS) return toast(`Up to ${MAX_PICKS} nights at a time.`);
-      else state.songPicks.push(k);
+      else {
+        state.songPicks.push(k);
+        warm([[k.slice(0, 10), +k.slice(11)]]);
+      }
       return render();
     }
     case 'song-clear': state.songPicks = []; return render();
@@ -1482,24 +1487,18 @@ document.addEventListener('click', async (ev) => {
       return;
     }
     case 'close-overlay': overlay = null; return render();
-    case 'done-comparing': overlay = 'after'; state.afterMode = 'mid'; state.afterStep = null; return render();
-    case 'after-step': state.afterStep = el.dataset.step || null; return render();
+    case 'done-comparing': overlay = 'after'; state.afterMode = 'mid'; return render();
     case 'after-night': {
       overlay = null;
       const pos = +el.dataset.pos;
-      return playOriginal(el.dataset.date, el.dataset.date.slice(0, 4), pos, pos);
+      // the complete show from its start; the song you compared stays marked in its setlist
+      return playOriginal(el.dataset.date, el.dataset.date.slice(0, 4), 0, pos);
     }
-    case 'after-show': {
+    case 'after-shows':
       overlay = null;
-      // a new show from the year you were comparing in (a grouped era picks its year as usual)
-      const key = groupOf(state.eraKey)?.key || state.eraKey;
-      state.mix = null;
-      await loadGroup(key);
-      surprise();
-      return go('tonight');
-    }
+      state.browseKey = groupOf(state.eraKey)?.key || state.eraKey;
+      return go('shows');
     case 'after-back': overlay = null; return backToMix({ play: true });
-    case 'after-again': overlay = null; playEntry(0); return go('playing');
     case 'after-find':
       overlay = null;
       state.songTitle = null;
