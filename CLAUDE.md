@@ -228,7 +228,7 @@ Done:
   an Art Nouveau pattern ("I don't like the flowery pattern") and the wallpaper tile repeated at 132, 56 and 36 px.
   The gold "original night" band has straight rays of light fanning up from below the title, pressed into the gold
   (a repeating conic gradient in style.css; owner: "more linear", citing the "Get Shown the Light" box set, whose
-  artwork couldn't be viewed here, so it follows the title's idea, not the artwork); title in Limelight 26 px, centred,
+  artwork couldn't be viewed here, so it follows the title's idea, not the artwork); title in Josefin capitals letter-spaced like the set labels (owner, Dec 20; was Limelight 26 px), centred,
   "one tape, start to finish" beneath.
 - **Psychedelic mode** (owner's design, Dec 20, mockup 7; `src/trip.js`, `#trip` / `#come-down` in style.css): a secret,
   three quick taps (within 0.7 s) on the song title on Now playing. A circle opens from the door onto a colour-shifting

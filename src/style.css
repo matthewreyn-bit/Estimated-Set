@@ -540,7 +540,8 @@ body::after {
   background: var(--relief) center bottom / cover no-repeat;
 }
 .orig-banner p span { display: block; font-size: 12.5px; margin-top: 2px; }
-.orig-banner p b { font-family: var(--marquee); font-size: 26px; line-height: 1.1; letter-spacing: 0.5px; }
+/* the same lettering as the setlist's set labels (owner, Dec 20): Josefin capitals, letter-spaced */
+.orig-banner p b { display: block; font: 700 16px/1.2 var(--display); letter-spacing: 3.5px; text-transform: uppercase; }
 /* the gold "original night" band: the pattern denser, text centred */
 .orig-banner {
   justify-content: center; text-align: center;
