@@ -305,6 +305,11 @@ Done:
   label noise. `Namer.track` now splits a label that reads as noise and keeps its song parts. Rebuilt every year: only
   three shows changed, all for the better: 12/31/78 now 100% (the song plays), 9/26/72 gains Johnny B. Goode ("26 Miles
   Tuning > Johnny B. Goode"), 10/29/77 Saint Stephen carries the tape's "Drums/Bass" after it (as an extra Drums).
+- **Portrait only** (owner, Dec 21; awaiting the owner's OK on branch claude/landscape-cover): manifest `"orientation":
+  "portrait"` (Android). iPhones can't lock a web app's orientation, so a phone turned sideways (landscape, height up to
+  520 px) gets a cover (`#turn` in index.html, style.css): the encore wallpaper's fans in black and greys (`fanGreyUrl()`
+  in curtain.js, `--fan-grey`), a black stepped-corner card with silver double rules, "Turn your phone upright" in silver
+  Poiret One, "The music keeps playing". The music carries on underneath.
 - Era buttons in time order (owner): 1972–74, 1977, 1978, 1989–90, Any era.
   The "Any era · soon" button is hidden too (owner, Dec 20: `hidden: true` in `ERAS`).
   **1989–90 is off the app for now** (owner, Dec 20, after hearing it has no trims yet): `ready: false, hidden: true`

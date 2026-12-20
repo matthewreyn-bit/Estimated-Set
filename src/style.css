@@ -686,3 +686,25 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 .cw-card.win .cw-rule::after { background: #a4231c; box-shadow: none; }
 .cw-card.win .cw-verdict { color: #a4231c; font-size: 20px; letter-spacing: 4px; text-transform: uppercase; margin-top: 10px; }
 .cw-card.win .cw-done { color: #0f1d3d; border-color: #0f1d3d; background: rgba(255, 255, 240, 0.35); }
+
+/* portrait only (owner, Dec 21): Android follows the manifest's "orientation"; an iPhone turned sideways gets a cover */
+#turn { display: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+  /* night-time Art Deco (owner, Dec 21): the encore wallpaper's fans in black and greys, a stepped-corner card like the reveal */
+  #turn { position: fixed; inset: 0; z-index: 5000; display: grid; place-items: center; color: #d8d8d8;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.75) 100%), var(--fan-grey) center / 60px 90px repeat, #0a0a0b; }
+  .turn-card { position: relative; padding: 26px 46px 24px; text-align: center; background: rgba(8, 8, 9, 0.9);
+    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px); }
+  .turn-card::before, .turn-card::after { content: ''; position: absolute; pointer-events: none; }
+  .turn-card::before { inset: 6px; border: 1.5px solid #9a9a9a;
+    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); }
+  .turn-card::after { inset: 11px; border: 1px solid rgba(154, 154, 154, 0.45);
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); }
+  .turn-card svg { display: block; margin: 0 auto 8px; color: #c9c9c9; }
+  .turn-card p { margin: 0; font: 400 34px/1.1 'Poiret One', var(--marquee); letter-spacing: 2px;
+    background: linear-gradient(180deg, #ffffff 0%, #d6d6d6 40%, #8f8f8f 75%, #cfcfcf 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .turn-rule { display: block; height: 12px; width: 70%; margin: 10px auto; position: relative;
+    background: linear-gradient(90deg, transparent, #8a8a8a 20%, #8a8a8a 80%, transparent) center / 100% 1.5px no-repeat; }
+  .turn-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; background: #d0d0d0; transform: translate(-50%, -50%) rotate(45deg); }
+  .turn-card small { font: 400 15px 'Poiret One', var(--marquee); letter-spacing: 3px; text-transform: uppercase; color: #a8a8a8; }
+}

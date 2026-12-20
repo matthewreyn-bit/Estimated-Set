@@ -128,6 +128,18 @@ const wallpaper = () => `<svg class="cw-wall" viewBox="0 0 390 844" preserveAspe
   <rect width="390" height="844" fill="url(#cw-vig)"/>
 </svg>`;
 
+/**
+ * The encore wallpaper's fan arcade as a repeating tile in black and greys (owner, Dec 21: the "turn your phone
+ * upright" cover). A data: URL for a CSS background, one FAN_W x FAN_H tile.
+ */
+export function fanGreyUrl() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${FAN_W}" height="${FAN_H}" viewBox="0 0 ${FAN_W} ${FAN_H}">` +
+    `<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${FAN_H / 2}" spreadMethod="reflect">` +
+    `<stop offset="0" stop-color="#e6e6e6"/><stop offset="0.45" stop-color="#a9a9a9"/><stop offset="0.8" stop-color="#6e6e6e"/><stop offset="1" stop-color="#8c8c8c"/></linearGradient></defs>` +
+    `<path d="${arcade()}" fill="none" stroke="url(#g)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

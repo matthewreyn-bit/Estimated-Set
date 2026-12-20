@@ -11,7 +11,7 @@ import { prepareEra, buildGhostShow, originalShow, playQueue, nightsUsed, makeRn
 import { icon } from './icons.js';
 import { createPlayer } from './player.js';
 import { playOpening, cssReady } from './opening.js';
-import { playCurtain } from './curtain.js';
+import { playCurtain, fanGreyUrl } from './curtain.js';
 import { psychUrl } from './psych.js';
 import { setupTrip, toggleTrip } from './trip.js';
 
@@ -286,6 +286,8 @@ const player = createPlayer({
 window.estimatedSetlist = { player };
 // fetch the reveal card's typeface ahead of time, so the night never shows in a stand-in font first
 setTimeout(() => document.fonts?.load("400 31px 'Poiret One'").catch(() => {}), 3000);
+// the sideways cover's pattern (index.html #turn, style.css)
+document.documentElement.style.setProperty('--fan-grey', fanGreyUrl());
 
 function playEntry(i, fileIdx = 0, at = null) {
   state.resume = null;
