@@ -443,7 +443,8 @@ Done:
   engine.js (Drums and Space end a run), the other nights must play the same run back to back with segues; the setlist
   groups each night under its date. Gold banners (original night, 3 nights, Update ready) are in Josefin, the
   song-title lettering (owner, Dec 21); the Back button stays typewritten.
-- **Across the years** (owner, Dec 21, mockup approved): the Same song card has a switch, "In 1977" / "Across the
+- **Across the years** (owner, Dec 21: built, then taken out the same day, "clutters the screen too much"; the switch is
+  gone from the card, `yearNights` and the code paths for `versionsSpan === 'years'` remain): the Same song card had a switch, "In 1977" / "Across the
   years": the hearted version plus one night from each of three other years (`yearNights` in engine.js, best sound,
   same segue run), "Play all four", band "Same song, across the years". A run only some years played gives fewer nights
   (a note says so: e.g. Estimated Prophet > Eyes, 6/8/77, only 1978 has it).

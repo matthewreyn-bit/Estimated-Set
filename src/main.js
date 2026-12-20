@@ -86,7 +86,7 @@ const state = {
   guess: null,
   guesses: [],
   showsQuery: '',
-  versionsSpan: 'year', // Same song: 'year' (its own year) or 'years' (across the years)
+  versionsSpan: 'year', // Same song: always its own year ('years' was taken out, owner Dec 21)
   songQuery: '', songTitle: null, songYear: 'all', songPicks: [], // Songs tab
   browseKey: null, // era shown on the Shows tab
   saved: load(LS_SAVED, []),
@@ -1037,9 +1037,8 @@ function runLength(sh, first, n) {
 const playAllLabel = (n) => (n === 2 ? 'Play both' : `Play all ${numWord(n)}`);
 function versionsCard(s, i) {
   const span = state.versionsSpan;
-  const seg = `<div class="span-switch" role="group" aria-label="Which nights">
-    <button class="${span === 'years' ? '' : 'on'}" data-action="versions-span" data-span="year" data-i="${i}" aria-pressed="${span !== 'years'}">In ${s.date.slice(0, 4)}</button>
-    <button class="${span === 'years' ? 'on' : ''}" data-action="versions-span" data-span="years" data-i="${i}" aria-pressed="${span === 'years'}">Across the years</button></div>`;
+  // the "Across the years" switch was tried and taken out (owner, Dec 21: it cluttered the screen); yearNights stays in engine.js
+  const seg = '';
   const list = versionsFor(s, i);
   if (!list) return `<div class="card label log versions">${seg}<p class="fine">Loading…</p></div>`;
   const { names } = runNames(s);
