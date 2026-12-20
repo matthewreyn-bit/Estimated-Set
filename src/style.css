@@ -234,7 +234,8 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + env(safe-a
 #overlay[hidden] { display: none; }
 #overlay.mystery { background: var(--sky); }
 /* column + margin-top:auto (not align-items:flex-end) so a sheet taller than the screen can still scroll to its top */
-#overlay.settings { background: rgba(5, 12, 30, 0.6); display: flex; flex-direction: column; align-items: center; }
+#overlay.settings { background: rgba(5, 12, 30, 0.6); display: flex; flex-direction: column; align-items: center;
+  padding-top: calc(env(safe-area-inset-top) + 12px); } /* full screen from the icon: the sheet's top stays clear of the clock and island, where iOS blurs (owner, Dec 20) */
 #overlay.settings .sheet-modal { margin-top: auto; }
 .myst { max-width: 480px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px 40px; }
 .myst-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; justify-items: center; margin: 8px 0 18px; }
