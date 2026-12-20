@@ -475,3 +475,49 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 .np-of .night-link.always .tick-in b { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .np-of .night-link.always { text-decoration: none; display: block; width: 100%; font-weight: 400; }
 @media not (prefers-reduced-motion: reduce) { .np-of .tick.always.scrolling { text-align: left; } }
+/* ---------- the mystery show's reveal: the encore curtain (src/curtain.js; owner's design, Dec 19) ---------- */
+#curtain-show { position: fixed; inset: 0; z-index: 900; overflow: hidden; background: var(--deep); touch-action: none; transition: opacity 0.35s; }
+#curtain-show.cw-out { opacity: 0; }
+.cw-wall { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cw-sweep { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(ellipse 60% 35% at 50% var(--sy, 120%), rgba(255, 214, 130, 0.35), transparent 70%); }
+.cw-curtain { position: absolute; left: 0; right: 0; top: 0; height: 100%; will-change: transform; }
+.cw-velvet { position: absolute; inset: 0 0 26px 0;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.35)),
+    repeating-linear-gradient(90deg, #4a0610 0px, #8e0f1c 14px, #d0262c 26px, #e2443e 30px, #b31a24 38px, #6a0914 52px, #4a0610 56px); }
+.cw-fringe { position: absolute; left: 0; right: 0; bottom: 0; height: 30px;
+  background: linear-gradient(180deg, #f6d27a, #b8862f 40%, transparent 41%),
+    repeating-linear-gradient(90deg, #e9bd5c 0 3px, #9c6d22 3px 5px, transparent 5px 8px);
+  -webkit-mask: linear-gradient(180deg, #000 70%, transparent); mask: linear-gradient(180deg, #000 70%, transparent); }
+.cw-encore { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font: 400 44px var(--marquee);
+  letter-spacing: 3px; color: #f6d27a; text-shadow: 0 2px 0 #5a0710, 0 0 18px rgba(246, 210, 122, 0.35); }
+.cw-encore small { display: block; font: 700 13px var(--type); letter-spacing: 3px; margin-top: 10px; color: #ffd9a0; text-transform: uppercase; }
+.cw-valance { position: absolute; left: 0; right: 0; top: 0; height: calc(34px + env(safe-area-inset-top));
+  background: linear-gradient(180deg, #2a0a12, #120509); border-bottom: 2px solid #d9a441;
+  box-shadow: 0 2px 0 var(--deep), 0 4px 0 #b8862f, 0 6px 14px rgba(0,0,0,0.6); }
+.cw-valance::after { content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 12px; opacity: 0.8;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, #d9a441 6px 7.5px), repeating-linear-gradient(45deg, transparent 0 6px, #d9a441 6px 7.5px); }
+.cw-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 55%, #fff, #fff6e0 60%, #ffe6b0); }
+.cw-card { position: absolute; left: 22px; right: 22px; top: 50%; max-width: 440px; margin: 0 auto; transform: translateY(-50%); opacity: 0;
+  padding: 34px 22px 26px; text-align: center; color: #f6d27a;
+  background: linear-gradient(180deg, rgba(15, 29, 61, 0.92), rgba(15, 29, 61, 0.88));
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px); }
+.cw-card::before, .cw-card::after { content: ''; position: absolute; pointer-events: none; }
+.cw-card::before { inset: 6px; border: 1.5px solid #d9a441;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); }
+.cw-card::after { inset: 11px; border: 1px solid rgba(217, 164, 65, 0.55);
+  clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 11px 100%, 0 calc(100% - 11px), 0 11px); }
+.cw-gold { background: linear-gradient(180deg, #fff1c4 0%, #f6d27a 35%, #c8913a 70%, #f0c66a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cw-eyebrow { font: 700 12.5px var(--type); letter-spacing: 3px; color: var(--salmon); margin: 0 0 14px; text-transform: uppercase; }
+.cw-date { font: 400 60px/1 var(--marquee); margin: 0 0 6px; letter-spacing: 1px; }
+.cw-venue { font: 400 30px/1.15 var(--marquee); margin: 0 0 10px; }
+.cw-city { font: 600 17px var(--display); letter-spacing: 1px; color: #e9dcc0; margin: 0 0 6px; }
+.cw-verdict { font: 700 13px var(--type); letter-spacing: 1px; color: #ffd9a0; margin: 16px 0 0; }
+.cw-rule { height: 12px; margin: 14px auto; width: 70%; position: relative;
+  background: linear-gradient(90deg, transparent, #d9a441 20%, #d9a441 80%, transparent) center / 100% 1.5px no-repeat; }
+.cw-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: #f6d27a; transform: translate(-50%, -50%) rotate(45deg); box-shadow: 0 0 8px rgba(246, 210, 122, 0.6); }
+.cw-done { position: relative; z-index: 1; margin-top: 18px; font: 700 14px var(--type); letter-spacing: 1px; text-transform: uppercase; color: #f6d27a;
+  background: none; border: 1.5px solid #d9a441; border-radius: 26px; height: 48px; width: 100%; }
+.cw-done:active { transform: scale(0.98); }
+@media (max-width: 360px) { .cw-date { font-size: 50px; } .cw-venue { font-size: 26px; } }

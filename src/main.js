@@ -10,6 +10,7 @@ import { prepareEra, buildGhostShow, originalShow, playQueue, nightsUsed, makeRn
 import { icon } from './icons.js';
 import { createPlayer, appleWebKit } from './player.js';
 import { playOpening } from './opening.js';
+import { playCurtain } from './curtain.js';
 
 // The opening plays when the app opens, not after its own reloads (an update, the Enhanced switch).
 const SKIP_OPENING = 'estimated-setlist:skip-opening';
@@ -492,10 +493,19 @@ function reveal(auto = false) {
   state.revealed = true;
   persist();
   const tpl = template();
-  const name = `${fmtDate(tpl.date)} ${shortVenue(tpl.venue)}`;
-  if (auto) toast(`Encore! Tonight's setlist was ${name}.`, 6000);
   render();
   $('#overlay').scrollTop = 0;
+  // the encore curtain rises on the night's show (curtain.js); the music plays on underneath
+  const g = state.guess;
+  const guessed = g ? state.era.byDate[g] : null;
+  playCurtain({
+    date: fmtDate(tpl.date),
+    venue: shortVenue(tpl.venue),
+    city: place(tpl),
+    verdict: !g ? '' : g === tpl.date ? 'You got it!' : `You guessed ${fmtDate(g)} ${guessed ? shortVenue(guessed.venue) : ''}.`.replace(' .', '.'),
+    encore: auto,
+    button: auto && state.playing ? 'Back to the encore' : 'Back to the music',
+  });
 }
 
 // ------------------------------------------------------------------ saving ---

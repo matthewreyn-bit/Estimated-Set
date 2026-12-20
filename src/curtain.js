@@ -1,0 +1,139 @@
+// The mystery show's reveal (owner's design, Dec 19; inspired by a gold Art Deco theatre lobby): a red curtain with
+// "Encore" rises on a wallpaper of the app's icon drawn in gold angular piping on the app's night blues, a flash of
+// light, then the night's show on that wallpaper. The music keeps playing underneath. A tap during the animation
+// goes straight to the card; with Reduce Motion, or if the app isn't on screen, the card shows at once.
+
+const GOLD = 'url(#cw-g)';
+
+/** One tile of the wallpaper: the icon (shafts of light, stepped flame, open door, water) as gold lines. */
+function tile() {
+  const cx = 60, door = 98;
+  const ln = (x1, y1, x2, y2, w = 1.4, o = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GOLD}" stroke-width="${w}" opacity="${o}"/>`;
+  const pl = (pts, w = 1.6, o = 1) => `<polyline points="${pts}" fill="none" stroke="${GOLD}" stroke-width="${w}" opacity="${o}"/>`;
+  let s = '';
+  for (const a of [-66, -48, -30, -14, 14, 30, 48, 66]) {
+    const r = (Math.PI * a) / 180;
+    s += ln((cx + 26 * Math.sin(r)).toFixed(1), (door - 10 - 26 * Math.cos(r)).toFixed(1),
+      (cx + 70 * Math.sin(r)).toFixed(1), (door - 10 - 70 * Math.cos(r)).toFixed(1), 0.9, 0.55);
+  }
+  // the flame, stepped like a theatre's fountain: three nested angular outlines
+  const flame = (k) => {
+    const w = 30 * k, h = 70 * k;
+    return [[cx - w, door], [cx - w, door - h * 0.38], [cx - w * 0.72, door - h * 0.5], [cx - w * 0.72, door - h * 0.66],
+      [cx - w * 0.4, door - h * 0.78], [cx - w * 0.4, door - h * 0.9], [cx, door - h],
+      [cx + w * 0.4, door - h * 0.9], [cx + w * 0.4, door - h * 0.78], [cx + w * 0.72, door - h * 0.66],
+      [cx + w * 0.72, door - h * 0.5], [cx + w, door - h * 0.38], [cx + w, door]]
+      .map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+  };
+  s += pl(flame(1), 1.8) + pl(flame(0.74), 1.3, 0.85) + pl(flame(0.5), 1.1, 0.7);
+  // the open door
+  s += `<rect x="${cx - 8}" y="${door - 24}" width="16" height="24" fill="#ffe2a0" opacity="0.22"/>`;
+  s += pl(`${cx - 10},${door} ${cx - 10},${door - 26} ${cx + 10},${door - 26} ${cx + 10},${door}`, 1.8);
+  s += pl(`${cx - 7},${door} ${cx - 7},${door - 23} ${cx + 7},${door - 23} ${cx + 7},${door}`, 1.1, 0.8);
+  s += pl(`${cx - 7},${door} ${cx - 13},${door + 3} ${cx - 13},${door - 25} ${cx - 7},${door - 23}`, 1.2);
+  // the horizon and the water
+  s += ln(4, door + 0.5, 116, door + 0.5, 1.6);
+  for (let i = 0; i < 3; i++) {
+    const y = door + 9 + i * 9;
+    const pts = [];
+    for (let x = 2 - (i % 2) * 5; x <= 120; x += 10) pts.push(`${x},${y}`, `${x + 5},${y + 3}`);
+    s += pl(pts.join(' '), 1, 0.75 - i * 0.15);
+  }
+  for (let i = 0; i < 4; i++) s += ln(cx - 14 + i * 2, door + 6 + i * 8, cx + 14 - i * 2, door + 6 + i * 8, 1.3, 0.8);
+  // deco joins between tiles
+  for (const [x, y] of [[0, 0], [120, 0], [0, 150], [120, 150]]) {
+    s += `<polygon points="${x},${y - 6} ${x + 6},${y} ${x},${y + 6} ${x - 6},${y}" fill="none" stroke="${GOLD}" stroke-width="1.2"/>`;
+  }
+  return s + ln(0, 18, 0, 132, 0.8, 0.45) + ln(18, 0, 102, 0, 0.8, 0.45);
+}
+
+const wallpaper = () => `<svg class="cw-wall" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="cw-sky" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#0f1d3d"/><stop offset="0.45" stop-color="#1a3f8a"/><stop offset="0.75" stop-color="#1f4fa3"/><stop offset="1" stop-color="#0f1d3d"/>
+    </linearGradient>
+    <linearGradient id="cw-g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1c4"/><stop offset="0.4" stop-color="#e9bd5c"/><stop offset="1" stop-color="#a8772a"/>
+    </linearGradient>
+    <filter id="cw-glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="cw-p" width="120" height="150" patternUnits="userSpaceOnUse" patternTransform="translate(-3 -40) scale(1.3)">${tile()}</pattern>
+    <radialGradient id="cw-vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient>
+  </defs>
+  <rect width="390" height="844" fill="url(#cw-sky)"/>
+  <g filter="url(#cw-glow)"><rect width="390" height="844" fill="url(#cw-p)"/></g>
+  <rect width="390" height="844" fill="url(#cw-vig)"/>
+</svg>`;
+
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// timeline (s): curtain still, rises 0.7-3.0 while a glow drifts up the wallpaper; flash 3.3-3.9, gone by 4.9;
+// the card rises in 4.3-5.2
+const T_UP = [0.7, 3.0], T_FLASH = [3.3, 3.9, 4.9], T_CARD = [4.3, 5.2];
+
+/**
+ * Show the reveal over the app. { date, venue, city, verdict, encore, button } (date/venue/city as shown).
+ * Resolves when the card's button is tapped.
+ */
+export function playCurtain({ date, venue, city, verdict = '', encore = true, button = 'Back to the music' }) {
+  document.getElementById('curtain-show')?.remove();
+  const box = document.createElement('div');
+  box.id = 'curtain-show';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', `The night's show: ${date}, ${venue}, ${city}`);
+  box.innerHTML = `${wallpaper()}<div class="cw-sweep"></div>
+    <div class="cw-card">
+      <p class="cw-eyebrow">The night's show</p>
+      <p class="cw-date cw-gold">${esc(date)}</p>
+      <p class="cw-venue cw-gold">${esc(venue)}</p>
+      <p class="cw-city">${esc(city)}</p>
+      <div class="cw-rule"></div>
+      ${verdict ? `<p class="cw-verdict">${esc(verdict)}</p>` : ''}
+      <button class="cw-done" type="button">${esc(button)}</button>
+    </div>
+    <div class="cw-curtain" aria-hidden="true"><div class="cw-velvet"></div><div class="cw-fringe"></div>
+      <div class="cw-encore">${encore ? 'Encore' : 'Curtain up'}<small>${encore ? 'The curtain is going up' : 'Here comes the show'}</small></div></div>
+    <div class="cw-valance" aria-hidden="true"></div>
+    <div class="cw-flash" aria-hidden="true"></div>`;
+  document.body.appendChild(box);
+  const $ = (c) => box.querySelector(c);
+  const curtain = $('.cw-curtain'), words = $('.cw-encore'), sweep = $('.cw-sweep'), flash = $('.cw-flash'), card = $('.cw-card');
+
+  const frame = (t) => {
+    curtain.style.transform = `translateY(${-ease(clamp((t - T_UP[0]) / (T_UP[1] - T_UP[0]))) * 104}%)`;
+    words.style.opacity = 1 - clamp((t - 0.6) / 0.6);
+    sweep.style.setProperty('--sy', `${120 - 90 * clamp((t - 1.2) / 2.4)}%`);
+    sweep.style.opacity = clamp((t - 1.0) / 0.8) * (1 - clamp((t - 4.0) / 1.2) * 0.6);
+    flash.style.opacity = t < T_FLASH[1] ? clamp((t - T_FLASH[0]) / (T_FLASH[1] - T_FLASH[0])) ** 2 : 1 - clamp((t - T_FLASH[1]) / (T_FLASH[2] - T_FLASH[1]));
+    const c = clamp((t - T_CARD[0]) / (T_CARD[1] - T_CARD[0]));
+    card.style.opacity = c;
+    card.style.transform = `translateY(calc(-50% + ${((1 - ease(c)) * 14).toFixed(1)}px))`;
+    card.style.pointerEvents = c > 0.5 ? 'auto' : 'none';
+  };
+  let raf = 0;
+  const END = T_FLASH[2] + 0.1;
+  const toCard = () => { cancelAnimationFrame(raf); frame(END + 1); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.visibilityState === 'hidden') toCard();
+  else {
+    const start = performance.now();
+    const step = (now) => {
+      const t = (now - start) / 1000;
+      frame(t);
+      if (t < END + 1) raf = requestAnimationFrame(step);
+    };
+    frame(0);
+    raf = requestAnimationFrame(step);
+    // a tap during the animation, or the app leaving the screen: straight to the card
+    box.addEventListener('pointerdown', (e) => { if (!e.target.closest('.cw-done')) toCard(); });
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && toCard(), { once: true });
+  }
+  return new Promise((done) => {
+    $('.cw-done').addEventListener('click', () => {
+      cancelAnimationFrame(raf);
+      box.classList.add('cw-out');
+      setTimeout(() => box.remove(), 350);
+      done();
+    });
+  });
+}

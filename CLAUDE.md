@@ -200,6 +200,12 @@ Done:
   Taglines (Tonight, Shows, Saved), the Reshuffle and Mystery mode notes, the "Waiting on the Internet Archive" line
   and the song's "from …" line are in the strip's typeface, Josefin Sans 600 in normal capitals (owner's pick B, Dec 19).
   The opening waits up to 0.6 s for the titles' typeface before measuring them (spacing depends on it).
+- **Encore curtain** (owner's design, Dec 20; `src/curtain.js`, `.cw-*` in style.css): when the mystery is revealed
+  (automatically at the encore, or by "Lift the curtain"), a red velvet curtain with a gold fringe reads "Encore" (or
+  "Curtain up"), rises over an Art Deco wallpaper made from the icon (gold piping on the app's blues), flashes to white,
+  then shows the night's date, venue and city in Limelight gold on a stepped-corner card, with the guess verdict. The
+  music keeps playing; the button ("Back to the encore" / "Back to the music") closes it. A tap skips to the card;
+  Reduce Motion goes straight to it. Replaced the old encore toast.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
