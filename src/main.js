@@ -676,7 +676,9 @@ function tonightView() {
   const lift = hidden() ? `<button class="lift-btn" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>` : '';
   // revealed, that spot holds Show sources, exactly as on Now playing; in a mystery Show sources stays down by the "more" link
   const head = `<div class="sheet-head card-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${lift || sourcesButton()}</div>`;
-  const preview = head + (state.showAll
+  // the key to the red '?' just under the Set 1 row, on the right, as on Now playing (owner, Dec 20)
+  const key = srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : '';
+  const preview = head + key + (state.showAll
     ? setlistGroups((it, i) => songRow(it, i), { skipFirstLabel: true })
     : g.items.slice(0, 3).map((it, i) => songRow(it, i)).join(''));
   const moreBtn = n <= 3 ? '<span></span>'
@@ -898,7 +900,7 @@ function mysteryView() {
     <h2 class="myst-title">Mystery show</h2>
     <p class="myst-sub">${eraLabel()}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
     ${result}
-    <section class="card myst-card label log">${srcKey() ? `<p class="sheet-hint myst-key">${srcKey()}</p>` : ''}${setlistGroups((it, k) => songRow(it, k, { compact: true }))}</section>
+    <section class="card myst-card label log"><div class="sheet-head card-head"><div class="set-label">${esc(state.ghost.items[0]?.setLabel || '')}</div></div>${srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : ''}${setlistGroups((it, k) => songRow(it, k, { compact: true }), { skipFirstLabel: true })}</section>
     ${state.revealed ? '' : `
     <p class="section-label">Your guess</p>
     <div class="guesses">${state.guesses.map((d) => `<button class="guess ${state.guess === d ? 'on' : ''}" data-action="guess" data-date="${d}">${guessName(d)}</button>`).join('')}</div>

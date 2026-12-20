@@ -639,3 +639,6 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 .card.label .card-head .set-label { margin: 0; padding: 0; border: 0; text-align: left; }
 .card.label .card-head .lift-btn { margin: 0; min-height: 36px; padding: 6px 12px; border-radius: 18px; font-size: 13px; letter-spacing: 0; white-space: nowrap; }
 .card.label .card-head .lift-btn span { color: inherit; font-size: inherit; }
+/* the mystery key under the first set's row, on the right, the same on the show card, Now playing and the Mystery page */
+.card.label .sheet-hint { justify-content: flex-end; margin: 0 0 2px; font: 12px var(--type); }
+.card.label.log .card-head { margin-top: 0; }
