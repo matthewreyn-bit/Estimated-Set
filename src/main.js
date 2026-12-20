@@ -770,14 +770,13 @@ function playingView() {
         : `<button class="night-link tick always" data-action="whole-night" data-date="${tpl.date}" data-pos="${i}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}, at this song"><span class="tick-in">Playing the setlist of <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}<span class="chev">&nbsp;›</span></b></span></button>`}
     </div>
     <div class="np-actions">
-      <button class="round ghost-btn ${isSaved() ? 'saved' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove from Saved' : 'Save this rebuild'}">${icon(isSaved() ? 'heartFill' : 'heart')}</button>
       <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
     </div>
   </header>
   ${g.original ? `<div class="orig-banner"><p><b>The original night</b><span>one tape, start to finish</span></p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
-  <h2 class="np-title">${esc(names)}</h2>
+  <div class="np-title-row"><h2 class="np-title">${esc(names)}</h2><button class="np-heart ${isSaved() ? 'saved' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}</button></div>
   ${g.original ? `<p class="np-src orig-src"><b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>` : ''}
   ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}

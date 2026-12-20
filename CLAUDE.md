@@ -378,6 +378,9 @@ Done:
   least `VIEW_W` (640) of the scene's 1024 width, with all the extra height going to the sky (bottom stays at the sea's
   1024). make_icon.py extends the opening scene (not the icon): navy beyond the square, more stars overhead, the sky clip
   for shafts and titles reaching up. On a tall screen the dawn grows taller so it still warms the top. Title and white unchanged.
+- **Heart beside the song title** on Now playing (owner's pick A of three, Dec 21: heart and gear were crowded, stacked in
+  the top-right corner): `.np-title-row`, `.np-heart` (salmon filled when saved); the gear stays alone top right. The heart
+  saves mystery shows too. Open question for the owner: the Saved tab lists a saved mystery by its date and venue (a spoiler).
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).

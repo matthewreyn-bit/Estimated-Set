@@ -649,3 +649,9 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 .card.label.log .card-head { margin-top: 0; }
 /* Lift the curtain as a red outline on white (owner's pick C, Dec 20) */
 .card.label .card-head .lift-btn { background: #fff; color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
+
+/* the heart sits beside the song title (owner's pick A, Dec 21: heart and gear were crowded in the top corner) */
+.np-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.np-title-row .np-title { margin: 0; min-width: 0; }
+.np-heart { flex: none; width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; color: #fff; background: transparent; border: 0; }
+.np-heart.saved { color: var(--salmon); }
