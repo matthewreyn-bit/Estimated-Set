@@ -12,6 +12,7 @@ import { createPlayer, appleWebKit } from './player.js';
 import { playOpening } from './opening.js';
 import { playCurtain } from './curtain.js';
 import { psychUrl } from './psych.js';
+import { setupTrip, toggleTrip } from './trip.js';
 
 // the wallpaper's elements as one psychedelic relief behind every screen (owner, Dec 20)
 document.documentElement.style.setProperty('--relief', psychUrl());
@@ -899,6 +900,15 @@ function settingsView() {
 }
 
 // ------------------------------------------------------------------ events ---
+// psychedelic mode: the secret is three quick taps on the song title on Now playing (trip.js)
+setupTrip({ analyser: () => player.analyser, playing: () => player.playing });
+let titleTaps = [];
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('.np-title')) return;
+  const now = performance.now();
+  titleTaps = titleTaps.filter((t) => now - t < 700).concat(now);
+  if (titleTaps.length >= 3) { titleTaps = []; toggleTrip(); }
+});
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {

@@ -174,6 +174,13 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     });
   }
 
+  // everything that reaches the speakers, for the psychedelic mode to move to (trip.js)
+  let tap = null;
+  function tapNode() {
+    if (!tap) { tap = ctx.createAnalyser(); tap.fftSize = 1024; tap.smoothingTimeConstant = 0.3; }
+    return tap;
+  }
+
   /** Route both decks through Web Audio. Must run inside a tap (browsers require it). */
   function ensureGraph() {
     if (!graphWanted()) return;
@@ -193,6 +200,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         const an = ctx.createAnalyser();
         an.fftSize = 512;
         src.connect(fadeG).connect(level).connect(ctx.destination);
+        level.connect(tapNode());
         src.connect(an); // listens before the fade, so a deck fading in isn't taken for silence
         d.g = { fade: fadeG, level, an, buf: new Float32Array(512) };
         level.gain.value = levelOf(d.unit);
@@ -747,6 +755,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const lv = ctx.createGain();
     lv.gain.value = levelOf(u);
     g.connect(lv).connect(ctx.destination);
+    lv.connect(tapNode());
     const ob = br;
     const old = ob ? ob.g.gain : active.g.fade.gain;
     old.cancelScheduledValues(now);
@@ -1164,6 +1173,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       return { t: Math.max(0, t), d: b && b.len != null ? b.len : NaN };
     },
     get playing() { return playing; },
+    /** What's playing, for visuals (null when the sound doesn't pass through Web Audio). */
+    get analyser() { return tap && ctx && ctx.state === 'running' && graphWanted() ? tap : null; },
     get loading() { return loading; },
     get current() { return cur >= 0 ? { entry: segs[cur].entry, file: segs[cur].file } : null; },
     _decks: decks, // for tests

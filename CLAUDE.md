@@ -230,6 +230,15 @@ Done:
   (a repeating conic gradient in style.css; owner: "more linear", citing the "Get Shown the Light" box set, whose
   artwork couldn't be viewed here, so it follows the title's idea, not the artwork); title in Limelight 26 px, centred,
   "one tape, start to finish" beneath.
+- **Psychedelic mode** (owner's design, Dec 20, mockup 7; `src/trip.js`, `#trip` / `#come-down` in style.css): a secret,
+  three quick taps (within 0.7 s) on the song title on Now playing. A circle opens from the door onto a colour-shifting
+  sky, mirrored Art Nouveau stems in relief rising bottom to top (their curled tips unfurl and curl again, each on its
+  own clock), soft rounded arches flowing out of the rounded door, and a flame layer that adds one stepped outline per
+  beat up to 11, then takes one away per beat back down. Everything pulses to the beat: low-frequency energy from
+  `player.analyser` (an AnalyserNode on what reaches the speakers, only while the Web Audio route runs), else 120 bpm
+  while playing. The scrolling banner (`.np-of`) hides, the song title gets a dark glow, the tape log border glows.
+  "✕ Come down" (always shown while it's on, above the mini player when that shows) or the same three taps shrink it
+  back into the door. Never remembered: reopening gives the normal look. Reduce Motion: a still version.
 - Reshuffle, Surprise me, Mystery mode (guesses, Reveal, automatic reveal at the encore), and saved rebuilds
   (in the browser's localStorage).
 
@@ -261,6 +270,7 @@ from the brief still applies. Open decisions belong to the owner (brief section 
 | Song-picking engine, rules 1–8 | `src/engine.js` |
 | Engine tests (one or more per rule, plus every real show) | `test/engine.test.js` |
 | UI: all screens, Mystery, Saved | `src/main.js`, `src/style.css`, `src/icons.js` |
+| Opening, encore curtain, background relief, psychedelic mode | `src/opening.js`, `src/curtain.js`, `src/psych.js`, `src/trip.js` |
 | Player: two decks, crossfades, Web Audio route, fallback | `src/player.js` |
 | Background loading of song openings, tape level measurement | `src/prefetch.js` (tests: `test/level.test.js`) |
 | Seamless streaming of same-tape runs (MP3 header reader) | `src/mse.js` (tests: `test/mse.test.js`) |
