@@ -225,7 +225,8 @@ async function loadEra(key) {
  */
 const TUNING_TAIL = 15;
 function withTuning(e, ghost) {
-  if (ghost.versions) return e;
+  // only where the tuning runs into the song with no break (owner: seamless first; else a load pause between them)
+  if (ghost.versions || !player.joinsFiles) return e;
   const show = state.era?.byDate[e.date];
   const intro = show?.rec?.intro;
   const last = intro?.[intro.length - 1];

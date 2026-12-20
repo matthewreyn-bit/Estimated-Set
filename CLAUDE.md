@@ -339,8 +339,10 @@ Done:
   Range) under `<url>#tail`; Content-Range isn't readable across sites, so `decodeOpening(..., tail)` places it at the
   file's length (from the data) less what decodes, from the first whole frame. Tested with fake tapes (5/3/77, 82 s
   tuning track, and 5/1/77, 16 s): iPhone path from memory ("decoded from memory... (16 s)", then "next song: join, from
-  memory", match 1.00), plain first load, and desktop streaming: no silence over 0.15 s. With Enhanced off on iPhone the
-  tuning-to-song change is a load gap (one element).
+  memory", match 1.00), plain first load, and desktop streaming: no silence over 0.15 s. Only where files join with no break
+  (`player.joinsFiles`: streaming, or iPhone with Enhanced on); elsewhere (Enhanced off on iPhone: one element, a load
+  gap) the show starts on the song as before. Owner, Dec 21: "the priority is always seamless transitions and as close to
+  0 drops as possible".
   The trims analysis labels tuning as music, so it can't measure tuning.
   Owner, Dec 21: "make sure first song always starts with crowd noise and tuning". Found: on tapes whose tuning is its own
   track (`rec.intro`), the first song's track almost never has a lead-in (1 of 15 per year with a measured one). `openers`

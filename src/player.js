@@ -1208,6 +1208,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     /** Add a line to the playback log (app events from main.js). */
     note,
     get seamless() { return useMse; },
+    /** Whether one file of a tape runs into the next with no break: streamed, or played from memory on iPhone. */
+    get joinsFiles() { return useMse || (oneDeck() && enhanced); },
     /** queue: entries from playQueue(); each entry has urls[] and id (recording). */
     setQueue(queue) {
       this.stop();
