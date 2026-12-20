@@ -73,6 +73,37 @@ function arcade() {
   return d;
 }
 
+// A very fine gold damask pressed into the velvet (owner, Dec 21: "very subtle... conform to the billows"). Drawn in the
+// cloth's own flat coordinates (u across one fold, 0..1) and laid onto the fold's curve, x = W/2 (1 - cos(pi u)): squeezed
+// where the cloth turns away into the dark valleys, widest on the lit crest. Its CSS mask fades it out in the valleys.
+const FOLD_W = 56, DAMASK_H = 44; // the velvet's folds repeat every 56 px (style.css .cw-velvet)
+function damaskUrl() {
+  const X = (u) => f2((FOLD_W / 2) * (1 - Math.cos(Math.PI * u)));
+  const path = (pts) => 'M' + pts.map(([u, v]) => `${X(u)} ${f2(v)}`).join('L');
+  const curve = (fn, n = 14) => path(Array.from({ length: n + 1 }, (_, i) => fn(i / n)));
+  const H = DAMASK_H;
+  let d = '';
+  // a diamond trellis: one diamond to each fold, its side points meeting the next fold's in the valleys
+  for (const v0 of [-H, 0, H]) {
+    d += curve((t) => [0.5 + 0.5 * t, v0 + (H / 2) * t]) + curve((t) => [1 - 0.5 * t, v0 + H / 2 + (H / 2) * t]);
+    d += curve((t) => [0.5 - 0.5 * t, v0 + (H / 2) * t]) + curve((t) => [0.5 * t, v0 + H / 2 + (H / 2) * t]);
+  }
+  // in each diamond, on the crest: the flame in straight lines with a smaller one inside it, on a short base
+  const fl = (cy, w, h) => path([[0.5 - w, cy], [0.5 - w, cy - h * 0.34], [0.5 - w * 0.68, cy - h * 0.5], [0.5 - w * 0.68, cy - h * 0.64], [0.5 - w * 0.36, cy - h * 0.78],
+    [0.5 - w * 0.36, cy - h * 0.88], [0.5, cy - h], [0.5 + w * 0.36, cy - h * 0.88], [0.5 + w * 0.36, cy - h * 0.78], [0.5 + w * 0.68, cy - h * 0.64],
+    [0.5 + w * 0.68, cy - h * 0.5], [0.5 + w, cy - h * 0.34], [0.5 + w, cy], [0.5 - w, cy]]);
+  for (const v0 of [0, H]) {
+    const cy = v0 + H / 2 + 8;
+    d += fl(cy, 0.085, 22) + fl(cy, 0.045, 13) + path([[0.5 - 0.15, cy + 2], [0.5 + 0.15, cy + 2]]);
+  }
+  // a small diamond where four trellis lines meet on the crest
+  for (const v of [0, H]) d += path([[0.5, v - 2.5], [0.54, v], [0.5, v + 2.5], [0.46, v], [0.5, v - 2.5]]);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${FOLD_W}" height="${H}" viewBox="0 0 ${FOLD_W} ${H}">` +
+    `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" transform="translate(0 0.7)" stroke="rgba(40,0,6,0.55)" stroke-width="0.7"/>` +
+    `<path d="${d}" stroke="#f0c66a" stroke-width="0.55"/></g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
 const wallpaper = () => `<svg class="cw-wall" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="cw-sky" x1="0" y1="0" x2="0.3" y2="1">
@@ -134,7 +165,7 @@ export function playCurtain({ date, venue, city, verdict = '', encore = true, bu
       ${verdict ? `<p class="cw-verdict">${esc(verdict)}</p>` : ''}
       <button class="cw-done" type="button">${esc(button)}</button>
     </div>
-    <div class="cw-curtain" aria-hidden="true"><div class="cw-velvet"></div><div class="cw-fringe"></div>
+    <div class="cw-curtain" aria-hidden="true"><div class="cw-velvet" style='--damask: ${damaskUrl()}'></div><div class="cw-fringe"></div>
       <div class="cw-encore">${encore ? 'Encore' : 'Curtain up'}<small>${encore ? 'The curtain is going up' : 'Here comes the show'}</small></div></div>
     <div class="cw-valance" aria-hidden="true"></div>
     <div class="cw-flash" aria-hidden="true"></div>`;

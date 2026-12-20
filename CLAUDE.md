@@ -230,6 +230,10 @@ Done:
   then shows the night's date, venue and city in Limelight gold on a stepped-corner card, with the guess verdict. The
   music keeps playing; the button ("Back to the encore" / "Back to the music") closes it. A tap skips to the card;
   Reduce Motion goes straight to it. Replaced the old encore toast.
+  The velvet has a very fine gold damask pressed in (owner, Dec 21: "very subtle... conform to the billows", must still
+  read as a red curtain): `damaskUrl()` in curtain.js, a diamond trellis with a stepped flame in each diamond, drawn in
+  the cloth's flat coordinates and laid onto each 56 px fold with x = 28 (1 - cos(pi u)), so it squeezes into the dark
+  valleys and spreads on the lit crest; `.cw-velvet::after` at 0.42 opacity with a mask that fades it out in the valleys.
   Wallpaper redone (owner, Dec 21). First a lattice of gold fire circles over pressed fans and arches (built, then
   replaced the same day: "more elegant, less gold... the blue background and the sky's colours... a more linear version
   of the flame"). Now version 1 of three linear mockups, after a black-and-pink Art Deco picture the owner sent: a fan
