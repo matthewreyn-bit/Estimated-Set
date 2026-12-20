@@ -817,3 +817,5 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .night-full { display: block; margin: 2px 0 6px auto; padding: 6px 2px; background: none; border: 0; font-family: var(--type);
   font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--red);
   text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+/* Tonight card while comparing: Done comparing centred under the buttons (owner, Dec 21) */
+.card .back-mix[data-action="done-comparing"] { display: flex; width: fit-content; margin: 12px auto 0; }

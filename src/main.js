@@ -843,7 +843,7 @@ function tonightView() {
     <p class="show-sub">${sub}</p>
     <div class="preview">${preview}<div class="more-row">${moreBtn}${lift ? sourcesButton('small') : ''}</div></div>
     <div class="card-actions">
-      <button class="btn-play" data-action="play-show">${icon('play')}<span>${state.cur >= 0 ? 'Back to the show' : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>
+      <button class="btn-play" data-action="play-show">${icon('play')}<span>${state.cur >= 0 ? (g.versions ? 'Now playing' : 'Back to the show') : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>
       ${g.versions ? '' : g.original
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('shuffle')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="Reshuffle: same setlist, new nights">${icon('shuffle')}<span>Reshuffle</span></button>`}
