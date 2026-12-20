@@ -631,3 +631,5 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 .sheet.label .sheet-hint { justify-content: flex-end; margin: 0 0 2px; font-size: 12px; }
 .sheet.label .set-label, .card.label .set-label { text-align: center; font: 700 14px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--red);
   margin: 18px 0 6px; padding-bottom: 8px; border-bottom: 1.5px dotted var(--blue); }
+/* every set on Now playing lines up on the left like Set 1 (owner, Dec 20) */
+.sheet.label .set-label { text-align: left; }
