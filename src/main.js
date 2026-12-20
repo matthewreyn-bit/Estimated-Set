@@ -1120,7 +1120,7 @@ function updateButton(u) {
   const b = document.createElement('button');
   b.id = 'update-ready';
   b.type = 'button';
-  b.textContent = 'Update ready · tap to refresh';
+  b.innerHTML = '<b>Update ready</b><span>tap to refresh</span>';
   b.addEventListener('click', () => {
     try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
     savePosition();

@@ -607,7 +607,13 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 
 /* a new version is waiting: switch when you like (main.js updateButton) */
 /* at the top, moved down clear of the clock and island, where iOS blurs whatever sits under it, well past the safe
-   area: the same fix as the About sheet, which starts lower (owner, Dec 20: blurred at safe area + 10 px) */
+   area: the same fix as the About sheet, which starts lower (owner, Dec 20: blurred at safe area + 10 px).
+   Looks like the gold "original night" band (owner's pick, Dec 20): rays pressed into gold, Limelight title */
 #update-ready { position: fixed; z-index: 960; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 30px);
-  padding: 9px 16px; border-radius: 20px; background: var(--deep); color: #ffd06b; font: 700 12.5px var(--type); letter-spacing: .5px;
-  text-transform: uppercase; white-space: nowrap; box-shadow: 0 0 0 1.5px #ffd06b, 0 6px 18px rgba(0,0,0,.45); }
+  padding: 9px 26px 8px; border-radius: 12px; color: var(--deep); white-space: nowrap; text-align: center;
+  box-shadow: 0 0 0 2px var(--deep), 0 0 0 3.5px #f6d98b, 0 10px 24px rgba(0,0,0,.45);
+  background:
+    repeating-conic-gradient(from -90deg at 50% 135%, rgba(120,78,0,0.20) 0 0.35deg, rgba(255,255,235,0.50) 0.35deg 0.7deg, transparent 0.7deg 2.6deg),
+    linear-gradient(180deg, #f6d98b, #e9b95c); }
+#update-ready b { display: block; font: 400 20px/1.15 var(--marquee); letter-spacing: 0.5px; }
+#update-ready span { display: block; font: 700 11px var(--type); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
