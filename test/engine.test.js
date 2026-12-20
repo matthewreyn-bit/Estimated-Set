@@ -231,3 +231,40 @@ test('original night: every song from its own tape, in order, as one recording',
   const tracks = q.map((e) => e.track);
   assert.deepEqual(tracks, [...tracks].sort((a, b) => a - b));
 });
+
+// Same song across the years, and the Songs tab (owner, Dec 21)
+import { yearNights, songVersions, segueRun, versionNights, makeRng as rngFor } from '../src/engine.js';
+const yearsData = Object.fromEntries(['1972', '1973', '1974', '1977', '1978'].map((y) =>
+  [y, prepareEra(JSON.parse(readFileSync(new URL(`../public/data/era-${y}.json`, import.meta.url))))]));
+
+test('across the years: one night from each of three other years, the whole run, own tracks', () => {
+  const n = yearNights(yearsData, ['Eyes Of The World'], '1977', rngFor(5));
+  assert.equal(n.length, 3);
+  const ys = n.map((x) => x.date.slice(0, 4));
+  assert.equal(new Set(ys).size, 3);
+  assert.ok(!ys.includes('1977'));
+  for (const x of n) {
+    const sh = yearsData[x.date.slice(0, 4)].byDate[x.date];
+    assert.equal(sh.flat[x.srcPos].name, 'Eyes Of The World');
+    assert.ok(cleanAudio(sh, x.srcPos, 1));
+  }
+});
+
+test('segue runs stay whole in other nights (Scarlet > Fire)', () => {
+  const sh = yearsData['1977'].byDate['1977-05-08'];
+  const [a, b] = segueRun(sh, sh.flat.findIndex((s) => s.name === 'Scarlet Begonias'));
+  const names = sh.flat.slice(a, b + 1).map((s) => s.name);
+  assert.deepEqual(names, ['Scarlet Begonias', 'Fire On The Mountain']);
+  for (const x of versionNights(yearsData['1977'], names, sh.date, rngFor(2))) {
+    const o = yearsData['1977'].byDate[x.date];
+    assert.deepEqual(o.flat.slice(x.srcPos, x.srcPos + 2).map((s) => s.name), names);
+    assert.ok(o.flat[x.srcPos].segue);
+  }
+});
+
+test('song index lists only nights with the song on its own track', () => {
+  const idx = songVersions(Object.values(yearsData));
+  const v = idx.get('Sugaree');
+  assert.ok(v.length > 100);
+  for (const x of v) assert.ok(cleanAudio(yearsData[x.date.slice(0, 4)].byDate[x.date], x.srcPos, 1));
+});

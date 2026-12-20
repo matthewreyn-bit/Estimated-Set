@@ -443,6 +443,16 @@ Done:
   engine.js (Drums and Space end a run), the other nights must play the same run back to back with segues; the setlist
   groups each night under its date. Gold banners (original night, 3 nights, Update ready) are in Josefin, the
   song-title lettering (owner, Dec 21); the Back button stays typewritten.
+- **Across the years** (owner, Dec 21, mockup approved): the Same song card has a switch, "In 1977" / "Across the
+  years": the hearted version plus one night from each of three other years (`yearNights` in engine.js, best sound,
+  same segue run), "Play all four", band "Same song, across the years". A run only some years played gives fewer nights
+  (a note says so: e.g. Estimated Prophet > Eyes, 6/8/77, only 1978 has it).
+- **Songs tab** (owner, Dec 21, mockup approved; between Shows and Saved, magnifier icon): search titles (empty search
+  lists the 25 most played), tap a title for every night it has its own track (`songVersions` in engine.js), year chips,
+  tap rows to pick (up to 10), "Play N back to back" (`playPicks`, band "Your picks"; single songs, segues not added).
+  These "Same song" shows can mix years: `state.era` is then all ready years merged (`loadAll`, `era: 'mix'`;
+  `plainEra()` puts one year back before building a show; boot reloads all years for a stored mix show). Their wording
+  comes from `vTitle`/`vSub`/`vNights`/`vSpan` in main.js.
 - **Same-tape joins skip MP3 silence** (owner, Dec 21: gaps in the original night though one source): `quietEdge` in
   player.js measures near-digital silence (|x| < 3e-4, at most 80 ms) at the end of the old track and the start of the
   next, and the memory join skips both (log: "same-tape join: N ms of MP3 silence skipped"). Chromium's decoder already

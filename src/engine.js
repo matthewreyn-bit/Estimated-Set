@@ -401,3 +401,37 @@ export function versionsShow(era, names, picks) {
     }))),
   };
 }
+
+/**
+ * One night from each of `n` other years for a song or segue run (owner, Dec 21: "3 more nights from different
+ * years"): years drawn at random among those that played it, each night as in versionNights (best sound tier).
+ * `byYear`: { year: era }. Returns [{ date, srcPos }] in date order.
+ */
+export function yearNights(byYear, names, keepYear, rng = makeRng(), n = 3) {
+  const found = Object.keys(byYear).filter((y) => y !== keepYear)
+    .map((y) => versionNights(byYear[y], names, null, rng, 1)[0]).filter(Boolean);
+  const out = [];
+  while (out.length < n && found.length) out.push(found.splice(Math.floor(rng() * found.length), 1)[0]);
+  return out.sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+/**
+ * Every song title with the nights it can be heard on (own track), for the Songs tab: Map name ->
+ * [{ date, srcPos, len, grade }] in date order. `eraList`: prepared eras.
+ */
+export function songVersions(eraList) {
+  const out = new Map();
+  for (const era of eraList) {
+    prepareEra(era);
+    for (const show of era.shows) {
+      if (!show.rec) continue;
+      show.flat.forEach((s, p) => {
+        if (!cleanAudio(show, p, 1)) return;
+        if (!out.has(s.name)) out.set(s.name, []);
+        out.get(s.name).push({ date: show.date, srcPos: p, len: show.rec.tracks[show.trackAt[p]].len || 0, grade: soundGrade(show) });
+      });
+    }
+  }
+  for (const v of out.values()) v.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.srcPos - b.srcPos));
+  return out;
+}

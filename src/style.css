@@ -165,7 +165,7 @@ svg { display: block; }
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
   background: var(--sea); border-top: 4px solid var(--red); /* the horizon line and the water, as in the icon */
-  display: grid; grid-template-columns: repeat(4, 1fr); z-index: 10;
+  display: grid; grid-template-columns: repeat(5, 1fr); z-index: 10;
 }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; opacity: 0.8; }
 .tab svg { width: 22px; height: 22px; }
@@ -744,3 +744,31 @@ body.music-on #update-ready { display: none; }
 .card.label.versions .song-venue { display: block; }
 .versions-actions { display: flex; gap: 8px; margin-top: 12px; }
 .versions-actions > * { flex: 1; min-width: 0; }
+
+/* ---------- Same song across the years, and the Songs tab (owner, Dec 21) ---------- */
+.span-switch { display: flex; margin: 0 0 14px; border: 1.5px solid var(--blue); border-radius: 999px; overflow: hidden; }
+.span-switch button { flex: 1; padding: 8px 4px; font: 700 12px var(--type); letter-spacing: 1px; text-transform: uppercase; color: var(--blue); }
+.span-switch button.on { background: var(--blue); color: #fff; }
+.song-title-row { width: 100%; padding: 12px 14px; gap: 10px; min-height: 64px; }
+.song-title-row small { font-size: 13px; }
+.song-title-row b { font: 600 20px/1.2 var(--display); }
+.song-title-row .chev { font-size: 26px; opacity: 0.8; }
+.back-link { font: 700 12px var(--type); letter-spacing: 1px; text-transform: uppercase; color: #fff; opacity: 0.9; padding: 4px 0; margin-bottom: 4px; }
+.pick-list { padding-bottom: 8px; }
+.pick-list.has-bar { margin-bottom: 84px; }
+.pick-list .sheet-head:not(:first-child) { margin-top: 18px; }
+.pick-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 4px; text-align: left; color: var(--navy, #14204a);
+  border-bottom: 1px dotted rgba(31, 58, 130, 0.35); }
+.pick-row .ck { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--blue); flex: none; display: grid; place-items: center;
+  color: #fff; font: 700 14px sans-serif; }
+.pick-row.on .ck { background: var(--red); border-color: var(--red); }
+.pick-row .m { flex: 1; min-width: 0; }
+.pick-row b { display: block; font: 600 19px var(--display); }
+.pick-row small { display: block; font-size: 13px; opacity: 0.75; }
+.pick-row .l { font: 700 13px var(--type); text-align: right; }
+.pick-row .g { display: block; font: 700 10px var(--type); letter-spacing: 1px; text-transform: uppercase; opacity: 0.6; margin-top: 2px; }
+.pick-bar { position: fixed; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 456px; z-index: 11;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); display: flex; gap: 10px; }
+.pick-bar .btn-play { flex: 1; justify-content: center; }
+.pick-bar .reshuffle-btn { background: #fff; }
+body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); }
