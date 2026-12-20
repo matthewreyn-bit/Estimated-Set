@@ -66,9 +66,6 @@ export function playOpening() {
   }
   const svg = box.querySelector('svg');
   svg.style.opacity = '0';
-  // the fans behind the title stay put, under the scene as it fades in (owner, Dec 21)
-  const fans = pre?.querySelector('.pre-fans');
-  if (fans) box.insertBefore(fans, svg);
   // Framing (owner, Dec 21): the square scene filled the screen's height, so on a tall phone in full screen only
   // the middle 46% of its width showed and the fire was cut at the sides. Show at least VIEW_W of its width; the
   // scene goes on above and below the square (make_icon.py), so the rest of a tall screen is night sky.

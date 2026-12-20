@@ -481,10 +481,10 @@ Done:
   the gap was the start: Play all three loaded the first version from the Archive (2-9 s). The card now fetches each
   version's opening ahead (`warmOpenings` in prefetch.js, `warm`/`trackUrl` in main.js; picked nights in the Songs tab
   too), so Play starts in ~0.3 s ("first song's opening decoded from memory"). Still a cut from the song playing, not a blend.
-- **Fans behind the title page** (owner, Dec 21, "visible", 0.35): index.html `.pre-fans` inside `#pre`, the turn cover's
-  grey fans (`fanGreyUrl()`, embedded at build by vite.config.js `/*pre-fans*/`, ~15 KB, ~5 KB compressed), masked
-  lighter toward the middle. opening.js moves it into the opening under the scene with the title, so nothing jumps or
-  vanishes. Not shown on the app's own reloads (`.skip`). Checked: title pixels unchanged as the opening takes over.
+- **Fans behind the title page**: added Dec 21 (the turn cover's grey fans, `.pre-fans`), then taken off the same day (owner:
+  red, white and blue should be the main theme; the Art Deco fans made the first screen Deco). The title page is plain
+  "Estimated Setlist" in Limelight on black again (black keeps the launch flash short). Also offered and declined: a thin
+  red-and-blue double line under the title.
 - **Songs tab** (owner, Dec 21, mockup approved; between Shows and Saved, magnifier icon): search titles (empty search
   lists the 25 most played), tap a title for every night it has its own track (`songVersions` in engine.js), year chips,
   tap rows to pick (up to 10), "Play N back to back" (`playPicks`, band "Your picks"; single songs, segues not added).

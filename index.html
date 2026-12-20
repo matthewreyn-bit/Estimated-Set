@@ -46,11 +46,6 @@
       .pre-title { margin: 0; font: 400 44px/1.1 Limelight, serif; color: #fff; text-align: center; letter-spacing: 0.5px; }
       @keyframes pre-out { to { opacity: 0; visibility: hidden; } }
       .skip #pre { background: #fff; } .skip .pre-title { display: none; }
-      /* behind the title: the turn-your-phone cover's fans in greys (owner, Dec 21, "visible"), fading toward the middle so
-         the title stays clear; embedded at build (vite.config.js), and moved into the opening with the title (opening.js) */
-      .pre-fans { position: absolute; inset: 0; pointer-events: none; background: /*pre-fans*/ center / 60px 90px repeat; opacity: 0.35;
-        -webkit-mask: radial-gradient(ellipse 75% 60% at 50% 50%, rgba(0,0,0,.25) 0%, #000 55%); mask: radial-gradient(ellipse 75% 60% at 50% 50%, rgba(0,0,0,.25) 0%, #000 55%); }
-      .skip .pre-fans { display: none; }
       #pre.gone { transition: opacity 0.35s; opacity: 0; pointer-events: none; }
       /* the opening's own rules, here so it never waits for the stylesheet (opening.js) */
       #opening { position: fixed; inset: 0; z-index: 1000; overflow: hidden; touch-action: none; }
@@ -59,7 +54,7 @@
     </style>
   </head>
   <body>
-    <div id="pre"><div class="pre-fans"></div><p class="pre-title">Estimated<br>Setlist</p></div>
+    <div id="pre"><p class="pre-title">Estimated<br>Setlist</p></div>
     <!-- portrait only (owner, Dec 21): iPhones can't lock a web app's orientation, so a phone turned sideways gets this cover -->
     <div id="turn" aria-hidden="true"><div class="turn-card"><svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M29 44h6"/><path d="M10 40a24 24 0 0 0 14 18"/><path d="M19 58l5 0 0-5"/></svg><p>Turn your phone upright</p><i class="turn-rule"></i><small>The music keeps playing</small></div></div>
     <div id="app">
