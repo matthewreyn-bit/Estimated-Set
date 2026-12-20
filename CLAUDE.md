@@ -304,6 +304,9 @@ Done:
   an "Update ready · tap to refresh" button at the top (`updateButton`, `#update-ready`); a tap reloads skipping the
   opening and keeps your place. The check also runs whenever the app comes back to the screen. The About sheet shows
   "Version of <date, time>" (from `__BUILD__`) so we can tell which version the owner has.
+- **Blue bar at launch** (owner, Dec 20: opened from the new icon, a blue bar popped up at the bottom over the black
+  title, then went): likely the phone tinting a bar with `theme-color` (navy). index.html now says black (`#theme`) and
+  main.js switches it to the navy 0.6 s after the opening ends (or once styled when it's skipped). Awaiting the owner.
 - **Door as a glowing frame** (owner, Dec 20, mockup version 2): the door and knob are gone; the gold frame holds a round
   glow, white in the middle to pink at the edges (`doorglow` in make_icon.py, icon and opening). In the opening the
   titles are drawn over the scene and come out of the doorway: they start at the glow's centre (y 630) and fade in as

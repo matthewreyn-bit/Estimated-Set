@@ -38,6 +38,9 @@ if (sessionStorage.getItem(SKIP_OPENING)) {
   opening = playOpening();
 }
 checkForUpdate({ opening });
+// the launch colour is black (index.html); the app's navy once the app itself shows
+const navyTheme = () => document.getElementById('theme')?.setAttribute('content', '#0F1D3D');
+(opening || cssReady()).then(() => setTimeout(navyTheme, 600), navyTheme);
 // a copy of the app kept on the phone, so it opens without waiting for the internet (public/sw.js)
 if ('serviceWorker' in navigator && !import.meta.env.DEV) navigator.serviceWorker.register('./sw.js').catch(() => {});
 

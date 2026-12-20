@@ -34,7 +34,9 @@
     <!-- The first paint (owner, Dec 19): the app's title on black while the opening loads; the font is embedded by
          vite.config.js. opening.js takes the title over and fades the scene in over it. It hides itself after 8 s in
          case the app's code never runs. -->
-    <meta name="theme-color" content="#0F1D3D" />
+    <!-- black while launching (owner, Dec 20: a blue bar flashed at the bottom over the black title when opened from the
+         icon); main.js sets the app's navy once the app shows -->
+    <meta name="theme-color" content="#000000" id="theme" />
     <!-- the app's own reloads (an update) skip the opening: the cover is then the white the opening ended on -->
     <script>try { if (sessionStorage.getItem('estimated-setlist:skip-opening')) document.documentElement.className = 'skip'; } catch (e) {}</script>
     <style>
