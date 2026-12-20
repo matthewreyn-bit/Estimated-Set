@@ -949,7 +949,13 @@ function renderOverlay() {
   document.body.classList.toggle('locked', !!overlay);
   if (overlay === 'mystery') el.innerHTML = mysteryView();
   else if (overlay === 'settings') el.innerHTML = settingsView();
-  el.className = overlay || '';
+  el.className = (overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
+  // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
+  // rest it hid the top of the sheet and its border)
+  if (!el.dataset.watch) {
+    el.dataset.watch = '1';
+    el.addEventListener('scroll', () => el.classList.toggle('stuck', el.scrollTop > 12), { passive: true });
+  }
 }
 
 function mysteryView() {
