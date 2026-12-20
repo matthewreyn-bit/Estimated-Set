@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
+import { fanGreyUrl } from './src/curtain.js';
 
 // Every build gets an id. The app compares it with dist/version.json on start, so a phone
 // showing an old saved copy of the page reloads itself (see checkForUpdate in main.js).
@@ -17,6 +18,7 @@ export default defineConfig({
       name: 'opening-title',
       transformIndexHtml: { order: 'pre', handler(html) {
         const font = readFileSync(new URL('./node_modules/@fontsource/limelight/files/limelight-latin-400-normal.woff2', import.meta.url)).toString('base64');
+        html = html.replace('/*pre-fans*/', fanGreyUrl());
         return html.replace('/*title-font*/', `@font-face { font-family: 'Limelight'; font-display: block; src: url(data:font/woff2;base64,${font}) format('woff2'); }`);
       } },
     },

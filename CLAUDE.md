@@ -457,6 +457,14 @@ Done:
   `g.picks`, opens that song in the Songs tab), Hear these three again, Find another song. The gold band's (and Tonight
   card's) button reads "Done comparing" while comparing (`backButton()`), and opens the same card any time as "Done
   comparing?" with Keep listening on top; the music plays on underneath (owner: it was hard to get back to the show).
+  Added the same day (owner's request, layout B of two, Claude's pick): "Hear one of these nights" opens a second step,
+  "Which night?" (`state.afterStep`), listing each night with venue; one plays that whole night from the song
+  (`playOriginal`, so its Back returns to your show). "A new show" builds a new show (a mystery with Mystery mode on)
+  from the year compared and opens Tonight.
+- **Fans behind the title page** (owner, Dec 21, "visible", 0.35): index.html `.pre-fans` inside `#pre`, the turn cover's
+  grey fans (`fanGreyUrl()`, embedded at build by vite.config.js `/*pre-fans*/`, ~15 KB, ~5 KB compressed), masked
+  lighter toward the middle. opening.js moves it into the opening under the scene with the title, so nothing jumps or
+  vanishes. Not shown on the app's own reloads (`.skip`). Checked: title pixels unchanged as the opening takes over.
 - **Songs tab** (owner, Dec 21, mockup approved; between Shows and Saved, magnifier icon): search titles (empty search
   lists the 25 most played), tap a title for every night it has its own track (`songVersions` in engine.js), year chips,
   tap rows to pick (up to 10), "Play N back to back" (`playPicks`, band "Your picks"; single songs, segues not added).

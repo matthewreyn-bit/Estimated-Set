@@ -400,6 +400,7 @@ function endOfShow() {
   if (isVersions()) {
     overlay = 'after';
     state.afterMode = 'end';
+    state.afterStep = null;
     return render();
   }
   if (isOriginal()) return toast(`That's the whole night.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000), render();
@@ -1243,11 +1244,27 @@ function afterView() {
   }
   const opt = (action, label, small = '', main = false) =>
     `<button class="after-opt ${main ? 'main' : ''}" data-action="${action}">${label}${small ? `<small>${small}</small>` : ''}</button>`;
+  // step two (owner's pick B, Dec 21): which of these nights to hear whole, from this song
+  if (state.afterStep === 'nights') {
+    const firsts = dates.map((d) => g.items.find((x) => x.date === d));
+    return `<div class="after-card" role="dialog" aria-label="Which night?">
+      <h2>Which night?</h2><span class="sub">the whole show, from this song</span><i class="after-rule" aria-hidden="true"></i>
+      ${firsts.map((x) => {
+        const sh = showByDate(x.date);
+        const myst = m && !m.revealed && state.mystery && x.date === m.ghost.template;
+        return `<button class="after-opt after-night" data-action="after-night" data-date="${x.date}" data-pos="${x.srcPos}">
+          <b>${myst ? 'The mystery night' : fmtDate(x.date)}</b><small>${myst ? 'hearing it gives the answer away' : `${esc(sh.venue)} · ${esc(place(sh))}`}</small></button>`;
+      }).join('')}
+      <button class="after-back" data-action="after-step" data-step="">‹ Back</button>
+    </div>`;
+  }
   const again = n === 1 ? 'Hear it again' : n === 2 ? 'Hear both again' : n === 3 ? 'Hear these three again' : 'Hear these again';
   return `<div class="after-card" role="dialog" aria-label="${head}">
     <h2>${head}</h2><span class="sub">${sub}</span><i class="after-rule" aria-hidden="true"></i>
     ${end ? '' : opt('close-overlay', 'Keep listening')}
     ${m ? opt('after-back', `Back to ${backName()}`, where, true) : ''}
+    ${opt('after-step" data-step="nights', n === 1 ? 'Hear the whole night' : 'Hear one of these nights', 'the whole show, from this song ›')}
+    ${opt('after-show', 'A new show', `a new ${state.mystery ? 'mystery' : 'show'} from ${eraLabelFor(g.template.slice(0, 4))}`)}
     ${g.picks ? opt('after-other', 'Pick other nights', esc(g.song))
       : savedIndex(g) >= 0 ? opt('after-new', `${n === 3 ? 'Three' : 'Some'} new nights`, `${esc(g.song)}, other nights of ${vSpan(g)}`) : ''}
     ${opt('after-again', again)}
@@ -1255,6 +1272,7 @@ function afterView() {
   </div>`;
 }
 /** The saved song a "Same song, 3 nights" show came from, as its index in Saved (-1 if gone). */
+const eraLabelFor = (year) => groupOf(year)?.label || year;
 const savedIndex = (g) => (g?.saved ? state.savedSongs.findIndex((x) => x.date === g.saved.date && x.pos === g.saved.pos) : -1);
 
 function mysteryView() {
@@ -1464,7 +1482,22 @@ document.addEventListener('click', async (ev) => {
       return;
     }
     case 'close-overlay': overlay = null; return render();
-    case 'done-comparing': overlay = 'after'; state.afterMode = 'mid'; return render();
+    case 'done-comparing': overlay = 'after'; state.afterMode = 'mid'; state.afterStep = null; return render();
+    case 'after-step': state.afterStep = el.dataset.step || null; return render();
+    case 'after-night': {
+      overlay = null;
+      const pos = +el.dataset.pos;
+      return playOriginal(el.dataset.date, el.dataset.date.slice(0, 4), pos, pos);
+    }
+    case 'after-show': {
+      overlay = null;
+      // a new show from the year you were comparing in (a grouped era picks its year as usual)
+      const key = groupOf(state.eraKey)?.key || state.eraKey;
+      state.mix = null;
+      await loadGroup(key);
+      surprise();
+      return go('tonight');
+    }
     case 'after-back': overlay = null; return backToMix({ play: true });
     case 'after-again': overlay = null; playEntry(0); return go('playing');
     case 'after-find':
