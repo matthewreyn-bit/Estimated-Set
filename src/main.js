@@ -1258,18 +1258,25 @@ function afterView() {
   }
   const opt = (action, label, small = '', main = false) =>
     `<button class="after-opt ${main ? 'main' : ''}" data-action="${action}">${label}${small ? `<small>${small}</small>` : ''}</button>`;
-  // the owner's order and layout (Dec 21): two groups; complete shows are linked from the setlists instead
+  // owner's pick B, Dec 21: three choices only (back to your show, one of the compared nights as a complete show,
+  // compare another song); each night shows its date and a short venue (first part of the name, city, state)
+  const nights = dates.map((d) => {
+    const x = g.items.find((y) => y.date === d);
+    const sh = state.era.byDate[d];
+    const myst = m && !m.revealed && state.mystery && d === m.ghost.template;
+    const venue = myst ? 'The mystery night · reveals it' : `${esc(sh.venue.split(',')[0])}, ${esc(place(sh))}`;
+    return `<button class="after-opt after-show" data-action="after-night" data-date="${d}" data-pos="${x.srcPos}"
+      aria-label="${myst ? 'The complete mystery night (reveals it)' : `The complete show of ${fmtDate(d)}`}">
+      <span>${myst ? '?' : fmtDate(d)}<small>${venue}</small></span><span class="go">play ›</span></button>`;
+  }).join('');
   return `<div class="after-card" role="dialog" aria-label="${head}">
     <h2>${head}</h2><span class="sub">${sub}</span><i class="after-rule" aria-hidden="true"></i>
-    <span class="after-sec">Keep comparing</span>
-    ${end ? '' : opt('close-overlay', 'Keep listening')}
-    ${g.picks ? opt('after-other', 'Pick other nights', `${esc(g.song)} · choose from the list`)
-      : savedIndex(g) >= 0 ? opt('after-new', 'Pick other nights', `${esc(g.song)}, ${numWord(n)} new nights`) : ''}
-    ${opt('after-find', 'Find another song')}
-    <span class="after-sec">Or go to a show</span>
     ${m ? opt('after-back', `Back to ${backName()}`, where, true) : ''}
-    ${opt('after-mystery', 'Create a new mystery show', `a ${eraLabelFor(g.template.slice(0, 4))} setlist · can you name the night?`)}
-    ${opt('after-shows', 'Pick a new original show', `any show of ${eraLabelFor(g.template.slice(0, 4))} ›`)}
+    <span class="after-sec">${n === 1 ? 'The complete show' : 'The complete shows'}</span>
+    ${nights}
+    <span class="after-sec">Or</span>
+    ${opt('after-find', 'Compare another song', 'back to Songs')}
+    ${end ? '' : '<button class="after-link" data-action="close-overlay">Keep listening</button>'}
   </div>`;
 }
 /** The saved song a "Same song, 3 nights" show came from, as its index in Saved (-1 if gone). */

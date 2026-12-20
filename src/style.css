@@ -819,3 +819,11 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
   text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
 /* Tonight card while comparing: Done comparing centred under the buttons (owner, Dec 21) */
 .card .back-mix[data-action="done-comparing"] { display: flex; width: fit-content; margin: 12px auto 0; }
+/* What next card, owner's pick B (Dec 21): each compared night as a row (date, short venue, play) */
+.after-card .after-opt.after-show { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 9px 14px; }
+.after-show > span:first-child { font-size: 21px; }
+.after-show small { letter-spacing: 0.8px; font-size: 12px; }
+.after-show .go { font: 700 12px var(--type); letter-spacing: 0.5px; color: #ccc; white-space: nowrap; }
+.after-rule + .after-opt.main + .after-sec { margin-top: 14px; }
+.after-link { position: relative; z-index: 1; display: block; margin: 8px auto 0; padding: 8px 12px; background: none; border: 0;
+  font: 400 19px 'Poiret One', var(--marquee); color: #ddd; text-decoration: underline dotted; text-underline-offset: 5px; }
