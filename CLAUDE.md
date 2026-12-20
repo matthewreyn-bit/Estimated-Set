@@ -115,6 +115,16 @@ Done:
   (a load wait) until the next song change. Tested in Chromium (iPhone user agent, fake MP3 tapes, output recorded and
   followed through the source files): 70 s across two joins with no repeat or skip; 5 night changes; a same-tape join
   exact to the sample.
+  **First song from memory too** (Dec 20, overnight check asked by the owner): Play (or a first tap on a song) used to
+  wait 2-9 s for the Archive even though that song's opening was already in memory (`jumpFromMemory` refused while
+  nothing had played). Now the first song starts from memory too: the silent keep-alive starts inside the tap (so the
+  phone lets the element play), the audio engine is awaited, then the opening blends in ("first song's opening decoded
+  from memory in 70 ms"). `tick` lets `bridgeTick` run while `cur` is still -1 (it sets the current song). Falls back
+  to a plain load when the opening isn't in memory yet (Play the instant the app opens). Tested (iPhone user agent,
+  fake live tapes, 3-4 s fake Archive delay, every song file a unique sound followed sample by sample through the
+  output): Play after 10 s starts in 0.25 s (was 4.5 s); night changes blend about 1 s with no gap; a same-tape change
+  joins exactly; a song tapped mid-show starts from memory in 70 ms; pause and resume carry on at the same spot (resume
+  still loads plainly, 0.1-1.1 s); no jumps or repeats in any run.
   A song from the original night (kind `own`) is labelled "date · tonight", not "· own" (owner, Dec 19).
 - **Pick up where you left off** (owner's request, Dec 19): the song and second playing are saved every 5 s,
   on song change and when the app goes to the background (`estimated-setlist:position`, tied to the show's

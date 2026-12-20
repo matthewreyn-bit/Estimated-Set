@@ -511,7 +511,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       setVol(fading.from, Math.cos((xo * Math.PI) / 2));
       if (xi >= 1 && xo >= 1) finishFade();
     }
-    if (!playing || cur < 0) return onTime?.();
+    if (!playing || (cur < 0 && !br)) return onTime?.(); // a first song from memory becomes current in bridgeTick
     if (br) {
       bridgeTick();
       return onTime?.();
@@ -705,15 +705,21 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const s = segs[k];
     const u = s?.unit;
     const o = s && openings.get(s.url);
-    if (cur < 0 || !o || u == null || units[u].segs[0] !== k || !canBridge()) return false;
+    // the first song of a session too (Dec 20: Play waited 2-9 s for the Archive though its opening was in memory);
+    // the audio engine may still be waking up from this very tap, so it is awaited below
+    const first = cur < 0;
+    if (!o || u == null || units[u].segs[0] !== k || !(first ? oneDeck() && !!ctx && !!active.g : canBridge())) return false;
+    // started inside the tap, so the phone lets the element play (and keeps the page playing when locked)
+    if (first) keepAlive();
     const token = ++jumpToken;
     const t0 = performance.now();
-    decodeOpening(o.bytes, inFor(u), 4, 20, o.complete).then((ready) => {
+    const awake = first && ctx.state !== 'running' ? ctx.resume().catch(() => {}) : null;
+    Promise.all([decodeOpening(o.bytes, inFor(u), 4, 20, o.complete), awake]).then(([ready]) => {
       if (token !== jumpToken) return;
       if (!canBridge()) return playSeg(k);
       if (!resolved.has(s.url) && o.url) resolved.set(s.url, o.url);
       prep = { u, status: 'ready', ...ready };
-      note(`tapped song's opening decoded from memory in ${Math.round(performance.now() - t0)} ms (${ready.buf.duration.toFixed(0)} s)`);
+      note(`${first ? 'first song' : "tapped song"}'s opening decoded from memory in ${Math.round(performance.now() - t0)} ms (${ready.buf.duration.toFixed(0)} s)`);
       if (!skipFromMemory(k)) playSeg(k);
     }, (e) => {
       note(`tapped song not playable from memory (${e?.message || e}): loading it`);
@@ -943,10 +949,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
    * start it from memory at once instead of waiting seconds for the Archive.
    */
   function skipFromMemory(k) {
-    if (cur < 0 || !prep || prep.status !== 'ready' || units[prep.u].segs[0] !== k || !canBridge()) return false;
+    if (!prep || prep.status !== 'ready' || units[prep.u].segs[0] !== k || !canBridge()) return false;
     finishFade();
     transitioning = false;
-    startBridge('blend', 0, SKIP_BLEND, 'skipped ahead');
+    startBridge('blend', 0, SKIP_BLEND, cur < 0 ? 'first song' : 'skipped ahead');
     if (!playing) setPlaying(true);
     return true;
   }
@@ -1140,7 +1146,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     },
     toggle() {
       ensureGraph();
-      if (cur < 0) return playSeg(0);
+      if (cur < 0) { if (segs.length && !jumpFromMemory(0)) playSeg(0); return; }
       if (playing && br) {
         // pausing mid-bridge: keep the place, in the element
         note('paused during a song change from memory');
