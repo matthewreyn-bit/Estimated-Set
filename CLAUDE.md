@@ -507,6 +507,10 @@ Done:
   button shows only before the show starts ("Play this show"); while a show plays the player bar at the bottom opens Now
   playing, so "Back to the show" (which did only that) is gone. Still three songs and "+ N more". While comparing and
   playing, the empty button row is hidden (`.card-actions[hidden]`).
+  Revised the same day (owner): while a show plays the card lists the whole setlist (no "+ N more"); Lift the curtain sits
+  beside the title (`.title-row`, the dotted line under both; the title wraps under 380 px); Show sources is back on the Set 1
+  row; the "? = the mystery night" key sits at the bottom of the setlist (`.card-key`). Lift the curtain and Show sources are
+  the same size (138 x 32 px, text centred) and end at the dotted line's edge (measured at 375/390/430 px).
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).
