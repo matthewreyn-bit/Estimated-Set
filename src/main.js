@@ -654,13 +654,14 @@ function songRow(it, i, { compact = false } = {}) {
   </${tag}>`;
 }
 
-function setlistGroups(rowFn) {
+function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
   const out = [];
   let label = null;
   state.ghost.items.forEach((it, i) => {
     if (it.setLabel !== label) {
+      const first = label === null;
       label = it.setLabel;
-      out.push(`<div class="set-label">${esc(label)}</div>`);
+      if (!(first && skipFirstLabel)) out.push(`<div class="set-label">${esc(label)}</div>`);
     }
     out.push(rowFn(it, i));
   });
@@ -782,9 +783,9 @@ function playingView() {
     <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
   </div>
   <section class="sheet label">
-    <div class="sheet-head">${sourcesButton()}</div>
+    <div class="sheet-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${sourcesButton()}</div>
     ${srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : ''}
-    ${setlistGroups((it2, k) => songRow(it2, k))}
+    ${setlistGroups((it2, k) => songRow(it2, k), { skipFirstLabel: true })}
     <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>
   </section>`;
 }

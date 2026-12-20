@@ -321,6 +321,10 @@ Done:
   "Encore") is centred red typewriter capitals, letter-spaced (Josefin first, then the typewriter to match the buttons and About page), over a dotted blue line (end of style.css). The show card's
   navy strip lost its "RECORDING · REEL 1 OF 3" words later the same day (owner): now fine rays like the original night
   band, smaller (owner's pick A, navy, over a brighter blue).
+  On Now playing the first set's name shares the top row with Show sources (left / right), the dotted line runs under
+  both, and the mystery key ("? = the mystery night") sits just under it on the right, over the dates (owner's pick B:
+  the button had covered the key, and the top had too much room). `setlistGroups(rowFn, { skipFirstLabel })`. Set 2 and
+  later stay centred.
 - **Onion-arch lattice on the white labels** (owner's pick A of five, Dec 20: "a very subtle, dense geometric art nouveau
   pattern... very small, very subtle"): `.card.label, .sheet.label` in style.css, a 12x16 px tile of interlocking ogee
   arches with a dot in each, navy at 11% alpha, 0.6 px lines. Show card, Mystery page tape log and Now playing setlist;
