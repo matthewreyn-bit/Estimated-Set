@@ -566,7 +566,7 @@ Done:
   the bottom of the setlist on the "+ N more songs" / "Show less" line (beside the title it was tapped by accident), and opens
   a half sheet "Lift the curtain now?" (`liftView`, overlay 'lift', `.lift-sheet`: show card paper, red and blue rules on four
   sides) saying the curtain rises on its own at the encore; "Lift the curtain now" (`reveal-now`) or "Not yet" / tap outside.
-- **Wish Set** (owner's design, Dec 21; built on branch `wish-set`, awaiting approval): the coin right of the year chips on
+- **Wish Set** (owner's design, Dec 21; approved and published): the coin right of the year chips on
   Shows (`src/coin.js`, relief in the sky's blue, WISH SET on the rim) opens `wishView` (view 'wish', no tab). Year chips
   combine (none = all years); "Add a song": typing a title lists its nights in those years, a date, venue or city after it
   narrows them ("Morning Dew 5/8/77", `wishParse`); "Add <date>" offers the night listeners play most (`loved.json`: the
