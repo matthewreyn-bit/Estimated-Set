@@ -792,6 +792,14 @@ Done:
 - **No saving complete original nights** (owner's decision, Dec 21: "keep our focus"): Saved keeps only what this app makes
   (Estimated Setlists, Miracle Sets, tours, the versions of songs you found). A complete night is reached through a saved
   song or kept in Relisten. Don't add a Save show for original nights.
+- **Your last tour** (owner, Dec 21: "save a played tour once a full show was played with the original venue and date it
+  was based on. save for 1 day"): at every song change On Tour, `rememberTour` keeps the tour so far
+  (`estimated-setlist:last-tour`: seed, meta from `tourMeta`, items, at) once at least one running order has played
+  through. For 24 h (`LAST_TOUR_KEEP`) the On Tour page, when no tour plays, opens with a "Your last tour" card
+  (`lastTourCard`): the tours it went through, "N songs from N nights, in the running orders of:" and one row per real night
+  (date · venue, its tour; the last "partway"), Pick up where you left off (`last-tour-play`: from the song it was on, then
+  rolls on) and Save this tour (`last-tour-save`, into Saved > Tours). Tested with an injected tour: card, save, pick up,
+  hidden while touring, gone after 25 h.
 - **Gold coin on the Miracle Set page** (owner, Dec 21): the coin beside "My Night · N songs" is gold (`coin(id, { gold: true })`
   in coin.js: gold face, dark lettering pressed in); the coin elsewhere (the tab animation) stays the sky's blue.
 - **Crowd borrowed from the track before** (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama Tried

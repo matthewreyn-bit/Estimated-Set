@@ -74,6 +74,8 @@ const ERAS = [
 const LS_STATE = 'ghost-setlist:state';
 const LS_SAVED = 'ghost-setlist:saved';
 const LS_TOURS = 'estimated-setlist:saved-tours'; // tours kept with Save this tour (owner, Dec 21)
+const LS_LAST_TOUR = 'estimated-setlist:last-tour'; // the last tour played, kept a day once a whole show was played
+const LAST_TOUR_KEEP = 24 * 3600 * 1000;
 const LS_SONGS = 'ghost-setlist:saved-songs'; // songs hearted on Now playing (owner, Dec 21)
 // new key: everyone starts with sources hidden again after the rename
 const LS_SOURCES = 'estimated-setlist:show-sources';
@@ -115,6 +117,7 @@ const state = {
   browseYears: null, // years listed on the Shows tab, one button each, several at once (owner, Dec 21)
   saved: load(LS_SAVED, []),
   savedSongs: load(LS_SONGS, []),
+  lastTour: ((t) => (t && Date.now() - t.at < LAST_TOUR_KEEP ? t : null))(load(LS_LAST_TOUR, null)),
   savedTours: load(LS_TOURS, []), // [{ seed, meta, items: [{ name, date, srcPos, label, order }], savedAt }]
   showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
   bestSound: load(LS_BEST, true), // soundboard nights first; audience tapes only when needed
@@ -414,7 +417,7 @@ const player = createPlayer({
   onTrack(entry, file) {
     state.cur = entry;
     state.fileIdx = file;
-    if (state.ghost?.shuffle) setTimeout(() => extendShuffle(), 3000);
+    if (state.ghost?.shuffle) { setTimeout(() => extendShuffle(), 3000); rememberTour(); }
     maybeAutoReveal();
     savePosition();
     updateMediaSession();
@@ -2237,7 +2240,7 @@ function shuffleView(onPlaying = false) {
   // while the tour plays the On Tour page holds its controls, Playing the songs (owner, Dec 21)
   if (!on || !onPlaying) {
     if (!on) prepShuffle().catch(() => {});
-    return header + shuffleStart(on);
+    return header + (on ? '' : lastTourCard()) + shuffleStart(on);
   }
   return header + shuffleCard(onPlaying);
 }
@@ -2462,23 +2465,73 @@ function toggleTour() {
     toast('Removed from Saved.');
   } else {
     const items = tourSoFar();
-    // played back, it rolls on with the tour after the last one saved
-    const tours = tourList(g.shufMode);
-    const travel = g.shufMode === 'up' || g.shufMode === 'down';
-    const lastOrder = items.at(-1).order;
-    let dir = travel ? (g.shufMode === 'down' ? -1 : 1) : 1;
-    const at = tours.findIndex((x) => x.name === tourOf(lastOrder || items.at(-1).date));
-    let clock = at + dir;
-    if (travel && (clock < 0 || clock > tours.length - 1)) { dir = -dir; clock = at + dir; }
-    if (!travel) clock = (at + 1) % Math.max(1, tours.length);
-    clock = Math.min(Math.max(0, tours.length - 1), Math.max(0, clock));
-    const t = { seed: g.seed, meta: { shufMode: g.shufMode, shufDir: dir, shufClock: clock, seed: g.seed }, items, savedAt: Date.now() };
+    const t = { seed: g.seed, meta: tourMeta(g, items), items, savedAt: Date.now() };
     if (i >= 0) state.savedTours.splice(i, 1);
     state.savedTours.unshift(t);
     toast('Tour saved. Find it in the Saved tab.');
   }
   localStorage.setItem(LS_TOURS, JSON.stringify(state.savedTours));
   render();
+}
+/** Played back, a kept tour rolls on with the tour after the last one in it. */
+function tourMeta(g, items) {
+  const tours = tourList(g.shufMode);
+  const travel = g.shufMode === 'up' || g.shufMode === 'down';
+  let dir = travel ? (g.shufMode === 'down' ? -1 : 1) : 1;
+  const at = tours.findIndex((x) => x.name === tourOf(items.at(-1).order || items.at(-1).date));
+  let clock = at + dir;
+  if (travel && (clock < 0 || clock > tours.length - 1)) { dir = -dir; clock = at + dir; }
+  if (!travel) clock = (at + 1) % Math.max(1, tours.length);
+  clock = Math.min(Math.max(0, tours.length - 1), Math.max(0, clock));
+  return { shufMode: g.shufMode, shufDir: dir, shufClock: clock, seed: g.seed };
+}
+/** The running orders a tour's songs follow, in order: { order (the real night's date), n songs, done (played through) }. */
+function tourShows(items, upTo = items.length) {
+  const out = [];
+  items.forEach((x, k) => {
+    if (!x.order) return;
+    if (out.at(-1)?.order !== x.order) out.push({ order: x.order, n: 0, last: k });
+    out.at(-1).n++;
+    out.at(-1).last = k;
+  });
+  return out.map((o) => ({ ...o, done: o.last < upTo - 1 }));
+}
+/**
+ * The last tour (owner, Dec 21): kept a day on the On Tour page once a whole show (one running order) was played, with the
+ * real nights whose running orders it followed. Updated at every song change while touring.
+ */
+function rememberTour() {
+  const g = state.ghost;
+  if (!g?.shuffle || state.cur < 0) return;
+  const items = tourSoFar();
+  const all = g.items.map((x) => x.order);
+  const done = tourShows(items).filter((o) => all.lastIndexOf(o.order) < items.length - 1);
+  if (!done.length) return;
+  state.lastTour = { seed: g.seed, meta: tourMeta(g, items), items, at: Date.now() };
+  try { localStorage.setItem(LS_LAST_TOUR, JSON.stringify(state.lastTour)); } catch {}
+}
+function lastTourCard() {
+  const t = state.lastTour;
+  if (!t || Date.now() - t.at > LAST_TOUR_KEEP || state.ghost?.seed === t.seed && state.ghost?.shuffle) return '';
+  const years = [...new Set(t.items.flatMap((x) => [x.date, x.order]).filter(Boolean).map((d) => d.slice(0, 4)))];
+  if (years.some((y) => !eras[y])) { Promise.all(years.map(loadEra)).then(render).catch(() => {}); return ''; }
+  const shows = tourShows(t.items);
+  const rows = shows.map((o, k) => {
+    const sh = showByDate(o.order);
+    const partway = k === shows.length - 1 && !o.done;
+    return `<div class="lt-row"><b>${sh ? `${fmtDate(o.order)} · ${esc(shortVenue(sh.venue))}` : fmtDate(o.order)}</b><small>${esc(tourName(tourOf(o.order)))}${partway ? ' · partway' : ''}</small></div>`;
+  }).join('');
+  const kept = state.savedTours.some((x) => x.seed === t.seed && x.items.length >= t.items.length);
+  const nights = new Set(t.items.map((x) => x.date)).size;
+  return `<section class="card label sh-card lt-card">
+    <p class="sh-eye">Your last tour</p>
+    <p class="sh-tour">${esc(savedTourTitle(t))}</p>
+    <p class="sh-order">${t.items.length} songs from ${nights} nights, in the running orders of:</p>
+    <div class="lt-list">${rows}</div>
+    <button class="btn-play" data-action="last-tour-play">${icon('play')}<span>Pick up where you left off</span></button>
+    <button class="reshuffle-btn save-show save-tour ${kept ? 'on' : ''}" data-action="last-tour-save">${icon(kept ? 'roseFill' : 'rose')}<span>${kept ? 'Tour saved' : 'Save this tour'}</span></button>
+    <p class="sh-note">Kept here for a day.</p>
+  </section>`;
 }
 /** "Spring 1977 tour" or "Spring 1977 → Fall 1977": the tours a saved tour went through. */
 function savedTourTitle(t) {
@@ -2978,6 +3031,20 @@ document.addEventListener('click', async (ev) => {
       localStorage.setItem(LS_SONGS, JSON.stringify(state.savedSongs));
       return render();
     case 'save-tour': return toggleTour();
+    case 'last-tour-play': {
+      const t = state.lastTour;
+      if (!t) return;
+      return startVersions([], t.items, 0, { title: 'On Tour', sub: shuffleLabel(t.meta.shufMode) }, {}, shuffleMaker(t.items, t.meta), { startItem: t.items.length - 1, stay: true });
+    }
+    case 'last-tour-save': {
+      const t = state.lastTour;
+      if (!t) return;
+      const i = state.savedTours.findIndex((x) => x.seed === t.seed);
+      if (i >= 0 && state.savedTours[i].items.length >= t.items.length) { state.savedTours.splice(i, 1); toast('Removed from Saved.'); }
+      else { if (i >= 0) state.savedTours.splice(i, 1); state.savedTours.unshift({ seed: t.seed, meta: t.meta, items: t.items, savedAt: Date.now() }); toast('Tour saved. Find it in the Saved tab.'); }
+      localStorage.setItem(LS_TOURS, JSON.stringify(state.savedTours));
+      return render();
+    }
     case 'open-saved-tour': return playSavedTour(+el.dataset.i);
     case 'del-saved-tour':
       state.savedTours.splice(+el.dataset.i, 1);
