@@ -584,6 +584,11 @@ Done:
   join as the tape does. A song comes with the songs it segued with that night (owner, Dec 21: Help > Slip > Franklin's,
   Scarlet > Fire; `wishRun`, `segueRun` + `cleanAudio`, Drums/Space end a run; owner chose whole runs, e.g. Scarlet > Fire > Good Lovin', over stopping after the pair), shown on each night's row. Band button "Edit Wish Set", and "Back to the mystery show" / "Back to your Estimated Setlist" when you came from a show (owner, Dec 21; `backToShowButton`, also on the Tonight card, which keeps its buttons while a Wish Set plays); no "what next" card at the end. Shows tagline (owner's pick 2):
   "Tap a night to rebuild it, or the coin to build your Wish Set".
+- **Reorder the Wish Set** (owner's pick A of two, Dec 21, over up/down arrows): each song has a dotted handle (⠿) on its
+  left; press and drag (pointer events on `.w-grip`, `touch-action: none`): the song lifts (white, blue border, shadow),
+  the others slide to make room, a red line shows where it lands, and the page scrolls when the finger nears the top or
+  the tab bar. Dropping it saves the order as shown with the song moved, as "My order" (was "As I added them"; an
+  arranged order becomes My order). A segue run is one row, so it moves whole. Tested with mouse and touch (iPhone 13).
 - **Close 3 nights** (owner, Dec 21: "no way to turn off the same song, 3 nights"): the Saved song's button already
   toggled the card, but nothing said so and the ✕ beside it deletes the song; while open it now reads "Close 3 nights".
 - **The gear on every tab page** (owner, Dec 21): Shows, Songs and Saved have the About gear too, on the title's line

@@ -1276,6 +1276,77 @@ const MAX_WISH = 30;
 function saveWish() {
   localStorage.setItem(LS_WISH, JSON.stringify(state.wish));
 }
+
+// Reordering the Wish Set (owner's pick A, Dec 21): press the dotted handle and drag; the song lifts, the others make
+// room, a red line shows where it lands. Dropping it keeps the order as shown (an arranged order included) with the
+// song moved, as "My order". A segue run is one row, so it moves as one.
+document.addEventListener('pointerdown', (ev) => {
+  const grip = ev.target.closest('.w-grip');
+  if (!grip || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+  const row = grip.closest('.w-item');
+  const rows = [...document.querySelectorAll('.wish .w-item')];
+  const from = rows.indexOf(row);
+  if (from < 0) return;
+  ev.preventDefault();
+  grip.setPointerCapture(ev.pointerId);
+  const rects = rows.map((r) => r.getBoundingClientRect());
+  const step = (j) => (rows[j + 1] ? rects[j + 1].top - rects[j].top : rects[j].height);
+  const h = step(from);
+  const y0 = ev.clientY, sy0 = scrollY;
+  let lastY = y0, dragging = true;
+  const line = document.createElement('div');
+  line.className = 'w-line';
+  line.style.left = rects[0].left + 'px';
+  line.style.width = rects[0].width + 'px';
+  document.body.appendChild(line);
+  row.classList.add('lift');
+  for (const r of rows) if (r !== row) r.classList.add('make-room');
+  let to = from;
+  const update = () => {
+    const dy = lastY - y0 + (scrollY - sy0); // page scrolls under the finger near the edges
+    row.style.transform = `translateY(${dy}px) scale(1.03)`;
+    const mid = rects[from].top + rects[from].height / 2 + dy;
+    to = from;
+    while (rows[to + 1] && mid > rects[to + 1].top + rects[to + 1].height / 2) to++;
+    while (to > 0 && mid < rects[to - 1].top + rects[to - 1].height / 2) to--;
+    rows.forEach((r, j) => {
+      if (r === row) return;
+      r.style.transform = from < to && j > from && j <= to ? `translateY(${-h}px)` : to < from && j >= to && j < from ? `translateY(${h}px)` : '';
+    });
+    const top = to <= from ? rects[to].top : rects[to].top + rects[to].height - rects[from].height;
+    line.style.top = top - 5 - (scrollY - sy0) + 'px';
+    line.style.opacity = to === from ? 0 : 1;
+  };
+  const move = (e) => { lastY = e.clientY; update(); };
+  const edge = () => { // a long set: scroll while the finger is near the top or above the tab bar
+    if (!dragging) return;
+    const v = lastY < 90 ? -(90 - lastY) / 6 : lastY > innerHeight - 150 ? (lastY - innerHeight + 150) / 6 : 0;
+    if (v) { scrollBy(0, v); update(); }
+    requestAnimationFrame(edge);
+  };
+  requestAnimationFrame(edge);
+  const end = () => {
+    dragging = false;
+    grip.removeEventListener('pointermove', move);
+    grip.removeEventListener('pointerup', end);
+    grip.removeEventListener('pointercancel', end);
+    line.remove();
+    if (to === from) {
+      for (const r of rows) { r.style.transform = ''; r.classList.remove('lift', 'make-room'); }
+      return;
+    }
+    const order = rows.map((r) => +r.dataset.k);
+    order.splice(to, 0, order.splice(from, 1)[0]);
+    state.wish.items = order.map((k) => state.wish.items[k]);
+    state.wish.arrange = 'added';
+    state.wish.nightSkip = 0;
+    saveWish();
+    render();
+  };
+  grip.addEventListener('pointermove', move);
+  grip.addEventListener('pointerup', end);
+  grip.addEventListener('pointercancel', end);
+});
 /** The song typed at the start of the search, and what follows it (a date, venue or city): { name, rest } or null. */
 function wishParse(q) {
   const words = q.trim().split(/\s+/).filter(Boolean);
@@ -1341,9 +1412,12 @@ function wishArranged() {
   }
   return { sets: arrangeSets(keys, spotsFor(mode === 'year' ? [arrangeYear()] : readyYears())) };
 }
+const GRIP = '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></g></svg>';
 function wishItemRow(x, i, no, usual = false) {
   const sh = x.date && showByDate(x.date);
-  return `<div class="w-item"><span class="no">${no}.</span>
+  const grip = state.wish.items.length > 1
+    ? `<span class="w-grip" aria-label="Drag to move ${esc(x.name)}" role="button">${GRIP}</span>` : '';
+  return `<div class="w-item ${grip ? 'drag' : ''}" data-k="${i}">${grip}<span class="no">${no}.</span>
       <button class="w-item-main" data-action="wish-song" data-name="${esc(x.name)}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
         <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>`;
@@ -1365,7 +1439,7 @@ function arrangeBlock(a) {
     note = `<p class="arr-note">The same, judged from every night on the app, ${ys[0]} to ${ys[ys.length - 1]}.</p>`;
   }
   return `<p class="w-lab">Arrange my set</p><div class="arr-opts">
-    ${opt('added', 'As I added them', 'your own order')}${opt('real', 'Like a real night', 'the night that played most of them')}
+    ${opt('added', 'My order', 'drag ⠿ to move a song')}${opt('real', 'Like a real night', 'the night that played most of them')}
     ${opt('year', `Usual ${y} order`, 'where each song tended to go')}${opt('all', 'Usual order, all years', `${ys[0]} to ${ys[ys.length - 1]}`)}</div>${note}`;
 }
 

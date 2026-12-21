@@ -957,3 +957,12 @@ html.app #overlay.after { padding-top: calc(env(safe-area-inset-top) + 30px); }
 .top.tab-top > div { flex: 1; min-width: 0; }
 .top.tab-top .title-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .top.tab-top .title-line .ghost-btn { margin-top: 0; }
+
+/* Wish Set: drag to reorder (owner's pick A, Dec 21) */
+.w-item.drag { grid-template-columns: 30px 24px 1fr auto; }
+.w-grip { width: 30px; height: 44px; display: grid; place-items: center; color: #8a93a8; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.w-grip svg { width: 16px; height: 16px; }
+.w-item.make-room { transition: transform 0.18s ease; }
+.w-item.lift { position: relative; z-index: 5; background: #fff; border: 1.5px solid var(--blue); border-radius: 10px; box-shadow: 0 10px 24px rgba(15, 29, 61, 0.28), 0 2px 4px rgba(15, 29, 61, 0.2); }
+.w-item.lift .w-grip { color: var(--blue); cursor: grabbing; }
+.w-line { position: fixed; z-index: 4; height: 3px; border-radius: 2px; background: var(--red); pointer-events: none; opacity: 0; transition: top 0.12s ease; }
