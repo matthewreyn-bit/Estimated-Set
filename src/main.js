@@ -2239,3 +2239,29 @@ function updateButton(u) {
   } else surprise();
   render();
 })();
+
+// Typing in a search box (owner, Dec 21: on the Miracle Set the matches sat under the keyboard and the bar above it):
+// lift the box to the top of the screen, with room below it, so the matches show between the box and the keyboard.
+let typingOff = 0;
+function liftSearch(el) {
+  // below the clock and island, where iOS blurs (the same + 30 px as the pages' titles)
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top)';
+  document.body.append(probe);
+  const safe = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+  probe.remove();
+  const top = safe ? safe + 30 : 12;
+  const go = () => { if (document.activeElement === el) window.scrollBy(0, el.getBoundingClientRect().top - top); };
+  go(); setTimeout(go, 350); setTimeout(go, 700); // again once the keyboard is up (the phone scrolls the page itself)
+}
+document.addEventListener('focusin', (ev) => {
+  if (!ev.target.matches?.('input.search')) return;
+  clearTimeout(typingOff);
+  document.body.classList.add('typing');
+  liftSearch(ev.target);
+});
+document.addEventListener('focusout', (ev) => {
+  if (!ev.target.matches?.('input.search')) return;
+  // after a tap on a match has landed: taking the room away can move the page
+  typingOff = setTimeout(() => document.body.classList.remove('typing'), 800);
+});

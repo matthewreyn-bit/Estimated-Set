@@ -978,3 +978,5 @@ html.app #overlay.after { padding-top: calc(env(safe-area-inset-top) + 30px); }
 .w-item.now .w-tri { background: var(--red); border-color: var(--red); color: #fff; cursor: default; }
 .w-item.now .w-tri svg { margin-left: 0; }
 .w-tap-hint { margin: 6px 0 2px; }
+/* room under a search box while typing, so it can sit at the top of the screen (main.js liftSearch; owner, Dec 21) */
+body.typing #view { padding-bottom: 75vh; }
