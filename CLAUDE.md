@@ -798,8 +798,14 @@ Done:
   through. For 24 h (`LAST_TOUR_KEEP`) the On Tour page, when no tour plays, opens with a "Your last tour" card
   (`lastTourCard`): the tours it went through, "N songs from N nights, in the running orders of:" and one row per real night
   (date · venue, its tour; the last "partway"), Pick up where you left off (`last-tour-play`: from the song it was on, then
-  rolls on) and Save this tour (`last-tour-save`, into Saved > Tours). Tested with an injected tour: card, save, pick up,
-  hidden while touring, gone after 25 h.
+  rolls on). Tested with an injected tour: card, pick up, hidden while touring, gone after 25 h. Its Save this tour button
+  was taken off the same day (owner: clean up redundancies): one Save this tour, on Playing while touring.
+- **Redundancy cleanup** (owner, Dec 21): the song on now in Song by song has no "Whole night ›" (the card's "Hear this
+  whole night ›" above it does that); the last-tour card has no Save (see above); and the unused code is gone: the Shows
+  list (`showsView`, year-browse, pick-show), the Songs tab (`songsView`, `songListView`, `songNightsView`, `playPicks`,
+  song-* actions), Arrange my set (`arrangeBlock`, wish-arrange/-another), the old boys panel (`boysBlock`), Fill out the
+  night (`shape-fill`) and the unused after-comparing actions. Notes above that describe those are history. `lineUp`,
+  `fillNight`, `songIndex` and the engine's functions stay (used by Line it up and Fill it out).
 - **Gold coin on the Miracle Set page** (owner, Dec 21): the coin beside "My Night · N songs" is gold (`coin(id, { gold: true })`
   in coin.js: gold face, dark lettering pressed in); the coin elsewhere (the tab animation) stays the sky's blue.
 - **Crowd borrowed from the track before** (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama Tried

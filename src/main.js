@@ -109,12 +109,8 @@ const state = {
   revealed: false,
   guess: null,
   guesses: [],
-  showsQuery: '',
   versionsSpan: 'year', // Same song: always its own year ('years' was taken out, owner Dec 21)
-  songQuery: '', songTitle: null, songYear: 'all', songPicks: [], // Songs tab
   wish: ((w) => (w.items.length || (w.fresh = true), w))(load(LS_WISH, { years: [], items: [] })), wishQuery: '', // Miracle Set: years [] = all; items [{ name, date|null, srcPos }]
-  browseKey: null, // era shown on the Shows tab (no longer used for the list: browseYears)
-  browseYears: null, // years listed on the Shows tab, one button each, several at once (owner, Dec 21)
   saved: load(LS_SAVED, []),
   savedSongs: load(LS_SONGS, []),
   lastTour: ((t) => (t && Date.now() - t.at < LAST_TOUR_KEEP ? t : null))(load(LS_LAST_TOUR, null)),
@@ -897,7 +893,7 @@ function render() {
   const v = state.view;
   document.body.dataset.view = v;
   $('#view').innerHTML =
-    v === 'tonight' ? tonightView() : v === 'playing' ? playingView() : v === 'shows' ? showsView() : v === 'shuffle' ? shuffleView() : v === 'wish' ? wishView() : savedView();
+    v === 'tonight' ? tonightView() : v === 'playing' ? playingView() : v === 'shuffle' ? shuffleView() : v === 'wish' ? wishView() : savedView();
   $('#tabs').innerHTML = tabsView();
   const mini = $('#mini');
   // the Shuffle card has its own controls: no player bar under it
@@ -1157,31 +1153,7 @@ function miniView() {
 }
 
 /** The years the Shows tab lists: the ones turned on, else the year of the show you're on. */
-const shownYears = () => (state.browseYears?.length ? state.browseYears : yearsOf(state.eraKey)).filter((y) => readyYears().includes(y));
 
-function showsView() {
-  const q = state.showsQuery.trim().toLowerCase();
-  const shown = shownYears();
-  const rows = shown.flatMap((y) => eras[y]?.shows || [])
-    .filter((s) => !q || `${fmtDate(s.date)} ${s.date} ${s.venue} ${s.city} ${s.state}`.toLowerCase().includes(q))
-    .map((s) => {
-      const n = s.flat.length;
-      const isTpl = s.date === state.ghost.template && !hidden();
-      return `<div class="show-row ${isTpl ? 'on' : ''} ${s.rec ? '' : 'off'}">
-        <button class="sr-pick" data-action="pick-show" data-date="${s.date}" ${s.rec ? '' : 'disabled'} aria-label="Rebuild ${fmtDate(s.date)} from other nights">
-          <span class="sr-date">${fmtDate(s.date)}</span>
-          <span class="sr-main"><b>${esc(shortVenue(s.venue))}</b><small>${esc(place(s))} · ${n} songs${s.rec ? '' : ' · no recording'}</small></span>
-        </button>
-        ${s.rec ? `<button class="sr-orig" data-action="play-original" data-date="${s.date}" aria-label="Play the original night of ${fmtDate(s.date)}">${icon('play')}<span>Original</span></button>` : ''}
-      </div>`;
-    })
-    .join('');
-  return `
-  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Shows</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Tap a night to rebuild it, or the coin to build your Miracle Set</p></div></header>
-  <div class="chips withcoin years">${yearButtons().map((e) => { const on = yearsOf(e.key).every((y) => shown.includes(y)); return `<button class="chip ${on ? 'on' : ''}" data-action="year-browse" data-year="${e.key}" aria-pressed="${on}">${e.label}</button>`; }).join('')}<button class="wcoin" data-action="go" data-view="wish" aria-label="Miracle Set: build your own set">${coin('shows')}</button></div>
-  <input class="search" type="search" placeholder="Date, venue or city" value="${esc(state.showsQuery)}" data-action="search" aria-label="Search shows">
-  <div class="show-list">${rows || '<p class="empty">No shows match.</p>'}</div>`;
-}
 
 function savedView() {
   const rows = state.saved
@@ -1362,73 +1334,10 @@ async function loadSongIndex() {
   return songIndex;
 }
 const fold = (t) => t.toLowerCase().replace(/[^a-z0-9 ]/g, '');
-const MAX_PICKS = 10;
 
-function songsView() {
-  if (!songIndex) {
-    loadSongIndex().then(() => state.view === 'songs' && render(), () => toast("Couldn't load the songs. Check your connection."));
-    return `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Songs</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Find a song, pick the nights, hear them back to back</p></div></header><p class="empty">Loading the songs…</p>`;
-  }
-  return state.songTitle && songIndex.has(state.songTitle) ? songNightsView() : songListView();
-}
 
-function songListView() {
-  const q = fold(state.songQuery.trim());
-  const all = [...songIndex.entries()];
-  const hits = q
-    ? all.filter(([n]) => fold(n).includes(q))
-      .sort(([a], [b]) => (fold(b).startsWith(q) - fold(a).startsWith(q)) || a.localeCompare(b))
-    : all.sort((a, b) => b[1].length - a[1].length).slice(0, 25);
-  const rows = hits.slice(0, 60).map(([n, v]) => {
-    const ys = v.map((x) => x.date.slice(0, 4));
-    const span = ys[0] === ys[ys.length - 1] ? ys[0] : `${ys[0]}–${ys[ys.length - 1].slice(2)}`;
-    return `<button class="show-row song-title-row" data-action="song-open" data-name="${esc(n)}">
-      <span class="sr-main"><b>${esc(n)}</b><small>${v.length} night${v.length === 1 ? '' : 's'} · ${span}</small></span>
-      <span class="chev" aria-hidden="true">›</span></button>`;
-  }).join('');
-  return `
-  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Songs</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Find a song, pick the nights, hear them back to back</p></div></header>
-  <input class="search" type="search" placeholder="Song title" value="${esc(state.songQuery)}" data-action="song-search" aria-label="Search song titles" autocomplete="off">
-  <div class="show-list">${q ? '' : '<p class="section-label saved-head">Most played</p>'}${rows || '<p class="empty">No song by that name on these tapes.</p>'}</div>`;
-}
 
-function songNightsView() {
-  const name = state.songTitle;
-  const all = songIndex.get(name);
-  const years = [...new Set(all.map((v) => v.date.slice(0, 4)))];
-  const yr = years.includes(state.songYear) ? state.songYear : 'all';
-  const shown = yr === 'all' ? all : all.filter((v) => v.date.startsWith(yr));
-  const picks = state.songPicks;
-  let lastYear = null;
-  const rows = shown.map((v) => {
-    const sh = showByDate(v.date);
-    const key = `${v.date}/${v.srcPos}`;
-    const on = picks.includes(key);
-    const head = v.date.slice(0, 4) !== lastYear
-      ? `<div class="sheet-head card-head"><div class="set-label">${(lastYear = v.date.slice(0, 4))} · ${all.filter((x) => x.date.startsWith(lastYear)).length} nights</div></div>` : '';
-    return `${head}<button class="pick-row ${on ? 'on' : ''}" data-action="song-pick" data-key="${key}" aria-pressed="${on}">
-      <span class="ck" aria-hidden="true">${on ? '✓' : ''}</span>
-      <span class="m"><b>${fmtDate(v.date)}</b><small>${esc(sh.venue)}, ${esc(place(sh))}</small></span>
-      <span class="l">${v.len ? fmtTime(v.len) : ''}<span class="g">${['soundboard', 'audience', 'rough audience'][v.grade] || ''}</span></span></button>`;
-  }).join('');
-  const n = picks.length;
-  return `
-  <header class="top"><div><button class="back-link" data-action="song-back">‹ Songs</button><h1 class="brand small">${esc(name)}</h1>
-    <p class="tagline">${all.length} night${all.length === 1 ? '' : 's'} on tape · pick the ones to hear</p></div></header>
-  <div class="chips">${['all', ...years].map((y) => `<button class="chip ${y === yr ? 'on' : ''}" data-action="song-year" data-year="${y}">${y === 'all' ? 'All' : y}</button>`).join('')}</div>
-  <section class="card label log pick-list ${n ? 'has-bar' : ''}">${rows}</section>
-  ${n ? `<div class="pick-bar"><button class="btn-play" data-action="song-play">${icon('play')}<span>Play ${n === 1 ? 'it' : `${n} back to back`}</span></button>
-    <button class="reshuffle-btn" data-action="song-clear"><span>Clear</span></button></div>` : ''}`;
-}
 
-function playPicks() {
-  const name = state.songTitle;
-  const list = state.songPicks.map((k) => ({ date: k.slice(0, 10), srcPos: +k.slice(11) }))
-    .sort((a, b) => (a.date < b.date ? -1 : 1));
-  if (!list.length) return;
-  for (const v of list) v.label = fmtDate(v.date);
-  return startVersions([name], list, 0, { title: 'Your picks', sub: `${name}, ${list.length} night${list.length === 1 ? '' : 's'} back to back` }, { picks: true });
-}
 
 // ---------------------------------------------------------------- Miracle Set ---
 // (owner's design, Dec 21, from the coin on Shows): your own set, each song from the night you choose. Years can be
@@ -1713,26 +1622,6 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
       <button class="w-tri" data-action="wish-play-at" data-i="${i}" aria-label="${now ? `${esc(x.name)} is playing` : `Play ${esc(x.name)} now`}">${now ? NOW_BARS : PLAY_TRI}</button>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>`;
 }
-function arrangeBlock(a) {
-  const w = state.wish;
-  if (w.items.length < 2) return '';
-  const mode = ARRANGE.includes(w.arrange) ? w.arrange : 'added';
-  const y = arrangeYear();
-  const ys = readyYears();
-  const opt = (k, t, sub) => `<button class="arr-opt ${k === mode ? 'on' : ''}" data-action="wish-arrange" data-mode="${k}" aria-pressed="${k === mode}">${t}<small>${sub}</small></button>`;
-  let note = '';
-  if (mode === 'real' && a.night) {
-    const n = a.night.show;
-    note = `<p class="arr-note">Follows <b>${fmtDate(n.date)} · ${esc(shortVenue(n.venue))}, ${esc(n.city)}</b>, the night that played the most of your songs (${a.night.hit} of ${a.of})${a.night.hit < a.of ? '. Songs it didn\'t play go where they usually went, marked <span class="usual">usual spot</span>' : ''}. <button class="arr-link" data-action="wish-another">Another night ›</button></p>`;
-  } else if (mode === 'year') {
-    note = `<p class="arr-note">Each song goes in the set it was usually played in during ${y}, and about where in that set: openers first, closers last, the encore at the end. Segues stay together.</p>`;
-  } else if (mode === 'all') {
-    note = `<p class="arr-note">The same, judged from every night on the app, ${ys[0]} to ${ys[ys.length - 1]}.</p>`;
-  }
-  return `<p class="w-lab">Arrange my set</p><div class="arr-opts">
-    ${opt('added', 'My order', 'drag ⠿ to move a song')}${opt('real', 'Like a real night', 'the night that played most of them')}
-    ${opt('year', `Usual ${y} order`, 'where each song tended to go')}${opt('all', 'Usual order, all years', `${ys[0]} to ${ys[ys.length - 1]}`)}</div>${note}`;
-}
 
 /** "How would the boys have played it?" (owner, Dec 21): hidden under Play until tapped; one line and one button, then a
  * single line with Undo. The listener's order stays the default. */
@@ -1785,11 +1674,6 @@ function fillNight() {
   }
   return added;
 }
-function boysBlock() {
-  if (state.wishUndo) return `<p class="boys-done">Lined up the way the boys might have · <button class="arr-link" data-action="wish-undo">Undo</button></p>`;
-  return `<button class="boys-link" data-action="wish-boys-open" aria-expanded="${!!state.boysOpen}">How would the boys have played it? ${state.boysOpen ? '⌃' : '›'}</button>
-    ${state.boysOpen ? `<div class="boys-panel"><p>${esc(setTip())}</p><button class="boys-do" data-action="wish-boys">Line it up for me</button></div>` : ''}`;
-}
 /** Puts the set in an arranged order (real / year / all) as My order: songs reordered, each in its set. */
 function lineUp(mode) {
   const w = state.wish;
@@ -1814,7 +1698,6 @@ function boysLineUp() {
     const groups = new Set(wishYears().map((y) => groupOf(y)?.key || y));
     lineUp(groups.size === 1 ? 'year' : 'all');
   }
-  state.boysOpen = false;
   saveWish(true);
   render();
 }
@@ -2040,7 +1923,6 @@ function wishMaker(list) {
 // nights per song toward the other (about 8 hours a pass, then back); or it stays in one year. No setlist: a card with
 // the song, its date and venue. Plays like a Miracle Set (Same song machinery: `versions`, blends between nights).
 const LS_SHUFFLE = 'estimated-setlist:shuffle';
-const SHUFFLE_PASS = 120; // songs for one trip from end to end
 state.shuffleMode = load(LS_SHUFFLE, 'up'); // 'up' (oldest first), 'down', or a year chip's key
 state.shuffleSetup = false; // the start screen while Shuffle plays ("Change")
 let shuffleBusy = false;
@@ -2422,7 +2304,7 @@ function tourSongs() {
   const now = state.cur >= 0 ? state.cur : state.resume?.entry ?? 0;
   const row = (e, k, cls) => {
     const sh = showByDate(e.date);
-    const link = cls === 'next' ? '' : ` · <button class="tl-night" data-action="after-night" data-date="${e.date}" data-pos="${g.items[e.items[0]].srcPos}">Whole night ›</button>`;
+    const link = cls !== 'past' ? '' : ` · <button class="tl-night" data-action="after-night" data-date="${e.date}" data-pos="${g.items[e.items[0]].srcPos}">Whole night ›</button>`;
     return `<div class="tl-row ${cls}"><span class="n">${k + 1}</span><span class="t">${cls === 'now' ? '<span class="tag">Now playing</span>' : ''}<b>${esc(e.items.map((i) => g.items[i].name).join(' > '))}</b><small>${fmtDate(e.date)} · ${esc(shortVenue(sh.venue))}${link}</small></span></div>`;
   };
   const from = state.tourAll ? 0 : Math.max(0, now - TOUR_SHOWN);
@@ -2529,8 +2411,7 @@ function lastTourCard() {
     <p class="sh-order">${t.items.length} songs from ${nights} nights, in the running orders of:</p>
     <div class="lt-list">${rows}</div>
     <button class="btn-play" data-action="last-tour-play">${icon('play')}<span>Pick up where you left off</span></button>
-    <button class="reshuffle-btn save-show save-tour ${kept ? 'on' : ''}" data-action="last-tour-save">${icon(kept ? 'roseFill' : 'rose')}<span>${kept ? 'Tour saved' : 'Save this tour'}</span></button>
-    <p class="sh-note">Kept here for a day.</p>
+    <p class="sh-note">Kept here for a day${kept ? '; it\'s also in Saved' : '. To keep it for good, pick it up and tap Save this tour on Playing'}.</p>
   </section>`;
 }
 /** "Spring 1977 tour" or "Spring 1977 → Fall 1977": the tours a saved tour went through. */
@@ -2659,7 +2540,6 @@ function afterView() {
 }
 /** The saved song a "Same song, 3 nights" show came from, as its index in Saved (-1 if gone). */
 const eraLabelFor = (year) => groupOf(year)?.label || year;
-const savedIndex = (g) => (g?.saved ? state.savedSongs.findIndex((x) => x.date === g.saved.date && x.pos === g.saved.pos) : -1);
 
 function mysteryView() {
   const tpl = template();
@@ -2774,7 +2654,6 @@ document.addEventListener('click', async (ev) => {
         try { localStorage.setItem(LS_COIN_DAY, new Date().toDateString()); } catch {}
         return playCoinWave(coin('wave'), el.querySelector('svg').getBoundingClientRect().width, () => go('wish'));
       }
-      if (el.dataset.view === 'shows') state.browseKey = groupOf(state.eraKey)?.key || state.eraKey;
       return go(el.dataset.view);
     case 'shuffle-mode': {
       const touring = state.ghost?.shuffle && (state.cur >= 0 || state.resume);
@@ -2804,32 +2683,10 @@ document.addEventListener('click', async (ev) => {
       return render();
     case 'surprise': surprise(); return render();
     case 'era': return switchEra(el.dataset.era);
-    case 'year-browse': {
-      const ys = yearsOf(el.dataset.year);
-      const on = shownYears();
-      const next = ys.every((x) => on.includes(x)) ? on.filter((x) => !ys.includes(x)) : [...new Set([...on, ...ys])].sort();
-      if (!next.length) return; // one year always stays on
-      await Promise.all(next.map((x) => loadEra(x)));
-      state.browseYears = next;
-      return render();
-    }
-    case 'era-browse':
-      await loadGroup(el.dataset.era);
-      state.browseKey = el.dataset.era;
-      return render();
-    case 'pick-show':
-      state.eraKey = el.dataset.date.slice(0, 4); // a show's own year, also in a grouped era
-      state.era = await loadEra(state.eraKey);
-      rebuild(el.dataset.date);
-      // you chose this show, so it's no mystery (owner, Dec 20); Mystery mode stays on for the next surprise
-      state.revealed = true;
-      persist();
-      return go('tonight');
     case 'whole-night': {
       const pos = el.dataset.pos === '' || el.dataset.pos == null ? null : +el.dataset.pos;
       return playOriginal(el.dataset.date, state.eraKey, pos, el.dataset.tag === '1' ? pos : null);
     }
-    case 'play-original': return playOriginal(el.dataset.date, el.dataset.date.slice(0, 4));
     case 'back-mix': return backToMix();
     case 'rebuild-this': return rebuildThis();
     case 'toggle': return togglePlay();
@@ -2948,18 +2805,6 @@ document.addEventListener('click', async (ev) => {
     case 'shape-open': overlay = 'shape'; return renderOverlay();
     case 'shape-close': overlay = null; return renderOverlay();
     case 'shape-boys': overlay = null; renderOverlay(); return boysLineUp();
-    case 'shape-fill': {
-      overlay = null;
-      renderOverlay();
-      await loadSongIndex();
-      const w = state.wish;
-      const undo = JSON.stringify({ items: w.items, split: !!w.split });
-      const n = fillNight();
-      saveWish();
-      Object.assign(state, { wishUndo: undo, wishUndoWhat: 'fill', wishFilled: n });
-      render();
-      return toast(n ? `Added ${n} songs: each from its own night` : 'Your night is full.');
-    }
     case 'shape-fill-boys': {
       // A short set (owner's pick A, Dec 21): fill it to a night's size, then line it all up like the boys; one Undo.
       overlay = null;
@@ -2979,50 +2824,12 @@ document.addEventListener('click', async (ev) => {
       state.setsOpen = true;
       render();
       return document.querySelector('.w-bar')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    case 'wish-boys-open':
-      state.boysOpen = !state.boysOpen;
-      return render();
-    case 'wish-boys': return boysLineUp();
     case 'wish-undo':
       if (state.wishUndo) Object.assign(state.wish, JSON.parse(state.wishUndo));
       state.wishUndo = null;
       saveWish();
       return render();
-    case 'wish-arrange':
-      state.wish.arrange = el.dataset.mode;
-      state.wish.nightSkip = 0;
-      saveWish();
-      return render();
-    case 'wish-another':
-      state.wish.nightSkip = (state.wish.nightSkip || 0) + 1;
-      saveWish();
-      return render();
     case 'wish-hearts': return wishFromHearts();
-    case 'song-open':
-      state.songTitle = el.dataset.name;
-      state.songYear = 'all';
-      state.songPicks = [];
-      render();
-      return window.scrollTo(0, 0);
-    case 'song-back':
-      state.songTitle = null;
-      state.songPicks = [];
-      render();
-      return window.scrollTo(0, 0);
-    case 'song-year': state.songYear = el.dataset.year; return render();
-    case 'song-pick': {
-      const k = el.dataset.key;
-      const at = state.songPicks.indexOf(k);
-      if (at >= 0) state.songPicks.splice(at, 1);
-      else if (state.songPicks.length >= MAX_PICKS) return toast(`Up to ${MAX_PICKS} nights at a time.`);
-      else {
-        state.songPicks.push(k);
-        warm([[k.slice(0, 10), +k.slice(11)]]);
-      }
-      return render();
-    }
-    case 'song-clear': state.songPicks = []; return render();
-    case 'song-play': return playPicks();
     case 'new-versions': versionsFor(state.savedSongs[+el.dataset.i], +el.dataset.i, true); return render();
     case 'play-versions': return playVersions(+el.dataset.i, +el.dataset.k);
     case 'del-saved-song':
@@ -3035,15 +2842,6 @@ document.addEventListener('click', async (ev) => {
       const t = state.lastTour;
       if (!t) return;
       return startVersions([], t.items, 0, { title: 'On Tour', sub: shuffleLabel(t.meta.shufMode) }, {}, shuffleMaker(t.items, t.meta), { startItem: t.items.length - 1, stay: true });
-    }
-    case 'last-tour-save': {
-      const t = state.lastTour;
-      if (!t) return;
-      const i = state.savedTours.findIndex((x) => x.seed === t.seed);
-      if (i >= 0 && state.savedTours[i].items.length >= t.items.length) { state.savedTours.splice(i, 1); toast('Removed from Saved.'); }
-      else { if (i >= 0) state.savedTours.splice(i, 1); state.savedTours.unshift({ seed: t.seed, meta: t.meta, items: t.items, savedAt: Date.now() }); toast('Tour saved. Find it in the Saved tab.'); }
-      localStorage.setItem(LS_TOURS, JSON.stringify(state.savedTours));
-      return render();
     }
     case 'open-saved-tour': return playSavedTour(+el.dataset.i);
     case 'del-saved-tour':
@@ -3083,35 +2881,10 @@ document.addEventListener('click', async (ev) => {
       // the complete show from its start (a Miracle Set song's night: from that song); the song stays marked in its setlist
       return playOriginal(el.dataset.date, el.dataset.date.slice(0, 4), el.dataset.start != null ? +el.dataset.start : 0, pos);
     }
-    case 'after-mystery': {
-      overlay = null;
-      const key = groupOf(state.eraKey)?.key || state.eraKey;
-      state.mix = null;
-      state.mystery = true;
-      await loadGroup(key);
-      surprise();
-      return go('tonight');
-    }
-    case 'after-shows':
-      overlay = null;
-      state.browseKey = groupOf(state.eraKey)?.key || state.eraKey;
-      state.browseYears = [state.eraKey];
-      return go('shows');
     case 'after-back': overlay = null; return backToMix({ play: true });
     case 'after-find':
       overlay = null;
       return go('saved');
-    case 'after-other':
-      overlay = null;
-      return go('saved');
-    case 'after-new': {
-      const i = savedIndex(state.ghost);
-      overlay = null;
-      if (i < 0) return render();
-      state.versionsSpan = 'year';
-      versionsFor(state.savedSongs[i], i, true);
-      return playVersions(i, 0);
-    }
     case 'guess': state.guess = el.dataset.date; persist(); return render();
     case 'reveal': liftMix = false; overlay = 'lift'; return renderOverlay();
     case 'reveal-now':
@@ -3154,7 +2927,7 @@ document.addEventListener('change', (ev) => {
 // keyboard drop back to letters after every digit (owner, Dec 21: "only allows one number to be typed").
 function refreshPart(sel) {
   const tmp = document.createElement('div');
-  tmp.innerHTML = state.view === 'shows' ? showsView() : state.view === 'songs' ? songsView() : wishView();
+  tmp.innerHTML = wishView();
   const fresh = tmp.querySelector(sel);
   const here = $(sel);
   if (fresh && here) here.innerHTML = fresh.innerHTML;
@@ -3164,16 +2937,10 @@ document.addEventListener('input', (ev) => {
   const a = ev.target.dataset.action;
   if (ev.target.id === 'progress') {
     player.seek(+ev.target.value);
-  } else if (a === 'song-search') {
-    state.songQuery = ev.target.value;
-    refreshPart('.show-list');
   } else if (a === 'wish-search') {
     state.wishQuery = ev.target.value;
     state.wishAllNights = false;
     refreshPart('.w-found');
-  } else if (a === 'search') {
-    state.showsQuery = ev.target.value;
-    refreshPart('.show-list');
   }
 });
 
