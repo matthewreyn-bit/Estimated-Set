@@ -575,7 +575,7 @@ Done:
   in `estimated-setlist:wish`. Plays as a Same song show (`versions: true, wish: true`, built by `playWish` through
   `startVersions(..., make)`): songs blend between nights from memory; two songs in a row from one night that segued there
   join as the tape does. A song comes with the songs it segued with that night (owner, Dec 21: Help > Slip > Franklin's,
-  Scarlet > Fire; `wishRun`, `segueRun` + `cleanAudio`, Drums/Space end a run), shown on each night's row. Band button "Edit Wish Set", and "Back to the mystery show" / "Back to your Estimated Setlist" when you came from a show (owner, Dec 21; `backToShowButton`, also on the Tonight card, which keeps its buttons while a Wish Set plays); no "what next" card at the end. Shows tagline (owner's pick 2):
+  Scarlet > Fire; `wishRun`, `segueRun` + `cleanAudio`, Drums/Space end a run; owner chose whole runs, e.g. Scarlet > Fire > Good Lovin', over stopping after the pair), shown on each night's row. Band button "Edit Wish Set", and "Back to the mystery show" / "Back to your Estimated Setlist" when you came from a show (owner, Dec 21; `backToShowButton`, also on the Tonight card, which keeps its buttons while a Wish Set plays); no "what next" card at the end. Shows tagline (owner's pick 2):
   "Tap a night to rebuild it, or the coin to build your Wish Set".
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
