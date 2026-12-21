@@ -722,7 +722,7 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 .sheet-modal.label .setting b { font: 700 13px var(--type); text-transform: uppercase; letter-spacing: 0.5px; }
 .sheet-modal.label .setting small { font: 400 13.5px/1.45 var(--type); color: #555; }
 .sheet-modal.label > p.fine { font: 400 12.5px/1.5 var(--type); color: var(--muted); }
-@media (max-width: 360px) { .sheet-modal.label .sheet-head h3 { font-size: 20px; } }
+@media (max-width: 389px) { .sheet-modal.label .sheet-head h3 { font-size: 20px; } } /* at 375 px 23 px pushed the ✕ under the title */
 
 /* the About page opens with an introduction in the song-title lettering, set off by a dotted rule with a red diamond (owner's pick B, Dec 21) */
 .sheet-modal.label > p.intro { font: 600 17.5px/1.5 var(--display); color: var(--deep); text-align: center; margin: 6px 4px 12px; }
@@ -940,3 +940,4 @@ html.app #view, html.app .myst { padding-top: calc(env(safe-area-inset-top) + 30
 html.app #overlay.after { padding-top: calc(env(safe-area-inset-top) + 30px); }
 /* About credits on one line (owner, Dec 21): a touch smaller on the narrowest phones so it never wraps */
 .sheet-modal.label > p.fine.credits { white-space: nowrap; font-size: clamp(10px, 3.1vw, 12.5px); }
+@media (max-width: 340px) { .sheet-modal.label .sheet-head h3 { font-size: 17px; } }
