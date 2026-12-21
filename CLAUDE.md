@@ -616,9 +616,12 @@ Done:
   the after-comparing card start at the safe area + 30 px, like the About sheet and Update ready (iOS blurs the strip
   under the clock and island; `max(20px, safe area)` put titles inside it). Safari tabs are unchanged.
 - The Tonight card's title in a mystery reads "Estimated Setlist", the app's name, under the red "Mystery mode" line, and so do the mini player, a saved mystery on the Saved tab ("Estimated Setlist · 1977 / not yet revealed"), the Mystery page title and the Now playing banner ("Playing an Estimated Setlist · 1977 · can you name it?"); every "Back to…" button reads "Back to your Estimated Setlist" (`backName`). Owner, Dec 21: was "Mystery show", then "Estimated Show".
-- About, "Foretell the night" (owner, Dec 21): after "...on the Mystery page." comes the owner's line "As a historical
-  record it's lunacy, but as a social thing, it's pretty cool." (the owner's wording, no attribution; first with an asterisk, dropped the same day: plain next sentence).
-  The sheet ends with credits under the disclaimer (owner's wording): "Graphic Design: Matthew / Engineering: Claude".
+- About (owner, Dec 21): "Why Estimated?" is now "Why Estimated Setlist?" (the owner wrote "Why Estimated Playlist?"; the
+  app's name was used, flagged to them). After its first paragraph, a second in the owner's words: "As a long time head,
+  Matthew stumbled upon an idea to guard against the jarring random shuffle on streaming apps... like we all know they do?"
+  then "As a historical record it's lunacy, but as a social thing, it's pretty cool." (moved there from Foretell the night;
+  plain sentence, no attribution). The sheet ends with credits under the disclaimer: "Graphic Design: Matthew /
+  Engineering: Claude".
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).
