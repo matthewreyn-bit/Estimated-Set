@@ -641,7 +641,8 @@ Done:
   streaming apps, which usually..." became "to keep the random shuffle on streaming apps from breaking the spell: it usually...")
   then "As a historical record it's lunacy, but as a social thing, it's pretty fun." (moved there from Foretell the night;
   plain sentence, no attribution). The sheet ends with credits under the disclaimer, on one line (owner; `.credits`, nowrap,
-  a touch smaller on narrow phones; now two centred lines, owner's pick B of three: "Concept and Graphic Design: Matthew" over "Wish Set: Greg · Engineering: Claude"): "Graphic Design: Matthew ·
+  a touch smaller on narrow phones; now two centred lines, owner's pick B of three: "Concept and Graphic Design: Matthew" over "Wish Set: Greg · Engineering: Claude"; then in the Recordings/Setlists lettering, 15 px typewriter #222, owner: "bolder but
+  unified"; each credit stays whole, and under 390 px the second line's two credits stack, so three centred lines): "Graphic Design: Matthew ·
   Engineering: Claude".
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show

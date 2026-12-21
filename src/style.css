@@ -938,11 +938,15 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
    the Tonight title and others were blurred). + 30 px like the About sheet and the Update ready button. */
 html.app #view, html.app .myst { padding-top: calc(env(safe-area-inset-top) + 30px); }
 html.app #overlay.after { padding-top: calc(env(safe-area-inset-top) + 30px); }
-/* About credits on one line (owner, Dec 21): a touch smaller on the narrowest phones so it never wraps */
-.sheet-modal.label > p.fine.credits { white-space: nowrap; font-size: clamp(10px, 3.1vw, 12.5px); }
+/* About credits in the same lettering as the Recordings and Setlists paragraphs (owner, Dec 21: "bolder but unified") */
+.sheet-modal.label > p.fine.credits { font: 400 15px/1.55 var(--type); color: #222; }
 @media (max-width: 340px) { .sheet-modal.label .sheet-head h3 { font-size: 17px; } }
 /* the night's card: a blue band at the bottom under two gold lines, mirroring the valance at the top (owner, Dec 21) */
 .cw-floor { position: absolute; left: 0; right: 0; bottom: 0; height: calc(34px + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none;
   background: linear-gradient(0deg, var(--deep), #16306a); border-top: 2px solid #d9a441;
   box-shadow: 0 -2px 0 var(--deep), 0 -4px 0 #b8862f; }
 .credits span { display: block; text-align: center; } /* two centred credit lines (owner's pick B, Dec 21) */
+/* each credit stays whole; where the second line doesn't fit (under 390 px) its two credits stack: three centred lines */
+.credits i { font-style: normal; white-space: nowrap; } .credits b { font-weight: inherit; }
+@media (max-width: 389px) { .credits span i { display: block; } .credits span b { display: none; } }
+@media (max-width: 340px) { .sheet-modal.label > p.fine.credits { font-size: 13.5px; } }
