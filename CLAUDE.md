@@ -666,6 +666,7 @@ Done:
 - **On Tour** (owner, Dec 21): Shuffle is called "On Tour" everywhere in the app (tab with a road running to a half sun with rays, no horizon line (owner, Dec 21; was a route line between two dots), page title,
   "Go on tour" (was "Start the tour", owner), "Now playing · On Tour", "Open On Tour"); code names (`shuffle*`, view 'shuffle') stay. Notes above that
   say Shuffle mean On Tour.
+- On Tour tagline (owner's pick 2 of four, Dec 21: a nod to shuffle, not judgy): "Like shuffle, if shuffle knew the setlist. Real running orders, songs from any night. Just press play."
 - **No tab bar during the title page** (owner, Dec 21: the bottom tabs flashed while the title loaded): index.html hides
   `#app` until `html.app-on`, which main.js adds when the opening reaches full white (or once styled when it's skipped).
   Tested: tab bar hidden through the opening, shown with the app.
