@@ -938,3 +938,5 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
    the Tonight title and others were blurred). + 30 px like the About sheet and the Update ready button. */
 html.app #view, html.app .myst { padding-top: calc(env(safe-area-inset-top) + 30px); }
 html.app #overlay.after { padding-top: calc(env(safe-area-inset-top) + 30px); }
+/* About credits on one line (owner, Dec 21): a touch smaller on the narrowest phones so it never wraps */
+.sheet-modal.label > p.fine.credits { white-space: nowrap; font-size: clamp(10px, 3.1vw, 12.5px); }
