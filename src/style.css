@@ -1029,3 +1029,8 @@ body.typing #view { padding-bottom: 75vh; }
 /* the key to the red '?': right side, just above the encore, under the last song's line (owner, Dec 21) */
 .sheet-hint.set-key { display: flex; justify-content: flex-end; text-align: right; margin: 6px 0 2px; }
 .sheet-hint.set-key .src-key { margin-left: auto; }
+
+/* About's button: "Back to the music" while music plays, else "Back from the lobby" (owner, Dec 21) */
+.sheet-done .if-music { display: none; }
+body.music-on .sheet-done .if-music { display: inline; }
+body.music-on .sheet-done .if-quiet { display: none; }
