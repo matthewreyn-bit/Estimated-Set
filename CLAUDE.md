@@ -737,6 +737,18 @@ Done:
   tonight-new, era > mix-era, reveal > mix-reveal (the lift sheet, then `liftMix` reveals the mix); song rows aren't
   tappable there. `newMix({ year, same })` deals a new one / new nights without touching the music. A play note
   (`.play-hint`) sits over the New nights note.
+- **On Tour split, song by song** (owner's design, Dec 21, mockups approved; replaces B and C above): while the tour plays,
+  the On Tour tab is its controls (`shuffleStart(true)`): "The tour so far" (`tourHead()`: years line, heading, running
+  order), Through the years, Or stay in one year (the tour's own mode lit), "Tap a direction or a year to change the tour; the
+  song playing finishes first.", Back to your Estimated Setlist; the mini player shows there now. A tap retunes the tour
+  (`retuneShuffle(mode)`: keeps the songs up to the one on now, lines up a new running order from the night playing (through
+  the years) or a random night of the year, and swaps it in under the playing song with `swapShuffle`, shared with
+  `extendShuffle`; toast "After this song the tour heads toward 1978." / "stays in 1977."). "Change direction or year" and
+  `state.shuffleSetup` are no longer used. Playing on tour keeps its card and adds `tourSongs()`: "Song by song" (the last 10,
+  "Show N earlier songs", `state.tourAll`), the song on now in pink, each with "Whole night ›" (`after-night`), and one "Up
+  next" in grey. Tested with fake tapes (iPhone path): the song on kept playing through the change, the next songs came from
+  1977, a skip 25 s later blended from memory with no silence (a skip 1 s after the change waited on the Archive, as any skip
+  right after a song starts can).
 - **Fonts checked** (owner, Dec 21, thought the setlists' lettering had changed): the Tonight card of the 6:02 am build and the
   live one render the same fonts and sizes (Josefin song names, typewriter labels). The On Tour card's grey typewriter lines
   (city, "Heading toward…") are the app's typewriter in its regular weight, as since On Tour was built.

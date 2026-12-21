@@ -1156,3 +1156,25 @@ html.app #overlay.road { padding-top: calc(env(safe-area-inset-top) + 30px); }
 .np-strip small { display: block; font: 700 11px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--red); }
 .np-strip b { display: block; font: 600 20px/1.15 'Josefin Sans', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np-strip em { display: block; margin-top: 2px; font: 400 13px var(--type); font-style: normal; color: #333; }
+
+/* On Tour, song by song on Playing (owner's design, Dec 21) */
+.tl-h { margin: 26px 0 0; font: 700 13px var(--type); letter-spacing: 2.5px; text-transform: uppercase; color: var(--red); text-align: center; }
+.tl-h.tl-next { margin-top: 20px; }
+.tl-rule { border-bottom: 1px dotted var(--blue, #2c4aa0); margin: 8px 0 2px; }
+.tl-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dotted #c9ced8; text-align: left; }
+.tl-row .n { flex: none; width: 22px; font: 700 13px var(--type); color: #8a90a0; text-align: right; }
+.tl-row .t { flex: 1; min-width: 0; }
+.tl-row b { display: block; font: 600 18px/1.2 var(--display); color: #444; }
+.tl-row small { display: block; margin-top: 2px; font: 400 13px/1.45 var(--type); color: #555; }
+.tl-night { padding: 0; border: 0; background: none; white-space: nowrap; font: 700 11.5px var(--type); letter-spacing: 1px; text-transform: uppercase; color: var(--red); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.tl-row.now { background: var(--pink); border-radius: 8px; padding: 10px 8px; border-bottom-color: transparent; margin: 4px 0; }
+.tl-row.now .n { color: var(--red); }
+.tl-row.now b { color: var(--ink); }
+.tl-row.now .tag { display: block; font: 700 11px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--red); margin-bottom: 2px; }
+.tl-row.next b { color: #6b7180; }
+.tl-row.next small { color: #8a90a0; }
+.tl-more { display: block; width: 100%; margin: 6px 0 0; padding: 8px 0; border: 0; background: none; font: 600 14px var(--display); color: var(--blue, #2c4aa0); text-decoration: underline dotted; cursor: pointer; }
+/* On Tour page while touring: its controls */
+.sh-rule { border-bottom: 1px dotted var(--blue, #2c4aa0); margin: 14px 0 18px; }
+.sh-note.sh-after { margin-top: 14px; }
+.sh-foot.center { justify-content: center; }

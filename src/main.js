@@ -897,7 +897,7 @@ function render() {
   const mini = $('#mini');
   // the Shuffle card has its own controls: no player bar under it
   // no bar where the page already shows the song and its play button: Playing, the On Tour card, Tonight's strip
-  mini.hidden = !(state.cur >= 0 && v !== 'playing' && !(v === 'shuffle' && state.ghost.shuffle && !state.shuffleSetup)
+  mini.hidden = !(state.cur >= 0 && v !== 'playing'
     && !(v === 'tonight' && state.ghost.original));
   if (!mini.hidden) mini.innerHTML = miniView();
   document.body.classList.toggle('has-mini', !mini.hidden);
@@ -2108,6 +2108,12 @@ function extendShuffle(tries = 0, ended = false) {
   if (!r.items.length) return;
   const list = [...g.items.map((it) => ({ name: it.name, date: it.date, srcPos: it.srcPos, label: it.setLabel, order: it.order })), ...r.items];
   const ng = shuffleMaker(list, { shufMode: g.shufMode, shufDir: r.dir, shufClock: r.clock, seed: g.seed })(state.era);
+  swapShuffle(ng, ended, () => extendShuffle(tries + 1), tries, 'On Tour: the next running order is lined up');
+}
+
+/** Puts a new tour setlist under the song playing (or, ended, plays its next song); retry() runs each second while it can't. */
+function swapShuffle(ng, ended, retry, tries, msg) {
+  const g = state.ghost;
   const curItem = ended ? g.items.length - 1 : curItemIndex();
   const old = { ghost: g, queue: state.queue };
   const fileIdx = state.fileIdx || 0;
@@ -2124,15 +2130,43 @@ function extendShuffle(tries = 0, ended = false) {
     state.cur = target;
     state.resume = { entry: target, file: fileIn(old.queue[state.cur], fileIdx, state.queue[target]), t: Math.max(0, t - 1) };
     persist();
-    return;
+    return render();
   }
   if (target >= 0 && player.adopt(state.queue, target, fileIdx)) {
-    player.note?.('On Tour: the next running order is lined up');
-    return persist();
+    player.note?.(msg);
+    persist();
+    return render();
   }
   state.ghost = old.ghost;
   state.queue = old.queue;
-  if (tries < 60) shuffleTimer = setTimeout(() => extendShuffle(tries + 1), 1000);
+  if (tries < 60) shuffleTimer = setTimeout(retry, 1000);
+}
+
+/**
+ * A direction or year tapped while the tour plays (owner, Dec 21): the song on now finishes, then the tour goes the new
+ * way: through the years from the night playing, or into the year picked.
+ */
+function retuneShuffle(mode, tries = 0) {
+  clearTimeout(shuffleTimer);
+  const g = state.ghost;
+  if (!g?.shuffle || !state.era) return;
+  const entry = curEntry() || state.queue[0];
+  const keepTo = Math.max(...entry.items);
+  const kept = g.items.slice(0, keepTo + 1).map((it) => ({ name: it.name, date: it.date, srcPos: it.srcPos, label: it.setLabel, order: it.order }));
+  const nights = shuffleNights(mode);
+  if (!nights.length) return;
+  const travel = mode === 'up' || mode === 'down';
+  const dir = mode === 'down' ? -1 : 1;
+  let clock = Math.floor(Math.random() * nights.length);
+  if (travel) {
+    const at = nights.findIndex((x) => x.date >= entry.date);
+    clock = at < 0 ? nights.length - 1 : at;
+  }
+  const meta = { shufMode: mode, shufDir: dir, shufClock: clock, seed: g.seed };
+  const r = nextShuffleOrder({ items: kept, ...meta });
+  if (!r.items.length) return toast("Couldn't line up that part of the tour. Try again.");
+  const ng = shuffleMaker([...kept, ...r.items], { ...meta, shufClock: r.clock, shufDir: r.dir })(state.era);
+  swapShuffle(ng, false, () => retuneShuffle(mode, tries + 1), tries, `On Tour: now ${shuffleLabel(mode)}, after this song`);
 }
 
 /** The Shuffle tab: the start screen, or the card for the song playing (also Now playing while Shuffle plays). */
@@ -2143,8 +2177,9 @@ function shuffleView(onPlaying = false) {
   const header = onPlaying
     ? `<header class="np-top"><button class="round ghost-btn" data-action="go" data-view="shuffle" aria-label="Back to On Tour">${icon('chevronDown')}</button><div class="np-of"></div><div class="np-actions">${gear}</div></header>`
     : `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">On Tour</h1>${gear}</div><p class="tagline">Shuffle, back from its first show. Real running orders, songs from any night. Just press play.</p></div></header>`;
-  if (!on || (state.shuffleSetup && !onPlaying)) {
-    prepShuffle().catch(() => {});
+  // while the tour plays the On Tour page holds its controls, Playing the songs (owner, Dec 21)
+  if (!on || !onPlaying) {
+    if (!on) prepShuffle().catch(() => {});
     return header + shuffleStart(on);
   }
   return header + shuffleCard(onPlaying);
@@ -2229,35 +2264,11 @@ function tonightShow() {
   return state.mix;
 }
 
-function shuffleStart(playing) {
-  const m = state.shuffleMode;
-  const ys = readyYears();
-  const seg = (k, txt) => `<button class="${m === k ? 'on' : ''}" data-action="shuffle-mode" data-mode="${k}" aria-pressed="${m === k}">${txt}</button>`;
-  const chips = ERAS.filter((e) => e.ready && !e.hidden).map((e) => `<button class="chip ${m === e.key ? 'on' : ''}" data-action="shuffle-mode" data-mode="${e.key}" aria-pressed="${m === e.key}">${e.label}</button>`).join('');
-  return `
-  <section class="card label sh-card">
-    <p class="sh-eye">Through the years</p>
-    <div class="sh-seg">${seg('up', `${ys[0]} → ${ys.at(-1)}`)}${seg('down', `${ys.at(-1)} → ${ys[0]}`)}</div>
-    <p class="sh-note">Starts at one end and moves slowly toward the other, a few nights at a time, so each song sits close in time to the last.</p>
-    <p class="sh-eye sh-eye2">Or stay in one year</p>
-    <div class="chips sh-chips">${chips}</div>
-    <button class="btn-play sh-start" data-action="shuffle-start">${icon('tour')}<span>Go on tour</span></button>
-    ${playing ? '<button class="sh-change" data-action="shuffle-keep">Keep listening</button>' : ''}
-  </section>`;
-}
-
-/**
- * While On Tour plays (owner's design, Dec 21: the two pages repeated each other). Playing (`onPlaying`): the moving road
- * icon, the song, its night and the controls. The On Tour tab: the trip itself (the years line, where it's heading, the
- * running order, Change direction or year) and a row for the song on now that opens Playing.
- */
-function shuffleCard(onPlaying = false) {
+/** The tour's years line and where it's heading (the On Tour page while it plays). */
+function tourHead() {
   const g = state.ghost;
   const entry = curEntry() || state.queue[0];
   const it = g.items[entry.items[0]];
-  const src = showByDate(entry.date);
-  const names = entry.items.map((k) => g.items[k].name).join(' > ');
-  const kind = src.rec ? (src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience') : '';
   const ord = it.order && showByDate(it.order);
   const travel = g.shufMode === 'up' || g.shufMode === 'down';
   let line = '';
@@ -2273,18 +2284,43 @@ function shuffleCard(onPlaying = false) {
   const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : `Staying in ${shuffleLabel(g.shufMode)}`;
   const wait = `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`;
   const order = `<p class="sh-order">${heading}${ord ? ` · in the running order of ${fmtDate(ord.date)}, ${esc(shortVenue(ord.venue))}` : ''}</p>`;
-  if (!onPlaying) return `
+  return `<p class="sh-eye">The tour so far</p>${line}${order}`;
+}
+
+function shuffleStart(playing) {
+  const m = playing ? state.ghost.shufMode : state.shuffleMode;
+  const ys = readyYears();
+  const seg = (k, txt) => `<button class="${m === k ? 'on' : ''}" data-action="shuffle-mode" data-mode="${k}" aria-pressed="${m === k}">${txt}</button>`;
+  const chips = ERAS.filter((e) => e.ready && !e.hidden).map((e) => `<button class="chip ${m === e.key ? 'on' : ''}" data-action="shuffle-mode" data-mode="${e.key}" aria-pressed="${m === e.key}">${e.label}</button>`).join('');
+  return `
   <section class="card label sh-card">
-    <p class="sh-eye">The tour so far</p>
-    ${line}
-    ${order}
-    <div class="sh-now">
-      <button class="sh-now-main" data-action="go" data-view="playing" aria-label="Open Playing">${roadIcon(44)}<span><small>Now playing</small><b>${esc(names)}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}</em></span></button>
-      <button class="ctl" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
-    </div>
-    ${wait}
-    <div class="sh-foot"><button class="sh-change" data-action="shuffle-change">Change direction or year</button>${backToShowButton()}</div>
+    ${playing ? `${tourHead()}<div class="sh-rule"></div>` : ''}
+    <p class="sh-eye">Through the years</p>
+    <div class="sh-seg">${seg('up', `${ys[0]} → ${ys.at(-1)}`)}${seg('down', `${ys.at(-1)} → ${ys[0]}`)}</div>
+    <p class="sh-note">Starts at one end and moves slowly toward the other, a few nights at a time, so each song sits close in time to the last.</p>
+    <p class="sh-eye sh-eye2">Or stay in one year</p>
+    <div class="chips sh-chips">${chips}</div>
+    ${playing
+    ? `<p class="sh-note sh-after">Tap a direction or a year to change the tour; the song playing finishes first.</p>
+    <p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
+    ${state.mix ? `<div class="sh-foot center">${backToShowButton()}</div>` : ''}`
+    : `<button class="btn-play sh-start" data-action="shuffle-start">${icon('tour')}<span>Go on tour</span></button>`}
   </section>`;
+}
+
+/**
+ * While On Tour plays (owner's design, Dec 21: the two pages repeated each other). Playing (`onPlaying`): the moving road
+ * icon, the song, its night and the controls. The On Tour tab: the trip itself (the years line, where it's heading, the
+ * running order, Change direction or year) and a row for the song on now that opens Playing.
+ */
+function shuffleCard(onPlaying = false) {
+  const g = state.ghost;
+  const entry = curEntry() || state.queue[0];
+  const it = g.items[entry.items[0]];
+  const src = showByDate(entry.date);
+  const names = entry.items.map((k) => g.items[k].name).join(' > ');
+  const kind = src.rec ? (src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience') : '';
+  const wait = `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`;
   return `
   <section class="card label sh-card">
     ${roadIcon(84).replace('class="road"', 'class="road sh-road"')}
@@ -2302,7 +2338,32 @@ function shuffleCard(onPlaying = false) {
       <button class="ctl big" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
       <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
     </div>
+    ${tourSongs()}
   </section>`;
+}
+
+/**
+ * Song by song (owner's design, Dec 21): the tour's songs so far, the song on now, and the one up next, each with its night
+ * (Whole night ›). The last TOUR_SHOWN songs, "Show earlier songs" for the rest.
+ */
+const TOUR_SHOWN = 10;
+state.tourAll = false;
+function tourSongs() {
+  const g = state.ghost;
+  const q = state.queue;
+  const now = state.cur >= 0 ? state.cur : state.resume?.entry ?? 0;
+  const row = (e, k, cls) => {
+    const sh = showByDate(e.date);
+    const link = cls === 'next' ? '' : ` · <button class="tl-night" data-action="after-night" data-date="${e.date}" data-pos="${g.items[e.items[0]].srcPos}">Whole night ›</button>`;
+    return `<div class="tl-row ${cls}"><span class="n">${k + 1}</span><span class="t">${cls === 'now' ? '<span class="tag">Now playing</span>' : ''}<b>${esc(e.items.map((i) => g.items[i].name).join(' > '))}</b><small>${fmtDate(e.date)} · ${esc(shortVenue(sh.venue))}${link}</small></span></div>`;
+  };
+  const from = state.tourAll ? 0 : Math.max(0, now - TOUR_SHOWN);
+  let h = '<p class="tl-h">Song by song</p><div class="tl-rule"></div>';
+  if (from > 0) h += `<button class="tl-more" data-action="tour-all">Show ${from} earlier song${from === 1 ? '' : 's'}</button>`;
+  for (let k = from; k < now; k++) h += row(q[k], k, 'past');
+  if (q[now]) h += row(q[now], now, 'now');
+  if (q[now + 1]) h += `<p class="tl-h tl-next">Up next</p><div class="tl-rule"></div>${row(q[now + 1], now + 1, 'next')}`;
+  return `<div class="tl">${h}</div>`;
 }
 
 function tabsView() {
@@ -2536,14 +2597,23 @@ document.addEventListener('click', async (ev) => {
       }
       if (el.dataset.view === 'shows') state.browseKey = groupOf(state.eraKey)?.key || state.eraKey;
       return go(el.dataset.view);
-    case 'shuffle-mode':
+    case 'shuffle-mode': {
+      const touring = state.ghost?.shuffle && (state.cur >= 0 || state.resume);
+      if (touring && state.ghost.shufMode === el.dataset.mode) return;
       state.shuffleMode = el.dataset.mode;
       try { localStorage.setItem(LS_SHUFFLE, JSON.stringify(state.shuffleMode)); } catch {}
+      if (touring) {
+        retuneShuffle(el.dataset.mode);
+        const md = el.dataset.mode;
+        toast(`After this song the tour ${md === 'up' ? `heads toward ${readyYears().at(-1)}` : md === 'down' ? `heads toward ${readyYears()[0]}` : `stays in ${shuffleLabel(md)}`}.`);
+      }
       return render();
+    }
     case 'shuffle-start': return startShuffle();
     case 'heart-to-wish': return heartToWish(+el.dataset.i);
     case 'shuffle-change': state.shuffleSetup = true; if (state.view !== 'shuffle') return go('shuffle'); return render();
     case 'shuffle-keep': state.shuffleSetup = false; return render();
+    case 'tour-all': state.tourAll = true; return render();
     case 'play-show':
       if (state.cur < 0) playEntry(0);
       return go('playing');
