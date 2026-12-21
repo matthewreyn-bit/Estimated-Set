@@ -1058,3 +1058,9 @@ body.typing #view { padding-bottom: 75vh; }
 .loading-note small { font-size: 15px; }
 .sh-card .loading-note b { color: var(--red, #c8102e); }
 .sh-card .loading-note small { color: var(--ink); }
+
+/* Miracle Set page: "Change night" and "Whole night" are links of their own under the song (owner, Dec 21), well apart
+   from the song and its play button, so a tap meant to play never opens a night */
+.w-main-col { display: flex; flex-direction: column; min-width: 0; }
+.w-links { display: flex; gap: 22px; margin: 2px 0 4px; }
+button.w-night-link { background: none; border: 0; padding: 6px 0; cursor: pointer; white-space: nowrap; }

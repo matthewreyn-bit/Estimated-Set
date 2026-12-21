@@ -186,6 +186,9 @@ const backButton = () => (state.ghost?.shuffle ? backToShowButton() : isWish()
   : isVersions()
   // comparing versions: stop any time and choose what's next (owner, Dec 21)
   ? '<button class="back-mix" data-action="done-comparing">Done comparing</button>'
+  // a Miracle Set song's whole night (owner, Dec 21): back to the Miracle Set, at that song
+  : isOriginal() && state.wishBack
+  ? `<span class="back-pair"><button class="back-mix" data-action="wish-back">${icon('prev')}<span>Back to your Miracle Set</span></button>${backToShowButton()}</span>`
   : isOriginal() && state.mix
   ? `<button class="back-mix" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : '');
 const curEntry = () => state.queue[state.cur];
@@ -315,6 +318,7 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
   // leaving the whole-night mode any other way than the "Back to…" button lets the show you came from go
   if (!ghost.original && ghost !== state.mix?.ghost) state.mix = null;
   if (!ghost.original) state.fromPos = null;
+  if (ghost.wish || ghost.versions || !ghost.original) state.wishBack = null; // the Miracle Set's way back ends with any other show
   // a song that had no recording when this show was built may have one now (a data fix: owner, Dec 21, 12/31/78's
   // And We Bid You Good Night stayed struck out in a show built before the fix): take it from the original night's
   // own track, when that track holds this song alone
@@ -917,9 +921,10 @@ function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
     out.push(rowFn(it, i));
     // comparing versions: each night ends with a link to its complete show (owner, Dec 21)
     const nx = state.ghost.items[i + 1];
-    if (isVersions() && !isWish() && it.date && (!nx || nx.date !== it.date)) {
-      const first = state.ghost.items.find((x) => x.date === it.date);
-      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}">Complete show of ${fmtDate(it.date)}<span class="chev">&nbsp;›</span></button>`);
+    // the Miracle Set too (owner, Dec 21), each song's night opening at that song
+    if (isVersions() && it.date && (!nx || nx.date !== it.date || (isWish() && nx.wishK !== it.wishK))) {
+      const first = isWish() ? state.ghost.items.find((x) => x.wishK === it.wishK && x.date === it.date) : state.ghost.items.find((x) => x.date === it.date);
+      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}"${isWish() ? ` data-start="${first.srcPos}"` : ''}>Complete show of ${fmtDate(it.date)}<span class="chev">&nbsp;›</span></button>`);
     }
   });
   if (key && !keyed) out.push(key);
@@ -1613,11 +1618,14 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
   const grip = state.wish.items.length > 1
     ? `<span class="w-grip" aria-label="Drag to move ${esc(x.name)}" role="button">${GRIP}</span>` : '';
   const now = wishNow(x);
+  const night = wishNight(x, i);
+  // the song's whole night (owner, Dec 21): its own link, apart from the song (nights) and ▶ (play), so a tap meant to
+  // play a song never opens its night
   return `<div class="w-item ${grip ? 'drag' : ''} ${now ? 'now' : ''}" data-k="${i}"${set ? ` data-set="${set}"` : ''}>${grip}<span class="no">${no}.</span>
-      <button class="w-item-main" data-action="wish-song" data-name="${esc(x.name)}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
+      <span class="w-main-col"><button class="w-item-main" data-action="wish-song" data-name="${esc(x.name)}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
         ${now ? '<span class="now-tag">Now playing</span>' : ''}
-        <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : 'Chosen for you · a different night each play, with its segues'}</small>
-        <span class="w-night-link">Change night ›</span></button>
+        <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : night ? `Chosen for you · this time ${fmtDate(night.date)}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
+        <span class="w-links"><button class="w-night-link" data-action="wish-song" data-name="${esc(x.name)}">Change night ›</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Whole night ›</button>` : ''}</span></span>
       <button class="w-tri" data-action="wish-play-at" data-i="${i}" aria-label="${now ? `${esc(x.name)} is playing` : `Play ${esc(x.name)} now`}">${now ? NOW_BARS : PLAY_TRI}</button>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>`;
 }
@@ -1833,11 +1841,26 @@ async function wishFromHearts() {
 }
 
 /** Play the Miracle Set: "Choose one for me" songs get a night now (best sound in the years picked, at random). */
-async function playWish(startK = null) {
+/** The night a Miracle Set song plays from: the one picked, or while the set plays, the one "Choose one for me" gave it. */
+function wishNight(x, k) {
+  if (!x) return null;
+  if (x.date) return { date: x.date, srcPos: x.srcPos };
+  const it = isWish() ? state.ghost.items.find((g) => g.wishK === k && g.date) : state.wishBack?.given.get(x.name);
+  return it ? { date: it.date, srcPos: it.srcPos } : null;
+}
+const curItem = () => state.ghost?.items[curEntry()?.items[0]];
+/** Leaving the Miracle Set for a song's whole night: remember the way back (the song to return to, the nights given). */
+function keepWishBack(k) {
+  const given = new Map(state.wishBack?.given || []);
+  if (isWish()) for (const it of state.ghost.items) if (!given.has(it.name)) given.set(it.name, { date: it.date, srcPos: it.srcPos });
+  state.wishBack = { k: k ?? null, given };
+}
+
+async function playWish(startK = null, keep = null) {
   if (!state.wish.items.length) return;
   await loadSongIndex();
-  // while it plays, "Choose one for me" songs keep the nights they were given
-  const given = new Map();
+  // while it plays, "Choose one for me" songs keep the nights they were given (also after a song's whole night)
+  const given = new Map(keep || []);
   if (isWish()) for (const it of state.ghost.items) if (!given.has(it.name)) given.set(it.name, { date: it.date, srcPos: it.srcPos });
   const list = wishList(given);
   if (!list.length) return;
@@ -2385,6 +2408,19 @@ document.addEventListener('click', async (ev) => {
       saveWish();
       return render();
     }
+    case 'wish-whole': {
+      const k = +el.dataset.i;
+      const n = wishNight(state.wish.items[k], k);
+      if (!n) return;
+      keepWishBack(isWish() && state.cur >= 0 ? curItem()?.wishK ?? k : k);
+      return playOriginal(n.date, n.date.slice(0, 4), n.srcPos, n.srcPos);
+    }
+    case 'wish-back': {
+      const b = state.wishBack;
+      state.wishBack = null;
+      await playWish(b?.k ?? null, b?.given);
+      return go('playing');
+    }
     case 'wish-song':
       state.wishQuery = `${el.dataset.name} `;
       render();
@@ -2511,8 +2547,9 @@ document.addEventListener('click', async (ev) => {
     case 'after-night': {
       overlay = null;
       const pos = +el.dataset.pos;
-      // the complete show from its start; the song you compared stays marked in its setlist
-      return playOriginal(el.dataset.date, el.dataset.date.slice(0, 4), 0, pos);
+      if (isWish()) keepWishBack(curItem()?.wishK); // back to the song that was playing
+      // the complete show from its start (a Miracle Set song's night: from that song); the song stays marked in its setlist
+      return playOriginal(el.dataset.date, el.dataset.date.slice(0, 4), el.dataset.start != null ? +el.dataset.start : 0, pos);
     }
     case 'after-mystery': {
       overlay = null;
