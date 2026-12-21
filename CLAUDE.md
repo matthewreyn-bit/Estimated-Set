@@ -700,8 +700,9 @@ Done:
   (see "Waiting message, one rule" below for where and when it shows now). It shows only while play is on and the audio element is waiting on the Archive (a plain load or a stall);
   never while playing from memory or when paused by the listener. The mini player says "Waiting on the Internet Archive…".
 - **Waiting message, one rule** (owner, Dec 21: on the Miracle Set the line "filled the whole screen for a sec"; no message
-  seen on another stall): it shows only after 2.5 s of waiting with play on (`WAIT_SHOW`, `waiting()` in main.js; a quicker
-  load shows only the play button's spinner) and goes the moment sound is back. Where: a Miracle Set on Playing gets a black
+  seen on another stall): it shows only after 3 s of waiting with play on (`WAIT_SHOW`; owner, Dec 21: 2.5 s still flashed on
+  quick pauses; `waiting()` in main.js; a quicker load shows only the play button's spinner), stays up at least 2.5 s once
+  shown so it can be read (`WAIT_HOLD`; at once if the listener pauses), then goes. `estimatedSetlist.setLoading(v)` drives it in tests. Where: a Miracle Set on Playing gets a black
   band over its gold band (the turn-your-phone cover's grey fans, silver double rules, Poiret One; `.wait-band`, sits over the
   page so nothing moves, taps pass through) (owner: "only the miracle screen has the special one"); everywhere else the words
   sit on the paper in red, as on the On Tour card the owner liked (`.wait-note`): the On Tour card, the Tonight card while a

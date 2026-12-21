@@ -441,7 +441,7 @@ const player = createPlayer({
 });
 
 // for checking playback from the browser console: estimatedSetlist.player.seamless
-window.estimatedSetlist = { player, state };
+window.estimatedSetlist = { player, state, setLoading: (v) => { state.loading = v; renderPlayButtons(); } }; // setLoading: for tests of the waiting message
 // fetch the reveal card's typeface ahead of time, so the night never shows in a stand-in font first
 setTimeout(() => document.fonts?.load("400 31px 'Poiret One'").catch(() => {}), 3000);
 // the sideways cover's pattern (index.html #turn, style.css)
@@ -550,13 +550,17 @@ function updateProgress() {
 }
 
 const busy = () => state.playing && state.loading;
-// One rule for the waiting message everywhere (owner, Dec 21): only when the wait lasts past a blip, 2.5 s of play on with
-// no sound; a quick load shows nothing (the play button's spinner only). Playing / On Tour: the black-and-white band;
-// everywhere else: the mini player's line.
-const WAIT_SHOW = 2500;
+// One rule for the waiting message everywhere (owner, Dec 21): only when the wait lasts past a blip, 3 s of play on with
+// no sound (owner: a very quick pause made it distracting); a quicker load shows nothing (the play button's spinner only).
+// Once shown it stays at least WAIT_HOLD, so it can be read, then goes. Miracle Set on Playing: the black band; elsewhere the
+// red note on the paper and the mini player's line.
+const WAIT_SHOW = 3000;
+const WAIT_HOLD = 2500;
 let waitOn = false;
 let waitTimer = null;
-const waiting = () => waitOn && busy();
+let waitSince = 0;
+let waitOff = null;
+const waiting = () => waitOn;
 const playIcon = () => icon(busy() ? 'spinner' : state.playing ? 'pause' : 'play');
 const playLabel = () => (busy() ? 'Loading — tap to pause' : state.playing ? 'Pause' : 'Play');
 
@@ -606,11 +610,13 @@ function renderPlayButtons() {
     b.innerHTML = playIcon();
     b.setAttribute('aria-label', playLabel());
   });
+  if (busy()) { clearTimeout(waitOff); waitOff = null; }
   if (busy() && !waitOn && !waitTimer) {
     waitTimer = setTimeout(() => {
       waitTimer = null;
       if (!busy()) return;
       waitOn = true;
+      waitSince = Date.now();
       pickBanter();
       banterTimer = setInterval(() => {
         banterIdx = 1 + (banterIdx % (BANTER.length - 1));
@@ -621,9 +627,14 @@ function renderPlayButtons() {
   } else if (!busy()) {
     clearTimeout(waitTimer);
     waitTimer = null;
-    waitOn = false;
-    clearInterval(banterTimer);
-    banterTimer = null;
+    const left = waitOn && state.playing ? WAIT_HOLD - (Date.now() - waitSince) : 0;
+    if (left > 0) {
+      if (!waitOff) waitOff = setTimeout(() => { waitOff = null; if (!busy() && waitOn) { waitOn = false; clearInterval(banterTimer); banterTimer = null; renderBanter(); } }, left);
+    } else {
+      waitOn = false;
+      clearInterval(banterTimer);
+      banterTimer = null;
+    }
   }
   renderBanter();
 }
