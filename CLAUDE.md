@@ -627,8 +627,8 @@ Done:
   together the way we all know they do?", Best sound "Picks songs…", Keep segues "played that segue", "MIT license".
 - About, "Why Estimated Setlist?" second paragraph (owner's pick A, Dec 21) now opens: "Shuffle on the streaming apps works
   great for most bands. With the Dead, not so much: one random song and the spell is broken. As a longtime head, Matthew
-  got to wondering (was "stumbled upon an idea"; then "As a longtime head" became "After years of
-  listening to these tapes", owner's pick 4). What if, when shuffling, …" (replaces the "keep the random shuffle… from breaking the spell" wording below).
+  got to wondering (was "stumbled upon an idea"; then "As a longtime head" became "As someone who's
+  been on the bus for years", owner's pick 5, after briefly trying 4, "After years of listening to these tapes"). What if, when shuffling, …" (replaces the "keep the random shuffle… from breaking the spell" wording below).
 - About (owner, Dec 21): "Why Estimated?" is now "Why Estimated Setlist?" (the owner wrote "Why Estimated Playlist?"; the
   app's name was used, and the owner confirmed "Keep Setlist"). After its first paragraph, a second in the owner's words: "As a long time head,
   Matthew stumbled upon an idea to guard against the jarring random shuffle on streaming apps... like we all know they do?" (owner, later: "the songs chosen come from an actual show" became "the songs felt like a set, not just a string of
