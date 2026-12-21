@@ -672,6 +672,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   function onEnded(deck) {
     if (deck !== active || !playing || br) return;
     const el = deck.el;
+    if (onSilence(deck)) { // the silent keep-alive ended, not a song: load the song itself
+      note('the silent stand-in ended, not the song: loading the song');
+      return playSeg(cur >= 0 ? cur : 0);
+    }
     const dur = el.duration;
     const ran = (performance.now() - (deck.startedAt || 0)) / 1000;
     note(`song ${segs[cur]?.entry + 1} ended at ${el.currentTime.toFixed(1)} of ${Number.isFinite(dur) ? dur.toFixed(1) : '?'} s, after playing ${ran.toFixed(1)} s`);
@@ -1146,6 +1150,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
 
   /** A second of silence, looped by the muted element while songs play from memory. */
   let silence = null;
+  const onSilence = (d) => !!silence && d.el.src === silence;
   function keepAlive() {
     const el = active.el;
     if (!silence) {
@@ -1234,10 +1239,12 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   }
 
   /** Stop any bridge. Returns where it was (seconds into its song), if it had started. */
+  let lastMem = null; // where the music from memory was when it stopped (a resume on the keep-alive goes back there)
   function cancelBridge() {
     const b = br;
     if (!b) return null;
     const t = b.curSet ? bridgePos() : null;
+    if (t != null) lastMem = { k: cur, t };
     br = null;
     for (const pc of b.pieces) try { pc.src.stop(); pc.src.disconnect(); pc.g.disconnect(); } catch {}
     b.pieces = [];
@@ -1278,7 +1285,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (at == null) at = s.tail ? s.introAt : s.entry === 0 && s.file === 0 ? inFor(0) : s.j === 0 && s.file === 0 ? s.trimIn || 0 : 0;
     finishFade();
     transitioning = false;
-    const b = active.unit === s.unit && !active.failed ? bound(active, s.j) : null;
+    // never 'move the playhead' of the silent keep-alive: it isn't the song (owner's log, Dec 21: song 10 'ended at 1.0 of 1.0 s')
+    const b = active.unit === s.unit && !active.failed && !onSilence(active) ? bound(active, s.j) : null;
     if (b && (!active.stream || isBuffered(active, b.start + at))) {
       // already loaded in the playing deck: just move the playhead
       active.el.currentTime = b.start + at;
@@ -1357,7 +1365,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         return k - a === segs[cur].j && b - a + 1 === was.length && was.every((u, q) => next[a + q].url === u);
       };
       const keep = url && playing && !fading && k >= 0 && next[k].url === url
-        && (br ? br.curSet && br.phase === 'memory' : !active.failed && (!active.stream || sameStretch()));
+        && (br ? br.curSet && br.phase === 'memory' : !active.failed && !onSilence(active) && (!active.stream || sameStretch()));
       if (!keep) return false;
       prep = null;
       release(standby);
@@ -1401,6 +1409,11 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         finishFade();
         active.el.pause();
         setPlaying(false);
+      } else if (onSilence(active)) {
+        // paused while the song played from memory: the element only holds the silent keep-alive, so load the song
+        // itself from where it was (owner's log, Dec 21: Play restarted the 1 s of silence and the song 'ended')
+        note('resuming: loading the song from where it was');
+        playSeg(cur, lastMem?.k === cur ? Math.max(0, lastMem.t - 1) : null);
       } else {
         startActive();
       }

@@ -508,15 +508,18 @@ function endOfShow() {
   stop();
   clearPosition();
   if (hidden()) reveal(true);
+  // an Estimated Setlist or a Miracle Set that ends goes on the road (owner, Dec 21): On Tour starts at once, from memory
+  if (isWish() || !isOriginal()) {
+    toast(`${isWish() ? "That's your Miracle Set" : "That's the show"}. On the road now: On Tour.`, 5000);
+    return startShuffle().then(render);
+  }
   // after the last version: a card with what to do next (owner, Dec 21: "That's all three.")
-  if (isWish()) return toast(`That's your Miracle Set.${state.mix ? ` "Back to ${backName()}" takes you back.` : ' Edit it on the Miracle Set page, or play it again.'}`, 5000), render();
   if (isVersions()) {
     overlay = 'after';
     state.afterMode = 'end';
     return render();
   }
-  if (isOriginal()) return toast(`That's the whole night.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000), render();
-  toast("That's the show. New nights plays it again from other nights, or Surprise me for a new show.", 5000);
+  toast(`That's the whole night.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000);
   render();
 }
 
@@ -535,6 +538,13 @@ function updateProgress() {
 }
 
 const busy = () => state.playing && state.loading;
+// One rule for the waiting message everywhere (owner, Dec 21): only when the wait lasts past a blip, 2.5 s of play on with
+// no sound; a quick load shows nothing (the play button's spinner only). Playing / On Tour: the black-and-white band;
+// everywhere else: the mini player's line.
+const WAIT_SHOW = 2500;
+let waitOn = false;
+let waitTimer = null;
+const waiting = () => waitOn && busy();
 const playIcon = () => icon(busy() ? 'spinner' : state.playing ? 'pause' : 'play');
 const playLabel = () => (busy() ? 'Loading — tap to pause' : state.playing ? 'Pause' : 'Play');
 
@@ -563,20 +573,20 @@ function pickBanter() {
   banterIdx = first ? 0 : 1 + Math.floor(Math.random() * (BANTER.length - 1));
   // only counts as seen once it has been on screen (quick loads never show it)
   clearTimeout(banterSeen);
-  if (first) banterSeen = setTimeout(() => { if (busy()) try { localStorage.setItem(LS_BANTER_DAY, new Date().toDateString()); } catch {} }, 1500);
+  if (first) banterSeen = setTimeout(() => { if (waiting()) try { localStorage.setItem(LS_BANTER_DAY, new Date().toDateString()); } catch {} }, 1500);
 }
 // the line as big as the song title, "Waiting on the Internet Archive" under it (owner, Dec 21)
 const banterHtml = () =>
-  `<b>“${esc(BANTER[banterIdx])}”</b><small>Waiting on the Internet Archive to send the tape</small>`;
+  `<b>“${esc(BANTER[banterIdx])}”</b><small>Waiting on the Internet Archive</small>`;
 
 function renderBanter() {
-  const note = $('#loading-note');
-  if (note) {
-    note.hidden = !busy();
-    if (busy()) note.innerHTML = banterHtml();
-  }
+  // the On Tour card keeps its own look, the words on the card (owner, Dec 21: "really like... the error message that popped up on the card")
+  document.querySelectorAll('.wait-band, .wait-note').forEach((n) => {
+    n.hidden = !waiting();
+    if (waiting()) n.innerHTML = banterHtml();
+  });
   const sub = $('#mini-sub');
-  if (sub) sub.textContent = busy() ? 'Waiting on the Internet Archive…' : miniSub();
+  if (sub) sub.textContent = waiting() ? 'Waiting on the Internet Archive…' : miniSub();
 }
 
 function renderPlayButtons() {
@@ -584,13 +594,22 @@ function renderPlayButtons() {
     b.innerHTML = playIcon();
     b.setAttribute('aria-label', playLabel());
   });
-  if (busy() && !banterTimer) {
-    pickBanter();
-    banterTimer = setInterval(() => {
-      banterIdx = 1 + (banterIdx % (BANTER.length - 1));
+  if (busy() && !waitOn && !waitTimer) {
+    waitTimer = setTimeout(() => {
+      waitTimer = null;
+      if (!busy()) return;
+      waitOn = true;
+      pickBanter();
+      banterTimer = setInterval(() => {
+        banterIdx = 1 + (banterIdx % (BANTER.length - 1));
+        renderBanter();
+      }, BANTER_EVERY);
       renderBanter();
-    }, BANTER_EVERY);
-  } else if (!busy() && banterTimer) {
+    }, WAIT_SHOW);
+  } else if (!busy()) {
+    clearTimeout(waitTimer);
+    waitTimer = null;
+    waitOn = false;
     clearInterval(banterTimer);
     banterTimer = null;
   }
@@ -929,7 +948,7 @@ function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
     // the Miracle Set too (owner, Dec 21), each song's night opening at that song
     if (isVersions() && it.date && (!nx || nx.date !== it.date || (isWish() && nx.wishK !== it.wishK))) {
       const first = isWish() ? state.ghost.items.find((x) => x.wishK === it.wishK && x.date === it.date) : state.ghost.items.find((x) => x.date === it.date);
-      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}"${isWish() ? ` data-start="${first.srcPos}"` : ''}>Complete show of ${fmtDate(it.date)}<span class="chev">&nbsp;›</span></button>`);
+      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}"${isWish() ? ` data-start="${first.srcPos}"` : ''}>Complete show ${isWish() ? '' : 'of '}${fmtDate(it.date)}<span class="chev">&nbsp;›</span></button>`);
     }
   });
   if (key && !keyed) out.push(key);
@@ -974,6 +993,7 @@ function tonightView() {
     <div class="title-row"><h2 class="show-title">${hidden() || g.original ? title
       : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2></div>
     <p class="show-sub">${sub}</p>
+    ${state.cur >= 0 ? `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>` : ''}
     <div class="preview">${preview}<div class="more-row">${moreBtn}${lift}</div></div>
     <div class="card-actions" ${state.cur >= 0 && g.versions && !g.wish ? 'hidden' : ''}>
       ${state.cur >= 0 ? '' : `<button class="btn-play" data-action="play-show">${icon('play')}<span>${g.wish ? 'Play my Miracle Set' : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>`}
@@ -1047,7 +1067,7 @@ function playingView() {
       <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
     </div>
   </header>
-  ${g.versions ? `<div class="orig-banner"><p><b>${esc(vTitle(g))}</b><span>${esc(vSub(g))}</span></p>${backButton()}</div>`
+  ${g.versions ? `<div class="orig-banner"><p><b>${esc(vTitle(g))}</b><span>${esc(vSub(g))}</span></p>${backButton()}${g.wish ? `<div class="wait-band" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</div>` : ''}</div>`
     : g.original ? `<div class="orig-banner"><p><b>The original night</b><span>one tape, start to finish</span></p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
@@ -1056,7 +1076,6 @@ function playingView() {
   ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
   ${g.original ? `<p class="np-link">Also on <a href="${relistenUrl(src.date)}" target="_blank" rel="noopener">Relisten ↗</a> · <a href="https://archive.org/details/${encodeURIComponent(src.rec.id)}" target="_blank" rel="noopener">Internet Archive ↗</a></p>` : ''}
-  <p id="loading-note" class="loading-note" role="status" ${busy() ? '' : 'hidden'}>${banterHtml()}</p>
   <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
   <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
   <div class="controls">
@@ -1065,6 +1084,7 @@ function playingView() {
     <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
   </div>
   <section class="sheet label">
+    ${g.wish ? '' : `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`}
     <div class="sheet-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${sourcesButton()}</div>
     ${setlistGroups((it2, k) => songRow(it2, k), { skipFirstLabel: true })}
     <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>
@@ -1086,7 +1106,7 @@ function miniView() {
   const e = curEntry();
   return `<button class="mini-body" data-action="go" data-view="playing">
       <b>${esc(e.items.map((k) => state.ghost.items[k].name).join(' > '))}</b>
-      <span id="mini-sub">${esc(busy() ? 'Waiting on the Internet Archive…' : miniSub())}</span>
+      <span id="mini-sub">${esc(waiting() ? 'Waiting on the Internet Archive…' : miniSub())}</span>
     </button>
     <button class="ctl mini-toggle" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>`;
 }
@@ -2158,7 +2178,7 @@ function shuffleCard() {
     <p class="sh-venue">${esc(src.venue)}</p>
     <p class="sh-city">${esc(place(src))}${kind ? ` <span class="sh-kind">${kind}</span>` : ''}</p>
     <button class="sh-link" data-action="after-night" data-date="${src.date}" data-pos="${it.srcPos}">Hear this whole night ›</button>
-    <p id="loading-note" class="loading-note" role="status" ${busy() ? '' : 'hidden'}>${banterHtml()}</p>
+    <p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
     <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
     <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
     <div class="controls">

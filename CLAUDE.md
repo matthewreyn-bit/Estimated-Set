@@ -697,9 +697,24 @@ Done:
 - **Banter says it's the Archive** (owner, Dec 21): new lines in `BANTER` (main.js), each making plain the wait is the
   Archive's, not the app's ("We're trying to get it exactly right…" first each day, then e.g. "Hang on, folks, the
   Archive's still sending the tape…"); written for the app, never attributed to anyone. The line is as big as the song title
-  (Josefin 400 38 px on Now playing, 600 30 px on the On Tour card) with "Waiting on the Internet Archive to send the tape"
-  under it. It shows only while play is on and the audio element is waiting on the Archive (a plain load or a stall);
+  (see "Waiting message, one rule" below for where and when it shows now). It shows only while play is on and the audio element is waiting on the Archive (a plain load or a stall);
   never while playing from memory or when paused by the listener. The mini player says "Waiting on the Internet Archive…".
+- **Waiting message, one rule** (owner, Dec 21: on the Miracle Set the line "filled the whole screen for a sec"; no message
+  seen on another stall): it shows only after 2.5 s of waiting with play on (`WAIT_SHOW`, `waiting()` in main.js; a quicker
+  load shows only the play button's spinner) and goes the moment sound is back. Where: a Miracle Set on Playing gets a black
+  band over its gold band (the turn-your-phone cover's grey fans, silver double rules, Poiret One; `.wait-band`, sits over the
+  page so nothing moves, taps pass through) (owner: "only the miracle screen has the special one"); everywhere else the words
+  sit on the paper in red, as on the On Tour card the owner liked (`.wait-note`): the On Tour card, the Tonight card while a
+  show plays, and the top of the setlist on Playing. The mini player line follows the same rule. Small line: "Waiting on the
+  Internet Archive".
+- **Silent stand-in never played as a song** (owner's log, Dec 21: "song 10 ended at 1.0 of 1.0 s", twice): while a song plays
+  from memory the audio element holds 1 s of looping silence (`keepAlive`); after a pause, Play restarted that silence as the
+  song, which "ended" after a second. player.js: `onSilence(deck)`; a resume on it loads the song from where the memory
+  playback was (`lastMem`, set in `cancelBridge`), playSeg and adopt never treat it as the song, and its 'ended' loads the song.
+- **A show that ends goes On Tour** (owner, Dec 21): an Estimated Setlist or a Miracle Set that reaches its end starts On Tour
+  at once (`endOfShow` → `startShuffle`, from memory; tested: started the same second the last song ended), toast "That's the
+  show. On the road now: On Tour." Original nights and Same song keep their endings.
+- Miracle Set songs' links read "Complete show <date> ›" (no "of", owner, Dec 21); other shows keep "Complete show of".
 - **Gold coin on the Miracle Set page** (owner, Dec 21): the coin beside "My Night · N songs" is gold (`coin(id, { gold: true })`
   in coin.js: gold face, dark lettering pressed in); the coin elsewhere (the tab animation) stays the sky's blue.
 - **Crowd borrowed from the track before** (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama Tried

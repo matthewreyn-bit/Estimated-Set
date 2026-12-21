@@ -1074,3 +1074,35 @@ button.w-night-link { background: none; border: 0; padding: 6px 0; cursor: point
 .shape-sheet { position: relative; min-height: 0; }
 .shape-sheet .after-opt { width: 100%; }
 .shape-x { position: absolute; top: 16px; right: 18px; background: none; border: 0; font: 700 20px var(--type); color: #8a93a8; padding: 6px; cursor: pointer; }
+
+/* Waiting on the Archive (owner, Dec 21): after 2.5 s with no sound, a black band with the turn-your-phone cover's grey
+   fans and silver double rules shows the banter over the Miracle Set's gold band on Playing (owner: "only the miracle
+   screen has the special one"); everywhere else the words sit on the paper in red (the On Tour card's look). It sits over the page, so nothing below moves. */
+.np-top, .orig-banner, .sh-card { position: relative; }
+.wait-band {
+  position: absolute; z-index: 20; box-sizing: border-box; padding: 16px 18px 15px; text-align: center; border-radius: 12px;
+  color: #d8d8d8; overflow: hidden; animation: wait-in 0.35s ease both;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.78) 25%, rgba(0, 0, 0, 0.45) 100%), var(--fan-grey) center / 60px 90px repeat, #0a0a0b;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.wait-band[hidden] { display: none; }
+.wait-band::before, .wait-band::after { content: ''; position: absolute; pointer-events: none; border-radius: 8px; }
+.wait-band::before { inset: 5px; border: 1.5px solid #9a9a9a; }
+.wait-band::after { inset: 9px; border: 1px solid rgba(154, 154, 154, 0.45); border-radius: 5px; }
+.wait-band b { display: block; font: 400 24px/1.15 'Poiret One', var(--marquee); letter-spacing: 1px; text-wrap: balance;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e2e2 45%, #a9a9a9 80%, #d8d8d8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wait-band small { display: block; margin-top: 7px; font: 400 12px/1.3 'Poiret One', var(--marquee); letter-spacing: 2px; font-weight: 700;
+  text-transform: uppercase; color: #b0b0b0; }
+.np-top > .wait-band { left: 0; right: 0; top: -6px; } /* over the banner line, clear of the song title */
+.wait-band { pointer-events: none; } /* taps reach what's under it (back arrow, gear, the band's button) */
+.orig-banner > .wait-band { inset: 0 0 auto 0; min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.orig-banner > .wait-band[hidden] { display: none; }
+@keyframes wait-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .wait-band { animation: none; } }
+
+/* the words on the paper, as on the On Tour card (owner, Dec 21: liked it there; the same on Tonight and over the setlist
+   on Playing; only the Miracle Set has the black-and-white band) */
+.card .wait-note b, .sheet .wait-note b { font: 600 30px/1.12 var(--display); color: var(--red, #c8102e); }
+.card .wait-note small, .sheet .wait-note small { color: var(--ink); opacity: 0.85; }
+.sheet .wait-note { margin: 0 0 14px; }
+.loading-note.wait-note { animation: banter-in 0.35s ease both; } /* the 2.5 s rule already holds it back (main.js WAIT_SHOW) */
