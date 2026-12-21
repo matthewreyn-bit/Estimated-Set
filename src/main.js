@@ -1020,7 +1020,7 @@ function showsView() {
     })
     .join('');
   return `
-  <header class="top"><div><h1 class="brand small">Shows</h1><p class="tagline">Tap a night to rebuild it, or the coin to build your Wish Set</p></div></header>
+  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Shows</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Tap a night to rebuild it, or the coin to build your Wish Set</p></div></header>
   <div class="chips withcoin years">${readyYears().map((y) => `<button class="chip ${shown.includes(y) ? 'on' : ''}" data-action="year-browse" data-year="${y}" aria-pressed="${shown.includes(y)}">${y}</button>`).join('')}<button class="wcoin" data-action="go" data-view="wish" aria-label="Wish Set: build your own set">${coin('shows')}</button></div>
   <input class="search" type="search" placeholder="Date, venue or city" value="${esc(state.showsQuery)}" data-action="search" aria-label="Search shows">
   <div class="show-list">${rows || '<p class="empty">No shows match.</p>'}</div>`;
@@ -1051,7 +1051,7 @@ function savedView() {
     })
     .join('');
   return `
-  <header class="top"><div><h1 class="brand small">Saved</h1><p class="tagline">Shows and songs you kept</p></div></header>
+  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Saved</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Shows and songs you kept</p></div></header>
   <div class="show-list">
     <p class="section-label saved-head">Shows</p>
     ${rows || '<p class="empty">No shows yet. Tap Save show on the show card to keep one.</p>'}
@@ -1196,7 +1196,7 @@ const MAX_PICKS = 10;
 function songsView() {
   if (!songIndex) {
     loadSongIndex().then(() => state.view === 'songs' && render(), () => toast("Couldn't load the songs. Check your connection."));
-    return `<header class="top"><div><h1 class="brand small">Songs</h1><p class="tagline">Find a song, pick the nights, hear them back to back</p></div></header><p class="empty">Loading the songs…</p>`;
+    return `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Songs</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Find a song, pick the nights, hear them back to back</p></div></header><p class="empty">Loading the songs…</p>`;
   }
   return state.songTitle && songIndex.has(state.songTitle) ? songNightsView() : songListView();
 }
@@ -1216,7 +1216,7 @@ function songListView() {
       <span class="chev" aria-hidden="true">›</span></button>`;
   }).join('');
   return `
-  <header class="top"><div><h1 class="brand small">Songs</h1><p class="tagline">Find a song, pick the nights, hear them back to back</p></div></header>
+  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Songs</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Find a song, pick the nights, hear them back to back</p></div></header>
   <input class="search" type="search" placeholder="Song title" value="${esc(state.songQuery)}" data-action="song-search" aria-label="Search song titles" autocomplete="off">
   <div class="show-list">${q ? '' : '<p class="section-label saved-head">Most played</p>'}${rows || '<p class="empty">No song by that name on these tapes.</p>'}</div>`;
 }

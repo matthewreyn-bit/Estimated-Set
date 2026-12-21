@@ -952,3 +952,8 @@ html.app #overlay.after { padding-top: calc(env(safe-area-inset-top) + 30px); }
 .credits i { font-style: normal; white-space: nowrap; } .credits b { font-weight: inherit; }
 @media (max-width: 389px) { .credits span i { display: block; } .credits span b { display: none; } }
 @media (max-width: 340px) { .sheet-modal.label > p.fine.credits { font-size: 13.5px; } }
+
+/* Shows, Songs, Saved: the gear on the title's line, the tagline full width under both (owner, Dec 21) */
+.top.tab-top > div { flex: 1; min-width: 0; }
+.top.tab-top .title-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.top.tab-top .title-line .ghost-btn { margin-top: 0; }
