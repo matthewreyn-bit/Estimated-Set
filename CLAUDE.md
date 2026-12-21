@@ -733,6 +733,8 @@ Done:
 - **Fonts checked** (owner, Dec 21, thought the setlists' lettering had changed): the Tonight card of the 6:02 am build and the
   live one render the same fonts and sizes (Josefin song names, typewriter labels). The On Tour card's grey typewriter lines
   (city, "Heading toward…") are the app's typewriter in its regular weight, as since On Tour was built.
+- **On Tour card's progress bar** (owner, Dec 21: invisible, white on the white card): `.sh-card .progress` is red for the
+  played part on a light grey track, with a red dot.
 - **Missing songs: one red line** (owner, Dec 21, picked option D of four mockups): songs no tape has (`kind: 'none'`), back to
   back in one set, show in `setlistGroups` as one `missingRun(i)` row: red typewriter "8 songs missing from the tape" (tapes,
   plural, outside an original night) with their names in small grey under it, instead of grey crossed-out rows. Not tappable.

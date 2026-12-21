@@ -1009,6 +1009,9 @@ body.typing #view { padding-bottom: 75vh; }
   text-decoration: underline dotted; text-underline-offset: 4px; letter-spacing: 0.5px; text-transform: uppercase; text-align: left; }
 .sh-change { color: var(--deep); }
 .sh-card .progress { margin-top: 18px; }
+.sh-card .progress { background: linear-gradient(to right, var(--red) var(--pct, 0%), #d6dae2 var(--pct, 0%)); } /* white card: red bar, grey track (owner, Dec 21) */
+.sh-card .progress::-webkit-slider-thumb { background: var(--red); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.sh-card .progress::-moz-range-thumb { background: var(--red); }
 .sh-card .times { color: var(--muted); }
 .sh-card .controls .ctl:not(.big) { color: var(--deep); }
 .sh-line { margin: 18px 0 0; }
