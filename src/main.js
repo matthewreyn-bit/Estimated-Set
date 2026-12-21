@@ -2062,6 +2062,12 @@ function mysteryView() {
 function settingsView() {
   return `<div class="sheet-modal label" role="dialog" aria-label="About Estimated Setlist">
     <div class="sheet-head"><div class="strip" aria-hidden="true"></div><h3>About Estimated Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
+    <div class="vision">
+      <p>Of course we all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights are sacred and irreplaceable, each one a piece of art that happened once and can't happen again.</p>
+      <p>But what if there were an alternate universe where the band played that same setlist on a different night, and every song came from somewhere else in time? Same songs, same order, but a night that never was.</p>
+      <p class="door">Step through the door.</p>
+    </div>
+    <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="intro">Estimated Setlist takes an actual Grateful Dead show and plays it in order, with every song from a different night of the same year. Songs joined by segues stay together and come from one night.</p>
     <p class="intro">Think of it as a listening companion. Hear how a song changed from one night to the next, fall for a version you've never heard, and follow any song home to the night it was played: the whole concert, start to finish. Or build your dream setlist with the Miracle Set coin on the Shows page. There's always another door to open, another tape to find: whether it's the way they actually played it, or the way you imagined they did.</p>
     <div class="intro-rule" aria-hidden="true"><i></i></div>

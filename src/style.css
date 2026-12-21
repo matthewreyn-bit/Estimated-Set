@@ -729,6 +729,9 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
 
 /* the About page opens with an introduction in the song-title lettering, set off by a dotted rule with a red diamond (owner's pick B, Dec 21) */
 .sheet-modal.label > p.intro { font: 600 17.5px/1.5 var(--display); color: var(--deep); text-align: center; margin: 6px 4px 12px; }
+/* the vision statement opens the About sheet (owner's draft 1, look A, Dec 21) */
+.sheet-modal.label .vision p { font: 600 17.5px/1.5 var(--display); color: var(--deep); text-align: center; margin: 6px 4px 12px; }
+.sheet-modal.label .vision .door { font: 400 22px/1.3 var(--marquee); color: var(--red); margin-top: 14px; }
 .sheet-modal.label .intro-rule { display: flex; align-items: center; gap: 10px; margin: 18px 0 20px; }
 .sheet-modal.label .intro-rule::before, .sheet-modal.label .intro-rule::after { content: ''; flex: 1; border-top: 1.5px dotted var(--blue); }
 .sheet-modal.label .intro-rule i { width: 9px; height: 9px; background: var(--red); transform: rotate(45deg); }

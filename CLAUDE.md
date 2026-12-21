@@ -741,6 +741,10 @@ Done:
   the after-comparing card start at the safe area + 30 px, like the About sheet and Update ready (iOS blurs the strip
   under the clock and island; `max(20px, safe area)` put titles inside it). Safari tabs are unchanged.
 - The Tonight card's title in a mystery reads "Estimated Setlist", the app's name, under the red "Mystery mode" line, and so do the mini player, a saved mystery on the Saved tab ("Estimated Setlist · 1977 / not yet revealed"), the Mystery page title and the Now playing banner ("Playing an Estimated Setlist · 1977 · can you name it?"); every "Back to…" button reads "Back to your Estimated Setlist" (`backName`). Owner, Dec 21: was "Mystery show", then "Estimated Show".
+- **Vision statement** (owner's idea and opening words, Claude's draft 1, look A, Dec 21): the About sheet now opens with
+  two paragraphs ("Of course we all have our favorite shows... a night that never was.") and a red Limelight line "Step
+  through the door." (`.vision`), then the dotted rule with the red diamond, then the introduction. Look B (thin Poiret One)
+  was offered and not picked.
 - About introduction (owner, Dec 21): the second paragraph now ends "...start to finish. Or, you can create that dream
   setlist. There's always another door to open, another show to find; whether it's the way they actually played it, or the
   way you imagined they did." (replaces "There's always another door to open."; "they way" read as "the way").
