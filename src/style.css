@@ -707,6 +707,8 @@ body:has(#mini:not([hidden])) #come-down { bottom: calc(var(--nav-h) + env(safe-
   .turn-rule { display: block; height: 12px; width: 70%; margin: 10px auto; position: relative;
     background: linear-gradient(90deg, transparent, #8a8a8a 20%, #8a8a8a 80%, transparent) center / 100% 1.5px no-repeat; }
   .turn-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; background: #d0d0d0; transform: translate(-50%, -50%) rotate(45deg); }
+  /* the stage call, not credited to anyone (owner, Dec 21, pick A: right under the title) */
+  .turn-sub { display: block; margin: 6px 0 0; font: 400 18px/1.2 'Poiret One', var(--marquee); letter-spacing: 1.5px; color: #bdbdbd; }
   .turn-card small { font: 400 15px 'Poiret One', var(--marquee); letter-spacing: 3px; text-transform: uppercase; color: #a8a8a8; }
 }
 
