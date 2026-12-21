@@ -622,7 +622,7 @@ Done:
 - About introduction (owner, Dec 21): the second paragraph now ends "...start to finish. Or, you can create that dream
   setlist. There's always another door to open, another show to find; whether it's the way they actually played it, or the
   way you imagined they did." (replaces "There's always another door to open."; "they way" read as "the way").
-- About introduction opens "Estimated Setlist takes a real Grateful Dead show and plays it in order" (owner, Dec 21;
+- About introduction opens "Estimated Setlist takes an actual Grateful Dead show and plays it in order" (owner, Dec 21; "real" before that;
   was "…Dead setlist…"); "discover shows you've never heard" became "fall for a version you've never heard" (owner's pick; then "the whole concert,
   start to finish" and "another tape to find" (was "show" both times, owner).
 - About wording pass (owner approved 8 suggestions, Dec 21): "same year" (was "same era"), "Or build your dream setlist
