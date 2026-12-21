@@ -599,6 +599,13 @@ Done:
   Test in engine.test.js. Checked with fake tapes (40 s crowd before each song), iPhone and desktop setups, a Wish Set with
   two non-adjacent 5/8/77 songs, a night change, Scarlet > Fire and a Choose-one-for-me: every change from memory or
   streamed, 8-9 s of crowd, no silence.
+- **Songs with a real ending** (owner's log, Dec 21: on 11/17/78, Shakedown Street from 8/31/78 was cut off and Mama
+  Tried came in: on 8/31 it ran straight into Good Lovin', so its track ends mid-music; the log showed it played to the
+  end of the file, no drop). A song or run that stands alone on the template now comes, when another night has one, from a
+  night where it also stood alone: real start and ending first, then a real ending, then any (`cleanEdges` in engine.js,
+  after Best sound, before the opener preference; a deliberate addition to rules 3 and 5). Measured over 5 seeds of every
+  show: songs with no real ending 3-7% > under 1%, no real start 3-6% > about 1% (the rest: no night played them alone).
+  Test in engine.test.js.
 - **Shows tab years** (owner, Dec 21): one button per year (1972, 1973, 1974, 1977, 1978; no 1972–74 group there) and
   several can be on at once (`state.browseYears`, `shownYears`, action `year-browse`; one always stays on); the list holds
   every show of the years on. Buttons are tightened (`.chips.withcoin.years`) so the coin still fits after 1978 at 375 px.

@@ -97,7 +97,23 @@ function runCandidates(era, template, names, bestSound = false) {
   const segued = out.filter(({ show, p }) =>
     names.every((_, k) => k === names.length - 1 || show.flat[p + k].segue)
   );
-  return segued.length ? segued : out;
+  return cleanEdges(segued.length ? segued : out, names.length);
+}
+
+/**
+ * Owner's report (Dec 21: Shakedown Street from 8/31/78, where it ran straight into Good Lovin', was cut off mid-music
+ * on a show where it stands alone): a song or run that stands alone on the template comes, when another night has one,
+ * from a night where it also stood alone, so its track has a real ending and a real start. Both edges clean first, then
+ * a clean ending, then any. A deliberate addition to rules 3 and 5 (a preference, never a reason to drop a song).
+ */
+function cleanEdges(cands, len) {
+  const f = (c, q) => c.show.flat[q];
+  const endOk = (c) => { const a = f(c, c.p + len - 1), b = f(c, c.p + len); return !a.segue || !b || b.set !== a.set; };
+  const startOk = (c) => { const a = f(c, c.p - 1), b = f(c, c.p); return !a || !a.segue || a.set !== b.set; };
+  const both = cands.filter((c) => endOk(c) && startOk(c));
+  if (both.length) return both;
+  const end = cands.filter(endOk);
+  return end.length ? end : cands;
 }
 
 export function blocksOf(show) {

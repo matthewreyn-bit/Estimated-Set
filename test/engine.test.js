@@ -325,3 +325,15 @@ test('one night\u2019s songs join only where they follow each other on its setli
   assert.equal(jumped[2], jumped[1]); // C then D: back to back on the tape
   assert.equal(jumped[3] === jumped[2], false); // D then B: backwards
 });
+
+test('a song that stands alone comes from a night where it had a real start and ending, when one did', () => {
+  const tpl = show('1977-01-01', ['Shakedown', 'Mama']);
+  const into = show('1977-01-02', ['Shakedown>Lovin']); // ran into another song: no real ending
+  const from = show('1977-01-03', ['Jam>Shakedown']); // came out of a jam: no real start
+  const alone = show('1977-01-04', ['Shakedown', 'Deal']);
+  const e = era(tpl, into, from, alone);
+  runs(30, (s) => assert.equal(buildGhostShow(e, tpl, s).items[0].date, '1977-01-04'));
+  // with no such night, a version that ran on is still used rather than none
+  const e2 = era(tpl, into, show('1977-01-05', ['Mama']));
+  assert.equal(buildGhostShow(e2, tpl, 1).items[0].date, '1977-01-02');
+});
