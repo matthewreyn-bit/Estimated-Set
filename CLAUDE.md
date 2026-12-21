@@ -663,6 +663,16 @@ Done:
   removed: the manifest's `theme_color` was navy (now black; main.js still switches the meta theme to navy once the app
   shows), and style.css switched `color-scheme` to light as soon as the stylesheet arrived (about then); now only on
   `html.shown`. Awaiting the owner's check.
+- **On Tour** (owner, Dec 21): Shuffle is called "On Tour" everywhere in the app (tab with a route icon `tour`, page title,
+  "Start the tour", "Now playing · On Tour", "Open On Tour"); code names (`shuffle*`, view 'shuffle') stay. Notes above that
+  say Shuffle mean On Tour.
+- **No tab bar during the title page** (owner, Dec 21: the bottom tabs flashed while the title loaded): index.html hides
+  `#app` until `html.app-on`, which main.js adds when the opening reaches full white (or once styled when it's skipped).
+  Tested: tab bar hidden through the opening, shown with the app.
+- **Mystery key above the encore** (owner, Dec 21): "? = the mystery night" sits once per setlist on the right, just
+  under the last song's line before "Encore" (end of the setlist when there's none; `setlistGroups`, `.set-key`); the
+  keys under the Now playing header and on the Mystery page are gone. Its ? is the same size as the dates column's
+  (16 px bold red typewriter). Wording options (text first, ? in the dates column) offered to the owner.
 - **Desktop testing** (owner, Dec 21: "no one will use it there"): test on the iPhone path; the desktop path is a quick
   extra check only when a change touches the shared player code.
 - **Long show titles wrap inside the card** (owner, Dec 21: "5/9/78 Onondaga County War Memorial" and "9/15/78 Gizah

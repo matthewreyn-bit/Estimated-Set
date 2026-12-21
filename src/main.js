@@ -46,7 +46,10 @@ checkForUpdate({ opening });
 // the page colour stays black too until then (index.html, html:not(.shown)): any edge of the screen the page doesn't
 // cover yet while the phone settles the full-screen app shows black, not the app's blue (owner, Dec 20)
 const navyTheme = () => { document.documentElement.classList.add('shown'); document.getElementById('theme')?.setAttribute('content', '#0F1D3D'); };
-(opening || cssReady()).then(() => setTimeout(navyTheme, 600), navyTheme);
+// the app itself (tab bar included) stays hidden until the opening is at full white (index.html, html:not(.app-on)):
+// the iPhone could flash the tab bar over the black title while it settled the page (owner, Dec 21)
+const appOn = () => document.documentElement.classList.add('app-on');
+(opening || cssReady()).then(() => { appOn(); setTimeout(navyTheme, 600); }, () => { appOn(); navyTheme(); });
 // a copy of the app kept on the phone, so it opens without waiting for the internet (public/sw.js)
 if ('serviceWorker' in navigator && !import.meta.env.DEV) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
@@ -277,6 +280,7 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
     const t = tplShow.trackAt[i];
     if (it.kind === 'none' && t != null && tplShow.rec.tracks[t].pos.length === 1) Object.assign(it, { kind: 'own', date: tplShow.date, srcPos: i });
   });
+  if (ghost.shuffle && ghost.title === 'Shuffle') { ghost.title = 'On Tour'; ghost.song = 'On Tour'; } // renamed (owner, Dec 21)
   if (ghost.wish) { // a set started before the rename (owner, Dec 21): its title and set label too
     if (ghost.title === 'Wish Set') ghost.title = 'Miracle Set';
     for (const it of ghost.items) if (it.setLabel === 'Your Wish Set') it.setLabel = 'Your Miracle Set';
@@ -847,9 +851,14 @@ function songRow(it, i, { compact = false } = {}) {
 function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
   const out = [];
   let label = null;
+  // the key to the red '?' sits on the right just above the encore, under the last song's line (owner, Dec 21); with
+  // no encore, at the end
+  const key = srcKey() ? `<p class="sheet-hint set-key">${srcKey()}</p>` : '';
+  let keyed = false;
   state.ghost.items.forEach((it, i) => {
     if (it.setLabel !== label) {
       const first = label === null;
+      if (!first && it.setLabel === 'Encore' && key) { out.push(key); keyed = true; }
       label = it.setLabel;
       if (!(first && skipFirstLabel)) out.push(`<div class="set-label">${esc(label)}</div>`);
     }
@@ -861,6 +870,7 @@ function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
       out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}">Complete show of ${fmtDate(it.date)}<span class="chev">&nbsp;›</span></button>`);
     }
   });
+  if (key && !keyed) out.push(key);
   return out.join('');
 }
 
@@ -874,12 +884,12 @@ function tonightView() {
   const lift = hidden() ? `<button class="lift-btn" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>` : '';
   const head = `<div class="sheet-head card-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${g.versions ? '' : sourcesButton()}</div>`;
   // the key to the red '?' at the bottom of the setlist (owner, Dec 21)
-  const key = srcKey() ? `<p class="sheet-hint card-key">${srcKey()}</p>` : '';
+  const key = srcKey() ? `<p class="sheet-hint set-key">${srcKey()}</p>` : '';
   // while a show plays, the whole setlist (owner, Dec 21); before, the first three songs and "+ N more"
   const whole = state.showAll || (g.versions && n <= 3);
   const preview = head + (whole
     ? setlistGroups((it, i) => songRow(it, i), { skipFirstLabel: true })
-    : g.items.slice(0, 3).map((it, i) => songRow(it, i)).join('')) + key;
+    : g.items.slice(0, 3).map((it, i) => songRow(it, i)).join('') + key);
   const moreBtn = n <= 3 ? '<span></span>'
     : state.showAll ? '<button class="more" data-action="show-all" aria-expanded="true">Show less</button>'
     : `<button class="more" data-action="show-all" aria-expanded="false">+ ${n - 3} more ${hidden() ? 'songs' : '· see the whole setlist'}</button>`;
@@ -994,7 +1004,6 @@ function playingView() {
   </div>
   <section class="sheet label">
     <div class="sheet-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${sourcesButton()}</div>
-    ${srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : ''}
     ${setlistGroups((it2, k) => songRow(it2, k), { skipFirstLabel: true })}
     <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>
   </section>`;
@@ -1766,7 +1775,7 @@ function nextShuffleOrder(g) {
 function shuffleMaker(list, meta) {
   return (era) => ({
     era: era.era, template: list[0].date, seed: meta.seed, original: true, versions: true, shuffle: true,
-    title: 'Shuffle', song: 'Shuffle', sub: shuffleLabel(meta.shufMode), ...meta,
+    title: 'On Tour', song: 'On Tour', sub: shuffleLabel(meta.shufMode), ...meta,
     items: list.map((x, k) => {
       const nx = list[k + 1];
       const segue = !!(nx && nx.date === x.date && nx.srcPos === x.srcPos + 1 && showByDate(x.date)?.flat[x.srcPos]?.segue);
@@ -1782,9 +1791,9 @@ async function startShuffle() {
   try {
     const plan = await prepShuffle();
     shufflePlan = null; // the next start gets a fresh one
-    if (!plan) return toast("Couldn't put a shuffle together. Try again.");
+    if (!plan) return toast("Couldn't put the tour together. Try again.");
     state.shuffleSetup = false;
-    await startVersions([], plan.items, 0, { title: 'Shuffle', sub: shuffleLabel(plan.mode) }, {}, shuffleMaker(plan.items, plan.meta), { startItem: 0, stay: true });
+    await startVersions([], plan.items, 0, { title: 'On Tour', sub: shuffleLabel(plan.mode) }, {}, shuffleMaker(plan.items, plan.meta), { startItem: 0, stay: true });
   } finally {
     shuffleBusy = false;
   }
@@ -1820,7 +1829,7 @@ function extendShuffle(tries = 0, ended = false) {
     return;
   }
   if (target >= 0 && player.adopt(state.queue, target, fileIdx)) {
-    player.note?.('Shuffle: the next running order is lined up');
+    player.note?.('On Tour: the next running order is lined up');
     return persist();
   }
   state.ghost = old.ghost;
@@ -1834,8 +1843,8 @@ function shuffleView(onPlaying = false) {
   const on = g?.shuffle && (state.cur >= 0 || state.resume);
   const gear = `<button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>`;
   const header = onPlaying
-    ? `<header class="np-top"><button class="round ghost-btn" data-action="go" data-view="shuffle" aria-label="Back to Shuffle">${icon('chevronDown')}</button><div class="np-of"></div><div class="np-actions">${gear}</div></header>`
-    : `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Shuffle</h1>${gear}</div><p class="tagline">Real running orders, songs from any night. Just press play.</p></div></header>`;
+    ? `<header class="np-top"><button class="round ghost-btn" data-action="go" data-view="shuffle" aria-label="Back to On Tour">${icon('chevronDown')}</button><div class="np-of"></div><div class="np-actions">${gear}</div></header>`
+    : `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">On Tour</h1>${gear}</div><p class="tagline">Real running orders, songs from any night. Just press play.</p></div></header>`;
   if (!on || (state.shuffleSetup && !onPlaying)) {
     prepShuffle().catch(() => {});
     return header + shuffleStart(on);
@@ -1856,11 +1865,11 @@ function tonightShuffle() {
     <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
   </header>
   <section class="card label">
-    <p class="eyebrow">Shuffle is playing</p>
+    <p class="eyebrow">On Tour</p>
     <div class="title-row"><h2 class="show-title">${esc(e.items.map((k) => state.ghost.items[k].name).join(' > '))}</h2></div>
     <p class="show-sub">${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}</p>
     <div class="card-actions">
-      <button class="btn-play" data-action="go" data-view="shuffle">${icon('shuffle')}<span>Open Shuffle</span></button>
+      <button class="btn-play" data-action="go" data-view="shuffle">${icon('tour')}<span>Open On Tour</span></button>
     </div>
     ${backToShowButton()}
   </section>`;
@@ -1878,7 +1887,7 @@ function shuffleStart(playing) {
     <p class="sh-note">Starts at one end and moves slowly toward the other, a few nights at a time, so each song sits close in time to the last.</p>
     <p class="sh-eye sh-eye2">Or stay in one year</p>
     <div class="chips sh-chips">${chips}</div>
-    <button class="btn-play sh-start" data-action="shuffle-start">${icon('shuffle')}<span>Start shuffle</span></button>
+    <button class="btn-play sh-start" data-action="shuffle-start">${icon('tour')}<span>Start the tour</span></button>
     ${playing ? '<button class="sh-change" data-action="shuffle-keep">Keep listening</button>' : ''}
   </section>`;
 }
@@ -1905,7 +1914,7 @@ function shuffleCard() {
   const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : `Staying in ${shuffleLabel(g.shufMode)}`;
   return `
   <section class="card label sh-card">
-    <p class="sh-eye">Now playing · Shuffle</p>
+    <p class="sh-eye">Now playing · On Tour</p>
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'heartFill' : 'heart')}</button></div>
     <p class="sh-date">${fmtDate(src.date)}</p>
     <p class="sh-venue">${esc(src.venue)}</p>
@@ -1928,7 +1937,7 @@ function shuffleCard() {
 function tabsView() {
   const t = (view, ic, label) =>
     `<button class="tab ${state.view === view ? 'on' : ''}" data-action="go" data-view="${view}" ${state.view === view ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span></button>`;
-  return t('tonight', 'home', 'Tonight') + t('playing', 'music', 'Playing') + t('shows', 'list', 'Shows') + t('shuffle', 'shuffle', 'Shuffle') + t('saved', 'heart', 'Saved');
+  return t('tonight', 'home', 'Tonight') + t('playing', 'music', 'Playing') + t('shows', 'list', 'Shows') + t('shuffle', 'tour', 'On Tour') + t('saved', 'heart', 'Saved');
 }
 
 let overlay = null; // 'mystery' | 'settings' | 'after' (what next, after comparing versions) | 'lift' (before lifting the curtain)
@@ -2040,7 +2049,7 @@ function mysteryView() {
     <h2 class="myst-title">Estimated Setlist</h2>
     <p class="myst-sub">${eraLabel()}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
     ${result}
-    <section class="card myst-card label log"><div class="sheet-head card-head"><div class="set-label">${esc(state.ghost.items[0]?.setLabel || '')}</div></div>${srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : ''}${setlistGroups((it, k) => songRow(it, k, { compact: true }), { skipFirstLabel: true })}</section>
+    <section class="card myst-card label log"><div class="sheet-head card-head"><div class="set-label">${esc(state.ghost.items[0]?.setLabel || '')}</div></div>${setlistGroups((it, k) => songRow(it, k, { compact: true }), { skipFirstLabel: true })}</section>
     ${state.revealed ? '' : `
     <p class="section-label">Your guess</p>
     <div class="guesses">${state.guesses.map((d) => `<button class="guess ${state.guess === d ? 'on' : ''}" data-action="guess" data-date="${d}">${guessName(d)}</button>`).join('')}</div>

@@ -57,6 +57,7 @@
       .skip #pre { background: #fff; } .skip .pre-title { display: none; }
       #pre.gone { transition: opacity 0.35s; opacity: 0; pointer-events: none; }
       /* the opening's own rules, here so it never waits for the stylesheet (opening.js) */
+      html:not(.app-on) #app { visibility: hidden; }
       #opening { position: fixed; inset: 0; z-index: 1000; overflow: hidden; touch-action: none; }
       #opening svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
       #opening .op-white { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }

@@ -472,7 +472,7 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 /* the key to the '?' in the dates column (owner, Dec 19), right above it */
 .sheet-hint { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .src-key { color: #333; white-space: nowrap; }
-.src-key b { color: var(--red); }
+.src-key b { color: var(--red); font-size: 16px; font-weight: 700; } /* same size as the ?s in the dates column (owner, Dec 21) */
 .myst-key { justify-content: flex-end; margin: -6px 0 6px; font-family: var(--type); }
 .src-key { margin-left: auto; }
 .song-src.mystery-src { color: var(--red); font-weight: 700; font-size: 16px; min-width: 1.2em; text-align: center; }
@@ -1022,3 +1022,6 @@ body.typing #view { padding-bottom: 75vh; }
 .sh-title-row .np-heart, .sh-title-row .np-heart.saved { flex: none; margin-top: 2px; color: var(--red); }
 .sh-start { width: 100%; justify-content: center; }
 .sh-track em { font-size: 18px; top: -13px; }
+/* the key to the red '?': right side, just above the encore, under the last song's line (owner, Dec 21) */
+.sheet-hint.set-key { display: flex; justify-content: flex-end; text-align: right; margin: 6px 0 2px; }
+.sheet-hint.set-key .src-key { margin-left: auto; }
