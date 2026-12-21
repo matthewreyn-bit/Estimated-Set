@@ -15,6 +15,7 @@ import { playCurtain, fanGreyUrl } from './curtain.js';
 import { warmOpenings } from './prefetch.js';
 import { psychUrl } from './psych.js';
 import { setupTrip, toggleTrip } from './trip.js';
+import { coin } from './coin.js';
 
 // the wallpaper's elements as one psychedelic relief behind every screen (owner, Dec 20)
 document.documentElement.style.setProperty('--relief', psychUrl());
@@ -70,6 +71,7 @@ const LS_POS = 'estimated-setlist:position'; // the song and time last played, t
 const MAX_TRIM_IN = 85; // seconds of tuning skipped at most at the start of a track (the first 90 s are analysed)
 const MAX_TRIM_CUT = 60; // a longer cut is used only after a long break in the music (LONG_GAP_TRIM)
 const LONG_GAP_TRIM = 20; // seconds without music after the song: clearly over, not a soft passage
+const LS_WISH = 'estimated-setlist:wish';
 const LS_ENHANCED = 'estimated-setlist:enhanced'; // unset: on everywhere (owner, Dec 20; was off on iPhone and Safari)
 
 // ------------------------------------------------------------------- state ---
@@ -89,6 +91,7 @@ const state = {
   showsQuery: '',
   versionsSpan: 'year', // Same song: always its own year ('years' was taken out, owner Dec 21)
   songQuery: '', songTitle: null, songYear: 'all', songPicks: [], // Songs tab
+  wish: load(LS_WISH, { years: [], items: [] }), wishQuery: '', // Wish Set: years [] = all; items [{ name, date|null, srcPos }]
   browseKey: null, // era shown on the Shows tab
   saved: load(LS_SAVED, []),
   savedSongs: load(LS_SONGS, []),
@@ -135,6 +138,7 @@ const vSpan = (g) => {
   return ys[0] === ys[ys.length - 1] ? ys[0] : `${ys[0]}–${ys[ys.length - 1].slice(2)}`;
 };
 const vTitle = (g) => g.title || 'Same song, 3 nights';
+const isWish = () => !!state.ghost?.wish;
 const vSub = (g) => g.sub || `${g.song} across ${vSpan(g)}`;
 // every year on the app, and all of them as one (a "Same song" show can mix years)
 const readyYears = () => ERAS.filter((e) => e.ready).flatMap((e) => e.years || [e.key]);
@@ -154,7 +158,9 @@ function plainEra() {
 }
 /** What the "Back to…" button calls the show you came from (the word "mix" isn't used in the app). */
 const backName = () => (state.mix && state.mystery && !state.mix.revealed ? 'the mystery show' : 'your Estimated Setlist');
-const backButton = () => (isVersions()
+const backButton = () => (isWish()
+  ? '<button class="back-mix" data-action="go" data-view="wish">Edit Wish Set</button>'
+  : isVersions()
   // comparing versions: stop any time and choose what's next (owner, Dec 21)
   ? '<button class="back-mix" data-action="done-comparing">Done comparing</button>'
   : isOriginal() && state.mix
@@ -424,6 +430,7 @@ function endOfShow() {
   clearPosition();
   if (hidden()) reveal(true);
   // after the last version: a card with what to do next (owner, Dec 21: "That's all three.")
+  if (isWish()) return toast("That's your Wish Set. Edit it on the Wish Set page, or play it again.", 5000), render();
   if (isVersions()) {
     overlay = 'after';
     state.afterMode = 'end';
@@ -755,7 +762,7 @@ function render() {
   const v = state.view;
   document.body.dataset.view = v;
   $('#view').innerHTML =
-    v === 'tonight' ? tonightView() : v === 'playing' ? playingView() : v === 'shows' ? showsView() : v === 'songs' ? songsView() : savedView();
+    v === 'tonight' ? tonightView() : v === 'playing' ? playingView() : v === 'shows' ? showsView() : v === 'songs' ? songsView() : v === 'wish' ? wishView() : savedView();
   $('#tabs').innerHTML = tabsView();
   const mini = $('#mini');
   mini.hidden = !(state.cur >= 0 && v !== 'playing');
@@ -825,7 +832,7 @@ function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
     out.push(rowFn(it, i));
     // comparing versions: each night ends with a link to its complete show (owner, Dec 21)
     const nx = state.ghost.items[i + 1];
-    if (isVersions() && it.date && (!nx || nx.date !== it.date)) {
+    if (isVersions() && !isWish() && it.date && (!nx || nx.date !== it.date)) {
       const first = state.ghost.items.find((x) => x.date === it.date);
       out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}">Complete show of ${fmtDate(it.date)}<span class="chev">&nbsp;›</span></button>`);
     }
@@ -854,6 +861,7 @@ function tonightView() {
   const title = g.versions ? esc(g.song) : hidden() ? 'Mystery Show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
   const sub = hidden()
     ? `${eraLabel()} · ${n} songs${rebuilt(g)}`
+    : g.wish ? `${n} songs from ${vNights(g)} night${vNights(g) === 1 ? '' : 's'}, ${vSpan(g)}`
     : g.versions ? `${vNights(g)} nights${vSpan(g).length === 4 ? ` of ${vSpan(g)}` : `, ${vSpan(g)},`} back to back`
     : `${esc(place(tpl))} · ${n} songs${g.original ? ' · the whole night, as played' : rebuilt(g)}`;
   return `
@@ -871,8 +879,8 @@ function tonightView() {
     <p class="show-sub">${sub}</p>
     <div class="preview">${preview}<div class="more-row">${moreBtn}${lift}</div></div>
     <div class="card-actions" ${state.cur >= 0 && g.versions ? 'hidden' : ''}>
-      ${state.cur >= 0 ? '' : `<button class="btn-play" data-action="play-show">${icon('play')}<span>${g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>`}
-      ${g.versions ? '' : g.original
+      ${state.cur >= 0 ? '' : `<button class="btn-play" data-action="play-show">${icon('play')}<span>${g.wish ? 'Play my Wish Set' : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>`}
+      ${g.wish ? `<button class="reshuffle-btn" data-action="go" data-view="wish"><span>Edit Wish Set</span></button>` : g.versions ? '' : g.original
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('shuffle')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="Reshuffle: same setlist, new nights">${icon('shuffle')}<span>Reshuffle</span></button>`}
       ${g.versions ? '' : `<button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>`}
@@ -932,6 +940,7 @@ function playingView() {
     <button class="round ghost-btn" data-action="go" data-view="tonight" aria-label="Back to Tonight">${icon('chevronDown')}</button>
     <div class="np-of">
       ${hidden() ? `<span class="tick always"><span class="tick-in">Playing a mystery show · <b>${eraLabel()} · can you name it?</b></span></span>`
+        : g.wish ? `<span class="tick always"><span class="tick-in">Playing your Wish Set · <b>${g.items.length} songs</b> · ${vNights(g)} night${vNights(g) === 1 ? '' : 's'}, ${vSpan(g)}</span></span>`
         : g.versions ? `<span class="tick always"><span class="tick-in">${esc(vTitle(g))} · <b>${esc(g.song)}</b> · ${vNights(g)} nights, ${vSpan(g)}</span></span>`
         : g.original ? `<span class="tick always"><span class="tick-in">Playing the whole night · <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</b></span></span>`
         : `<button class="night-link tick always" data-action="whole-night" data-date="${tpl.date}" data-pos="${i}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}, at this song"><span class="tick-in">Playing the setlist of <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}<span class="chev">&nbsp;›</span></b></span></button>`}
@@ -1003,8 +1012,8 @@ function showsView() {
     })
     .join('');
   return `
-  <header class="top"><div><h1 class="brand small">Shows</h1><p class="tagline">Tap a show to rebuild it, or play the original night</p></div></header>
-  <div class="chips">${ERAS.filter((e) => e.ready).map((e) => `<button class="chip ${e.key === browseKey ? 'on' : ''}" data-action="era-browse" data-era="${e.key}">${e.label}</button>`).join('')}</div>
+  <header class="top"><div><h1 class="brand small">Shows</h1><p class="tagline">Tap a night to rebuild it, or the coin to build your Wish Set</p></div></header>
+  <div class="chips withcoin">${ERAS.filter((e) => e.ready).map((e) => `<button class="chip ${e.key === browseKey ? 'on' : ''}" data-action="era-browse" data-era="${e.key}">${e.label}</button>`).join('')}<button class="wcoin" data-action="go" data-view="wish" aria-label="Wish Set: build your own set">${coin('shows')}</button></div>
   <input class="search" type="search" placeholder="Date, venue or city" value="${esc(state.showsQuery)}" data-action="search" aria-label="Search shows">
   <div class="show-list">${rows || '<p class="empty">No shows match.</p>'}</div>`;
 }
@@ -1129,7 +1138,7 @@ function versionsCard(s, i) {
  * Play a "Same song" show (3 nights, across the years, or your picks) from its k-th night. Like a whole night:
  * "Back to…" returns to your show. `list`: [{ date, srcPos, label }] in date order.
  */
-async function startVersions(names, list, k, { title, sub } = {}, from = {}) {
+async function startVersions(names, list, k, { title, sub } = {}, from = {}, make = null) {
   if (!isOriginal()) {
     const c = player.current || (state.resume && { entry: state.resume.entry, file: state.resume.file });
     const t = state.resume ? state.resume.t : Math.floor(player.time().t);
@@ -1139,13 +1148,13 @@ async function startVersions(names, list, k, { title, sub } = {}, from = {}) {
   if (state.mix && list.some((v) => v.date === state.mix.ghost.template)) { state.mix.revealed = true; revealSaved(state.mix.ghost); }
   state.eraKey = list[0].date.slice(0, 4);
   state.era = await loadAll();
-  const g = versionsShow(state.era, names, list);
+  const g = make ? make(state.era) : versionsShow(state.era, names, list);
   if (title) g.title = title;
   if (sub) g.sub = sub;
   Object.assign(g, from);
   setGhost(g, { keepMystery: true });
   persist();
-  playEntry(Math.max(0, state.queue.findIndex((e) => e.items.includes(k * names.length))));
+  playEntry(make ? 0 : Math.max(0, state.queue.findIndex((e) => e.items.includes(k * names.length))));
   go('playing');
 }
 
@@ -1241,6 +1250,159 @@ function playPicks() {
   return startVersions([name], list, 0, { title: 'Your picks', sub: `${name}, ${list.length} night${list.length === 1 ? '' : 's'} back to back` }, { picks: true });
 }
 
+// ---------------------------------------------------------------- Wish Set ---
+// (owner's design, Dec 21, from the coin on Shows): your own set, each song from the night you choose. Years can be
+// combined (none picked = all). Type a song to see all its nights in those years; type a date or venue after it
+// ("Morning Dew 5/8/77") for that one. The night already offered is the one listeners play most (the Archive's play
+// counts for all of that night's tapes, `loved.json`, by scripts/fetch_loved.py); "Choose one for me" leaves the night to
+// the app, a different one each play.
+let loved = null;
+const loadLoved = () => loved || (loved = fetch(`data/loved.json${typeof __BUILD__ === 'undefined' ? '' : `?v=${__BUILD__}`}`)
+  .then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (loved = j)));
+const GRADE_W = [1, 0.6, 0.3]; // a soundboard night first, unless an audience tape is far more played
+const lovedScore = (v) => ((loved && loved[v.date]) || 0) * (GRADE_W[v.grade] ?? 0.3);
+const wishYears = () => (state.wish.years.length ? state.wish.years : readyYears());
+const inYears = (v) => wishYears().includes(v.date.slice(0, 4));
+const MAX_WISH = 30;
+function saveWish() {
+  localStorage.setItem(LS_WISH, JSON.stringify(state.wish));
+}
+/** The song typed at the start of the search, and what follows it (a date, venue or city): { name, rest } or null. */
+function wishParse(q) {
+  const words = q.trim().split(/\s+/).filter(Boolean);
+  const byFold = new Map([...songIndex.keys()].map((n) => [fold(n).replace(/\s+/g, ' '), n]));
+  for (let k = words.length; k > 0; k--) {
+    const name = byFold.get(fold(words.slice(0, k).join(' ')).replace(/\s+/g, ' '));
+    if (name) return { name, rest: words.slice(k) };
+  }
+  return null;
+}
+const nightText = (v) => {
+  const sh = showByDate(v.date);
+  return `${fmtDate(v.date)} ${v.date} ${sh.venue} ${sh.city} ${sh.state || ''}`.toLowerCase();
+};
+const favourite = (nights) => nights.reduce((a, b) => (lovedScore(b) > lovedScore(a) ? b : a), nights[0]);
+const yearsLabel = () => {
+  const ys = state.wish.years;
+  if (!ys.length) return 'all years';
+  return ys.length === 1 ? ys[0] : `${ys.slice(0, -1).join(', ')} and ${ys[ys.length - 1]}`;
+};
+
+function wishView() {
+  const head = `<header class="top"><div><button class="back-link" data-action="go" data-view="shows">‹ Shows</button><h1 class="brand small">Wish Set</h1>
+    <p class="tagline">Your songs, from the nights you choose</p></div></header>`;
+  if (!songIndex || !loved || loved instanceof Promise) {
+    Promise.all([loadSongIndex(), loadLoved()]).then(() => state.view === 'wish' && render(), () => toast("Couldn't load the songs. Check your connection."));
+    return `${head}<p class="empty">Loading the songs…</p>`;
+  }
+  const w = state.wish;
+  const chips = readyYears().map((y) => `<button class="w-chip ${w.years.includes(y) ? 'on' : ''}" data-action="wish-year" data-year="${y}" aria-pressed="${w.years.includes(y)}">${y}</button>`).join('')
+    + `<button class="w-chip ${w.years.length ? '' : 'on'}" data-action="wish-year" data-year="all" aria-pressed="${!w.years.length}">All years</button>`;
+  const rows = w.items.map((x, i) => {
+    const sh = x.date && showByDate(x.date);
+    return `<div class="w-item"><span class="no">${i + 1}.</span>
+      <button class="w-item-main" data-action="wish-song" data-name="${esc(x.name)}"><b>${esc(x.name)}</b>
+        <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : 'Chosen for you · a different night each play'}</small></button>
+      <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>`;
+  }).join('');
+  return `${head}
+  <section class="card label paper wish">
+    <div class="w-head"><span class="wcoin">${coin('wish')}</span><div><p class="eyebrow">Wish set</p><h2 class="show-title">My Night · ${w.items.length} song${w.items.length === 1 ? '' : 's'}</h2></div></div>
+    <p class="w-lab">Songs come from</p>
+    <div class="w-chips">${chips}</div>
+    <p class="w-hint">Tap as many years as you like</p>
+    <div class="sheet-head card-head w-set-head"><div class="set-label">Your set</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
+    ${rows || '<p class="w-note">Add a song below, like Morning Dew, to start your set.</p>'}
+    ${w.items.length ? `<div class="card-actions w-play"><button class="btn-play" data-action="wish-play">${icon('play')}<span>Play my Wish Set</span></button></div>` : ''}
+    <p class="w-lab w-add-lab">Add a song</p>
+    <input class="search w-search" type="search" placeholder="Song, then a date or venue" value="${esc(state.wishQuery)}" data-action="wish-search" aria-label="Find a song, then a date or venue" autocomplete="off">
+    ${state.wishQuery.trim() ? wishResults() : '<p class="w-note">Type Morning Dew for all its nights in your years, or Morning Dew 5/8/77 for that one.</p>'}
+  </section>`;
+}
+
+/** What the search finds: songs by that name, or one song's nights (narrowed by a date, venue or city after it). */
+function wishResults() {
+  const q = state.wishQuery.trim();
+  if (!q) return '';
+  let found = wishParse(q);
+  if (!found) {
+    const f = fold(q);
+    const hits = [...songIndex.entries()].map(([n, v]) => [n, v.filter(inYears)])
+      .filter(([n, v]) => v.length && fold(n).includes(f))
+      .sort(([a], [b]) => (fold(b).startsWith(f) - fold(a).startsWith(f)) || a.localeCompare(b));
+    if (hits.length === 1) found = { name: hits[0][0], rest: [] };
+    else {
+      return `<div class="w-results">${hits.slice(0, 12).map(([n, v]) => `<button class="w-hit" data-action="wish-song" data-name="${esc(n)}"><b>${esc(n)}</b><small>${v.length} night${v.length === 1 ? '' : 's'}</small></button>`).join('')
+        || `<p class="w-note">No song by that name on tape in ${yearsLabel()}.</p>`}</div>`;
+    }
+  }
+  const { name, rest } = found;
+  const all = songIndex.get(name).filter(inYears);
+  if (!all.length) return `<div class="w-results"><p class="w-note">${esc(name)} isn't on tape in ${yearsLabel()}. Try other years.</p></div>`;
+  const words = rest.map((r) => r.toLowerCase());
+  const nights = words.length ? all.filter((v) => words.every((t) => nightText(v).includes(t))) : all;
+  const fav = favourite(all);
+  const inSet = state.wish.items.find((x) => x.name === name);
+  const mark = (v) => inSet && inSet.date === v.date && inSet.srcPos === v.srcPos;
+  const row = (v) => {
+    const sh = showByDate(v.date);
+    return `<button class="w-night ${mark(v) ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date="${v.date}" data-pos="${v.srcPos}" aria-pressed="${!!mark(v)}">
+      <span class="bx">[${mark(v) ? 'X' : ' '}]</span><span class="d">${fmtDate(v.date)}</span><span class="v">${esc(shortVenue(sh.venue))}, ${esc(sh.city)}${v === fav ? ' <em>· played most</em>' : ''}</span></button>`;
+  };
+  const shown = nights.slice(0, 60);
+  const fsh = showByDate(fav.date);
+  return `<div class="w-results w-song">
+    <div class="nm">${esc(name)} <small>${all.length} night${all.length === 1 ? '' : 's'} · ${yearsLabel()}</small></div>
+    ${words.length ? '' : `<div class="w-quick">
+      <button class="w-pick" data-action="wish-add" data-name="${esc(name)}" data-date="${fav.date}" data-pos="${fav.srcPos}">Add ${fmtDate(fav.date)} · ${esc(shortVenue(fsh.venue))}<small>the night listeners play most</small></button>
+      <button class="w-pick any ${inSet && !inSet.date ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date="">Choose one for me<small>a different night each play</small></button></div>`}
+    ${words.length ? '' : '<p class="w-lab w-or">Or pick the night</p>'}
+    ${shown.map(row).join('') || `<p class="w-note">No ${esc(name)} matches "${esc(rest.join(' '))}" in ${yearsLabel()}.</p>`}
+    ${nights.length > shown.length ? `<p class="w-note">${nights.length - shown.length} more: type a date, venue or city after the song to find one.</p>` : ''}
+  </div>`;
+}
+
+function wishAdd(name, date, srcPos) {
+  const w = state.wish;
+  const item = { name, date: date || null, srcPos: date ? srcPos : null };
+  const i = w.items.findIndex((x) => x.name === name);
+  if (i >= 0) w.items[i] = item; // marking another night swaps it
+  else if (w.items.length >= MAX_WISH) return toast(`A Wish Set holds up to ${MAX_WISH} songs.`);
+  else w.items.push(item);
+  saveWish();
+  state.wishQuery = '';
+  toast(i >= 0 ? `${name}: night changed` : `${name} added`);
+  if (date) warm([[date, srcPos]]);
+  render();
+}
+
+/** Play the Wish Set: "Choose one for me" songs get a night now (best sound in the years picked, at random). */
+async function playWish() {
+  const w = state.wish;
+  if (!w.items.length) return;
+  await loadSongIndex();
+  const rng = makeRng();
+  const list = w.items.map((x) => {
+    if (x.date) return { ...x };
+    const vs = (songIndex.get(x.name) || []).filter(inYears);
+    if (!vs.length) return null;
+    const best = Math.min(...vs.map((v) => v.grade));
+    const v = rng.pick(vs.filter((u) => u.grade === best));
+    return { name: x.name, date: v.date, srcPos: v.srcPos };
+  }).filter(Boolean);
+  if (!list.length) return;
+  const make = (era) => ({
+    era: era.era, template: list[0].date, seed: 0, original: true, versions: true, wish: true, song: 'My Night',
+    items: list.map((x, k) => {
+      const nx = list[k + 1];
+      // two songs in a row from one night that segued there play as the tape does
+      const segue = !!(nx && nx.date === x.date && nx.srcPos === x.srcPos + 1 && showByDate(x.date)?.flat[x.srcPos]?.segue);
+      return { name: x.name, setLabel: 'Your Wish Set', segue, kind: 'own', date: x.date, srcPos: x.srcPos };
+    }),
+  });
+  return startVersions([], list, 0, { title: 'Wish Set', sub: `${list.length} songs, each from the night you chose` }, {}, make);
+}
+
 function tabsView() {
   const t = (view, ic, label) =>
     `<button class="tab ${state.view === view ? 'on' : ''}" data-action="go" data-view="${view}" ${state.view === view ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span></button>`;
@@ -1287,7 +1449,7 @@ function liftView() {
  */
 function afterView() {
   const g = state.ghost;
-  if (!g?.versions) return '';
+  if (!g?.versions || g.wish) return '';
   const end = state.afterMode === 'end';
   const n = vNights(g);
   const dates = [...new Set(g.items.map((x) => x.date))];
@@ -1492,6 +1654,28 @@ document.addEventListener('click', async (ev) => {
       if (state.versionsSpan === 'years' && !readyYears().every((y) => eras[y])) loadAll().then(render, () => toast("Couldn't load the other years."));
       return render();
     }
+    case 'wish-year': {
+      const y = el.dataset.year;
+      const ys = state.wish.years;
+      state.wish.years = y === 'all' ? [] : ys.includes(y) ? ys.filter((x) => x !== y) : [...ys, y].sort();
+      if (state.wish.years.length === readyYears().length) state.wish.years = [];
+      saveWish();
+      return render();
+    }
+    case 'wish-song':
+      state.wishQuery = `${el.dataset.name} `;
+      render();
+      return $('.w-search')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    case 'wish-add': return wishAdd(el.dataset.name, el.dataset.date, +el.dataset.pos);
+    case 'wish-remove':
+      state.wish.items.splice(+el.dataset.i, 1);
+      saveWish();
+      return render();
+    case 'wish-clear':
+      state.wish.items = [];
+      saveWish();
+      return render();
+    case 'wish-play': return playWish();
     case 'song-open':
       state.songTitle = el.dataset.name;
       state.songYear = 'all';
@@ -1619,6 +1803,13 @@ document.addEventListener('input', (ev) => {
     const pos = ev.target.selectionStart;
     render();
     const s = $('.search');
+    s.focus();
+    s.setSelectionRange(pos, pos);
+  } else if (ev.target.dataset.action === 'wish-search') {
+    state.wishQuery = ev.target.value;
+    const pos = ev.target.selectionStart;
+    render();
+    const s = $('.w-search');
     s.focus();
     s.setSelectionRange(pos, pos);
   } else if (ev.target.dataset.action === 'search') {
