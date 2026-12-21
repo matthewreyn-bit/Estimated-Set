@@ -2366,7 +2366,7 @@ document.addEventListener('click', async (ev) => {
         state.wish.fresh = false;
         saveWish();
         const c = document.querySelector('.w-head .wcoin svg');
-        playCoinWave(coin('wave'), c ? c.getBoundingClientRect().width : 80, () => {});
+        playCoinWave(coin('wave'), c ? c.getBoundingClientRect().width : 80, () => {}, { cover: true });
         return playWish();
       }
       if (state.wish.fresh) { state.wish.fresh = false; saveWish(); }

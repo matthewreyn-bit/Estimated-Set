@@ -11,13 +11,16 @@ const BIG = 230; // coin size at the centre, px
 const N = 32, GAP = 0.08, LIFE = 2.4, T_RING = 2.52; // ripples: how many, how often, how long each, when they start
 const T_WHITE = 3.9, T_OPEN = 5.25, T_LIFT = 5.5, T_END = 6.4;
 
-export function playCoinWave(coinSvg, startSize, onWhite) {
+export function playCoinWave(coinSvg, startSize, onWhite, { cover = false } = {}) {
   const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
   const R = Math.hypot(W, H) / 2 + 40;
   const NS = 'http://www.w3.org/2000/svg';
   const ov = document.createElement('div');
   ov.className = 'coin-wave';
   ov.style.cssText = 'position:fixed;inset:0;z-index:9999;touch-action:none';
+  // cover: the water fills the screen from the first frame, so nothing of the page under it shows (owner, Dec 21: on Play
+  // the Miracle Set starts under the coin, and the playing screen showed through)
+  if (cover) ov.style.background = `radial-gradient(circle at 50% 50%, #2a5cb5 0, #1f4fa3 ${Math.round(R * 0.55)}px, #0f1d3d ${Math.round(R)}px)`;
   ov.innerHTML = `<svg width="${W}" height="${H}" style="position:absolute;inset:0" aria-hidden="true">
     <defs>
       <radialGradient id="cw-wat" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${R}">
@@ -55,7 +58,7 @@ export function playCoinWave(coinSvg, startSize, onWhite) {
     ac.style.background = `radial-gradient(circle, rgba(42,92,181,${f}) 0, rgba(31,79,163,${f}) 70%, rgba(15,29,61,${f}) 100%)`;
     ac.style.boxShadow = `0 ${4 + 12 * f}px ${8 + 18 * f}px rgba(0,0,0,${0.2 + 0.3 * f})`;
     ac.style.opacity = Math.min(cl(t / 0.25), 1 - cl((t - 4.2) / 0.7));
-    water.setAttribute('opacity', 0.85 * cl((t - T_RING) / 1.2));
+    water.setAttribute('opacity', cover ? 1 : 0.85 * cl((t - T_RING) / 1.2));
     rings.forEach((g, i) => {
       const p = cl((t - T_RING - i * GAP) / LIFE);
       const r = p <= 0 ? 0 : BIG / 2 + (R * 1.15 - BIG / 2) * (0.35 * p + 0.65 * out(p));

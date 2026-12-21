@@ -714,7 +714,8 @@ Done:
   **The coin animation** (owner, Dec 21) plays the first time the tab is opened each day (`coinWaveDue`, set or no set), and
   on "Play my Miracle Set" for a newly made set (`wish.fresh`: set whenever the set is saved empty, i.e. a new set or after
   Clear; cleared at its first Play). On Play the music starts inside the tap and the coin plays over it (the first song's
-  ~10 s of crowd runs under the animation). Not on a song's ▶. The Miracle Set page fetches the openings of its first 8
+  ~10 s of crowd runs under the animation). On Play the water covers the whole screen from the first frame (`cover` in playCoinWave; owner, Dec 21: the playing
+  screen showed through), and the playing screen appears only as the white lifts. Not on a song's ▶. The Miracle Set page fetches the openings of its first 8
   songs with a night ahead (`firstOpening`, from 10 s before the first note), so Play starts from memory: tested with fake
   tapes (iPhone path), first sound 0.28 s (was 1-1.3 s with a 0.6 s fake Archive; 2-9 s on the real one), no silence.
 - **Desktop testing** (owner, Dec 21: "no one will use it there"): test on the iPhone path; the desktop path is a quick
