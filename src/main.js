@@ -860,7 +860,7 @@ function tonightView() {
   const moreBtn = n <= 3 || state.cur >= 0 ? '<span></span>'
     : state.showAll ? '<button class="more" data-action="show-all" aria-expanded="true">Show less</button>'
     : `<button class="more" data-action="show-all" aria-expanded="false">+ ${n - 3} more ${hidden() ? 'songs' : '· see the whole setlist'}</button>`;
-  const title = g.versions ? esc(g.song) : hidden() ? 'Mystery Show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
+  const title = g.versions ? esc(g.song) : hidden() ? 'Estimated Show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
   const sub = hidden()
     ? `${eraLabel()} · ${n} songs${rebuilt(g)}`
     : g.wish ? `${n} songs from ${vNights(g)} night${vNights(g) === 1 ? '' : 's'}, ${vSpan(g)}`
