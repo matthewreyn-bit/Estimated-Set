@@ -182,13 +182,14 @@ const backName = () => 'your Estimated Setlist';
 // a Miracle Set keeps the show you came from (a mystery included) one tap away (owner, Dec 21)
 const backToShowButton = () => (state.mix ? `<button class="back-mix" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : '');
 const backButton = () => (state.ghost?.shuffle ? backToShowButton() : isWish()
-  ? `<span class="back-pair"><button class="back-mix" data-action="go" data-view="wish">Edit Miracle Set</button>${backToShowButton()}</span>`
+  // one way back on a gold band, to where you came from (owner, Dec 21): the Miracle Set's is Edit Miracle Set
+  ? '<button class="back-mix" data-action="go" data-view="wish">Edit Miracle Set</button>'
   : isVersions()
   // comparing versions: stop any time and choose what's next (owner, Dec 21)
   ? '<button class="back-mix" data-action="done-comparing">Done comparing</button>'
   // a Miracle Set song's whole night (owner, Dec 21): back to the Miracle Set, at that song
   : isOriginal() && state.wishBack
-  ? `<span class="back-pair"><button class="back-mix" data-action="wish-back">${icon('prev')}<span>Back to your Miracle Set</span></button>${backToShowButton()}</span>`
+  ? `<button class="back-mix" data-action="wish-back">${icon('prev')}<span>Back to your Miracle Set</span></button>`
   : isOriginal() && state.mix
   ? `<button class="back-mix" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : '');
 const curEntry = () => state.queue[state.cur];
@@ -1625,7 +1626,7 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
       <span class="w-main-col"><button class="w-item-main" data-action="wish-song" data-name="${esc(x.name)}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
         ${now ? '<span class="now-tag">Now playing</span>' : ''}
         <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : night ? `Chosen for you · this time ${fmtDate(night.date)}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
-        <span class="w-links"><button class="w-night-link" data-action="wish-song" data-name="${esc(x.name)}">Change night ›</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Whole night ›</button>` : ''}</span></span>
+        ${night ? `<span class="w-links"><button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Original night ›</button></span>` : ''}</span>
       <button class="w-tri" data-action="wish-play-at" data-i="${i}" aria-label="${now ? `${esc(x.name)} is playing` : `Play ${esc(x.name)} now`}">${now ? NOW_BARS : PLAY_TRI}</button>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>`;
 }

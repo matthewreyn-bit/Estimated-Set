@@ -672,13 +672,16 @@ Done:
   as complete as 1977; 1979 443 / 848. Engine tests cover 1975, 1976 and 1979 shows. Played a 1976 show with fake tapes
   (iPhone path): first sound 0.19 s from memory, 9-10 s of crowd at each change, every change a blend from memory, no
   silence. Owner's rule (Dec 21): crowd and tuning between songs never too long, and never a hard gap.
-- **A Miracle Set song's whole night** (owner, Dec 21): each song on the Miracle Set page has "Change night ›" and "Whole
-  night ›" as links of their own under it (`.w-links`), apart from the song and its ▶, so a tap meant to play never opens a
-  night; "Whole night" (`wish-whole`) shows for a song with a night (picked, or the one "Choose one for me" gave it while the
+- **One button on each gold band** (owner, Dec 21): back to where you came from only: Miracle Set "Edit Miracle Set", the
+  original night "Back to your Estimated Setlist" or (from a Miracle Set song) "Back to your Miracle Set", Same song
+  "Done comparing".
+- **A Miracle Set song's original night** (owner, Dec 21): each song on the Miracle Set page has "Original night ›" as a link
+  of its own under it (`.w-links`), apart from the song (tap: change its night) and its ▶, so a tap meant to play never
+  opens a night ("Change night ›" was taken off: too many options); "Original night" (`wish-whole`) shows for a song with a night (picked, or the one "Choose one for me" gave it while the
   set plays: `wishNight`) and opens that night at that song. While the set plays, the Now playing and Tonight setlists also
   end each song's night with "Complete show of <date> ›" (`.night-full`, opening at that song). The original night's band
   then reads "Back to your Miracle Set" (`wish-back`: the set again from the song that was playing, chosen nights kept;
-  `state.wishBack`, `keepWishBack`) over "Back to your Estimated Setlist". Tested: ▶ and setlist taps stay in the set; the
+  `state.wishBack`, `keepWishBack`), its only button. Tested: ▶ and setlist taps stay in the set; the
   links open the right night at the right song; back returns to the song that was on.
 - **Banter says it's the Archive** (owner, Dec 21): new lines in `BANTER` (main.js), each making plain the wait is the
   Archive's, not the app's ("We're trying to get it exactly right…" first each day, then e.g. "Hang on, folks, the
