@@ -183,8 +183,8 @@ function sourceLabel(it) {
   if (it.kind === 'none') return 'no recording';
   if (it.kind === 'own' && hidden()) return '?'; // the key above the setlist says what it means
   const d = fmtDate(it.date);
-  if (it.kind === 'own') return `${d} · tonight`;
-  if (it.kind === 'reprise') return `${d} · reprise`;
+  if (it.kind === 'own') return `tonight · ${d}`; // the date last, lined up with the other rows' dates (owner, Dec 21)
+  if (it.kind === 'reprise') return `reprise · ${d}`;
   return d;
 }
 

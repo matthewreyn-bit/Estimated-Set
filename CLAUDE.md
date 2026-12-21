@@ -125,7 +125,7 @@ Done:
   output): Play after 10 s starts in 0.25 s (was 4.5 s); night changes blend about 1 s with no gap; a same-tape change
   joins exactly; a song tapped mid-show starts from memory in 70 ms; pause and resume carry on at the same spot (resume
   still loads plainly, 0.1-1.1 s); no jumps or repeats in any run.
-  A song from the original night (kind `own`) is labelled "date · tonight", not "· own" (owner, Dec 19).
+  A song from the original night (kind `own`) is labelled "tonight · date", not "· own" (owner, Dec 19; "tonight" first since Dec 21 so the date lines up with the other rows, and "reprise · date" likewise).
 - **Pick up where you left off** (owner's request, Dec 19): the song and second playing are saved every 5 s,
   on song change and when the app goes to the background (`estimated-setlist:position`, tied to the show's
   template + seed). Tapping the song you're on in a setlist (paused, or the saved one) carries on instead of
