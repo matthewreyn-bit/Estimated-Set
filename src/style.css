@@ -22,7 +22,8 @@ html, body { margin: 0; }
 /* the page colour sits on html, so the sky layers (body::before/after, z-index -1) show above it. With a background
    on body they were hidden behind it (the inline black for the opening title made html opaque): owner, Dec 20,
    "the blue background is too flat" */
-html { background: var(--deep); color-scheme: light; } /* index.html starts dark so the first moment is black; the app itself as before */
+html { background: var(--deep); }
+html.shown { color-scheme: light; } /* index.html starts dark so the first moment is black; the app itself as before */
 body {
   font-family: var(--body);
   background: transparent;

@@ -622,6 +622,13 @@ Done:
   The same log: a retry for a piece of a song got the whole file back (200, not 206), and the song dropped to a plain load
   ("no range support"). Now the body is dropped and the storage server it came from is asked (if it redirected), else the
   Archive is asked afresh twice more before giving up. Tested with a fake retry answering the whole file: joined, no gap.
+- **Blue at the bottom of the black title** (owner, Dec 21, from the icon: a flash of blue at the bottom after the title
+  fades in, before the scene). Not reproducible in Chromium (every frame black until the scene). Two likely iPhone causes
+  removed: the manifest's `theme_color` was navy (now black; main.js still switches the meta theme to navy once the app
+  shows), and style.css switched `color-scheme` to light as soon as the stylesheet arrived (about then); now only on
+  `html.shown`. Awaiting the owner's check.
+- **Desktop testing** (owner, Dec 21: "no one will use it there"): test on the iPhone path; the desktop path is a quick
+  extra check only when a change touches the shared player code.
 - **Long show titles wrap inside the card** (owner, Dec 21: "5/9/78 Onondaga County War Memorial" and "9/15/78 Gizah
   Sound and Light" ran past the card's edge): the title had been kept on one line for the Lift button beside it, which
   has since moved to the bottom; it wraps again (checked at 375/390/430 px).
