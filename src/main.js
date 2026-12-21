@@ -82,10 +82,13 @@ const MAX_TRIM_IN = 85; // seconds of tuning skipped at most at the start of a t
 const MAX_TRIM_CUT = 60; // a longer cut is used only after a long break in the music (LONG_GAP_TRIM)
 const LONG_GAP_TRIM = 20; // seconds without music after the song: clearly over, not a soft passage
 const LS_WISH = 'estimated-setlist:wish';
-// When the coin's animation plays (owner, Dec 21: "I don't want the animation to get overused"): only when starting a
-// new Miracle Set (the set is empty), and at most once a day. A set with songs opens at once.
+// When the coin's animation plays (owner, Dec 21: "I don't want the animation to get overused"; then "first time opening
+// per day and then when a new miracle setlist is created and play is tapped"): the first time the Miracle Set tab is
+// opened each day, and on Play for a set made since its last play (`wish.fresh`: set when the set is empty, so the songs
+// added after a Clear or into a new set make a new one; cleared when it plays).
 const LS_COIN_DAY = 'estimated-setlist:coin-day';
-const coinWaveDue = () => !state.wish.items.length && localStorage.getItem(LS_COIN_DAY) !== new Date().toDateString();
+const coinWaveDue = () => localStorage.getItem(LS_COIN_DAY) !== new Date().toDateString();
+const coinOk = () => !document.querySelector('.coin-wave') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LS_ENHANCED = 'estimated-setlist:enhanced'; // unset: on everywhere (owner, Dec 20; was off on iPhone and Safari)
 
 // ------------------------------------------------------------------- state ---
@@ -105,7 +108,7 @@ const state = {
   showsQuery: '',
   versionsSpan: 'year', // Same song: always its own year ('years' was taken out, owner Dec 21)
   songQuery: '', songTitle: null, songYear: 'all', songPicks: [], // Songs tab
-  wish: load(LS_WISH, { years: [], items: [] }), wishQuery: '', // Miracle Set: years [] = all; items [{ name, date|null, srcPos }]
+  wish: ((w) => (w.items.length || (w.fresh = true), w))(load(LS_WISH, { years: [], items: [] })), wishQuery: '', // Miracle Set: years [] = all; items [{ name, date|null, srcPos }]
   browseKey: null, // era shown on the Shows tab (no longer used for the list: browseYears)
   browseYears: null, // years listed on the Shows tab, one button each, several at once (owner, Dec 21)
   saved: load(LS_SAVED, []),
@@ -1137,6 +1140,14 @@ function trackUrl(date, srcPos) {
   const t = sh?.rec?.tracks[sh.trackAt[srcPos]];
   return t ? `https://archive.org/download/${sh.rec.id}/${encodeURIComponent(t.f[0])}` : null;
 }
+/** A song's opening as the player will start it as the first song: from 10 s before the first note when the trims
+ * analysis found it (FIRST_PRE), so a first Play starts from memory (On Tour, the Miracle Set). */
+function firstOpening(date, srcPos) {
+  const url = trackUrl(date, srcPos), sh = showByDate(date);
+  if (!url) return null;
+  const tin = eras[date.slice(0, 4)]?.trims?.[`${sh.rec.id}/${sh.rec.tracks[sh.trackAt[srcPos]].f[0]}`]?.in;
+  return { url, at: tin && tin <= MAX_TRIM_IN ? Math.max(0, tin - 10) : null };
+}
 const warm = (pairs) => setTimeout(() => warmOpenings(pairs.map(([d, p]) => trackUrl(d, p)).filter(Boolean)), 0);
 const playAllLabel = (n) => (n === 2 ? 'Play both' : `Play all ${numWord(n)}`);
 function versionsCard(s, i) {
@@ -1305,6 +1316,7 @@ const wishYears = () => (state.wish.years.length ? state.wish.years : readyYears
 const inYears = (v) => wishYears().includes(v.date.slice(0, 4));
 const MAX_WISH = 30;
 function saveWish() {
+  if (!state.wish.items.length) state.wish.fresh = true; // the next songs make a new set: its first Play gets the coin
   localStorage.setItem(LS_WISH, JSON.stringify(state.wish));
   // edits reach the Miracle Set that's playing (owner, Dec 21), once the editing settles
   clearTimeout(liveTimer);
@@ -1558,6 +1570,9 @@ function wishView() {
   const chips = yearButtons().map((e) => { const on = yearsOf(e.key).every((y) => w.years.includes(y)); return `<button class="w-chip ${on ? 'on' : ''}" data-action="wish-year" data-year="${e.key}" aria-pressed="${on}">${e.label}</button>`; }).join('')
     + `<button class="w-chip ${w.years.length ? '' : 'on'}" data-action="wish-year" data-year="all" aria-pressed="${!w.years.length}">All years</button>`;
   const a = wishArranged();
+  // the set's songs with a night (first 8): their openings fetched ahead, so Play (or a song's ▶) starts from memory
+  // (owner, Dec 21: seamless start; the first song used to wait for the Archive)
+  setTimeout(() => warmOpenings(w.items.filter((x) => x.date).slice(0, 8).map((x) => firstOpening(x.date, x.srcPos)).filter(Boolean)), 0);
   const rows = a.sets
     ? a.sets.map((st) => `<p class="arr-set">${st.label}</p>${st.rows.map((r, j) => wishItemRow(w.items[r.k], r.k, j + 1, r.usual)).join('')}`).join('')
     : w.items.map((x, i) => wishItemRow(x, i, i + 1)).join('');
@@ -2128,8 +2143,7 @@ document.addEventListener('click', async (ev) => {
   const a = el.dataset.action;
   switch (a) {
     case 'go':
-      if (el.dataset.view === 'wish' && (el.classList.contains('wcoin') || el.classList.contains('tab')) && state.view !== 'wish' && coinWaveDue() && !document.querySelector('.coin-wave')
-        && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (el.dataset.view === 'wish' && (el.classList.contains('wcoin') || el.classList.contains('tab')) && state.view !== 'wish' && coinWaveDue() && coinOk()) {
         // the coin's way in (owner, Dec 21): centre, grow, spin, ripples, white, then My Night
         try { localStorage.setItem(LS_COIN_DAY, new Date().toDateString()); } catch {}
         return playCoinWave(coin('wave'), el.querySelector('svg').getBoundingClientRect().width, () => go('wish'));
@@ -2257,7 +2271,17 @@ document.addEventListener('click', async (ev) => {
       state.wish.items = [];
       saveWish();
       return render();
-    case 'wish-play': return playWish();
+    case 'wish-play':
+      if (state.wish.fresh && coinOk()) {
+        // a new set's first Play: the coin grants the wish while the first song starts under it (started inside the tap)
+        state.wish.fresh = false;
+        saveWish();
+        const c = document.querySelector('.w-head .wcoin svg');
+        playCoinWave(coin('wave'), c ? c.getBoundingClientRect().width : 80, () => {});
+        return playWish();
+      }
+      if (state.wish.fresh) { state.wish.fresh = false; saveWish(); }
+      return playWish();
     case 'wish-arrange':
       state.wish.arrange = el.dataset.mode;
       state.wish.nightSkip = 0;

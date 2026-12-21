@@ -678,8 +678,9 @@ Done:
   The cover shows only in landscape; an installed Android app is locked upright, so there it appears only in a browser tab.
 - **"+ Add to Miracle Set" on Saved** (owner, Dec 21: red on the sky was too bright and hard to read): the same text link
   in white (a pill button was tried and declined: "not another button"); "In your Miracle Set ✓" white at 80%.
-- **Tonight tab icon** (owner, Dec 21): a vintage stage proscenium (`stage` in icons.js: arch, scalloped valance, curtains
-  tied back, stage floor) instead of the house.
+- **Tonight tab icon** (owner, Dec 21): an Art Deco proscenium (`stage` in icons.js: stepped frame, the stage opening inside,
+  a straight stage line wider than the frame) instead of the house. Tried and declined the same day: an arch with a scalloped
+  valance and curtains ("looks weird"), curtain versions, and a curved stage edge (owner: "a straight line instead").
 - **Playing tab icon** (owner, Dec 21): a steam engine seen from the front (`train` in icons.js: smokestack, round
   face with the headlight, cowcatcher) instead of the music notes. A side view with a puff of smoke was "too cute".
 - **Miracle Set tab replaced Shows** (owner, Dec 21, after mockups; tabs: Tonight, Playing, Miracle Set, On Tour, Saved): the
@@ -687,9 +688,13 @@ Done:
   stays, unused; `go('shows')` opens the Miracle Set). Tonight is unchanged: Surprise me / the year buttons deal a random
   real setlist (owner: one job per tab: Tonight the app chooses, Miracle Set you choose; picking a specific night was left
   out, it would spoil Mystery mode). The tab (`coin` icon) opens `wishView`, now a tab page with the gear (no "‹ Shows").
-  The coin animation plays on tapping the tab when the set is empty, at most once a day (same rule as the old coin on
-  Shows). Tab labels 11 px, one line ("Miracle Set" fills its tab at 375 px). About intro: "in the Miracle Set tab".
-  Owner's open idea: play the coin animation when "Play my Miracle Set" is tapped instead (asked, not decided).
+  Tab labels 11 px, one line ("Miracle Set" fills its tab at 375 px). About intro: "in the Miracle Set tab".
+  **The coin animation** (owner, Dec 21) plays the first time the tab is opened each day (`coinWaveDue`, set or no set), and
+  on "Play my Miracle Set" for a newly made set (`wish.fresh`: set whenever the set is saved empty, i.e. a new set or after
+  Clear; cleared at its first Play). On Play the music starts inside the tap and the coin plays over it (the first song's
+  ~10 s of crowd runs under the animation). Not on a song's ▶. The Miracle Set page fetches the openings of its first 8
+  songs with a night ahead (`firstOpening`, from 10 s before the first note), so Play starts from memory: tested with fake
+  tapes (iPhone path), first sound 0.28 s (was 1-1.3 s with a 0.6 s fake Archive; 2-9 s on the real one), no silence.
 - **Desktop testing** (owner, Dec 21: "no one will use it there"): test on the iPhone path; the desktop path is a quick
   extra check only when a change touches the shared player code.
 - **Long show titles wrap inside the card** (owner, Dec 21: "5/9/78 Onondaga County War Memorial" and "9/15/78 Gizah
