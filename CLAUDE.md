@@ -641,7 +641,7 @@ Done:
   streaming apps, which usually..." became "to keep the random shuffle on streaming apps from breaking the spell: it usually...")
   then "As a historical record it's lunacy, but as a social thing, it's pretty fun." (moved there from Foretell the night;
   plain sentence, no attribution). The sheet ends with credits under the disclaimer, on one line (owner; `.credits`, nowrap,
-  a touch smaller on narrow phones; owner, later: "Graphic Design: Matthew · Wish Set: Greg" over "Engineering: Claude"): "Graphic Design: Matthew ·
+  a touch smaller on narrow phones; owner, later: "Graphic Design: Matthew · Wish Set: Greg" over "Engineering: Claude", centred under it): "Graphic Design: Matthew ·
   Engineering: Claude".
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
