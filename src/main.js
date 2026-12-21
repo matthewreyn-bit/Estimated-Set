@@ -1029,7 +1029,7 @@ function tonightView() {
       ${g.wish ? `<button class="reshuffle-btn" data-action="go" data-view="wish"><span>Edit Miracle Set</span></button>${state.mix ? `<button class="reshuffle-btn" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : ''}` : g.versions ? '' : g.original
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('refresh')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="New nights: same setlist, every song from another night">${icon('refresh')}<span>New nights</span></button>`}
-      ${g.versions ? '' : `<button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>`}
+      ${g.versions ? '' : `<button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'roseFill' : 'rose')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>`}
     </div>
     ${g.versions ? '' : `<p class="fine reshuffle-hint">${g.original ? 'Rebuild plays this setlist with every song from a different night.' : 'New nights keeps this setlist and picks other nights for every song.'}</p>`}
     ${g.wish ? '' : backButton()}
@@ -1100,7 +1100,7 @@ function playingView() {
     : g.original ? `<div class="orig-banner"><p><b>The original night</b><span>one tape, start to finish</span></p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
-  <div class="np-title-row"><h2 class="np-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'heartFill' : 'heart')}</button></div>
+  <div class="np-title-row"><h2 class="np-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
   ${g.original ? `<p class="np-src orig-src">${g.versions ? `<button class="night-link" data-action="after-night" data-date="${src.date}" data-pos="${g.items.find((x) => x.date === src.date).srcPos}" aria-label="Hear the complete show of ${fmtDate(src.date)}">${linkText(`<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`)}</button>` : `<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>` : ''}
   ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
@@ -1198,7 +1198,7 @@ function savedView() {
     ${rows || '<p class="empty">No shows yet. Tap Save show on the show card to keep one.</p>'}
     <p class="section-label saved-head">Songs</p>
     ${state.savedSongs.length >= 2 ? `<button class="saved-hearts" data-action="wish-hearts">${icon('rose')}<span>Make a Miracle Set from my ${state.savedSongs.length} songs</span></button>` : ''}
-    ${songs || '<p class="empty">No songs yet. Tap the heart beside a song on the Now playing screen to keep that version.</p>'}
+    ${songs || '<p class="empty">No songs yet. Tap the rose beside a song on the Now playing screen to keep that version.</p>'}
   </div>`;
 }
 
@@ -1275,7 +1275,7 @@ function versionsCard(s, i) {
     const myst = v.mine && s.mystery;
     return `<button class="song ${v.mine ? 'current' : ''}" data-action="play-versions" data-i="${i}" data-k="${k}">
       <span class="song-main"><span class="song-name">${myst ? 'The mystery night' : fmtDate(v.date)}</span>
-      ${v.mine ? '<span class="from-tag">The version you hearted</span>' : ''}
+      ${v.mine ? '<span class="from-tag">The version you saved</span>' : ''}
       <span class="song-venue">${myst ? 'not yet revealed' : `${esc(sh.venue)} · ${esc(place(sh))}`}</span></span>
       <span class="song-src">${len ? fmtTime(len) : ''}</span></button>`;
   }).join('');
@@ -1941,7 +1941,7 @@ async function wishFromHearts() {
   }
   saveWish();
   go('wish');
-  toast(`${added} hearted song${added === 1 ? '' : 's'} added${hiddenN ? ` · ${hiddenN} from a mystery night stay${hiddenN === 1 ? 's' : ''} out until it's revealed` : ''}`, 5000);
+  toast(`${added} saved song${added === 1 ? '' : 's'} added${hiddenN ? ` · ${hiddenN} from a mystery night stay${hiddenN === 1 ? 's' : ''} out until it's revealed` : ''}`, 5000);
 }
 
 /** Play the Miracle Set: "Choose one for me" songs get a night now (best sound in the years picked, at random). */
@@ -2270,7 +2270,7 @@ function shuffleCard(onPlaying = false) {
   <section class="card label sh-card">
     ${roadIcon(84).replace('class="road"', 'class="road sh-road"')}
     <p class="sh-eye center">On Tour</p>
-    <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'heartFill' : 'heart')}</button></div>
+    <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
     <p class="sh-date">${fmtDate(src.date)}</p>
     <p class="sh-venue">${esc(src.venue)}</p>
     <p class="sh-city">${esc(place(src))}${kind ? ` <span class="sh-kind">${kind}</span>` : ''}</p>
