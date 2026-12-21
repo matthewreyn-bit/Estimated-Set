@@ -2118,7 +2118,7 @@ function settingsView() {
     </details>
     <p class="fine">Estimated Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
     <p class="fine credits"><span>Concept and Graphic Design: Matthew</span><span><i>Miracle Set: Greg</i><b> · </b><i>Engineering: Claude</i></span></p>
-    <button class="btn-play sheet-done" data-action="close-overlay"><span class="if-music">Back to the music</span><span class="if-quiet">Back from the lobby</span></button>
+    <button class="btn-play sheet-done" data-action="close-overlay"><span class="if-music">Back to the show</span><span class="if-quiet">Back from the lobby</span></button>
   </div>`;
 }
 
