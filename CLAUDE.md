@@ -756,7 +756,7 @@ Done:
 - About wording pass (owner approved 8 suggestions, Dec 21): "same year" (was "same era"), "Or build your dream setlist
   with the Wish Set coin on the Shows page.", a colon before "whether it's the way…", "longtime head", "so they flowed
   together the way we all know they do?", Best sound "Picks songs…", Keep segues "played that segue", "MIT license".
-- About, "Why Estimated Setlist?" second paragraph (owner's pick A, Dec 21) now opens: "Shuffle on the streaming apps works
+- About, "Why Estimated Setlist?" second paragraph (owner's pick A, Dec 21) now opens: "Shuffle on streaming apps (was "on the streaming apps", owner) works
   great for most bands. With the Dead, not so much: one random song and the spell is broken. As a longtime head, Matthew
   got to wondering (was "stumbled upon an idea"; then "As a longtime head" became "As someone who's
   been on the bus for years", owner's pick 5, after briefly trying 4, "After years of listening to these tapes"). What if, when shuffling, …" (replaces the "keep the random shuffle… from breaking the spell" wording below).
