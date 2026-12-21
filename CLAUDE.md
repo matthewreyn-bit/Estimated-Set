@@ -673,6 +673,11 @@ Done:
   under the last song's line before "Encore" (end of the setlist when there's none; `setlistGroups`, `.set-key`); the
   keys under the Now playing header and on the Mystery page are gone. Its ? is the same size as the dates column's
   (16 px bold red typewriter). Wording D (owner, Dec 21): "from the mystery night ?", the ? in the same column as the songs' ?s (`.src-key b`, min-width 1.2em, centred; measured 351-370 px for both).
+- **Turn-your-phone icon** (owner's pick B, Dec 21: the old one's arrow curled down and its line sat at the bottom, read
+  as upside down): an upright phone with the island line at the top, two curved arrows around it (`#turn` in index.html).
+  The cover shows only in landscape; an installed Android app is locked upright, so there it appears only in a browser tab.
+- **"+ Add to Miracle Set" on Saved** (owner, Dec 21: red on the sky was too bright and hard to read): a white typewriter
+  pill (translucent white, thin white border); "In your Miracle Set ✓" white at 80%.
 - **Desktop testing** (owner, Dec 21: "no one will use it there"): test on the iPhone path; the desktop path is a quick
   extra check only when a change touches the shared player code.
 - **Long show titles wrap inside the card** (owner, Dec 21: "5/9/78 Onondaga County War Memorial" and "9/15/78 Gizah

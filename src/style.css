@@ -1020,8 +1020,8 @@ body.typing #view { padding-bottom: 75vh; }
 .sh-foot .back-mix { margin-top: 14px; }
 /* a hearted song straight into the Miracle Set (owner, Dec 21) */
 .saved-sub { margin: -4px 0 8px; padding-left: 14px; }
-.saved-sub .add-wish { background: none; border: 0; padding: 4px 0; font: 700 12px var(--type); letter-spacing: 0.5px; text-transform: uppercase; color: var(--red); text-decoration: underline dotted; text-underline-offset: 4px; }
-.saved-sub .in-wish { font: 700 12px var(--type); letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+.saved-sub .add-wish { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; padding: 6px 12px; font: 700 12px var(--type); letter-spacing: 0.5px; text-transform: uppercase; color: #fff; } /* white on the sky: the red was too bright and hard to read (owner, Dec 21) */
+.saved-sub .in-wish { font: 700 12px var(--type); letter-spacing: 0.5px; text-transform: uppercase; color: rgba(255, 255, 255, 0.8); }
 .sh-title-row .np-heart, .sh-title-row .np-heart.saved { flex: none; margin-top: 2px; color: var(--red); }
 .sh-start { width: 100%; justify-content: center; }
 .sh-track em { font-size: 18px; top: -13px; }
