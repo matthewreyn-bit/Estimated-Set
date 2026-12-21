@@ -92,7 +92,8 @@ const state = {
   versionsSpan: 'year', // Same song: always its own year ('years' was taken out, owner Dec 21)
   songQuery: '', songTitle: null, songYear: 'all', songPicks: [], // Songs tab
   wish: load(LS_WISH, { years: [], items: [] }), wishQuery: '', // Wish Set: years [] = all; items [{ name, date|null, srcPos }]
-  browseKey: null, // era shown on the Shows tab
+  browseKey: null, // era shown on the Shows tab (no longer used for the list: browseYears)
+  browseYears: null, // years listed on the Shows tab, one button each, several at once (owner, Dec 21)
   saved: load(LS_SAVED, []),
   savedSongs: load(LS_SONGS, []),
   showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
@@ -997,10 +998,13 @@ function miniView() {
     <button class="ctl mini-toggle" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>`;
 }
 
+/** The years the Shows tab lists: the ones turned on, else the year of the show you're on. */
+const shownYears = () => (state.browseYears?.length ? state.browseYears : [state.eraKey]).filter((y) => readyYears().includes(y));
+
 function showsView() {
   const q = state.showsQuery.trim().toLowerCase();
-  const browseKey = state.browseKey || groupOf(state.eraKey)?.key || state.eraKey;
-  const rows = yearsOf(browseKey).flatMap((y) => eras[y]?.shows || [])
+  const shown = shownYears();
+  const rows = shown.flatMap((y) => eras[y]?.shows || [])
     .filter((s) => !q || `${fmtDate(s.date)} ${s.date} ${s.venue} ${s.city} ${s.state}`.toLowerCase().includes(q))
     .map((s) => {
       const n = s.flat.length;
@@ -1016,7 +1020,7 @@ function showsView() {
     .join('');
   return `
   <header class="top"><div><h1 class="brand small">Shows</h1><p class="tagline">Tap a night to rebuild it, or the coin to build your Wish Set</p></div></header>
-  <div class="chips withcoin">${ERAS.filter((e) => e.ready).map((e) => `<button class="chip ${e.key === browseKey ? 'on' : ''}" data-action="era-browse" data-era="${e.key}">${e.label}</button>`).join('')}<button class="wcoin" data-action="go" data-view="wish" aria-label="Wish Set: build your own set">${coin('shows')}</button></div>
+  <div class="chips withcoin years">${readyYears().map((y) => `<button class="chip ${shown.includes(y) ? 'on' : ''}" data-action="year-browse" data-year="${y}" aria-pressed="${shown.includes(y)}">${y}</button>`).join('')}<button class="wcoin" data-action="go" data-view="wish" aria-label="Wish Set: build your own set">${coin('shows')}</button></div>
   <input class="search" type="search" placeholder="Date, venue or city" value="${esc(state.showsQuery)}" data-action="search" aria-label="Search shows">
   <div class="show-list">${rows || '<p class="empty">No shows match.</p>'}</div>`;
 }
@@ -1706,6 +1710,15 @@ document.addEventListener('click', async (ev) => {
       return render();
     case 'surprise': surprise(); return render();
     case 'era': return switchEra(el.dataset.era);
+    case 'year-browse': {
+      const y = el.dataset.year;
+      const on = shownYears();
+      const next = on.includes(y) ? on.filter((x) => x !== y) : [...on, y].sort();
+      if (!next.length) return; // one year always stays on
+      await Promise.all(next.map((x) => loadEra(x)));
+      state.browseYears = next;
+      return render();
+    }
     case 'era-browse':
       await loadGroup(el.dataset.era);
       state.browseKey = el.dataset.era;
@@ -1856,6 +1869,7 @@ document.addEventListener('click', async (ev) => {
     case 'after-shows':
       overlay = null;
       state.browseKey = groupOf(state.eraKey)?.key || state.eraKey;
+      state.browseYears = [state.eraKey];
       return go('shows');
     case 'after-back': overlay = null; return backToMix({ play: true });
     case 'after-find':

@@ -928,3 +928,8 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .usual { display: inline-block; font: 700 9.5px var(--type); letter-spacing: .06em; text-transform: uppercase; color: var(--blue); border: 1px solid var(--blue); border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
 .saved-hearts { margin: 6px 0 14px; width: 100%; font: 700 13px var(--type); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--red); border: 0; border-radius: 22px; padding: 12px; display: flex; gap: 8px; align-items: center; justify-content: center; cursor: pointer; }
 .saved-hearts svg { width: 16px; height: 16px; }
+/* Shows: a button per year, several can be on (owner, Dec 21), with the coin after 1978 on one row */
+.chips.withcoin.years { gap: 5px; }
+.chips.withcoin.years .chip { padding: 8px 8px; font-size: 13px; }
+.chips.withcoin.years .wcoin { margin-left: 9px; }
+.chips.withcoin.years .wcoin svg { width: 48px; height: 48px; }

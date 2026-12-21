@@ -590,6 +590,10 @@ Done:
   common set, median place), `arrangeSets`; units are segue runs named by their first song, so segues stay together.
   Stored as `arrange` in `estimated-setlist:wish`; the items keep the order they were added in. It plays in that order
   with Set 1 / Set 2 / Encore labels (`playWish`). Test in engine.test.js.
+- **Shows tab years** (owner, Dec 21): one button per year (1972, 1973, 1974, 1977, 1978; no 1972–74 group there) and
+  several can be on at once (`state.browseYears`, `shownYears`, action `year-browse`; one always stays on); the list holds
+  every show of the years on. Buttons are tightened (`.chips.withcoin.years`) so the coin still fits after 1978 at 375 px.
+  The Tonight page's "Pull versions from" chips keep the 1972–74 group.
 - The Tonight card's title in a mystery reads "Estimated Setlist", the app's name, under the red "Mystery mode" line, and so do the mini player, a saved mystery on the Saved tab ("Estimated Setlist · 1977 / not yet revealed"), the Mystery page title and the Now playing banner ("Playing an Estimated Setlist · 1977 · can you name it?"); every "Back to…" button reads "Back to your Estimated Setlist" (`backName`). Owner, Dec 21: was "Mystery show", then "Estimated Show".
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
