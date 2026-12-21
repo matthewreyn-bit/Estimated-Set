@@ -1020,6 +1020,11 @@ body.typing #view { padding-bottom: 75vh; }
 .sh-track b { position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--red); }
 .sh-track em { position: absolute; top: -11px; margin-left: 12px; font: 700 14px var(--type); color: var(--red); font-style: normal; }
 .sh-track em.back { margin-left: -26px; }
+/* the tour's direction: a bold red arrow (owner, Dec 21: the → was too small) */
+.sh-track em svg { display: block; width: 34px; height: 16px; fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sh-track em { top: -7px !important; margin-left: 14px; }
+.sh-track em.back { margin-left: -48px; }
+.sh-track em.back svg { transform: scaleX(-1); }
 .sh-ticks { position: relative; height: 16px; margin-top: 8px; font: 700 12px var(--type); color: var(--deep); }
 .sh-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .sh-ticks span:first-child { transform: none; }

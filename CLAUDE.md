@@ -749,6 +749,7 @@ Done:
   next" in grey. Tested with fake tapes (iPhone path): the song on kept playing through the change, the next songs came from
   1977, a skip 25 s later blended from memory with no silence (a skip 1 s after the change waited on the Archive, as any skip
   right after a song starts can).
+  The direction arrow on the years line is a bold red SVG arrow, 34 px (owner, Dec 21: the → was too small).
 - **Fonts checked** (owner, Dec 21, thought the setlists' lettering had changed): the Tonight card of the 6:02 am build and the
   live one render the same fonts and sizes (Josefin song names, typewriter labels). The On Tour card's grey typewriter lines
   (city, "Heading toward…") are the app's typewriter in its regular weight, as since On Tour was built.

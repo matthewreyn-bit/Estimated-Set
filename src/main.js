@@ -2279,7 +2279,7 @@ function tourHead() {
     const firsts = [];
     nights.forEach((x, k) => { const grp = groupOf(x.date.slice(0, 4)); if (!firsts.length || firsts.at(-1).key !== grp.key) firsts.push({ key: grp.key, k }); });
     const ticks = firsts.map((f) => `<span style="left:${(f.k / n) * 100}%">'${f.key.slice(2, 4)}${f.key.length > 4 ? `–${f.key.slice(-2)}` : ''}</span>`).join('');
-    line = `<div class="sh-line" aria-hidden="true"><div class="sh-track"><b style="left:${at}%"></b><em class="${g.shufDir < 0 ? 'back' : ''}" style="left:${at}%">${g.shufDir < 0 ? '←' : '→'}</em></div><div class="sh-ticks">${ticks}</div></div>`;
+    line = `<div class="sh-line" aria-hidden="true"><div class="sh-track"><b style="left:${at}%"></b><em class="${g.shufDir < 0 ? 'back' : ''}" style="left:${at}%"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 8h27M21 2l8 6-8 6"/></svg></em></div><div class="sh-ticks">${ticks}</div></div>`;
   }
   const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : `Staying in ${shuffleLabel(g.shufMode)}`;
   const wait = `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`;
