@@ -158,8 +158,10 @@ function plainEra() {
 }
 /** What the "Back to…" button calls the show you came from (the word "mix" isn't used in the app). */
 const backName = () => (state.mix && state.mystery && !state.mix.revealed ? 'the mystery show' : 'your Estimated Setlist');
+// a Wish Set keeps the show you came from (a mystery included) one tap away (owner, Dec 21)
+const backToShowButton = () => (state.mix ? `<button class="back-mix" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : '');
 const backButton = () => (isWish()
-  ? '<button class="back-mix" data-action="go" data-view="wish">Edit Wish Set</button>'
+  ? `<span class="back-pair"><button class="back-mix" data-action="go" data-view="wish">Edit Wish Set</button>${backToShowButton()}</span>`
   : isVersions()
   // comparing versions: stop any time and choose what's next (owner, Dec 21)
   ? '<button class="back-mix" data-action="done-comparing">Done comparing</button>'
@@ -430,7 +432,7 @@ function endOfShow() {
   clearPosition();
   if (hidden()) reveal(true);
   // after the last version: a card with what to do next (owner, Dec 21: "That's all three.")
-  if (isWish()) return toast("That's your Wish Set. Edit it on the Wish Set page, or play it again.", 5000), render();
+  if (isWish()) return toast(`That's your Wish Set.${state.mix ? ` "Back to ${backName()}" takes you back.` : ' Edit it on the Wish Set page, or play it again.'}`, 5000), render();
   if (isVersions()) {
     overlay = 'after';
     state.afterMode = 'end';
@@ -878,15 +880,15 @@ function tonightView() {
       : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2></div>
     <p class="show-sub">${sub}</p>
     <div class="preview">${preview}<div class="more-row">${moreBtn}${lift}</div></div>
-    <div class="card-actions" ${state.cur >= 0 && g.versions ? 'hidden' : ''}>
+    <div class="card-actions" ${state.cur >= 0 && g.versions && !g.wish ? 'hidden' : ''}>
       ${state.cur >= 0 ? '' : `<button class="btn-play" data-action="play-show">${icon('play')}<span>${g.wish ? 'Play my Wish Set' : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>`}
-      ${g.wish ? `<button class="reshuffle-btn" data-action="go" data-view="wish"><span>Edit Wish Set</span></button>` : g.versions ? '' : g.original
+      ${g.wish ? `<button class="reshuffle-btn" data-action="go" data-view="wish"><span>Edit Wish Set</span></button>${state.mix ? `<button class="reshuffle-btn" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : ''}` : g.versions ? '' : g.original
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('shuffle')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="Reshuffle: same setlist, new nights">${icon('shuffle')}<span>Reshuffle</span></button>`}
       ${g.versions ? '' : `<button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>`}
     </div>
     ${g.versions ? '' : `<p class="fine reshuffle-hint">${g.original ? 'Rebuild plays this setlist with every song from a different night.' : 'Reshuffle keeps this setlist and picks new nights for every song.'}</p>`}
-    ${backButton()}
+    ${g.wish ? '' : backButton()}
   </section>
   <section class="panel">
     <div>

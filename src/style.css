@@ -912,3 +912,4 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .w-note { font: 12px var(--type); color: #6b7385; margin: 8px 0 0; }
 .w-play { margin-top: 14px; }
 .w-play .btn-play { width: 100%; }
+.back-pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
