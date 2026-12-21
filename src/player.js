@@ -18,7 +18,7 @@
 // If timers are slowed in the background, the 'ended' event still moves on.
 
 import { MseStream, mseSupported, parseMp3Head } from './mse.js';
-import { createPrefetcher, levels, openings, resolved, midStart } from './prefetch.js';
+import { createPrefetcher, levels, openings, resolved, midStart, TAIL } from './prefetch.js';
 import { locate, bytesFor } from './bridge.js';
 
 const CROSSFADE = 2.0; // seconds, between different nights when nothing is known about where the music is
@@ -354,14 +354,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const s = segs[units[u].segs[0]];
     // the show's start plays as the tape has it: crowd and tuning, from the track's start or at most FIRST_PRE s before
     // the music where the analysis found it (owner, Dec 21: 90 s of opening was too much)
-    if (u === 0 && s.tail) return s.introAt; // the last seconds of the tape's own tuning track, then the song
+    // the last seconds of the tape's own tuning track, or of the track before the song on its tape, then the song
+    if (s.tail && newNight(u)) return s.introAt;
     if (u === 0) return s.trimIn ? Math.max(0, s.trimIn - FIRST_PRE) : 0;
     return newNight(u) && s.file === 0 && s.trimIn ? Math.max(0, s.trimIn - PRE) : 0;
   }
   /** Seconds of crowd before the first note when unit u starts from inFor(u) (0: unknown, assume music at once). */
   function preroll(u) {
     const s = segs[units[u].segs[0]];
-    if (u === 0 && s.tail) return 3.5; // the tuning fades in over 2.5 s
+    if (s.tail && newNight(u)) return s.leadIn != null ? s.leadIn + 1 : 3.5; // the borrowed crowd (main.js withLeadIn); the first song's tuning fades in over 2.5 s
     if (u === 0) return s.trimIn ? Math.min(s.trimIn, FIRST_PRE) + 1 : 2.5; // a soft fade in over the crowd
     return newNight(u) && s.file === 0 && s.trimIn ? Math.min(s.trimIn, PRE) + 1 : 0;
   }
@@ -713,7 +714,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       entry, file, url, rec: e.run || e.id, // one stretch of tape (engine playQueue): joins only inside it
       trimIn: file === 0 ? e.trimIn : undefined,
       // the tape's own tuning track, played from introAt (its last seconds) into the first song (main.js withTuning)
-      ...(file === 0 && e.introAt != null ? { tail: true, introAt: e.introAt, introLen: e.introLen } : {}),
+      // or the end of the track before the song on its tape, when the song's own track starts right on the music (withLeadIn)
+      ...(file === 0 && e.introAt != null ? { tail: true, introAt: e.introAt, introLen: e.introLen, leadIn: e.leadIn } : {}),
       trimCut: file === e.urls.length - 1 ? e.trimCut : undefined,
       trimGap: file === e.urls.length - 1 ? e.trimGap : undefined,
     })));
@@ -861,8 +863,31 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       let bytes, complete, place = null;
       // a song that starts well into its file (after the tape's tuning): fetch from there, not the whole way in
       const op = openings.get(s.url);
-      const plan = op && midStart(parseMp3Head(op.bytes), at);
-      if (plan) {
+      const plan = !s.tail && op && midStart(parseMp3Head(op.bytes), at);
+      const k0 = units[u].segs[0];
+      if (s.tail) {
+        // the last seconds of the track before the song on its tape (main.js withLeadIn) or of its tuning track: from the
+        // end of the file, kept in the background (prefetch.js fetchTail), else fetched now
+        const o = openings.get(tailKey(s.url));
+        if (o) [bytes, place] = [o.bytes, { start: o.start, fileLen: s.introLen, eof: true }];
+        else {
+          const res = await fetch(src, { signal: ac.signal, headers: { Range: `bytes=-${TAIL}` } });
+          if (!res.ok) throw new Error(`download ${res.status}`);
+          if (res.url) resolved.set(s.url, res.url);
+          if (res.status === 206) {
+            bytes = await readUpTo(res, TAIL);
+            place = { start: bytes.length < TAIL ? 0 : 1, fileLen: s.introLen, eof: true };
+          } else {
+            const all = await readUpTo(res, 64 * 1024 * 1024);
+            const st = Math.max(0, all.length - TAIL);
+            [bytes, place] = [all.slice(st), { start: st, fileLen: s.introLen, eof: true }];
+          }
+        }
+        complete = true;
+      } else if (at === 0 && op && segs[k0 - 1]?.tail && segs[k0 - 1].entry === s.entry) {
+        // the song after that piece (only seconds long): its opening is already in memory, so no wait on the Archive
+        [bytes, complete] = [op.bytes, op.complete];
+      } else if (plan) {
         const limit = bytesFor(BRIDGE_SECS + 4);
         const res = await fetch(src, { signal: ac.signal, headers: { Range: `bytes=${plan.offset}-${plan.offset + limit - 1}` } });
         if (res.status === 206) {
@@ -872,7 +897,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
           place = { start: plan.offset, base: plan.base, fileLen: plan.len };
         } else res.body?.cancel().catch(() => {});
       }
-      if (!place) {
+      if (!place && !bytes) {
         const res = await fetch(src, { signal: ac.signal });
         if (!res.ok) throw new Error(`download ${res.status}`);
         if (res.url) resolved.set(s.url, res.url);
@@ -881,7 +906,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         complete = bytes.length < limit;
       }
       if (prep !== p) return;
-      const ready = await decodeOpening(bytes, at, 8, BRIDGE_SECS + 2, complete, place);
+      const ready = await decodeOpening(bytes, at, s.tail ? 2 : op && bytes === op.bytes ? 4 : 8, BRIDGE_SECS + 2, complete, place);
       if (prep !== p) return;
       Object.assign(p, ready, { status: 'ready' });
       note(`next song's opening ready in memory (${ready.buf.duration.toFixed(0)} s)`);
@@ -1250,7 +1275,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const s = segs[k];
     if (!s) return;
     cancelBridge();
-    if (at == null) at = s.entry === 0 && s.file === 0 ? inFor(0) : s.j === 0 && s.file === 0 ? s.trimIn || 0 : 0;
+    if (at == null) at = s.tail ? s.introAt : s.entry === 0 && s.file === 0 ? inFor(0) : s.j === 0 && s.file === 0 ? s.trimIn || 0 : 0;
     finishFade();
     transitioning = false;
     const b = active.unit === s.unit && !active.failed ? bound(active, s.j) : null;
@@ -1318,7 +1343,9 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     adopt(queue, i, f = 0) {
       const url = cur >= 0 ? segs[cur].url : null;
       const next = segsOf(queue);
-      const k = next.findIndex((s) => s.entry === i && s.file === f);
+      let k = next.findIndex((s) => s.entry === i && s.file === f);
+      // a borrowed lead-in (main.js withLeadIn) shifts a song's files by one in one setlist and not the other: find it by its file
+      if (url && (k < 0 || next[k].url !== url)) { const k2 = next.findIndex((s) => s.entry === i && s.url === url); if (k2 >= 0) k = k2; }
       // streaming plays a stretch of one tape as one stream: swap only when the new setlist keeps that very stretch, with
       // the song on now in the same place in it (a Miracle Set edited while playing, owner Dec 21)
       const sameStretch = () => {

@@ -270,6 +270,46 @@ function withTuning(e, ghost) {
   };
 }
 
+/**
+ * The crowd before a song, from its own tape (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama
+ * Tried 2/26/77): tapes are often split right on the first note, so a song's own track can start on the music (`lead`
+ * in the trims: under 4 s, found by find_tuning.py) while its crowd and tuning sit at the end of the track before it.
+ * Where the show changes nights onto such a song, it starts on the last seconds of that track (only its measured crowd,
+ * never the music before it: `gap`) and runs straight into the song, as the tape does, so the new night has about
+ * LEAD_IN s of its own crowd before the first note. Only where files join with no break.
+ */
+const LEAD_IN = 8;
+function withLeadIn(e, prev) {
+  if (!player.joinsFiles || e.introAt != null || (prev.run || prev.id) === (e.run || e.id)) return e;
+  const rec = state.era?.byDate[e.date]?.rec;
+  const t = state.era?.trims || {};
+  const lead = t[`${e.id}/${e.files[0]}`]?.lead;
+  if (lead == null || !rec || e.track == null) return e;
+  let file, len, room;
+  if (e.track > 0) {
+    const p = rec.tracks[e.track - 1];
+    const end = t[`${e.id}/${p?.f[p.f.length - 1]}`];
+    // one file, and its end measured as crowd (cut over gap: the next song already starts on it)
+    if (!p || p.f.length !== 1 || !(end?.gap > 0) || end.cut > end.gap) return e;
+    [file, len, room] = [p.f[0], p.len, end.gap - 1];
+  } else {
+    const last = rec.intro?.[rec.intro.length - 1]; // the tape's own tuning track
+    if (!last) return e;
+    [file, len, room] = [last.f, last.len, last.len];
+  }
+  const take = Math.min(LEAD_IN - lead, room);
+  if (!(take >= 3) || !(len > take + 1)) return e;
+  return {
+    ...e,
+    files: [file, ...e.files],
+    urls: [`https://archive.org/download/${e.id}/${encodeURIComponent(file)}`, ...e.urls],
+    trimIn: undefined,
+    introAt: len - take,
+    introLen: len,
+    leadIn: take + lead,
+  };
+}
+
 function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
   if (!keepPlayer) stop();
   // leaving the whole-night mode any other way than the "Back to…" button lets the show you came from go
@@ -300,7 +340,7 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
     const cutOk = end.cut <= MAX_TRIM_CUT || end.gap >= LONG_GAP_TRIM;
     const out = { ...e, trimIn: tin <= MAX_TRIM_IN ? tin : undefined, trimCut: cutOk ? end.cut : undefined, trimGap: cutOk ? end.gap : undefined };
     return i === 0 ? withTuning(out, ghost) : out;
-  });
+  }).map((e, i, q) => (i === 0 ? e : withLeadIn(e, q[i - 1])));
   if (!keepPlayer) {
     player.setQueue(state.queue);
     state.cur = -1;
@@ -597,9 +637,16 @@ async function playOriginal(date, eraKey = state.eraKey, startPos = null, tagPos
  * recording file), keep it going without a break, or start it at the same second; otherwise start
  * that song from its beginning.
  */
+/** File f of queue entry `from` as a file of entry `to` (a borrowed lead-in shifts the song's files by one; withLeadIn). */
+function fileIn(from, f, to) {
+  const k = from && to ? to.urls.indexOf(from.urls[f]) : -1;
+  return k >= 0 ? k : 0;
+}
+
 function startAtSame(was, target, fileIdx, t) {
   const e = state.queue[Math.max(0, target)];
   const same = was && e && was.id === e.id && was.track === e.track;
+  fileIdx = same ? fileIn(was, fileIdx, e) : 0;
   if (same && state.playing && player.adopt(state.queue, target, fileIdx)) return;
   player.setQueue(state.queue);
   state.cur = -1;
@@ -622,7 +669,7 @@ async function backToMix({ play = false } = {}) {
   state.guess = m.guess;
   // still on the song you came from (the same recording): carry on in the mix without a break
   const back = m.pos && state.queue[m.pos.entry];
-  if (playingNow && back && was && back.id === was.id && back.track === was.track && player.adopt(state.queue, m.pos.entry, fileIdx)) {
+  if (playingNow && back && was && back.id === was.id && back.track === was.track && player.adopt(state.queue, m.pos.entry, fileIn(was, fileIdx, back))) {
     persist();
     go('playing');
     return toast(`Back to ${name}.`);
@@ -1369,10 +1416,11 @@ function liveWish(tries = 0) {
     return;
   }
   // paused: the new setlist, at the same place in the same song
+  const f = fileIn(old.queue[state.cur], fileIdx, state.queue[target]);
   player.setQueue(state.queue);
   state.cur = target;
-  state.resume = { entry: target, file: fileIdx, t: Math.max(0, t - 1) };
-  state.fileIdx = fileIdx;
+  state.resume = { entry: target, file: f, t: Math.max(0, t - 1) };
+  state.fileIdx = f;
   persist();
   if (state.view !== 'wish') render();
 }
@@ -1934,7 +1982,7 @@ function extendShuffle(tries = 0, ended = false) {
     const t = player.time().t;
     player.setQueue(state.queue);
     state.cur = target;
-    state.resume = { entry: target, file: fileIdx, t: Math.max(0, t - 1) };
+    state.resume = { entry: target, file: fileIn(old.queue[state.cur], fileIdx, state.queue[target]), t: Math.max(0, t - 1) };
     persist();
     return;
   }

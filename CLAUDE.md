@@ -672,6 +672,19 @@ Done:
   as complete as 1977; 1979 443 / 848. Engine tests cover 1975, 1976 and 1979 shows. Played a 1976 show with fake tapes
   (iPhone path): first sound 0.19 s from memory, 9-10 s of crowd at each change, every change a blend from memory, no
   silence. Owner's rule (Dec 21): crowd and tuning between songs never too long, and never a hard gap.
+- **Crowd borrowed from the track before** (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama Tried
+  2/26/77 in a Miracle Set): tapes are often split right on a song's first note, so its own track has no crowd (found for
+  about 40-60% of tracks) while its crowd and tuning sit at the end of the track before it on the tape. find_tuning.py now
+  writes `lead` (seconds before the music, under 4) for those tracks; only the `lead` marks were added to the trims files
+  (a full rerun shifted older values, trained on fewer years then, so those were kept). main.js `withLeadIn`: where the show
+  changes nights onto such a song, the queue entry starts on the last seconds of the previous track (only its measured crowd:
+  `gap` less 1 s, and not when its `cut` is over its `gap`, i.e. the next song begins on it; a separate tuning track for a
+  tape's first track) so the new night has about `LEAD_IN` 8 s of its own crowd, then joins the song on the same sample, the
+  way the first song's tape tuning does (`introAt`/`introLen`/`leadIn`, `tail` segments in player.js, now at any night
+  change; `prepareBridge` takes the piece from the file's end and the song after it from its opening in memory; `fileIn` and
+  `adopt` find a song's file when one setlist has the piece and the other not). Only where files join with no break.
+  Tested with fake tapes shaped like that one (music from the first second, 15 s of crowd at the end): before, no crowd at
+  all between Mama Tried and Prophet; now ~8 s, blend then same-sample join from memory, no silence (iPhone and desktop).
 - **1975–76 and 1979** (owner, Dec 21): setlists from gdshowsdb, matched (1975 4 shows 100% of songs with audio, 1976 41 /
   96%, 1979 75 / 74 with a recording, 96%; misses mostly Drums, Space, Jam). 1975 (the touring break) and 1976 share one
   button, "1975–76". Off until their trims are in (owner: seamless first): the trims and features workflows were started

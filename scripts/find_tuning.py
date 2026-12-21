@@ -286,9 +286,13 @@ def run_year(year, P, usual=({}, {})):
             e = out.setdefault(key, {})
             if v >= 4:
                 e["in"] = v
+                e.pop("lead", None)
                 n_in += 1
             else:
+                # the music starts at once (under 4 s in): the player then borrows the crowd before it from the end
+                # of the tape's previous track (owner, Dec 21: 10/9/77 Estimated Prophet came in too fast)
                 e.pop("in", None)
+                e["lead"] = v
         else:
             v = song_end(m, lvl[rec], P, (rec, f) in free)
             if v is None:
