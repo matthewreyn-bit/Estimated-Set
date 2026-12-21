@@ -37,7 +37,7 @@ const CHUNK = 640 * 1024; // bytes of a song fetched at a time while it plays fr
 const OVERLAP = 128 * 1024; // bytes each piece repeats of the one before, to find the exact join
 const AHEAD = 45; // seconds of music kept ready ahead of what's playing (was 25: owner's log, Dec 21, one slow download
 // emptied it and the song reloaded with 3-12 s of silence)
-const PIECE_WAIT = 10000; // ms a piece of a song may take to download before it is asked for again
+const PIECE_WAIT = 6000; // ms a piece of a song may take to download before it is asked for again (was 10 s; owner's log, Dec 21)
 
 function canFadeVolume() {
   try {
@@ -410,7 +410,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     deck.el.pause();
   }
 
-  function load(deck, u, j = 0, at = 0, fresh = false) {
+  function load(deck, u, j = 0, at = 0, again = false) {
     release(deck);
     deck.el.loop = false;
     silentFrom = null;
@@ -433,7 +433,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     } else {
       const url = segs[unit.segs[0]].url;
       // fresh: ask the Archive again rather than reuse what the phone kept from a load that went wrong
-      deck.el.src = fresh ? `${url}${url.includes('?') ? '&' : '?'}retry=${Date.now()}` : resolved.get(url) || url;
+      deck.el.src = again ? fresh(url) : resolved.get(url) || url;
       deck.el.load();
       deck.startAt = at || null;
     }
@@ -547,6 +547,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       return onTime?.();
     }
     watchdog();
+    frozen();
     checkSilence();
     const k = segAt(active);
     if (k !== cur) setCur(k);
@@ -587,6 +588,39 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (ready && left <= (kind === 'blend' ? outDur(u) : JOIN_LEAD)) handOver(kind);
   }
 
+  /**
+   * The Archive keeps each file on more than one server, and the first answer sends the phone to one of them (kept in
+   * `resolved`). Owner's log, Dec 21: one server stopped answering and every retry went back to it (15-60 s of silence),
+   * while a fresh request through archive.org played within a second. So a retry forgets that server and asks afresh.
+   */
+  const fresh = (url) => {
+    resolved.delete(url);
+    return `${url}${url.includes('?') ? '&' : '?'}retry=${Date.now()}`;
+  };
+
+  /**
+   * A song playing straight from the Archive that freezes mid-song (owner's log, Dec 21: "stalled", then silence): after
+   * 5 s without moving, load it afresh from the same second (a fresh request, so possibly another server). At most once
+   * every 30 s per song, so a slow connection isn't hammered.
+   */
+  let still = null;
+  function frozen() {
+    const el = active.el;
+    if (startReq || active.stream || active.failed || fading || el.paused) { still = null; return; }
+    const t = el.currentTime;
+    if (!still || still.el !== el || Math.abs(t - still.t) > 0.05) { still = { el, t, at: performance.now() }; return; }
+    const unit = active.unit;
+    if (performance.now() - still.at < 5000 || performance.now() - (active.refreshedAt || 0) < 30000) return;
+    note(`the song froze at ${t.toFixed(1)} s (nothing arrived in 5 s): asking the Archive again from there`);
+    still = null;
+    const k = cur;
+    load(active, unit, segs[k].j, t, true);
+    active.refreshedAt = performance.now();
+    cur = -1;
+    setCur(k);
+    startActive();
+  }
+
   /** A streamed song that hasn't started 10 s after Play: give up on streaming, play it plainly. */
   function watchdog() {
     const w = startReq;
@@ -595,6 +629,13 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (w.el.currentTime > w.ct + 0.1) {
       note(`started after ${((performance.now() - w.t) / 1000).toFixed(1)} s`);
       startReq = null;
+      return;
+    }
+    // nothing at all has arrived in 6 s (a server that stopped answering): ask the Archive afresh now, not after 15 s
+    if (!active.stream && w.el.readyState === 0 && performance.now() - w.t > 6000 && !retried.has(active.unit)) {
+      startReq = null;
+      note('nothing arrived in 6 s: asking the Archive again');
+      reload(active);
       return;
     }
     if (performance.now() - w.t > (active.stream ? 10000 : 15000)) {
@@ -804,8 +845,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return true;
   }
 
-  /** A next song's opening that failed to load is asked for again, 5 s later, up to 3 times (owner's log, Dec 21). */
-  const retryOpening = (u) => prep?.u === u && prep.status === 'failed' && (prep.tries || 0) < 3 && performance.now() - prep.at > 5000;
+  /** A next song's opening that failed to load is asked for again, 2 s later, up to 3 times (owner's logs, Dec 21). */
+  const retryOpening = (u) => prep?.u === u && prep.status === 'failed' && (prep.tries || 0) < 3 && performance.now() - prep.at > 2000;
 
   /** Fetch and decode the opening of unit u (from where it will start), ready to play from memory. */
   async function prepareBridge(u) {
@@ -814,7 +855,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const tries = prep?.u === u ? (prep.tries || 0) + 1 : 0;
     const p = (prep = { u, status: 'loading', tries, at: performance.now() });
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 20000);
+    const timer = setTimeout(() => ac.abort(), 12000);
+    const src = tries ? fresh(s.url) : resolved.get(s.url) || s.url; // a retry asks the Archive afresh
     try {
       let bytes, complete, place = null;
       // a song that starts well into its file (after the tape's tuning): fetch from there, not the whole way in
@@ -822,7 +864,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       const plan = op && midStart(parseMp3Head(op.bytes), at);
       if (plan) {
         const limit = bytesFor(BRIDGE_SECS + 4);
-        const res = await fetch(resolved.get(s.url) || s.url, { signal: ac.signal, headers: { Range: `bytes=${plan.offset}-${plan.offset + limit - 1}` } });
+        const res = await fetch(src, { signal: ac.signal, headers: { Range: `bytes=${plan.offset}-${plan.offset + limit - 1}` } });
         if (res.status === 206) {
           if (res.url) resolved.set(s.url, res.url);
           bytes = await readUpTo(res, limit);
@@ -831,7 +873,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         } else res.body?.cancel().catch(() => {});
       }
       if (!place) {
-        const res = await fetch(resolved.get(s.url) || s.url, { signal: ac.signal });
+        const res = await fetch(src, { signal: ac.signal });
         if (!res.ok) throw new Error(`download ${res.status}`);
         if (res.url) resolved.set(s.url, res.url);
         const limit = bytesFor(at + BRIDGE_SECS);
@@ -847,7 +889,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (prep === p) {
         p.status = 'failed';
         p.at = performance.now();
-        note(`next song's opening not loaded: ${ac.signal.aborted ? 'no answer in 20 s' : e?.message || e}${tries < 3 ? ' (will ask again)' : ''}`);
+        note(`next song's opening not loaded: ${ac.signal.aborted ? 'no answer in 12 s' : e?.message || e}${tries < 3 ? ' (will ask again)' : ''}`);
       }
     } finally {
       clearTimeout(timer);
@@ -913,7 +955,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const s = segs[units[u].segs[0]];
     br = { u, g, lv, t0: when, off: p.off + off, phase: 'bridge', curSet: false, fromEl: !ob || (ob.fromEl && ob.phase === 'bridge'),
       fadeEnd: when + (kind === 'blend' ? dur : 0), last: piece, pieces: [piece], endT: when + valid - off,
-      url: resolved.get(s.url) || s.url, next: p.next, eof: !!p.eof, len: p.len, started: performance.now(),
+      url: resolved.get(s.url) || s.url, orig: s.url, next: p.next, eof: !!p.eof, len: p.len, started: performance.now(),
       joined: 0, failed: null };
     src.onended = () => dropPiece(br, piece);
     prep = null;
@@ -963,18 +1005,20 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       // a download that hangs is dropped and asked for again (owner's log, Dec 21: one never came, and the song ran
       // out of memory 2 minutes later); the wait grows a little each time, and gives up only when memory is nearly out
       const ac = new AbortController();
-      const wait = PIECE_WAIT + 5000 * Math.min(3, b.tries || 0);
+      const wait = PIECE_WAIT + 3000 * Math.min(3, b.tries || 0);
       const timer = setTimeout(() => ac.abort(), wait);
       try {
         const res = await fetch(b.url, { headers: { Range: `bytes=${a}-${a + CHUNK - 1}` }, signal: ac.signal, cache: 'no-store' });
         if (res.status !== 206) throw new Error(res.status === 200 ? 'no range support' : `download ${res.status}`);
         bytes = new Uint8Array(await res.arrayBuffer());
+        if (b.tries && res.url) { b.url = res.url; resolved.set(b.orig, res.url); } // the server that answered the retry
       } catch (e) {
         if (br !== b) return;
         b.tries = (b.tries || 0) + 1;
+        b.url = fresh(b.orig); // the next try asks the Archive afresh, not the server that didn't answer
         const why = ac.signal.aborted ? `no answer in ${wait / 1000} s` : e?.message || e;
         if (/range support|download 4/.test(why) || (b.tries > 3 && remaining(b) < 4)) return fail(b, `the rest of the song didn't download (${why})`);
-        note(`a piece of the song was slow to download (${why}): asking again (${b.tries})`);
+        note(`a piece of the song was slow to download (${why}): asking the Archive again (${b.tries})`);
         await sleep(300 * b.tries);
         continue;
       } finally {

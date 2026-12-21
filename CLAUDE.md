@@ -589,6 +589,15 @@ Done:
   the others slide to make room, a red line shows where it lands, and the page scrolls when the finger nears the top or
   the tab bar. Dropping it saves the order as shown with the song moved, as "My order" (was "As I added them"; an
   arranged order becomes My order). A segue run is one row, so it moves whole. Tested with mouse and touch (iPhone 13).
+- **A server that stops answering** (owner's log, Dec 21, "stuttering, pausing"): pieces of a song hung 4 times (10-15 s
+  each), the song fell back to a plain load that stalled 15 s, and twice a fresh request (`?retry=`) then played within
+  1 s. Cause: the Archive keeps each file on more than one server; `resolved` kept the first one, so every retry went to
+  the server that had stopped answering. Now (player.js `fresh()`): every retry forgets that server and asks archive.org
+  afresh; pieces wait 6 s (was 10, +3 s per retry); a next song's opening waits 12 s (was 20) and retries after 2 s (was 5);
+  a plain load with nothing at all after 6 s is asked again at once (was 15 s); and a plain song that freezes mid-song
+  for 5 s is loaded afresh from the same second (`frozen()`, at most once per 30 s per song). Tested with a fake Archive
+  that stops answering (only fresh requests answered): memory path, a hung piece re-asked at 6 s, no silence; plain
+  path, a freeze at 42.8 s picked up 0.7 s after the 5 s wait.
 - **When the coin's animation plays** (owner, Dec 21: "I don't want the animation to get overused"): only when the
   Miracle Set is empty (starting a new one), and at most once a day (`coinWaveDue`, `estimated-setlist:coin-day`); a set
   with songs opens at once from the coin. The Shows tab always opens the shows list (Claude's advice, owner agreed).
