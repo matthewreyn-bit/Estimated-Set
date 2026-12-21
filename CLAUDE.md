@@ -603,6 +603,7 @@ Done:
   several can be on at once (`state.browseYears`, `shownYears`, action `year-browse`; one always stays on); the list holds
   every show of the years on. Buttons are tightened (`.chips.withcoin.years`) so the coin still fits after 1978 at 375 px.
   The Tonight page's "Pull versions from" chips keep the 1972–74 group.
+  Short labels ('72, '73 …) were mocked up and declined (owner, Dec 21): the full years fit at 375 px.
 - **Titles clear of the blurred top** (owner, Dec 21: the Tonight title and others were blurred at the top): from the icon
   (`html.app`) every page (`#view`: Tonight, Now playing, Shows, Songs, Saved, Wish Set), the Mystery page (`.myst`) and
   the after-comparing card start at the safe area + 30 px, like the About sheet and Update ready (iOS blurs the strip
