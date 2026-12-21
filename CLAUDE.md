@@ -590,6 +590,15 @@ Done:
   common set, median place), `arrangeSets`; units are segue runs named by their first song, so segues stay together.
   Stored as `arrange` in `estimated-setlist:wish`; the items keep the order they were added in. It plays in that order
   with Set 1 / Set 2 / Encore labels (`playWish`). Test in engine.test.js.
+- **Joins only where the tape runs on** (owner asked, Dec 21, whether Wish Set changes were guarded against drops): the
+  player joined any two songs of one recording sample-to-sample with no trims, even when they weren't back to back on the
+  tape (a Wish Set or an arranged set, e.g. Jack Straw then Brown Eyed Women, both 5/8/77): a hard cut with the full
+  applause and tuning. `playQueue` now gives each entry a `run` (one stretch of tape: it carries on only when the song
+  follows the last one on that night's setlist, songs with no audio between allowed) and player.js uses it as `rec`, so
+  those are a change of night: trimmed to ~8 s of crowd and blended from memory. Original nights are unchanged (one run).
+  Test in engine.test.js. Checked with fake tapes (40 s crowd before each song), iPhone and desktop setups, a Wish Set with
+  two non-adjacent 5/8/77 songs, a night change, Scarlet > Fire and a Choose-one-for-me: every change from memory or
+  streamed, 8-9 s of crowd, no silence.
 - **Shows tab years** (owner, Dec 21): one button per year (1972, 1973, 1974, 1977, 1978; no 1972–74 group there) and
   several can be on at once (`state.browseYears`, `shownYears`, action `year-browse`; one always stays on); the list holds
   every show of the years on. Buttons are tightened (`.chips.withcoin.years`) so the coin still fits after 1978 at 375 px.

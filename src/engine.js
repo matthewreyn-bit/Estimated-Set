@@ -334,12 +334,20 @@ export function playQueue(era, ghost) {
     const last = q[q.length - 1];
     if (last && last.date === it.date && last.track === ti) {
       last.items.push(i);
+      last.lastPos = it.srcPos;
       return;
     }
     const t = show.rec.tracks[ti];
+    // `run`: one stretch of tape. It goes on only when this song follows the last one on that night's setlist (songs
+    // with no audio between don't break it); two songs of one night that weren't back to back (a Wish Set arranged in
+    // another order) are a change of night for the player: trimmed and blended, not joined (owner, Dec 21).
+    const follows = last && last.date === it.date && it.srcPos > last.lastPos &&
+      show.flat.slice(last.lastPos + 1, it.srcPos).every((_, k) => show.trackAt[last.lastPos + 1 + k] == null);
     q.push({
       date: it.date,
       track: ti,
+      lastPos: it.srcPos,
+      run: follows ? last.run : `${show.rec.id}#${q.length}`,
       items: [i],
       files: t.f,
       len: t.len,

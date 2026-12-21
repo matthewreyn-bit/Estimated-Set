@@ -313,3 +313,15 @@ test('Arrange my set: usual spots and a real night', () => {
   assert.deepEqual(order(onNight), played);
   assert.equal(onNight.flatMap((x) => x.rows).filter((r) => r.usual).length, keys.length - best.hit);
 });
+
+test('one night\u2019s songs join only where they follow each other on its setlist', () => {
+  const era = prepareEra({ era: '1977', shows: [show('1977-01-01', ['A', 'B', 'C', 'D'])] });
+  const items = (ps) => ps.map((p) => ({ name: 'x', kind: 'own', date: '1977-01-01', srcPos: p }));
+  const runs = (ps) => playQueue(era, { items: items(ps) }).map((e) => e.run);
+  const inOrder = runs([0, 1, 2, 3]);
+  assert.equal(new Set(inOrder).size, 1); // the original order: one stretch of tape
+  const jumped = runs([0, 2, 3, 1]);
+  assert.equal(jumped[1] === jumped[0], false); // A then C: not back to back, so a change, not a join
+  assert.equal(jumped[2], jumped[1]); // C then D: back to back on the tape
+  assert.equal(jumped[3] === jumped[2], false); // D then B: backwards
+});

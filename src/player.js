@@ -669,7 +669,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
 
   function segsOf(queue) {
     return queue.flatMap((e, entry) => e.urls.map((url, file) => ({
-      entry, file, url, rec: e.id,
+      entry, file, url, rec: e.run || e.id, // one stretch of tape (engine playQueue): joins only inside it
       trimIn: file === 0 ? e.trimIn : undefined,
       // the tape's own tuning track, played from introAt (its last seconds) into the first song (main.js withTuning)
       ...(file === 0 && e.introAt != null ? { tail: true, introAt: e.introAt, introLen: e.introLen } : {}),
