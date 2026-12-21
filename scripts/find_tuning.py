@@ -60,6 +60,65 @@ def era(year):
     return lens
 
 
+USUAL_SLACK = 10  # an all-tuning cut never leaves a song shorter than its usual track length (a quarter of its
+#                   tracks are shorter) less this
+
+
+def usual_lengths(years):
+    """Each single-song track: (song, length); and the length a quarter of its tracks are shorter than, over all the years given.
+    Most tracks carry little tuning, so the median is about how long the song itself runs."""
+    track, by = {}, {}
+    for y in years:
+        p = ROOT / f"public/data/era-{y}.json"
+        if not p.exists():
+            continue
+        for sh in json.loads(p.read_text())["shows"]:
+            r = sh.get("rec")
+            flat = [x["name"] for st in sh["sets"] for x in st["songs"]]
+            for t in (r or {}).get("tracks", []):
+                if len(t.get("pos", [])) != 1 or t["pos"][0] >= len(flat):
+                    continue
+                name = flat[t["pos"][0]]
+                track[(r["id"], t["f"][-1])] = (name, t["len"])
+                by.setdefault(name, []).append(t["len"])
+    return track, {n: float(np.percentile(v, 25)) for n, v in by.items() if len(v) >= 3}
+
+
+# Tracks that can sound like tuning on purpose: never trimmed for having no music in what was measured
+FREE_FORM = ("space", "drums", "jam", "feedback", "tuning", "rhythm devils", "noodl")
+
+
+def free_form(year):
+    e = json.loads((ROOT / f"public/data/era-{year}.json").read_text())
+    out = set()
+    for sh in e["shows"]:
+        r = sh.get("rec")
+        flat = [x["name"].lower() for st in sh["sets"] for x in st["songs"]]
+        for t in (r or {}).get("tracks", []):
+            names = [flat[q] for q in t.get("pos", []) if q < len(flat)]
+            if not names or any(w in n for n in names for w in FREE_FORM):
+                for f in t["f"]:
+                    out.add((r["id"], f))
+    return out
+
+
+NONE_P = 0.05  # at most this share of half seconds sounding like the band: then none of what was measured is the song...
+NONE_DB = -9  # ...and its loudest tenth is this far under the band's level (a loud stretch is kept, whatever it is)
+LOUD = -12  # dB under the band's level: louder for half of any 3 s may be the song (a soft ending), so a cut never
+#             goes past it (single plucks of tuning don't count: Cassidy 5/7/77 has three)
+
+
+def loud_spots(tot, ref):
+    """Half seconds inside 3 s that are more than half louder than LOUD."""
+    hot = (tot - ref > LOUD).astype(int)
+    c = np.concatenate([[0], np.cumsum(hot)])
+    out = np.zeros(len(hot), bool)
+    for i in range(0, max(0, len(hot) - 6) + 1):
+        if c[i + 6] - c[i] >= 3:
+            out[i:i + 6] |= hot[i:i + 6].astype(bool)
+    return np.nonzero(out)[0]
+
+
 def bands(m):
     p = 10 ** (m / 10)
     tot = 10 * np.log10(p.sum(1) + 1e-12)
@@ -141,11 +200,20 @@ def soft(p, rel, k):
     return p[k] > SOFT_P and rel[k] > SOFT_DB
 
 
-def song_in(m, ref, P):
+def all_tuning(p, tot, ref, free):
+    """Nothing measured sounds like the band, and none of it is near the band's level (owner, Dec 21)."""
+    return not free and (p > 0.5).mean() <= NONE_P and np.percentile(tot, 90) - ref < NONE_DB
+
+
+def song_in(m, ref, P, free=False):
     p = P(window_x(m, ref))
     tot = bands(m)[0]
     runs = stretches(p)
     if not runs:
+        # the whole first 90 s is tuning and crowd: the music starts after it, and not before the first loud moment
+        if len(m) >= 170 and all_tuning(p, tot, ref, free):
+            loud = loud_spots(tot, ref)
+            return min(85.0, (loud[0] if len(loud) else len(m)) * 0.5)
         return None
     s = runs[0][0]
     rel = tot - np.median(tot[s:s + 60])
@@ -160,7 +228,7 @@ def song_in(m, ref, P):
     return i * 0.5
 
 
-def song_end(m, ref, P):
+def song_end(m, ref, P, free=False):
     if len(m) < 40:
         return None
     p = P(window_x(m, ref))
@@ -168,6 +236,13 @@ def song_end(m, ref, P):
     n = len(p)
     runs = stretches(p)
     if not runs:
+        # the whole last 150 s is tuning and crowd (owner, Dec 21: Cassidy 5/7/77 ran into almost 3 minutes of tuning,
+        # beyond what is measured): the music ended before it; cut from the last loud moment on (a soft ending stays)
+        if n >= 280 and all_tuning(p, tot, ref, free):
+            loud = loud_spots(tot, ref)
+            j = loud[-1] + 1 if len(loud) else 0
+            cut = (n - j) * 0.5 - RING
+            return (round(cut, 1), round((n - j) * 0.5, 1), "tuning") if cut >= 20 else None
         return None
     nxt = None
     if len(runs) > 1 and runs[-1][1] >= n - END_SLACK and runs[-1][0] - runs[-2][1] >= LONG_GAP:
@@ -189,9 +264,10 @@ def song_end(m, ref, P):
     return (round(cut, 1), round(gap, 1)) if cut >= 4 else None
 
 
-def run_year(year, P):
+def run_year(year, P, usual=({}, {})):
     D = load(year)
     lvl = tape_levels(D)
+    free = free_form(year)
     path = ROOT / f"public/data/trims-{year}.json"
     old = json.loads(path.read_text()) if path.exists() else {}
     out = {k: dict(v) for k, v in old.items()}
@@ -202,7 +278,7 @@ def run_year(year, P):
             continue
         key = f"{rec}/{f}"
         if part == "head":
-            v = song_in(m, lvl[rec], P)
+            v = song_in(m, lvl[rec], P, (rec, f) in free)
             if v is None:
                 continue
             e = out.setdefault(key, {})
@@ -212,9 +288,19 @@ def run_year(year, P):
             else:
                 e.pop("in", None)
         else:
-            v = song_end(m, lvl[rec], P)
+            v = song_end(m, lvl[rec], P, (rec, f) in free)
             if v is None:
                 continue
+            if len(v) > 2:
+                # A quiet song (a cappella, a soft ballad) can read as tuning: keep at least its usual length
+                name, ln = usual[0].get((rec, f), (None, None))
+                med = usual[1].get(name)
+                if med is None:
+                    continue
+                cut = min(v[0], round(ln - (med - USUAL_SLACK), 1))
+                if cut < 20 or out.get(key, {}).get("cut", 0) >= cut:
+                    continue  # never cuts less than what was found before
+                v = (cut, v[1])
             out.setdefault(key, {}).update(cut=v[0], gap=v[1])
             n_cut += 1
     out = {k: v for k, v in out.items() if v}
@@ -226,5 +312,6 @@ def run_year(year, P):
 if __name__ == "__main__":
     years = sys.argv[1:] or ["1972", "1973", "1974", "1977", "1978"]
     P = train([y for y in years if (ROOT / f"features/features-{y}.npz").exists()])
+    usual = usual_lengths(["1972", "1973", "1974", "1977", "1978"])
     for y in years:
-        run_year(y, P)
+        run_year(y, P, usual)

@@ -609,6 +609,19 @@ Done:
   for 5 s is loaded afresh from the same second (`frozen()`, at most once per 30 s per song). Tested with a fake Archive
   that stops answering (only fresh requests answered): memory path, a hung piece re-asked at 6 s, no silence; plain
   path, a freeze at 42.8 s picked up 0.7 s after the 5 s wait.
+- **Long tuning at a song's end, and more of the next tape's crowd** (owner, Dec 21: Cassidy 5/7/77 ran ~3 min of tuning
+  into Saint Stephen 5/8/77, which started with almost none of its own crowd). Cassidy had no end trim: its last ~150 s are
+  all tuning, so find_tuning saw no band at all in what it measures. `find_tuning.py` now cuts such an end when none of the
+  last 150 s sounds like the band and nothing in it is loud for half of any 3 s (`all_tuning`, `loud_spots`; not for
+  Drums/Space/jams, `free_form`), but never leaves a song shorter than the length a quarter of its tracks over 1972-78 are
+  shorter than, less 10 s (`usual_lengths`, `USUAL_SLACK`: a quiet song like And We Bid You Good Night reads as tuning), and
+  never cuts less than before. Also starts made of tuning only. 62 new ends, 76 bigger, 21 new starts; Cassidy 5/7/77 cut
+  126 s. Player: the old song keeps 1 s of applause beyond the analysis' 2 s (`RING_MORE` 3 > 1), the new one starts 9 s
+  before its first note (`PRE` 6 > 9) and fades in over 1.5 s (was up to 2.5), so most of the ~9-10 s between songs is the
+  new tape's own crowd and tuning. Tested with fake tapes, iPhone and desktop paths: 9-10 s between songs, no silence.
+  The same log: a retry for a piece of a song got the whole file back (200, not 206), and the song dropped to a plain load
+  ("no range support"). Now the body is dropped and the storage server it came from is asked (if it redirected), else the
+  Archive is asked afresh twice more before giving up. Tested with a fake retry answering the whole file: joined, no gap.
 - **When the coin's animation plays** (owner, Dec 21: "I don't want the animation to get overused"): only when the
   Miracle Set is empty (starting a new one), and at most once a day (`coinWaveDue`, `estimated-setlist:coin-day`); a set
   with songs opens at once from the coin. The Shows tab always opens the shows list (Claude's advice, owner agreed).

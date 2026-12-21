@@ -25,8 +25,8 @@ const CROSSFADE = 2.0; // seconds, between different nights when nothing is know
 // Changing nights like a live tape (owner, Dec 20: "a bit of crowd noise between... like a tape from a live show,
 // not a studio album"): the old song keeps more of its applause, the new one starts on the crowd before its first
 // note, and the blend happens over the crowd, so the new song's first note is always at full volume.
-const PRE = 6; // seconds of crowd/tuning kept before the music where the analysis found where it starts
-const RING_MORE = 3; // seconds of applause kept on top of the analysis' 2 s after the last note
+const PRE = 9; // seconds of crowd/tuning kept before the music where the analysis found where it starts
+const RING_MORE = 1; // seconds of applause kept on top of the analysis' 2 s after the last note
 const OUT_FADE = 3; // seconds the old song's applause takes to fade under the new one
 const SKIP_BLEND = 0.3; // seconds, when the listener skips to a song already in memory
 const JOIN_LEAD = 0.06; // seconds early to start the next file on the same tape (plain mode)
@@ -366,7 +366,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return newNight(u) && s.file === 0 && s.trimIn ? Math.min(s.trimIn, PRE) + 1 : 0;
   }
   /** How long the new song fades in: done before its first note; a click-free start when that isn't known. */
-  const inDur = (u) => Math.max(0.05, Math.min(2.5, preroll(u) - 1));
+  const inDur = (u) => Math.max(0.05, Math.min(u === 0 ? 2.5 : 1.5, preroll(u) - 1));
   /** How long the old song fades out under the new one: longer over known applause. */
   const outDur = (u) => (cutFor(u) ? OUT_FADE : CROSSFADE);
   /** Seconds to drop before the end of unit u when the next unit is another night. */
@@ -1009,7 +1009,20 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       const timer = setTimeout(() => ac.abort(), wait);
       try {
         const res = await fetch(b.url, { headers: { Range: `bytes=${a}-${a + CHUNK - 1}` }, signal: ac.signal, cache: 'no-store' });
-        if (res.status !== 206) throw new Error(res.status === 200 ? 'no range support' : `download ${res.status}`);
+        if (res.status === 200 && res.url && res.url !== b.url && b.redirects !== 2) {
+          // the Archive's own address sometimes answers a fresh retry with the whole file (owner's log, Dec 21: a drop):
+          // drop that and ask the storage server it sent us to, which honours the Range
+          try { res.body?.cancel(); } catch {}
+          b.redirects = (b.redirects || 0) + 1;
+          b.url = res.url;
+          resolved.set(b.orig, res.url);
+          note('a piece came back whole: asking the storage server for just that piece');
+          continue;
+        }
+        if (res.status !== 206) {
+          try { res.body?.cancel(); } catch {}
+          throw new Error(res.status === 200 ? 'no range support' : `download ${res.status}`);
+        }
         bytes = new Uint8Array(await res.arrayBuffer());
         if (b.tries && res.url) { b.url = res.url; resolved.set(b.orig, res.url); } // the server that answered the retry
       } catch (e) {
@@ -1017,7 +1030,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         b.tries = (b.tries || 0) + 1;
         b.url = fresh(b.orig); // the next try asks the Archive afresh, not the server that didn't answer
         const why = ac.signal.aborted ? `no answer in ${wait / 1000} s` : e?.message || e;
-        if (/range support|download 4/.test(why) || (b.tries > 3 && remaining(b) < 4)) return fail(b, `the rest of the song didn't download (${why})`);
+        // a whole file instead of a piece: asked afresh twice more before giving up (it was one server's answer)
+        if ((/range support/.test(why) && b.tries > 2) || /download 4/.test(why) || (b.tries > 3 && remaining(b) < 4)) return fail(b, `the rest of the song didn't download (${why})`);
         note(`a piece of the song was slow to download (${why}): asking the Archive again (${b.tries})`);
         await sleep(300 * b.tries);
         continue;
@@ -1026,6 +1040,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       }
       if (br !== b) return;
       b.tries = 0;
+      b.redirects = 0;
       const eof = bytes.length < CHUNK;
       let audio;
       try {
