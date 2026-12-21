@@ -1030,3 +1030,11 @@ body.typing #view { padding-bottom: 75vh; }
 .sheet-hint.set-key { display: flex; justify-content: flex-end; text-align: right; margin: 6px 0 2px; }
 .sheet-hint.set-key .src-key { margin-left: auto; }
 
+
+/* Miracle Set sets (owner, Dec 21): the set break and encore are bars dragged like songs */
+.w-item.w-bar { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; padding: 8px 10px; border: 1.5px dashed var(--red);
+  border-radius: 10px; background: #fff6f4; color: var(--red); min-height: 0; }
+.w-item.w-bar b { font: 700 13px var(--type); letter-spacing: .16em; text-transform: uppercase; }
+.w-item.w-bar small { margin-left: auto; font: 400 12px var(--type); color: #555; }
+.w-item.w-bar .w-grip { color: var(--red); }
+.w-set-tip { margin-bottom: 2px; }

@@ -1434,9 +1434,21 @@ document.addEventListener('pointerdown', (ev) => {
       for (const r of rows) { r.style.transform = ''; r.classList.remove('lift', 'make-room'); }
       return;
     }
-    const order = rows.map((r) => +r.dataset.k);
-    order.splice(to, 0, order.splice(from, 1)[0]);
-    state.wish.items = order.map((k) => state.wish.items[k]);
+    const moved = rows.slice();
+    moved.splice(to, 0, moved.splice(from, 1)[0]);
+    const w = state.wish;
+    // the set each song lands in: the bars in My order (the first bar is the set break, the second the encore); from an
+    // arranged order, the set it was shown in, and a moved song takes the set of the song now above it (owner, Dec 21)
+    let part = 1, bars = 0;
+    const songs = [];
+    for (const r of moved) {
+      if (r.dataset.bar) { part = ++bars === 1 ? 2 : 3; continue; }
+      const k = +r.dataset.k;
+      const set = bars || !r.dataset.set ? part : (r === row ? +(songs[songs.length - 1]?.set || r.dataset.set) : +r.dataset.set);
+      songs.push({ x: w.items[k], set });
+    }
+    w.items = songs.map(({ x, set }) => ({ ...x, part: set }));
+    w.split = true;
     state.wish.arrange = 'added';
     state.wish.nightSkip = 0;
     saveWish();
@@ -1511,6 +1523,30 @@ function wishArranged() {
   }
   return { sets: arrangeSets(keys, spotsFor(mode === 'year' ? [arrangeYear()] : readyYears())) };
 }
+/** My order with sets (owner, Dec 21): each song's set (1, 2, 3 = encore) and its place, in playing order. Until the bars
+ * are first dragged the sets are dealt evenly (an encore from 4 songs); after that each song keeps the set it was put in,
+ * and a song added later goes to the end of set 2. */
+function myOrder() {
+  const w = state.wish, n = w.items.length;
+  if (!w.split) {
+    const enc = n >= 4 ? 1 : 0, s1 = n >= 3 ? Math.ceil((n - enc) / 2) : n;
+    return w.items.map((x, k) => ({ x, k, set: k < s1 ? 1 : k >= n - enc ? 3 : 2 }));
+  }
+  return w.items.map((x, k) => ({ x, k, set: x.part === 1 ? 1 : x.part === 3 ? 3 : 2 })).sort((a, b) => a.set - b.set || a.k - b.k);
+}
+const SET_NAME = { 1: 'Set 1', 2: 'Set 2', 3: 'Encore' };
+// songs per set in the real shows of each year (2-set shows; set 2 counts Drums and Space): the Miracle Set's suggestion
+const SET_SIZE = { 1972: [14, 11], 1973: [14, 11], 1974: [13, 12], 1975: [11, 11], 1976: [11, 11], 1977: [10, 9], 1978: [10, 9] };
+function setTip() {
+  const ys = wishYears().filter((y) => SET_SIZE[y]);
+  const sizes = ys.map((y) => Math.round((SET_SIZE[y][0] + SET_SIZE[y][1]) / 2)); // a set, either one
+  const one = new Set(ys.map((y) => groupOf(y)?.key || y)).size === 1;
+  const lo = Math.min(...sizes), hi = Math.max(...sizes);
+  const size = !sizes.length ? 'about 10 to 14 songs' : lo === hi ? `about ${lo} songs` : `${lo} to ${hi} songs`;
+  return one && sizes.length
+    ? `Drag the set break and encore where you like. In ${eraLabelFor(ys[0])} a set ran ${size}, then an encore or two before everybody hit the lot.`
+    : `Drag the set break and encore where you like. A set usually ran ${size}, then an encore or two before everybody hit the lot.`;
+}
 const GRIP = '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></g></svg>';
 const PLAY_TRI = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>';
 const NOW_BARS = '<svg viewBox="0 0 12 12" aria-hidden="true"><g fill="currentColor"><rect x="1" y="5" width="2" height="6"/><rect x="5" y="2" width="2" height="9"/><rect x="9" y="4" width="2" height="7"/></g></svg>';
@@ -1525,12 +1561,12 @@ function wishNow(x) {
   const r = wishRun(x.date, x.srcPos);
   return it.date === x.date && it.srcPos >= r.first && it.srcPos < r.first + r.names.length;
 }
-function wishItemRow(x, i, no, usual = false) {
+function wishItemRow(x, i, no, usual = false, set = 0) {
   const sh = x.date && showByDate(x.date);
   const grip = state.wish.items.length > 1
     ? `<span class="w-grip" aria-label="Drag to move ${esc(x.name)}" role="button">${GRIP}</span>` : '';
   const now = wishNow(x);
-  return `<div class="w-item ${grip ? 'drag' : ''} ${now ? 'now' : ''}" data-k="${i}">${grip}<span class="no">${no}.</span>
+  return `<div class="w-item ${grip ? 'drag' : ''} ${now ? 'now' : ''}" data-k="${i}"${set ? ` data-set="${set}"` : ''}>${grip}<span class="no">${no}.</span>
       <button class="w-item-main" data-action="wish-song" data-name="${esc(x.name)}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
         ${now ? '<span class="now-tag">Now playing</span>' : ''}
         <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : 'Chosen for you · a different night each play, with its segues'}</small>
@@ -1573,9 +1609,24 @@ function wishView() {
   // the set's songs with a night (first 8): their openings fetched ahead, so Play (or a song's ▶) starts from memory
   // (owner, Dec 21: seamless start; the first song used to wait for the Archive)
   setTimeout(() => warmOpenings(w.items.filter((x) => x.date).slice(0, 8).map((x) => firstOpening(x.date, x.srcPos)).filter(Boolean)), 0);
-  const rows = a.sets
-    ? a.sets.map((st) => `<p class="arr-set">${st.label}</p>${st.rows.map((r, j) => wishItemRow(w.items[r.k], r.k, j + 1, r.usual)).join('')}`).join('')
-    : w.items.map((x, i) => wishItemRow(x, i, i + 1)).join('');
+  const setNo = (label) => (label === 'Encore' ? 3 : label === 'Set 2' ? 2 : 1);
+  let rows;
+  if (a.sets) rows = a.sets.map((st) => `<p class="arr-set">${st.label}</p>${st.rows.map((r, j) => wishItemRow(w.items[r.k], r.k, j + 1, r.usual, setNo(st.label))).join('')}`).join('');
+  else if (w.items.length < 2) rows = w.items.map((x, i) => wishItemRow(x, i, i + 1)).join('');
+  else { // My order: the set break and encore are bars dragged like songs (owner, Dec 21)
+    const o = myOrder();
+    const count = (n) => o.filter((r) => r.set === n).length;
+    const bar = (kind, text, sub) => `<div class="w-item w-bar drag" data-bar="${kind}"><span class="w-grip" aria-label="Drag the ${text.toLowerCase()}" role="button">${GRIP}</span><b>${text}</b><small>${sub}</small></div>`;
+    const plural = (n) => `${n} song${n === 1 ? '' : 's'}`;
+    rows = `<p class="w-hint w-set-tip">${esc(setTip())}</p><p class="arr-set">Set 1</p>`;
+    o.forEach((r, j) => {
+      if (r.set >= 2 && (j === 0 || o[j - 1].set < 2)) rows += bar('break', 'Set break', `${plural(count(1))} in set 1`);
+      if (r.set === 3 && (j === 0 || o[j - 1].set < 3)) rows += bar('enc', 'Encore', `${plural(count(2))} in set 2`);
+      rows += wishItemRow(r.x, r.k, j + 1);
+    });
+    if (!o.some((r) => r.set >= 2)) rows += bar('break', 'Set break', `${plural(count(1))} in set 1`);
+    if (!o.some((r) => r.set === 3)) rows += bar('enc', 'Encore', `${plural(count(2))} in set 2`);
+  }
   return `${head}
   <section class="card label paper wish">
     <div class="w-head"><span class="wcoin">${coin('wish')}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title">My Night · ${w.items.length} song${w.items.length === 1 ? '' : 's'}</h2></div></div>
@@ -1644,7 +1695,7 @@ function wishAdd(name, date, srcPos) {
     w.items = w.items.filter((x) => !run.includes(x.name));
   }
   const i = w.items.findIndex((x) => x.name === name);
-  if (i >= 0) w.items[i] = item; // marking another night swaps it
+  if (i >= 0) w.items[i] = { ...item, part: w.items[i].part }; // marking another night swaps it (in the same set)
   else if (w.items.length >= MAX_WISH) return toast(`A Miracle Set holds up to ${MAX_WISH} songs.`);
   else w.items.push(item);
   saveWish();
@@ -1709,7 +1760,8 @@ function wishList(given = new Map()) {
   const rng = makeRng();
   const a = wishArranged();
   const order = a.sets ? a.sets.flatMap((st) => st.rows.map((r) => ({ x: w.items[r.k], k: r.k, label: st.label })))
-    : w.items.map((x, k) => ({ x, k, label: 'Your Miracle Set' }));
+    : w.items.length < 2 ? w.items.map((x, k) => ({ x, k, label: 'Your Miracle Set' }))
+    : myOrder().map(({ x, k, set }) => ({ x, k, label: SET_NAME[set] }));
   const list = order.map(({ x, k: wishK, label }) => {
     if (x.date) return { ...x, wishK, label };
     if (given.has(x.name)) return { name: x.name, ...given.get(x.name), wishK, label };
@@ -2270,6 +2322,7 @@ document.addEventListener('click', async (ev) => {
       return render();
     case 'wish-clear':
       state.wish.items = [];
+      state.wish.split = false;
       saveWish();
       return render();
     case 'wish-play':
