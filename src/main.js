@@ -1891,22 +1891,25 @@ function wishResults() {
   const fav = favourite(all);
   const inSet = state.wish.items.find((x) => x.name === name);
   const mark = (v) => inSet && inSet.date === v.date && inSet.srcPos === v.srcPos;
+  // one line a night: date, venue, a red + (or "in set"); the first 7, then "Show all" (owner, Dec 21: "very cluttered")
   const row = (v) => {
     const sh = showByDate(v.date);
     const run = wishRun(v.date, v.srcPos).names;
     return `<button class="w-night ${mark(v) ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date="${v.date}" data-pos="${v.srcPos}" aria-pressed="${!!mark(v)}">
-      <span class="bx">[${mark(v) ? 'X' : ' '}]</span><span class="d">${fmtDate(v.date)}</span><span class="v">${esc(shortVenue(sh.venue))}, ${esc(sh.city)}${v === fav ? ' <em>· played most</em>' : ''}${run.length > 1 ? `<span class="w-run">${run.map(esc).join(' &gt; ')}</span>` : ''}</span></button>`;
+      <span class="d">${fmtDate(v.date)}</span><span class="v">${esc(shortVenue(sh.venue))}${run.length > 1 ? `<span class="w-run">${run.map(esc).join(' &gt; ')}</span>` : ''}</span><span class="a">${mark(v) ? 'in set' : '+'}</span></button>`;
   };
-  const shown = nights.slice(0, 60);
+  const cap = state.wishAllNights || words.length ? 60 : 7;
+  const shown = nights.slice(0, cap);
   const fsh = showByDate(fav.date);
+  const anyOn = inSet && !inSet.date;
   return `<div class="w-results w-song">
     <div class="nm">${esc(name)} <small>${all.length} night${all.length === 1 ? '' : 's'} · ${yearsLabel()}</small></div>
     ${words.length ? '' : `<div class="w-quick">
-      <button class="w-pick" data-action="wish-add" data-name="${esc(name)}" data-date="${fav.date}" data-pos="${fav.srcPos}">Add ${fmtDate(fav.date)} · ${esc(shortVenue(fsh.venue))}<small>the night listeners play most</small></button>
-      <button class="w-pick any ${inSet && !inSet.date ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date="">Choose one for me<small>a different night each play</small></button></div>`}
+      <button class="w-q" data-action="wish-add" data-name="${esc(name)}" data-date="${fav.date}" data-pos="${fav.srcPos}"><i>★</i><span><b>The most played night</b><small>${fmtDate(fav.date)} · ${esc(shortVenue(fsh.venue))}</small></span></button>
+      <button class="w-q alt ${anyOn ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date=""><i>?</i><span><b>Choose one for me</b><small>${anyOn ? 'in your set · ' : ''}a different night each play</small></span></button></div>`}
     ${words.length ? '' : '<p class="w-lab w-or">Or pick the night</p>'}
     ${shown.map(row).join('') || `<p class="w-note">No ${esc(name)} matches "${esc(rest.join(' '))}" in ${yearsLabel()}.</p>`}
-    ${nights.length > shown.length ? `<p class="w-note">${nights.length - shown.length} more: type a date, venue or city after the song to find one.</p>` : ''}
+    ${nights.length > shown.length ? (cap === 7 ? `<button class="w-all" data-action="wish-all-nights">Show all ${nights.length} nights</button>` : `<p class="w-note">${nights.length - shown.length} more: type a date, venue or city after the song to find one.</p>`) : ''}
   </div>`;
 }
 
@@ -2735,6 +2738,7 @@ document.addEventListener('click', async (ev) => {
     case 'shuffle-change': state.shuffleSetup = true; if (state.view !== 'shuffle') return go('shuffle'); return render();
     case 'shuffle-keep': state.shuffleSetup = false; return render();
     case 'tour-all': state.tourAll = true; return render();
+    case 'wish-all-nights': state.wishAllNights = true; return refreshPart('.w-found');
     case 'play-show':
       if (state.cur < 0) playEntry(0);
       return go('playing');
@@ -3083,6 +3087,7 @@ document.addEventListener('input', (ev) => {
     refreshPart('.show-list');
   } else if (a === 'wish-search') {
     state.wishQuery = ev.target.value;
+    state.wishAllNights = false;
     refreshPart('.w-found');
   } else if (a === 'search') {
     state.showsQuery = ev.target.value;

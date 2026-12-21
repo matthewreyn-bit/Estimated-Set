@@ -1189,3 +1189,26 @@ html.app #overlay.road { padding-top: calc(env(safe-area-inset-top) + 30px); }
 .sh-tour + .sh-order { margin-top: 4px; }
 .tl-set { margin: 14px 0 2px; font: 700 12px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--red); }
 .tl .save-tour { display: flex; margin: 22px auto 0; }
+
+/* Add a song, cleaner (owner, Dec 21): no box around the results, two quick rows, one line a night; while typing the player
+   bar and tabs step aside */
+body.typing #mini, body.typing #tabs { display: none !important; }
+.wish .w-results { margin: 6px 0 4px; padding: 0; border: 0; border-radius: 0; background: none; }
+.wish .w-song .nm { margin: 14px 2px 8px; font-size: 22px; }
+.wish .w-hit small, .wish .w-song .nm small { font-size: 11px; letter-spacing: 1.5px; color: #8a90a0; }
+.wish .w-quick { display: flex; flex-direction: column; border-top: 1px dotted #c9ced8; }
+.w-q { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 2px; border: 0; border-bottom: 1px dotted #c9ced8; background: none; text-align: left; color: var(--ink); cursor: pointer; }
+.w-q i { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; font: 700 15px var(--type); font-style: normal; }
+.w-q.alt i { background: #fff; color: var(--deep); border: 1.5px solid var(--deep); }
+.w-q.alt.on i { background: var(--deep); color: #fff; }
+.w-q span { flex: 1; min-width: 0; }
+.w-q b { display: block; font: 600 17px var(--display); }
+.w-q small { display: block; margin-top: 1px; font: 400 12.5px var(--type); color: #666; }
+.wish .w-or { margin: 18px 2px 4px; color: var(--red); }
+.wish .w-night { align-items: baseline; gap: 14px; padding: 10px 2px; border-bottom: 1px dotted #c9ced8; font-size: 14px; }
+.wish .w-night .d { flex: none; width: 66px; min-width: 0; font: 700 14px var(--type); color: var(--ink); }
+.wish .w-night .v { flex: 1; color: #444; }
+.wish .w-night .a { flex: none; font: 700 18px var(--type); color: var(--red); }
+.wish .w-night.on .v { color: var(--ink); font-weight: 700; }
+.wish .w-night.on .a { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.w-all { display: block; margin: 10px auto 0; padding: 6px 0; border: 0; background: none; font: 600 15px var(--display); color: var(--blue); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }

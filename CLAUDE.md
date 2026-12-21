@@ -779,6 +779,11 @@ Done:
   back in one set, show in `setlistGroups` as one `missingRun(i)` row: red typewriter "8 songs missing from the tape" (tapes,
   plural, outside an original night) with their names in small grey under it, instead of grey crossed-out rows. Not tappable.
   The Tonight card's first-three preview still uses plain rows. 11/17/78: all 7 Archive tapes lack those 8 songs, so it's real.
+- **Add a song, cleaner** (owner, Dec 21, mockup approved: "very cluttered" with the player bar, the box, the set and the
+  list): while a search box has focus (`body.typing`) the mini player and tabs are hidden. The Miracle Set's results have no
+  box: the song and its count, two quick rows (`.w-q`: ★ "The most played night" with date · venue, ? "Choose one for me"),
+  "Or pick the night", then one line a night (date, short venue, + or "in set"; a segue run under the venue), the first 7
+  and "Show all N nights" (`state.wishAllNights`, reset on typing; `refreshPart` so the box keeps focus).
 - **Gold coin on the Miracle Set page** (owner, Dec 21): the coin beside "My Night · N songs" is gold (`coin(id, { gold: true })`
   in coin.js: gold face, dark lettering pressed in); the coin elsewhere (the tab animation) stays the sky's blue.
 - **Crowd borrowed from the track before** (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama Tried
