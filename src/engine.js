@@ -355,7 +355,7 @@ export function playQueue(era, ghost) {
     }
     const t = show.rec.tracks[ti];
     // `run`: one stretch of tape. It goes on only when this song follows the last one on that night's setlist (songs
-    // with no audio between don't break it); two songs of one night that weren't back to back (a Wish Set arranged in
+    // with no audio between don't break it); two songs of one night that weren't back to back (a Miracle Set arranged in
     // another order) are a change of night for the player: trimmed and blended, not joined (owner, Dec 21).
     const follows = last && last.date === it.date && it.srcPos > last.lastPos &&
       show.flat.slice(last.lastPos + 1, it.srcPos).every((_, k) => show.trackAt[last.lastPos + 1 + k] == null);
@@ -490,7 +490,7 @@ export function songVersions(eraList) {
 }
 
 // ------------------------------------------------------- Arrange my set ---
-// (owner, Dec 21): a Wish Set put in show order, like a real night or in the usual order of a year or of all years.
+// (owner, Dec 21): a Miracle Set put in show order, like a real night or in the usual order of a year or of all years.
 // Units are songs or whole segue runs, named by their first song, so segues always stay together.
 const setCat = (f) => (f.setLabel === 'Encore' ? 'E' : f.set === 0 ? '1' : '2');
 const relPos = (len, i) => (len > 1 ? i / (len - 1) : 0.5);

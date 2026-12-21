@@ -1261,7 +1261,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       const next = segsOf(queue);
       const k = next.findIndex((s) => s.entry === i && s.file === f);
       // streaming plays a stretch of one tape as one stream: swap only when the new setlist keeps that very stretch, with
-      // the song on now in the same place in it (a Wish Set edited while playing, owner Dec 21)
+      // the song on now in the same place in it (a Miracle Set edited while playing, owner Dec 21)
       const sameStretch = () => {
         if (!useMse) return true;
         let a = k, b = k;

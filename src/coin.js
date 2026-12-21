@@ -1,5 +1,5 @@
-// The Wish Set coin (owner's design, Dec 21): relief pressed into the page's blue, the opening's stepped flames radiating
-// from a centre flame, WISH SET lettered along the top and again along the bottom of the rim. No gold: it's the sky's blue.
+// The Miracle Set coin (owner's design, Dec 21; was the Wish Set, renamed by the owner the same day): relief pressed into the page's blue, the opening's stepped flames radiating
+// from a centre flame, MIRACLE lettered along the top of the rim and SET along the bottom (was WISH SET on both). No gold: it's the sky's blue.
 const f2 = (v) => +v.toFixed(2);
 const flame = (x, y, w, h) => 'M' + [[-w, 0], [-w, -0.34], [-0.68 * w, -0.5], [-0.68 * w, -0.64], [-0.36 * w, -0.78], [-0.36 * w, -0.88], [0, -1],
   [0.36 * w, -0.88], [0.36 * w, -0.78], [0.68 * w, -0.64], [0.68 * w, -0.5], [w, -0.34], [w, 0]]
@@ -14,8 +14,8 @@ export function coin(id = 'coin') {
     return `<path d="M${f2(x)} ${f2(y - 3)}L${f2(x + 1)} ${f2(y)}L${f2(x)} ${f2(y + 3)}L${f2(x - 1)} ${f2(y)}Z"/>`;
   };
   const art = `${rays.join('')}<path d="${flame(60, 66.5, 6.2, 16)}"/><circle cx="60" cy="60" r="11.5"/><circle cx="60" cy="60" r="38.5"/><circle cx="60" cy="60" r="57.5"/>`;
-  const word = (p) => `<text font-family="Courier Prime, Courier New, monospace" font-weight="700" font-size="14.5" letter-spacing="2.2" text-anchor="middle"><textPath href="#${id}${p}" startOffset="50%">WISH SET</textPath></text>`;
-  const text = word('top') + word('bot') + star(0) + star(Math.PI);
+  const word = (p, w) => `<text font-family="Courier Prime, Courier New, monospace" font-weight="700" font-size="14.5" letter-spacing="2.2" text-anchor="middle"><textPath href="#${id}${p}" startOffset="50%">${w}</textPath></text>`;
+  const text = word('top', 'MIRACLE') + word('bot', 'SET') + star(0) + star(Math.PI);
   return `<svg viewBox="0 0 120 120" aria-hidden="true">
     <defs>
       <radialGradient id="${id}d" cx="50%" cy="50%" r="50%"><stop offset=".8" stop-color="#06102a" stop-opacity=".22"/><stop offset="1" stop-color="#06102a" stop-opacity=".4"/></radialGradient>

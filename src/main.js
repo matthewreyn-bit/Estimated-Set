@@ -92,7 +92,7 @@ const state = {
   showsQuery: '',
   versionsSpan: 'year', // Same song: always its own year ('years' was taken out, owner Dec 21)
   songQuery: '', songTitle: null, songYear: 'all', songPicks: [], // Songs tab
-  wish: load(LS_WISH, { years: [], items: [] }), wishQuery: '', // Wish Set: years [] = all; items [{ name, date|null, srcPos }]
+  wish: load(LS_WISH, { years: [], items: [] }), wishQuery: '', // Miracle Set: years [] = all; items [{ name, date|null, srcPos }]
   browseKey: null, // era shown on the Shows tab (no longer used for the list: browseYears)
   browseYears: null, // years listed on the Shows tab, one button each, several at once (owner, Dec 21)
   saved: load(LS_SAVED, []),
@@ -161,10 +161,10 @@ function plainEra() {
 /** What the "Back to…" button calls the show you came from (the word "mix" isn't used in the app). */
 // owner, Dec 21: always the app's own name (it said "the mystery show" while the mystery was unsolved)
 const backName = () => 'your Estimated Setlist';
-// a Wish Set keeps the show you came from (a mystery included) one tap away (owner, Dec 21)
+// a Miracle Set keeps the show you came from (a mystery included) one tap away (owner, Dec 21)
 const backToShowButton = () => (state.mix ? `<button class="back-mix" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : '');
 const backButton = () => (isWish()
-  ? `<span class="back-pair"><button class="back-mix" data-action="go" data-view="wish">Edit Wish Set</button>${backToShowButton()}</span>`
+  ? `<span class="back-pair"><button class="back-mix" data-action="go" data-view="wish">Edit Miracle Set</button>${backToShowButton()}</span>`
   : isVersions()
   // comparing versions: stop any time and choose what's next (owner, Dec 21)
   ? '<button class="back-mix" data-action="done-comparing">Done comparing</button>'
@@ -265,6 +265,7 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
     const t = tplShow.trackAt[i];
     if (it.kind === 'none' && t != null && tplShow.rec.tracks[t].pos.length === 1) Object.assign(it, { kind: 'own', date: tplShow.date, srcPos: i });
   });
+  if (ghost.wish && ghost.title === 'Wish Set') ghost.title = 'Miracle Set'; // a set started before the rename (owner, Dec 21)
   state.ghost = ghost;
   state.resume = null;
   state.showAll = false;
@@ -435,7 +436,7 @@ function endOfShow() {
   clearPosition();
   if (hidden()) reveal(true);
   // after the last version: a card with what to do next (owner, Dec 21: "That's all three.")
-  if (isWish()) return toast(`That's your Wish Set.${state.mix ? ` "Back to ${backName()}" takes you back.` : ' Edit it on the Wish Set page, or play it again.'}`, 5000), render();
+  if (isWish()) return toast(`That's your Miracle Set.${state.mix ? ` "Back to ${backName()}" takes you back.` : ' Edit it on the Miracle Set page, or play it again.'}`, 5000), render();
   if (isVersions()) {
     overlay = 'after';
     state.afterMode = 'end';
@@ -884,8 +885,8 @@ function tonightView() {
     <p class="show-sub">${sub}</p>
     <div class="preview">${preview}<div class="more-row">${moreBtn}${lift}</div></div>
     <div class="card-actions" ${state.cur >= 0 && g.versions && !g.wish ? 'hidden' : ''}>
-      ${state.cur >= 0 ? '' : `<button class="btn-play" data-action="play-show">${icon('play')}<span>${g.wish ? 'Play my Wish Set' : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>`}
-      ${g.wish ? `<button class="reshuffle-btn" data-action="go" data-view="wish"><span>Edit Wish Set</span></button>${state.mix ? `<button class="reshuffle-btn" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : ''}` : g.versions ? '' : g.original
+      ${state.cur >= 0 ? '' : `<button class="btn-play" data-action="play-show">${icon('play')}<span>${g.wish ? 'Play my Miracle Set' : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>`}
+      ${g.wish ? `<button class="reshuffle-btn" data-action="go" data-view="wish"><span>Edit Miracle Set</span></button>${state.mix ? `<button class="reshuffle-btn" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : ''}` : g.versions ? '' : g.original
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('shuffle')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="Reshuffle: same setlist, new nights">${icon('shuffle')}<span>Reshuffle</span></button>`}
       ${g.versions ? '' : `<button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'heartFill' : 'heart')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>`}
@@ -945,7 +946,7 @@ function playingView() {
     <button class="round ghost-btn" data-action="go" data-view="tonight" aria-label="Back to Tonight">${icon('chevronDown')}</button>
     <div class="np-of">
       ${hidden() ? `<span class="tick always"><span class="tick-in">Playing an Estimated Setlist · <b>${eraLabel()} · can you name it?</b></span></span>`
-        : g.wish ? `<span class="tick always"><span class="tick-in">Playing your Wish Set · <b>${g.items.length} songs</b> · ${vNights(g)} night${vNights(g) === 1 ? '' : 's'}, ${vSpan(g)}</span></span>`
+        : g.wish ? `<span class="tick always"><span class="tick-in">Playing your Miracle Set · <b>${g.items.length} songs</b> · ${vNights(g)} night${vNights(g) === 1 ? '' : 's'}, ${vSpan(g)}</span></span>`
         : g.versions ? `<span class="tick always"><span class="tick-in">${esc(vTitle(g))} · <b>${esc(g.song)}</b> · ${vNights(g)} nights, ${vSpan(g)}</span></span>`
         : g.original ? `<span class="tick always"><span class="tick-in">Playing the whole night · <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</b></span></span>`
         : `<button class="night-link tick always" data-action="whole-night" data-date="${tpl.date}" data-pos="${i}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}, at this song"><span class="tick-in">Playing the setlist of <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}<span class="chev">&nbsp;›</span></b></span></button>`}
@@ -1020,8 +1021,8 @@ function showsView() {
     })
     .join('');
   return `
-  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Shows</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Tap a night to rebuild it, or the coin to build your Wish Set</p></div></header>
-  <div class="chips withcoin years">${readyYears().map((y) => `<button class="chip ${shown.includes(y) ? 'on' : ''}" data-action="year-browse" data-year="${y}" aria-pressed="${shown.includes(y)}">${y}</button>`).join('')}<button class="wcoin" data-action="go" data-view="wish" aria-label="Wish Set: build your own set">${coin('shows')}</button></div>
+  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Shows</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Tap a night to rebuild it, or the coin to build your Miracle Set</p></div></header>
+  <div class="chips withcoin years">${readyYears().map((y) => `<button class="chip ${shown.includes(y) ? 'on' : ''}" data-action="year-browse" data-year="${y}" aria-pressed="${shown.includes(y)}">${y}</button>`).join('')}<button class="wcoin" data-action="go" data-view="wish" aria-label="Miracle Set: build your own set">${coin('shows')}</button></div>
   <input class="search" type="search" placeholder="Date, venue or city" value="${esc(state.showsQuery)}" data-action="search" aria-label="Search shows">
   <div class="show-list">${rows || '<p class="empty">No shows match.</p>'}</div>`;
 }
@@ -1056,7 +1057,7 @@ function savedView() {
     <p class="section-label saved-head">Shows</p>
     ${rows || '<p class="empty">No shows yet. Tap Save show on the show card to keep one.</p>'}
     <p class="section-label saved-head">Songs</p>
-    ${state.savedSongs.length >= 2 ? `<button class="saved-hearts" data-action="wish-hearts">${icon('heartFill')}<span>Make a Wish Set from my ${state.savedSongs.length} songs</span></button>` : ''}
+    ${state.savedSongs.length >= 2 ? `<button class="saved-hearts" data-action="wish-hearts">${icon('heartFill')}<span>Make a Miracle Set from my ${state.savedSongs.length} songs</span></button>` : ''}
     ${songs || '<p class="empty">No songs yet. Tap the heart beside a song on the Now playing screen to keep that version.</p>'}
   </div>`;
 }
@@ -1259,7 +1260,7 @@ function playPicks() {
   return startVersions([name], list, 0, { title: 'Your picks', sub: `${name}, ${list.length} night${list.length === 1 ? '' : 's'} back to back` }, { picks: true });
 }
 
-// ---------------------------------------------------------------- Wish Set ---
+// ---------------------------------------------------------------- Miracle Set ---
 // (owner's design, Dec 21, from the coin on Shows): your own set, each song from the night you choose. Years can be
 // combined (none picked = all). Type a song to see all its nights in those years; type a date or venue after it
 // ("Morning Dew 5/8/77") for that one. The night already offered is the one listeners play most (the Archive's play
@@ -1275,13 +1276,13 @@ const inYears = (v) => wishYears().includes(v.date.slice(0, 4));
 const MAX_WISH = 30;
 function saveWish() {
   localStorage.setItem(LS_WISH, JSON.stringify(state.wish));
-  // edits reach the Wish Set that's playing (owner, Dec 21), once the editing settles
+  // edits reach the Miracle Set that's playing (owner, Dec 21), once the editing settles
   clearTimeout(liveTimer);
   liveTimer = setTimeout(liveWish, 400);
 }
 
 /**
- * Live edits (owner, Dec 21): when the Wish Set is playing, an edit (order, songs added or taken out, years, arrangement)
+ * Live edits (owner, Dec 21): when the Miracle Set is playing, an edit (order, songs added or taken out, years, arrangement)
  * applies to it at once. The song on now carries on without a break, the songs already heard stay where they were, and
  * every song still to come follows the edited set. A "Choose one for me" song keeps the night it was given. The player
  * takes the new setlist only between moments it can swap safely (not mid-blend); otherwise it tries again shortly.
@@ -1313,7 +1314,7 @@ function liveWish(tries = 0) {
   const target = state.queue.findIndex((q) => q.items.includes(upTo));
   if (state.playing) {
     if (target >= 0 && player.adopt(state.queue, target, fileIdx)) {
-      player.note?.('Wish Set edited while playing: the songs to come follow the new order');
+      player.note?.('Miracle Set edited while playing: the songs to come follow the new order');
       persist();
       if (state.view !== 'wish') render();
       return;
@@ -1333,7 +1334,7 @@ function liveWish(tries = 0) {
   if (state.view !== 'wish') render();
 }
 
-// Reordering the Wish Set (owner's pick A, Dec 21): press the dotted handle and drag; the song lifts, the others make
+// Reordering the Miracle Set (owner's pick A, Dec 21): press the dotted handle and drag; the song lifts, the others make
 // room, a red line shows where it lands. Dropping it keeps the order as shown (an arranged order included) with the
 // song moved, as "My order". A segue run is one row, so it moves as one.
 document.addEventListener('pointerdown', (ev) => {
@@ -1500,7 +1501,7 @@ function arrangeBlock(a) {
 }
 
 function wishView() {
-  const head = `<header class="top"><div><button class="back-link" data-action="go" data-view="shows">‹ Shows</button><h1 class="brand small">Wish Set</h1>
+  const head = `<header class="top"><div><button class="back-link" data-action="go" data-view="shows">‹ Shows</button><h1 class="brand small">Miracle Set</h1>
     <p class="tagline">Your songs, from the nights you choose</p></div></header>`;
   if (!songIndex || !loved || loved instanceof Promise) {
     Promise.all([loadSongIndex(), loadLoved()]).then(() => state.view === 'wish' && render(), () => toast("Couldn't load the songs. Check your connection."));
@@ -1515,14 +1516,14 @@ function wishView() {
     : w.items.map((x, i) => wishItemRow(x, i, i + 1)).join('');
   return `${head}
   <section class="card label paper wish">
-    <div class="w-head"><span class="wcoin">${coin('wish')}</span><div><p class="eyebrow">Wish set</p><h2 class="show-title">My Night · ${w.items.length} song${w.items.length === 1 ? '' : 's'}</h2></div></div>
+    <div class="w-head"><span class="wcoin">${coin('wish')}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title">My Night · ${w.items.length} song${w.items.length === 1 ? '' : 's'}</h2></div></div>
     <p class="w-lab">Songs come from</p>
     <div class="w-chips">${chips}</div>
     <p class="w-hint">Tap as many years as you like</p>
     <div class="sheet-head card-head w-set-head"><div class="set-label">Your set</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
     ${arrangeBlock(a)}
     ${rows || '<p class="w-note">Add a song below, like Morning Dew, to start your set.</p>'}
-    ${w.items.length ? `<div class="card-actions w-play"><button class="btn-play" data-action="wish-play">${icon('play')}<span>Play my Wish Set</span></button></div>` : ''}
+    ${w.items.length ? `<div class="card-actions w-play"><button class="btn-play" data-action="wish-play">${icon('play')}<span>Play my Miracle Set</span></button></div>` : ''}
     <p class="w-lab w-add-lab">Add a song</p>
     <input class="search w-search" type="search" placeholder="Song, then a date or venue" value="${esc(state.wishQuery)}" data-action="wish-search" aria-label="Find a song, then a date or venue" autocomplete="off">
     <div class="w-found">${state.wishQuery.trim() ? wishResults() : '<p class="w-note">Type Morning Dew for all its nights in your years, or Morning Dew 5/8/77 for that one.</p>'}</div>
@@ -1581,7 +1582,7 @@ function wishAdd(name, date, srcPos) {
   }
   const i = w.items.findIndex((x) => x.name === name);
   if (i >= 0) w.items[i] = item; // marking another night swaps it
-  else if (w.items.length >= MAX_WISH) return toast(`A Wish Set holds up to ${MAX_WISH} songs.`);
+  else if (w.items.length >= MAX_WISH) return toast(`A Miracle Set holds up to ${MAX_WISH} songs.`);
   else w.items.push(item);
   saveWish();
   state.wishQuery = '';
@@ -1590,7 +1591,7 @@ function wishAdd(name, date, srcPos) {
   render();
 }
 
-/** Hearted songs into the Wish Set (owner, Dec 21), each from the night it was hearted; a song from a mystery night
+/** Hearted songs into the Miracle Set (owner, Dec 21), each from the night it was hearted; a song from a mystery night
  * not yet revealed stays out (its date would give the night away). */
 async function wishFromHearts() {
   await Promise.all([loadSongIndex(), loadLoved()]);
@@ -1610,22 +1611,22 @@ async function wishFromHearts() {
   toast(`${added} hearted song${added === 1 ? '' : 's'} added${hiddenN ? ` · ${hiddenN} from a mystery night stay${hiddenN === 1 ? 's' : ''} out until it's revealed` : ''}`, 5000);
 }
 
-/** Play the Wish Set: "Choose one for me" songs get a night now (best sound in the years picked, at random). */
+/** Play the Miracle Set: "Choose one for me" songs get a night now (best sound in the years picked, at random). */
 async function playWish() {
   if (!state.wish.items.length) return;
   await loadSongIndex();
   const list = wishList();
   if (!list.length) return;
-  return startVersions([], list, 0, { title: 'Wish Set', sub: `${list.length} songs, each from the night you chose` }, {}, wishMaker(list));
+  return startVersions([], list, 0, { title: 'Miracle Set', sub: `${list.length} songs, each from the night you chose` }, {}, wishMaker(list));
 }
 
-/** The Wish Set as songs to play, in its order, each with its segue run; `given`: nights already chosen for "Choose one for me" songs. */
+/** The Miracle Set as songs to play, in its order, each with its segue run; `given`: nights already chosen for "Choose one for me" songs. */
 function wishList(given = new Map()) {
   const w = state.wish;
   const rng = makeRng();
   const a = wishArranged();
   const order = a.sets ? a.sets.flatMap((st) => st.rows.map((r) => ({ x: w.items[r.k], label: st.label })))
-    : w.items.map((x) => ({ x, label: 'Your Wish Set' }));
+    : w.items.map((x) => ({ x, label: 'Your Miracle Set' }));
   const list = order.map(({ x, label }) => {
     if (x.date) return { ...x, label };
     if (given.has(x.name)) return { name: x.name, ...given.get(x.name), label };
@@ -1781,7 +1782,7 @@ function settingsView() {
   return `<div class="sheet-modal label" role="dialog" aria-label="About Estimated Setlist">
     <div class="sheet-head"><div class="strip" aria-hidden="true"></div><h3>About Estimated Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
     <p class="intro">Estimated Setlist takes an actual Grateful Dead show and plays it in order, with every song from a different night of the same year. Songs joined by segues stay together and come from one night.</p>
-    <p class="intro">Think of it as a listening companion. Hear how a song changed from one night to the next, fall for a version you've never heard, and follow any song home to the night it was played: the whole concert, start to finish. Or build your dream setlist with the Wish Set coin on the Shows page. There's always another door to open, another tape to find: whether it's the way they actually played it, or the way you imagined they did.</p>
+    <p class="intro">Think of it as a listening companion. Hear how a song changed from one night to the next, fall for a version you've never heard, and follow any song home to the night it was played: the whole concert, start to finish. Or build your dream setlist with the Miracle Set coin on the Shows page. There's always another door to open, another tape to find: whether it's the way they actually played it, or the way you imagined they did.</p>
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="about-more"><b>Foretell the night</b>Every show starts as a mystery: you know the year, but not the night. Consult the setlist, trust your visions, and pick your night from the guesses on the Mystery page. Call it right and the night is revealed in gold. Can't wait? Lift the curtain yourself. Otherwise the curtain rises at the encore.</p>
     <p class="about-more"><b>Why Estimated Setlist?</b>The name tips its hat to <i>Estimated Prophet</i>. The band first played it on February 26, 1977, the very show that opens this app's 1977 shelf. The app's artwork comes from the same visionary mood: fire on the water, a door glowing open at the horizon, and beams of light carrying the titles of the songs.</p>
@@ -1813,7 +1814,7 @@ function settingsView() {
       <button class="btn-outline" data-action="copy-log">Copy the log</button>
     </details>
     <p class="fine">Estimated Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
-    <p class="fine credits"><span>Concept and Graphic Design: Matthew</span><span><i>Wish Set: Greg</i><b> · </b><i>Engineering: Claude</i></span></p>
+    <p class="fine credits"><span>Concept and Graphic Design: Matthew</span><span><i>Miracle Set: Greg</i><b> · </b><i>Engineering: Claude</i></span></p>
     <button class="btn-play sheet-done" data-action="close-overlay">Back to the show</button>
   </div>`;
 }

@@ -589,6 +589,12 @@ Done:
   the others slide to make room, a red line shows where it lands, and the page scrolls when the finger nears the top or
   the tab bar. Dropping it saves the order as shown with the song moved, as "My order" (was "As I added them"; an
   arranged order becomes My order). A segue run is one row, so it moves whole. Tested with mouse and touch (iPhone 13).
+- **Wish Set is now the Miracle Set** (owner, Dec 21): every word in the app (page title, buttons, band, toasts, Shows
+  tagline, Saved button, About intro, credits "Miracle Set: Greg"); the coin reads MIRACLE along the top of the rim and SET
+  along the bottom (`coin.js`), everything else on it unchanged, so the spinning coin matches. A set started before the
+  rename shows the new name (`setGhost`). Code names (`wish*`, `estimated-setlist:wish`) stay as they are. The credits'
+  second line stacks up to 429 px wide (was 389) since "Miracle Set: Greg" is longer. Notes below that say "Wish Set"
+  mean the Miracle Set.
 - **Live Wish Set edits** (owner, Dec 21: "can you change the order while playing?"): any edit while the Wish Set plays
   (drag, add, take out, years, arrangement; `saveWish` calls `liveWish` after 400 ms) applies to it at once: songs heard
   stay, the song on now (and the rest of a segue run under way) carries on, the songs to come follow the edited set, and

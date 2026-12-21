@@ -1,4 +1,4 @@
-// The Wish Set coin's way in (owner's design, Dec 21, mockup version 4): tapping the coin on Shows brings it up in the
+// The Miracle Set coin's way in (owner's design, Dec 21, mockup version 4): tapping the coin on Shows brings it up in the
 // centre of the screen, where it grows big enough to read, turns clockwise twice flat on the screen, dips like a coin
 // dropped in water, and sends out overlapping ripples (relief, like the coin) while the page darkens to water blue; then
 // light rises from the centre to white, as at the end of the opening, `onWhite` opens My Night underneath and the
