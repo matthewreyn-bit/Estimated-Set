@@ -769,7 +769,7 @@ Done:
   was offered and not picked.
 - Vision statement wording (owner, Dec 21): "Those nights are magic and one of a kind" (was "sacred and irreplaceable").
 - About, "Foretell the night" (owner's pick B, Dec 21: "Every show" was wrong, only Tonight's Estimated Setlist is a mystery): now opens "The app opens on Tonight, with an Estimated Setlist already waiting: a real show's running order, each song taken from a different night. Which show it is stays a mystery..." and ends "(Rather know from the start? Turn off Mystery mode on the Tonight page.)". "each song through a different door" was declined as too heavy on the metaphor.
-- About, "In good company" (owner's pick 1 of three, Dec 21: short, casual, never judgy about the other apps): after "Why Estimated Setlist?", before the settings rule: the Archive keeps the tapes, Relisten plays any night start to finish, "We're big fans of both", this app "takes a different trip".
+- About, "In good company" (owner's pick 1 of three, Dec 21: short, casual, never judgy about the other apps): after "Why Estimated Setlist?", before the settings rule: the Archive keeps the tapes, Relisten plays any night start to finish, "We're big fans of both", this app "takes a different trip". Owner, later: Relisten "is the place to hear any night start to finish, with every tape of it to choose from", and "each song from a separate night" (was "another").
 - About introduction (owner, Dec 21): the second paragraph now ends "...start to finish. Or, you can create that dream
   setlist. There's always another door to open, another show to find; whether it's the way they actually played it, or the
   way you imagined they did." (replaces "There's always another door to open."; "they way" read as "the way").
