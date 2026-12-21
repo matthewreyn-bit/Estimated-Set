@@ -495,6 +495,9 @@ Done:
   years": the hearted version plus one night from each of three other years (`yearNights` in engine.js, best sound,
   same segue run), "Play all four", band "Same song, across the years". A run only some years played gives fewer nights
   (a note says so: e.g. Estimated Prophet > Eyes, 6/8/77, only 1978 has it).
+- **Typing in search boxes** (owner, Dec 21: the iPhone number keyboard took one digit, then went back to letters):
+  every keystroke redrew the whole page, box included. Now only the results under the box are redrawn (`refreshPart`;
+  `.show-list` on Shows and Songs, `.w-found` on Wish Set).
 - **No zoom from search boxes** (owner, Dec 21: after picking songs, Now playing was too big): iPhones zoom the page in
   when typing in a box under 16 px and keep the zoom; `.search` is 16 px (was 14-15), and `go()` blurs a focused input.
 - **What next, after comparing** (owner's design, Dec 21; replaced a straight jump back to the show, built minutes before):

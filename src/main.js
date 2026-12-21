@@ -1328,7 +1328,7 @@ function wishView() {
     ${w.items.length ? `<div class="card-actions w-play"><button class="btn-play" data-action="wish-play">${icon('play')}<span>Play my Wish Set</span></button></div>` : ''}
     <p class="w-lab w-add-lab">Add a song</p>
     <input class="search w-search" type="search" placeholder="Song, then a date or venue" value="${esc(state.wishQuery)}" data-action="wish-search" aria-label="Find a song, then a date or venue" autocomplete="off">
-    ${state.wishQuery.trim() ? wishResults() : '<p class="w-note">Type Morning Dew for all its nights in your years, or Morning Dew 5/8/77 for that one.</p>'}
+    <div class="w-found">${state.wishQuery.trim() ? wishResults() : '<p class="w-note">Type Morning Dew for all its nights in your years, or Morning Dew 5/8/77 for that one.</p>'}</div>
   </section>`;
 }
 
@@ -1815,30 +1815,29 @@ document.addEventListener('change', (ev) => {
   }
 });
 
+// Typing in a search box redraws only the results under it, never the box itself: redrawing the box made the iPhone
+// keyboard drop back to letters after every digit (owner, Dec 21: "only allows one number to be typed").
+function refreshPart(sel) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = state.view === 'shows' ? showsView() : state.view === 'songs' ? songsView() : wishView();
+  const fresh = tmp.querySelector(sel);
+  const here = $(sel);
+  if (fresh && here) here.innerHTML = fresh.innerHTML;
+  else render();
+}
 document.addEventListener('input', (ev) => {
+  const a = ev.target.dataset.action;
   if (ev.target.id === 'progress') {
     player.seek(+ev.target.value);
-  } else if (ev.target.dataset.action === 'song-search') {
+  } else if (a === 'song-search') {
     state.songQuery = ev.target.value;
-    const pos = ev.target.selectionStart;
-    render();
-    const s = $('.search');
-    s.focus();
-    s.setSelectionRange(pos, pos);
-  } else if (ev.target.dataset.action === 'wish-search') {
+    refreshPart('.show-list');
+  } else if (a === 'wish-search') {
     state.wishQuery = ev.target.value;
-    const pos = ev.target.selectionStart;
-    render();
-    const s = $('.w-search');
-    s.focus();
-    s.setSelectionRange(pos, pos);
-  } else if (ev.target.dataset.action === 'search') {
+    refreshPart('.w-found');
+  } else if (a === 'search') {
     state.showsQuery = ev.target.value;
-    const pos = ev.target.selectionStart;
-    render();
-    const s = $('.search');
-    s.focus();
-    s.setSelectionRange(pos, pos);
+    refreshPart('.show-list');
   }
 });
 
