@@ -8,16 +8,17 @@
 // - data/*.json (setlists, trims): from the copy at once, refreshed in the background.
 // - version.json: always from the network (it is how the app finds out about updates).
 const CACHE = 'estimated-setlist-v1';
+// v2 of this file (Dec 21): the update reload asks for the page by its ?v= address.
 // The page is handed over as soon as it arrives; its new files are kept afterwards (owner, Dec 20: an update reload
 // used to wait for every new file, one after another, on a white screen).
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
-async function fromNetwork(req, cache) {
+async function fromNetwork(req, cache, key = req) {
   // past the browser's own cache (it could hand back the old page again), but files that never change may use it
   const res = await fetch(req, { cache: new URL(req.url).pathname.includes('/assets/') ? 'default' : 'no-cache' });
-  if (res.ok && res.type === 'basic') await cache.put(req, res.clone());
+  if (res.ok && res.type === 'basic') await cache.put(key, res.clone());
   return res;
 }
 
@@ -25,8 +26,8 @@ async function fromNetwork(req, cache) {
  * The page from the network, kept. `prune`: this page is the one being shown, so files of older builds it no longer
  * uses are let go (never while an older page is still running: it may still need its files).
  */
-async function page(key, cache, prune = false, e = null) {
-  const res = await fromNetwork(key, cache);
+async function page(key, cache, prune = false, e = null, src = key) {
+  const res = await fromNetwork(src, cache, key);
   if (!res.ok) return res;
   const keep = keepFiles(res.clone(), key, cache, prune);
   if (e) e.waitUntil(keep.catch(() => {}));
@@ -63,7 +64,9 @@ self.addEventListener('fetch', (e) => {
       const cache = await caches.open(CACHE);
       if (url.searchParams.has('v')) {
         try {
-          const res = await page(key, cache, true, e);
+          // asked for with its own address (?v=<build>): the website keeps the plain page for up to 10 minutes after a
+          // deploy, so asking for './' could hand back the old version (owner, Dec 21: Update ready didn't always update)
+          const res = await page(key, cache, true, e, new Request(url.href));
           if (res.ok) return res;
         } catch { /* offline: the copy */ }
       }

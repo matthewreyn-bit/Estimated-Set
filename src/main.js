@@ -2120,8 +2120,11 @@ async function checkForUpdate({ opening = null, quiet = false } = {}) {
     const { build } = await r.json();
     if (!build || build === __BUILD__) return;
     const key = 'estimated-setlist:updated-to';
-    if (sessionStorage.getItem(key) === build) return;
-    sessionStorage.setItem(key, build);
+    // the same update isn't offered again for 2 minutes (a page just reloaded into it may still be the old one for a
+    // moment), but after that it is: never stuck on an old version until the app is closed (owner, Dec 21)
+    const [was, at] = (sessionStorage.getItem(key) || '').split('|');
+    if (was === build && Date.now() - +at < 120000) return;
+    sessionStorage.setItem(key, `${build}|${Date.now()}`);
     const u = new URL(location.href);
     u.searchParams.set('v', build);
     // Found while the title is still alone on black (the usual case: the check takes a moment): reload at once, and
@@ -2156,7 +2159,7 @@ function updateButton(u) {
     player.note(`Update ready tapped: refreshing to the version of ${u.searchParams.get('v')}`);
     try { sessionStorage.setItem(SKIP_OPENING, '1'); } catch {}
     // if the website still hands back the old version for a few minutes after a deploy, don't offer the same update again
-    try { sessionStorage.setItem('estimated-setlist:updated-to', u.searchParams.get('v')); } catch {}
+    try { sessionStorage.setItem('estimated-setlist:updated-to', `${u.searchParams.get('v')}|${Date.now()}`); } catch {}
     savePosition();
     location.replace(u.toString());
   });

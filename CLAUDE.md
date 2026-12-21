@@ -589,6 +589,11 @@ Done:
   the others slide to make room, a red line shows where it lands, and the page scrolls when the finger nears the top or
   the tab bar. Dropping it saves the order as shown with the song moved, as "My order" (was "As I added them"; an
   arranged order becomes My order). A segue run is one row, so it moves whole. Tested with mouse and touch (iPhone 13).
+- **Update ready didn't always update** (owner, Dec 21: "I have to close the app"): GitHub Pages keeps the plain page
+  for up to 10 minutes after a deploy, and sw.js fetched the update reload as './' (dropping `?v=<build>`), so it could
+  get the old page back; then the same update was never offered again that session. Now sw.js fetches the page by its
+  `?v=` address (kept under './'), and the same update is offered again after 2 minutes (`updated-to` holds
+  `build|time`). Checked with the service worker on: the update reload asks the website for `/?v=<build>`.
 - **A server that stops answering** (owner's log, Dec 21, "stuttering, pausing"): pieces of a song hung 4 times (10-15 s
   each), the song fell back to a plain load that stalled 15 s, and twice a fresh request (`?retry=`) then played within
   1 s. Cause: the Archive keeps each file on more than one server; `resolved` kept the first one, so every retry went to
