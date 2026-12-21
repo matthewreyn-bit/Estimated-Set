@@ -715,6 +715,9 @@ Done:
   `adopt` find a song's file when one setlist has the piece and the other not). Only where files join with no break.
   Tested with fake tapes shaped like that one (music from the first second, 15 s of crowd at the end): before, no crowd at
   all between Mama Tried and Prophet; now ~8 s, blend then same-sample join from memory, no silence (iPhone and desktop).
+  Owner, Dec 21: Loser 5/19/77 into Me And My Uncle 4/23/77, "too fast". That tape keeps its applause on separate unlisted
+  tracks (2-3% of song changes), so Loser's file ends dry (no measured `gap`). After a song with no measured crowd at its end
+  the borrowed lead-in is `LEAD_DRY` 11 s instead of 8 (`withLeadIn`, `prev.trimGap`).
 - **1975–76 and 1979** (owner, Dec 21): setlists from gdshowsdb, matched (1975 4 shows 100% of songs with audio, 1976 41 /
   96%, 1979 75 / 74 with a recording, 96%; misses mostly Drums, Space, Jam). 1975 (the touring break) and 1976 share one
   button, "1975–76". Off until their trims are in (owner: seamless first): the trims and features workflows were started

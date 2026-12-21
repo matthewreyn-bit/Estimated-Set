@@ -283,6 +283,7 @@ function withTuning(e, ghost) {
  * LEAD_IN s of its own crowd before the first note. Only where files join with no break.
  */
 const LEAD_IN = 8;
+const LEAD_DRY = 11;
 function withLeadIn(e, prev) {
   if (!player.joinsFiles || e.introAt != null || (prev.run || prev.id) === (e.run || e.id)) return e;
   const rec = state.era?.byDate[e.date]?.rec;
@@ -301,7 +302,10 @@ function withLeadIn(e, prev) {
     if (!last) return e;
     [file, len, room] = [last.f, last.len, last.len];
   }
-  const take = Math.min(LEAD_IN - lead, room);
+  // the song before ends dry (no applause measured at its end: on some tapes it sits on a track of its own, which the app
+  // doesn't have; owner, Dec 21: Loser 5/19/77 into Me And My Uncle 4/23/77): a little more of the new tape's crowd
+  const want = prev.trimGap > 0 ? LEAD_IN : LEAD_DRY;
+  const take = Math.min(want - lead, room);
   if (!(take >= 3) || !(len > take + 1)) return e;
   return {
     ...e,
