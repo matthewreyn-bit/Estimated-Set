@@ -715,6 +715,24 @@ Done:
   at once (`endOfShow` → `startShuffle`, from memory; tested: started the same second the last song ended), toast "That's the
   show. On the road now: On Tour." Original nights and Same song keep their endings.
 - Miracle Set songs' links read "Complete show <date> ›" (no "of", owner, Dec 21); other shows keep "Complete show of".
+- **On the road** (owner's design, Dec 21, mockups A-D approved): the moving On Tour icon (`src/road.js` `roadIcon(px)`, CSS
+  `.road*`): the tab icon's road to the half sun in the app's red, solid ink with a few small chunks worn out (an SVG filter:
+  slight edge wobble + a noise mask with a high threshold; owner: not pixelated or diffuse), the dashed centre line rolling
+  toward you (dashes spaced x1.6 from the horizon, the group scaled 1 > 1.6 so each lands on the next), the rays lighting in
+  turn like marquee bulbs; still with Reduce Motion. Label "On Tour" only (not "Now playing · On Tour", owner).
+  A: when a show ends and the tour starts, the "On the road" card (`roadView`, overlay 'road', the after card's paper):
+  the icon, "Your Miracle Set is over." / "That's the show." + "The tour rolls on from here.", the song, Keep rolling, Back to
+  your Estimated Setlist (where you left off, or from the top for the show that just ended); closes by itself after 9 s.
+  B: Playing while On Tour: the icon, "On Tour", song, night and controls only (`shuffleCard(true)`). C: the On Tour tab
+  while it plays: "The tour so far" (years line, heading, running order), a row with the song (opens Playing) and its own
+  play button, Change direction or year. D: **Tonight keeps your Estimated Setlist** (owner, Dec 21: after a Miracle Set
+  ended, Tonight only led back to the Miracle Set): while On Tour, a Miracle Set, an original night or Same song plays
+  (`tonightAway`), a strip on top shows it (tap: Playing; its own play button; the mini player is hidden there) and under it
+  the Estimated Setlist you came from (`state.mix`) or a new one dealt without stopping the music (`tonightShow`), with Play
+  this show (`tonight-play` = backToMix with play) and Surprise me (`tonight-new`). `tonightShuffle` is gone.
+- **Fonts checked** (owner, Dec 21, thought the setlists' lettering had changed): the Tonight card of the 6:02 am build and the
+  live one render the same fonts and sizes (Josefin song names, typewriter labels). The On Tour card's grey typewriter lines
+  (city, "Heading toward…") are the app's typewriter in its regular weight, as since On Tour was built.
 - **Gold coin on the Miracle Set page** (owner, Dec 21): the coin beside "My Night · N songs" is gold (`coin(id, { gold: true })`
   in coin.js: gold face, dark lettering pressed in); the coin elsewhere (the tab animation) stays the sky's blue.
 - **Crowd borrowed from the track before** (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama Tried

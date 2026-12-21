@@ -7,6 +7,7 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './style.css';
+import { roadIcon } from './road.js';
 import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer } from './player.js';
@@ -510,8 +511,19 @@ function endOfShow() {
   if (hidden()) reveal(true);
   // an Estimated Setlist or a Miracle Set that ends goes on the road (owner, Dec 21): On Tour starts at once, from memory
   if (isWish() || !isOriginal()) {
-    toast(`${isWish() ? "That's your Miracle Set" : "That's the show"}. On the road now: On Tour.`, 5000);
-    return startShuffle().then(render);
+    const wasWish = isWish();
+    const ended = state.ghost;
+    return startShuffle().then(() => {
+      // an Estimated Setlist that has ended plays from the top if you go back to it
+      if (state.mix?.ghost === ended) { state.mix.pos = null; state.mix.revealed = state.mix.revealed || state.revealed; }
+      if (!state.ghost?.shuffle) return render();
+      // the "On the road" card (owner's design, Dec 21): closes by itself, or Keep rolling / a tap outside
+      roadFrom = wasWish ? 'Your Miracle Set is over.' : "That's the show.";
+      overlay = 'road';
+      render();
+      clearTimeout(roadTimer);
+      roadTimer = setTimeout(() => { if (overlay === 'road') { overlay = null; render(); } }, 9000);
+    });
   }
   // after the last version: a card with what to do next (owner, Dec 21: "That's all three.")
   if (isVersions()) {
@@ -873,7 +885,9 @@ function render() {
   $('#tabs').innerHTML = tabsView();
   const mini = $('#mini');
   // the Shuffle card has its own controls: no player bar under it
-  mini.hidden = !(state.cur >= 0 && v !== 'playing' && !(v === 'shuffle' && state.ghost.shuffle && !state.shuffleSetup));
+  // no bar where the page already shows the song and its play button: Playing, the On Tour card, Tonight's strip
+  mini.hidden = !(state.cur >= 0 && v !== 'playing' && !(v === 'shuffle' && state.ghost.shuffle && !state.shuffleSetup)
+    && !(v === 'tonight' && state.ghost.original));
   if (!mini.hidden) mini.innerHTML = miniView();
   document.body.classList.toggle('has-mini', !mini.hidden);
   renderOverlay();
@@ -958,7 +972,8 @@ function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
 function tonightView() {
   const tpl = template();
   const g = state.ghost;
-  if (g.shuffle) return tonightShuffle();
+  // something other than an Estimated Setlist is playing: Tonight keeps yours (owner, Dec 21)
+  if (g.original && (state.cur >= 0 || state.resume)) return tonightAway();
   const n = g.items.length;
   // Lift the curtain at the bottom of the setlist, on the "+ N more" / "Show less" line, so it isn't tapped by accident
   // right away (owner, Dec 21; it sat beside the title); Set 1 and Show sources share the top row, as on Now playing
@@ -2107,30 +2122,78 @@ function shuffleView(onPlaying = false) {
     prepShuffle().catch(() => {});
     return header + shuffleStart(on);
   }
-  return header + shuffleCard();
+  return header + shuffleCard(onPlaying);
 }
 
-/** Tonight while Shuffle plays: what's on, a way to it, and the way back to your show. */
-function tonightShuffle() {
+/**
+ * Tonight while On Tour, a Miracle Set, an original night or Same song plays (owner, Dec 21: after a Miracle Set ended,
+ * Tonight only led back to the Miracle Set): a strip says what's playing (tap: Playing), and under it your Estimated
+ * Setlist, the one you came from (`state.mix`) or, if there's none, a new one dealt for Tonight without stopping the
+ * music. "Play this show" stops what's playing and plays it (from where you left it).
+ */
+function tonightAway() {
+  const g = state.ghost;
   const e = curEntry() || state.queue[0];
   const src = showByDate(e.date);
-  return `
+  const label = g.shuffle ? 'On Tour' : g.wish ? 'Your Miracle Set' : g.versions ? vTitle(g) : 'The original night';
+  const what = g.shuffle ? 'the tour' : g.wish ? 'your Miracle Set' : g.versions ? 'the comparing' : 'the original night';
+  const strip = `<div class="np-strip"><button class="np-strip-main" data-action="go" data-view="playing" aria-label="Open Playing">
+    ${g.shuffle ? roadIcon(40) : ''}<span><small>${esc(label)}</small><b>${esc(e.items.map((k) => g.items[k].name).join(' > '))}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}</em></span></button>
+    <button class="ctl" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button></div>`;
+  const header = `
   <header class="top">
     <div>
       <h1 class="brand">Estimated Setlist</h1>
       <p class="tagline">Same show. Different nights.</p>
     </div>
     <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
-  </header>
+  </header>`;
+  const m = tonightShow();
+  if (!m) return header + strip;
+  const keep = { ghost: state.ghost, era: state.era, eraKey: state.eraKey, revealed: state.revealed, guess: state.guess, cur: state.cur, resume: state.resume };
+  Object.assign(state, { ghost: m.ghost, era: eras[m.eraKey], eraKey: m.eraKey, revealed: m.revealed, guess: m.guess, cur: -1, resume: null });
+  try {
+    const tg = state.ghost;
+    const tp = template();
+    const n = tg.items.length;
+    const title = hidden() ? 'Estimated Setlist' : `${fmtDate(tp.date)} ${esc(shortVenue(tp.venue))}`;
+    const sub = hidden() ? `${eraLabel()} · ${n} songs` : `${esc(place(tp))} · ${n} songs`;
+    let at = '';
+    if (m.pos) {
+      const q = playQueue(state.era, tg)[m.pos.entry];
+      const it = q && tg.items[q.items[0]];
+      if (it) at = ` from ${esc(it.setLabel)}, song ${q.items[0] + 1}, where you left off`;
+    }
+    const rows = tg.items.slice(0, 3).map((it, i) => songRow(it, i, { compact: true })).join('');
+    return `${header}${strip}
   <section class="card label">
-    <p class="eyebrow">On Tour</p>
-    <div class="title-row"><h2 class="show-title">${esc(e.items.map((k) => state.ghost.items[k].name).join(' > '))}</h2></div>
-    <p class="show-sub">${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}</p>
-    <div class="card-actions">
-      <button class="btn-play" data-action="go" data-view="shuffle">${icon('tour')}<span>Open On Tour</span></button>
-    </div>
-    ${backToShowButton()}
-  </section>`;
+    <p class="eyebrow">${hidden() ? 'Mystery mode' : "Tonight's show"}</p>
+    <div class="title-row"><h2 class="show-title">${title}</h2></div>
+    <p class="show-sub">${sub}</p>
+    <div class="preview"><div class="sheet-head card-head"><div class="set-label">${esc(tg.items[0]?.setLabel || '')}</div></div>${rows}
+      ${n > 3 ? `<div class="more-row"><span class="more">+ ${n - 3} more songs</span></div>` : ''}</div>
+    <div class="card-actions"><button class="btn-play" data-action="tonight-play">${icon('play')}<span>Play this show</span></button></div>
+    <p class="fine reshuffle-hint">Play this show stops ${what} and plays your Estimated Setlist${at}.</p>
+  </section>
+  <button class="btn-outline" data-action="tonight-new">Surprise me — pick another show</button>`;
+  } finally {
+    Object.assign(state, keep);
+  }
+}
+
+/** The Estimated Setlist Tonight holds while something else plays: the one you came from, else a new one. */
+function tonightShow() {
+  if (state.mix && eras[state.mix.eraKey]) return state.mix;
+  const year = state.mix?.eraKey || (eras[state.eraKey] ? state.eraKey : readyYears().find((y) => eras[y]));
+  const era = eras[year];
+  if (!era) { if (year) loadEra(year).then(render).catch(() => {}); return null; }
+  if (state.mix) return null; // its year is loading
+  const choices = era.shows.filter((x) => x.rec);
+  const rng = makeRng((Math.random() * 2 ** 32) >>> 0);
+  const ghost = buildGhostShow(era, rng.pick(choices), (Math.random() * 2 ** 32) >>> 0, { bestSound: state.bestSound, keepSegues: state.keepSegues });
+  state.mix = { eraKey: year, ghost, revealed: false, guess: null, pos: null };
+  persist();
+  return state.mix;
 }
 
 function shuffleStart(playing) {
@@ -2150,7 +2213,12 @@ function shuffleStart(playing) {
   </section>`;
 }
 
-function shuffleCard() {
+/**
+ * While On Tour plays (owner's design, Dec 21: the two pages repeated each other). Playing (`onPlaying`): the moving road
+ * icon, the song, its night and the controls. The On Tour tab: the trip itself (the years line, where it's heading, the
+ * running order, Change direction or year) and a row for the song on now that opens Playing.
+ */
+function shuffleCard(onPlaying = false) {
   const g = state.ghost;
   const entry = curEntry() || state.queue[0];
   const it = g.items[entry.items[0]];
@@ -2170,15 +2238,30 @@ function shuffleCard() {
     line = `<div class="sh-line" aria-hidden="true"><div class="sh-track"><b style="left:${at}%"></b><em class="${g.shufDir < 0 ? 'back' : ''}" style="left:${at}%">${g.shufDir < 0 ? '←' : '→'}</em></div><div class="sh-ticks">${ticks}</div></div>`;
   }
   const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : `Staying in ${shuffleLabel(g.shufMode)}`;
+  const wait = `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`;
+  const order = `<p class="sh-order">${heading}${ord ? ` · in the running order of ${fmtDate(ord.date)}, ${esc(shortVenue(ord.venue))}` : ''}</p>`;
+  if (!onPlaying) return `
+  <section class="card label sh-card">
+    <p class="sh-eye">The tour so far</p>
+    ${line}
+    ${order}
+    <div class="sh-now">
+      <button class="sh-now-main" data-action="go" data-view="playing" aria-label="Open Playing">${roadIcon(44)}<span><small>Now playing</small><b>${esc(names)}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}</em></span></button>
+      <button class="ctl" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
+    </div>
+    ${wait}
+    <div class="sh-foot"><button class="sh-change" data-action="shuffle-change">Change direction or year</button>${backToShowButton()}</div>
+  </section>`;
   return `
   <section class="card label sh-card">
-    <p class="sh-eye">Now playing · On Tour</p>
+    ${roadIcon(84).replace('class="road"', 'class="road sh-road"')}
+    <p class="sh-eye center">On Tour</p>
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'heartFill' : 'heart')}</button></div>
     <p class="sh-date">${fmtDate(src.date)}</p>
     <p class="sh-venue">${esc(src.venue)}</p>
     <p class="sh-city">${esc(place(src))}${kind ? ` <span class="sh-kind">${kind}</span>` : ''}</p>
     <button class="sh-link" data-action="after-night" data-date="${src.date}" data-pos="${it.srcPos}">Hear this whole night ›</button>
-    <p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
+    ${wait}
     <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
     <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
     <div class="controls">
@@ -2186,9 +2269,6 @@ function shuffleCard() {
       <button class="ctl big" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
       <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
     </div>
-    ${line}
-    <p class="sh-order">${heading}${ord ? ` · in the running order of ${fmtDate(ord.date)}, ${esc(shortVenue(ord.venue))}` : ''}</p>
-    <div class="sh-foot"><button class="sh-change" data-action="shuffle-change">Change direction or year</button>${backToShowButton()}</div>
   </section>`;
 }
 
@@ -2208,6 +2288,7 @@ function renderOverlay() {
   else if (overlay === 'after') el.innerHTML = afterView();
   else if (overlay === 'lift') el.innerHTML = liftView();
   else if (overlay === 'shape') el.innerHTML = shapeView();
+  else if (overlay === 'road') el.innerHTML = roadView();
   el.className = (overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
@@ -2221,6 +2302,33 @@ function renderOverlay() {
  * Before the curtain lifts early (owner, Dec 21): a half sheet on the show card's paper, red and blue rules on all four
  * sides, saying when the night is revealed on its own, so a tap on Lift the curtain never gives the night away by accident.
  */
+let roadFrom = '';
+let roadTimer = null;
+/** A show has ended and the tour has started: the moving road, the song on now, and the way back to your show. */
+function roadView() {
+  const g = state.ghost;
+  const e = curEntry() || state.queue[0];
+  if (!g?.shuffle || !e) return '';
+  const src = showByDate(e.date);
+  const m = state.mix;
+  let where = 'from the top';
+  if (m?.pos && eras[m.eraKey]) {
+    const q = playQueue(eras[m.eraKey], m.ghost)[m.pos.entry];
+    const it = q && m.ghost.items[q.items[0]];
+    if (it) where = `${esc(it.setLabel)} · song ${q.items[0] + 1} · where you left off`;
+  }
+  return `<div class="after-card road-card" role="dialog" aria-label="On the road">
+    ${roadIcon(96)}
+    <h2>On the road</h2><span class="sub">${roadFrom} The tour rolls on from here.</span>
+    <i class="after-rule" aria-hidden="true"></i>
+    <span class="after-sec">Now playing</span>
+    <p class="road-song">${esc(e.items.map((k) => g.items[k].name).join(' > '))}</p>
+    <p class="road-where">${fmtDate(src.date)} · ${esc(src.venue)}<br>${esc(place(src))}</p>
+    <button class="after-opt main" data-action="close-overlay">Keep rolling</button>
+    ${m ? `<button class="after-opt" data-action="road-back">Back to ${backName()}<small>${where}</small></button>` : ''}
+  </div>`;
+}
+
 function liftView() {
   const guessed = state.guess ? ' Your guess is checked then too.' : '';
   return `<div class="lift-sheet" role="dialog" aria-label="Lift the curtain now?">
@@ -2379,7 +2487,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
-    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape')) {
+    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road')) {
       overlay = null;
       render();
     }
@@ -2640,6 +2748,9 @@ document.addEventListener('click', async (ev) => {
       return;
     }
     case 'close-overlay': overlay = null; return render();
+    case 'road-back': overlay = null; return backToMix({ play: true });
+    case 'tonight-play': return backToMix({ play: true });
+    case 'tonight-new': state.mix = null; persist(); return render();
     case 'done-comparing': overlay = 'after'; state.afterMode = 'mid'; return render();
     case 'after-night': {
       overlay = null;

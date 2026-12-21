@@ -1106,3 +1106,46 @@ button.w-night-link { background: none; border: 0; padding: 6px 0; cursor: point
 .card .wait-note small, .sheet .wait-note small { color: var(--ink); opacity: 0.85; }
 .sheet .wait-note { margin: 0 0 14px; }
 .loading-note.wait-note { animation: banter-in 0.35s ease both; } /* the 2.5 s rule already holds it back (main.js WAIT_SHOW) */
+
+/* ---------- On the road (owner's design, Dec 21): the moving On Tour icon (road.js) ---------- */
+.road { display: block; overflow: visible; flex: none; }
+.road-rays path { opacity: 0.3; animation: road-bulb 2.4s steps(1, end) infinite; animation-delay: var(--d); }
+@keyframes road-bulb { 0% { opacity: 1; } 45% { opacity: 0.3; } 100% { opacity: 0.3; } }
+.road-dashes { transform-box: view-box; transform-origin: 12px 12.3px; animation: road-roll 0.9s linear infinite; }
+@keyframes road-roll { from { transform: scale(1); } to { transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .road-rays path, .road-dashes { animation: none; } .road-rays path { opacity: 1; } }
+
+/* A: the card when a show ends and the tour starts; it closes by itself */
+#overlay.road { display: grid; place-items: center; padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);
+  background: rgba(6, 14, 38, 0.6); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+html.app #overlay.road { padding-top: calc(env(safe-area-inset-top) + 30px); }
+.road-card { text-align: center; }
+.road-card .road { margin: -4px auto 0; }
+.road-card h2 { margin-top: 6px; }
+.road-song { margin: 6px 0 0; font: 600 28px/1.1 'Josefin Sans', sans-serif; color: var(--ink); }
+.road-where { margin: 6px 0 16px; font: 700 14px/1.35 var(--type); color: #333; }
+.road-fine { margin: 10px 0 0; font: 400 12.5px/1.3 var(--type); color: #666; }
+
+/* B: Playing while On Tour: the moving icon on the card, the song and the controls */
+.sh-card .road.sh-road { margin: 0 auto 2px; }
+.sh-card .sh-eye.center { text-align: center; }
+
+/* C: the On Tour tab while it plays: the trip, and a row for the song on now */
+.sh-now { display: flex; align-items: center; gap: 10px; margin: 16px 0 6px; padding: 10px 10px 10px 12px; border: 1.5px solid var(--red); border-radius: 12px; background: #fff; }
+.sh-now-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; text-align: left; color: var(--ink); }
+.sh-now-main small { display: block; font: 700 11px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--red); }
+.sh-now-main b { display: block; font: 600 21px/1.15 'Josefin Sans', sans-serif; }
+.sh-now-main em { display: block; margin-top: 2px; font: 400 13.5px var(--type); font-style: normal; color: #333; }
+.sh-now .ctl { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--red); color: #fff; }
+.sh-now .ctl svg { width: 22px; height: 22px; }
+
+/* D: Tonight keeps your Estimated Setlist; a strip on top says what else is playing */
+.np-strip { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; margin: 0 0 14px; padding: 10px 10px 10px 14px; border-radius: 14px;
+  background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(6, 14, 38, 0.25); }
+.np-strip-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.np-strip-main > span { flex: 1; min-width: 0; }
+.np-strip .ctl { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--red); color: #fff; }
+.np-strip .ctl svg { width: 22px; height: 22px; }
+.np-strip small { display: block; font: 700 11px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--red); }
+.np-strip b { display: block; font: 600 20px/1.15 'Josefin Sans', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-strip em { display: block; margin-top: 2px; font: 400 13px var(--type); font-style: normal; color: #333; }
