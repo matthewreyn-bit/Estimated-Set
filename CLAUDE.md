@@ -589,6 +589,14 @@ Done:
   the others slide to make room, a red line shows where it lands, and the page scrolls when the finger nears the top or
   the tab bar. Dropping it saves the order as shown with the song moved, as "My order" (was "As I added them"; an
   arranged order becomes My order). A segue run is one row, so it moves whole. Tested with mouse and touch (iPhone 13).
+- **Live Wish Set edits** (owner, Dec 21: "can you change the order while playing?"): any edit while the Wish Set plays
+  (drag, add, take out, years, arrangement; `saveWish` calls `liveWish` after 400 ms) applies to it at once: songs heard
+  stay, the song on now (and the rest of a segue run under way) carries on, the songs to come follow the edited set, and
+  a "Choose one for me" song keeps its night. `player.adopt` swaps the setlist under the playing song; it now also works
+  while streaming (desktop/Android) when the new setlist keeps the same stretch of tape (`sameStretch`). Mid-blend it
+  refuses, so `liveWish` puts things back and retries each second (40 tries). Paused: the new setlist at the same spot.
+  `playWish` split into `wishList` (with `given` nights) and `wishMaker`. Tested with fake tapes (iPhone and desktop
+  paths, an edit 8 s before a change, paused): the new order played, every change blended from memory, no silence.
 - **Close 3 nights** (owner, Dec 21: "no way to turn off the same song, 3 nights"): the Saved song's button already
   toggled the card, but nothing said so and the ✕ beside it deletes the song; while open it now reads "Close 3 nights".
 - **The gear on every tab page** (owner, Dec 21): Shows, Songs and Saved have the About gear too, on the title's line

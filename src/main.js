@@ -1275,6 +1275,62 @@ const inYears = (v) => wishYears().includes(v.date.slice(0, 4));
 const MAX_WISH = 30;
 function saveWish() {
   localStorage.setItem(LS_WISH, JSON.stringify(state.wish));
+  // edits reach the Wish Set that's playing (owner, Dec 21), once the editing settles
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(liveWish, 400);
+}
+
+/**
+ * Live edits (owner, Dec 21): when the Wish Set is playing, an edit (order, songs added or taken out, years, arrangement)
+ * applies to it at once. The song on now carries on without a break, the songs already heard stay where they were, and
+ * every song still to come follows the edited set. A "Choose one for me" song keeps the night it was given. The player
+ * takes the new setlist only between moments it can swap safely (not mid-blend); otherwise it tries again shortly.
+ */
+let liveTimer = null;
+function liveWish(tries = 0) {
+  clearTimeout(liveTimer);
+  const g = state.ghost;
+  const e = state.queue[state.cur];
+  if (!g?.wish || !e || !songIndex || !state.era) return;
+  const upTo = Math.max(...e.items);
+  let end = upTo; // the rest of a segue run already under way stays with it
+  while (g.items[end]?.segue && g.items[end + 1]) end++;
+  const key = (x) => `${x.date}:${x.srcPos}`;
+  const played = g.items.slice(0, end + 1).map((it) => ({ name: it.name, date: it.date, srcPos: it.srcPos, label: it.setLabel }));
+  const done = new Set(played.map(key));
+  const given = new Map();
+  for (const it of g.items) if (!given.has(it.name)) given.set(it.name, { date: it.date, srcPos: it.srcPos });
+  const list = [...played, ...wishList(given).filter((x) => !done.has(key(x)))];
+  const same = list.length === g.items.length && list.every((x, k) => key(x) === key(g.items[k]) && x.label === g.items[k].setLabel);
+  if (same) return;
+  const old = { ghost: g, queue: state.queue };
+  const fileIdx = state.fileIdx || 0;
+  const t = player.time().t;
+  const ng = wishMaker(list)(state.era);
+  ng.title = g.title;
+  ng.sub = `${list.length} songs, each from the night you chose`;
+  setGhost(ng, { keepMystery: true, keepPlayer: true });
+  const target = state.queue.findIndex((q) => q.items.includes(upTo));
+  if (state.playing) {
+    if (target >= 0 && player.adopt(state.queue, target, fileIdx)) {
+      player.note?.('Wish Set edited while playing: the songs to come follow the new order');
+      persist();
+      if (state.view !== 'wish') render();
+      return;
+    }
+    // not a moment the player can swap (a blend, a load): put things back and try again shortly
+    state.ghost = old.ghost;
+    state.queue = old.queue;
+    if (tries < 40) liveTimer = setTimeout(() => liveWish(tries + 1), 1000);
+    return;
+  }
+  // paused: the new setlist, at the same place in the same song
+  player.setQueue(state.queue);
+  state.cur = target;
+  state.resume = { entry: target, file: fileIdx, t: Math.max(0, t - 1) };
+  state.fileIdx = fileIdx;
+  persist();
+  if (state.view !== 'wish') render();
 }
 
 // Reordering the Wish Set (owner's pick A, Dec 21): press the dotted handle and drag; the song lifts, the others make
@@ -1556,15 +1612,23 @@ async function wishFromHearts() {
 
 /** Play the Wish Set: "Choose one for me" songs get a night now (best sound in the years picked, at random). */
 async function playWish() {
-  const w = state.wish;
-  if (!w.items.length) return;
+  if (!state.wish.items.length) return;
   await loadSongIndex();
+  const list = wishList();
+  if (!list.length) return;
+  return startVersions([], list, 0, { title: 'Wish Set', sub: `${list.length} songs, each from the night you chose` }, {}, wishMaker(list));
+}
+
+/** The Wish Set as songs to play, in its order, each with its segue run; `given`: nights already chosen for "Choose one for me" songs. */
+function wishList(given = new Map()) {
+  const w = state.wish;
   const rng = makeRng();
   const a = wishArranged();
   const order = a.sets ? a.sets.flatMap((st) => st.rows.map((r) => ({ x: w.items[r.k], label: st.label })))
     : w.items.map((x) => ({ x, label: 'Your Wish Set' }));
   const list = order.map(({ x, label }) => {
     if (x.date) return { ...x, label };
+    if (given.has(x.name)) return { name: x.name, ...given.get(x.name), label };
     const vs = (songIndex.get(x.name) || []).filter(inYears);
     if (!vs.length) return null;
     const best = Math.min(...vs.map((v) => v.grade));
@@ -1574,8 +1638,10 @@ async function playWish() {
     const r = wishRun(x.date, x.srcPos);
     return r.names.map((name, k) => ({ name, date: x.date, srcPos: r.first + k, label: x.label }));
   });
-  if (!list.length) return;
-  const make = (era) => ({
+  return list;
+}
+function wishMaker(list) {
+  return (era) => ({
     era: era.era, template: list[0].date, seed: 0, original: true, versions: true, wish: true, song: 'My Night',
     items: list.map((x, k) => {
       const nx = list[k + 1];
@@ -1584,7 +1650,6 @@ async function playWish() {
       return { name: x.name, setLabel: x.label, segue: segue && nx.label === x.label, kind: 'own', date: x.date, srcPos: x.srcPos };
     }),
   });
-  return startVersions([], list, 0, { title: 'Wish Set', sub: `${list.length} songs, each from the night you chose` }, {}, make);
 }
 
 function tabsView() {

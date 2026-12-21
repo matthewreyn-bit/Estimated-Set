@@ -1258,10 +1258,21 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
      */
     adopt(queue, i, f = 0) {
       const url = cur >= 0 ? segs[cur].url : null;
-      const keep = url && playing && (br ? br.curSet && br.phase === 'memory' : !active.stream && !active.failed) && !fading;
       const next = segsOf(queue);
       const k = next.findIndex((s) => s.entry === i && s.file === f);
-      if (!keep || k < 0 || next[k].url !== url) return false;
+      // streaming plays a stretch of one tape as one stream: swap only when the new setlist keeps that very stretch, with
+      // the song on now in the same place in it (a Wish Set edited while playing, owner Dec 21)
+      const sameStretch = () => {
+        if (!useMse) return true;
+        let a = k, b = k;
+        while (a > 0 && next[a - 1].rec === next[k].rec) a--;
+        while (b + 1 < next.length && next[b + 1].rec === next[k].rec) b++;
+        const was = units[segs[cur].unit].segs.map((q) => segs[q].url);
+        return k - a === segs[cur].j && b - a + 1 === was.length && was.every((u, q) => next[a + q].url === u);
+      };
+      const keep = url && playing && !fading && k >= 0 && next[k].url === url
+        && (br ? br.curSet && br.phase === 'memory' : !active.failed && (!active.stream || sameStretch()));
+      if (!keep) return false;
       prep = null;
       release(standby);
       standby.unit = -1;
