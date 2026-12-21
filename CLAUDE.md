@@ -617,7 +617,7 @@ Done:
   under the clock and island; `max(20px, safe area)` put titles inside it). Safari tabs are unchanged.
 - The Tonight card's title in a mystery reads "Estimated Setlist", the app's name, under the red "Mystery mode" line, and so do the mini player, a saved mystery on the Saved tab ("Estimated Setlist · 1977 / not yet revealed"), the Mystery page title and the Now playing banner ("Playing an Estimated Setlist · 1977 · can you name it?"); every "Back to…" button reads "Back to your Estimated Setlist" (`backName`). Owner, Dec 21: was "Mystery show", then "Estimated Show".
 - About (owner, Dec 21): "Why Estimated?" is now "Why Estimated Setlist?" (the owner wrote "Why Estimated Playlist?"; the
-  app's name was used, flagged to them). After its first paragraph, a second in the owner's words: "As a long time head,
+  app's name was used, and the owner confirmed "Keep Setlist"). After its first paragraph, a second in the owner's words: "As a long time head,
   Matthew stumbled upon an idea to guard against the jarring random shuffle on streaming apps... like we all know they do?"
   then "As a historical record it's lunacy, but as a social thing, it's pretty cool." (moved there from Foretell the night;
   plain sentence, no attribution). The sheet ends with credits under the disclaimer, on one line (owner; `.credits`, nowrap,
