@@ -1679,11 +1679,11 @@ function wishView() {
     <div class="sheet-head card-head w-set-head"><div class="set-label">Your set</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
     ${w.items.length ? '<p class="w-hint w-tap-hint">Tap ▶ to play a song now; the set carries on from there.</p>' : ''}
     ${rows || '<p class="w-note">Add a song below, like Morning Dew, to start your set.</p>'}
-    ${w.items.length ? `<div class="card-actions w-play"><button class="btn-play" data-action="wish-play">${icon('play')}<span>Play my Miracle Set</span></button></div>` : ''}
-    ${w.items.length >= 2 ? setsLink() + boysBlock() : ''}
     <p class="w-lab w-add-lab">Add a song</p>
     <input class="search w-search" type="search" placeholder="Song, then a date or venue" value="${esc(state.wishQuery)}" data-action="wish-search" aria-label="Find a song, then a date or venue" autocomplete="off">
     <div class="w-found">${state.wishQuery.trim() ? wishResults() : '<p class="w-note">Type Morning Dew for all its nights in your years, or Morning Dew 5/8/77 for that one.</p>'}</div>
+    ${w.items.length ? `<div class="card-actions w-play"><button class="btn-play" data-action="wish-play">${icon('play')}<span>Play my Miracle Set</span></button></div>` : ''}
+    ${w.items.length >= 2 ? setsLink() + boysBlock() : ''}
   </section>`;
 }
 

@@ -607,6 +607,7 @@ Done:
   encore? ›" under Play is tapped (`setsLink`, `state.setsOpen`; "Hide the set break and encore ⌃" closes them); once the
   set has a break or encore they stay, and the text reads "Take out the set break and encore" (back to one set, order as
   shown). With no break the show is labelled "Your Miracle Set", not "Set 1". Hint without bars: "Drag ⠿ to move a song."
+  "Add a song" (label, search box, matches) sits above Play, between the list and Play (owner, Dec 21).
 - **Play any song from the Miracle Set page** (owner, Dec 21, mockup approved): each song has a ▶ (`wish-play-at`); the
   song playing is pink with "Now playing" and red sound bars (`wishNow`); "Change night ›" shows under each song (tapping
   the song still opens its nights, as before); hint "Tap ▶ to play a song now; the set carries on from there." While the
