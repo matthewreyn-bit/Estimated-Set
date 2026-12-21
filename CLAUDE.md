@@ -616,6 +616,9 @@ Done:
   the after-comparing card start at the safe area + 30 px, like the About sheet and Update ready (iOS blurs the strip
   under the clock and island; `max(20px, safe area)` put titles inside it). Safari tabs are unchanged.
 - The Tonight card's title in a mystery reads "Estimated Setlist", the app's name, under the red "Mystery mode" line, and so do the mini player, a saved mystery on the Saved tab ("Estimated Setlist · 1977 / not yet revealed"), the Mystery page title and the Now playing banner ("Playing an Estimated Setlist · 1977 · can you name it?"); every "Back to…" button reads "Back to your Estimated Setlist" (`backName`). Owner, Dec 21: was "Mystery show", then "Estimated Show".
+- About introduction (owner, Dec 21): the second paragraph now ends "...start to finish. Or, you can create that dream
+  setlist. There's always another door to open, another show to find; whether it's the way they actually played it, or the
+  way you imagined they did." (replaces "There's always another door to open."; "they way" read as "the way").
 - About (owner, Dec 21): "Why Estimated?" is now "Why Estimated Setlist?" (the owner wrote "Why Estimated Playlist?"; the
   app's name was used, and the owner confirmed "Keep Setlist"). After its first paragraph, a second in the owner's words: "As a long time head,
   Matthew stumbled upon an idea to guard against the jarring random shuffle on streaming apps... like we all know they do?"
