@@ -157,7 +157,8 @@ function plainEra() {
   if (state.era?.era === 'mix') state.era = eras[state.eraKey];
 }
 /** What the "Back to…" button calls the show you came from (the word "mix" isn't used in the app). */
-const backName = () => (state.mix && state.mystery && !state.mix.revealed ? 'the mystery show' : 'your Estimated Setlist');
+// owner, Dec 21: always the app's own name (it said "the mystery show" while the mystery was unsolved)
+const backName = () => 'your Estimated Setlist';
 // a Wish Set keeps the show you came from (a mystery included) one tap away (owner, Dec 21)
 const backToShowButton = () => (state.mix ? `<button class="back-mix" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : '');
 const backButton = () => (isWish()
@@ -860,7 +861,7 @@ function tonightView() {
   const moreBtn = n <= 3 || state.cur >= 0 ? '<span></span>'
     : state.showAll ? '<button class="more" data-action="show-all" aria-expanded="true">Show less</button>'
     : `<button class="more" data-action="show-all" aria-expanded="false">+ ${n - 3} more ${hidden() ? 'songs' : '· see the whole setlist'}</button>`;
-  const title = g.versions ? esc(g.song) : hidden() ? 'Estimated Show' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
+  const title = g.versions ? esc(g.song) : hidden() ? 'Estimated Setlist' : `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}`;
   const sub = hidden()
     ? `${eraLabel()} · ${n} songs${rebuilt(g)}`
     : g.wish ? `${n} songs from ${vNights(g)} night${vNights(g) === 1 ? '' : 's'}, ${vSpan(g)}`
@@ -941,7 +942,7 @@ function playingView() {
   <header class="np-top">
     <button class="round ghost-btn" data-action="go" data-view="tonight" aria-label="Back to Tonight">${icon('chevronDown')}</button>
     <div class="np-of">
-      ${hidden() ? `<span class="tick always"><span class="tick-in">Playing a mystery show · <b>${eraLabel()} · can you name it?</b></span></span>`
+      ${hidden() ? `<span class="tick always"><span class="tick-in">Playing an Estimated Setlist · <b>${eraLabel()} · can you name it?</b></span></span>`
         : g.wish ? `<span class="tick always"><span class="tick-in">Playing your Wish Set · <b>${g.items.length} songs</b> · ${vNights(g)} night${vNights(g) === 1 ? '' : 's'}, ${vSpan(g)}</span></span>`
         : g.versions ? `<span class="tick always"><span class="tick-in">${esc(vTitle(g))} · <b>${esc(g.song)}</b> · ${vNights(g)} nights, ${vSpan(g)}</span></span>`
         : g.original ? `<span class="tick always"><span class="tick-in">Playing the whole night · <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</b></span></span>`
@@ -984,7 +985,7 @@ function miniSub() {
   if (isOriginal()) return `The original night · ${showName(template())}`;
   // the setlist's lone '?' has its key next to it; on its own here it confused (owner, Dec 19)
   if (state.showSources && it.kind === 'own' && hidden()) return '??/??/?? · the mystery night';
-  return state.showSources ? sourceLabel(it) : hidden() ? 'Estimated Show' : showName(template());
+  return state.showSources ? sourceLabel(it) : hidden() ? 'Estimated Setlist' : showName(template());
 }
 
 function miniView() {
@@ -1025,7 +1026,7 @@ function savedView() {
     .map((s, i) => {
       const e = eras[s.eraKey];
       const tpl = e?.byDate[s.ghost.template];
-      const name = s.mystery ? `Estimated Show · ${esc(groupOf(s.eraKey)?.label || s.eraKey)}` : tpl ? `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}` : s.ghost.template;
+      const name = s.mystery ? `Estimated Setlist · ${esc(groupOf(s.eraKey)?.label || s.eraKey)}` : tpl ? `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}` : s.ghost.template;
       const nights = new Set(s.ghost.items.map((x) => x.date)).size;
       return `<div class="saved-row">
         <button class="sr-main" data-action="open-saved" data-i="${i}"><b>${name}</b><small>${s.mystery ? 'not yet revealed' : s.eraKey} · ${s.ghost.items.length} songs ${s.ghost.original ? '· the original night' : `from ${nights} nights`} · saved ${new Date(s.savedAt).toLocaleDateString()}</small></button>
@@ -1619,7 +1620,7 @@ function mysteryView() {
       <span class="pill-red static">Mystery mode on</span>
       <span class="spacer"></span>
     </header>
-    <h2 class="myst-title">Estimated Show</h2>
+    <h2 class="myst-title">Estimated Setlist</h2>
     <p class="myst-sub">${eraLabel()}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
     ${result}
     <section class="card myst-card label log"><div class="sheet-head card-head"><div class="set-label">${esc(state.ghost.items[0]?.setLabel || '')}</div></div>${srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : ''}${setlistGroups((it, k) => songRow(it, k, { compact: true }), { skipFirstLabel: true })}</section>

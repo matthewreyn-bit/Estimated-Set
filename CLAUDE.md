@@ -590,7 +590,7 @@ Done:
   common set, median place), `arrangeSets`; units are segue runs named by their first song, so segues stay together.
   Stored as `arrange` in `estimated-setlist:wish`; the items keep the order they were added in. It plays in that order
   with Set 1 / Set 2 / Encore labels (`playWish`). Test in engine.test.js.
-- The Tonight card's title in a mystery reads "Estimated Show" under the red "Mystery mode" line, and so do the mini player, a saved mystery on the Saved tab ("Estimated Show · 1977 / not yet revealed") and the Mystery page title (owner, Dec 21; was "Mystery show").
+- The Tonight card's title in a mystery reads "Estimated Setlist", the app's name, under the red "Mystery mode" line, and so do the mini player, a saved mystery on the Saved tab ("Estimated Setlist · 1977 / not yet revealed"), the Mystery page title and the Now playing banner ("Playing an Estimated Setlist · 1977 · can you name it?"); every "Back to…" button reads "Back to your Estimated Setlist" (`backName`). Owner, Dec 21: was "Mystery show", then "Estimated Show".
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
   revealed and a mystery a mystery (`keepMystery: true`).
