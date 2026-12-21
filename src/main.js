@@ -191,7 +191,7 @@ const curItemIndex = () => (curEntry() ? curEntry().items[0] : -1);
 /** Sources shown in a mystery: songs from the mystery night read '?' in the dates column; this says so. */
 function srcKey() {
   return state.showSources && hidden() && state.ghost.items.some((x) => x.kind === 'own')
-    ? '<span class="src-key"><b>?</b> = the mystery night</span>' : '';
+    ? '<span class="src-key">from the mystery night <b>?</b></span>' : '';
 }
 
 function sourceLabel(it) {

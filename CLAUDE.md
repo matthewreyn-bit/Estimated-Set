@@ -672,7 +672,7 @@ Done:
 - **Mystery key above the encore** (owner, Dec 21): "? = the mystery night" sits once per setlist on the right, just
   under the last song's line before "Encore" (end of the setlist when there's none; `setlistGroups`, `.set-key`); the
   keys under the Now playing header and on the Mystery page are gone. Its ? is the same size as the dates column's
-  (16 px bold red typewriter). Wording options (text first, ? in the dates column) offered to the owner.
+  (16 px bold red typewriter). Wording D (owner, Dec 21): "from the mystery night ?", the ? in the same column as the songs' ?s (`.src-key b`, min-width 1.2em, centred; measured 351-370 px for both).
 - **Desktop testing** (owner, Dec 21: "no one will use it there"): test on the iPhone path; the desktop path is a quick
   extra check only when a change touches the shared player code.
 - **Long show titles wrap inside the card** (owner, Dec 21: "5/9/78 Onondaga County War Memorial" and "9/15/78 Gizah
