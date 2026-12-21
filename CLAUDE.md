@@ -619,6 +619,9 @@ Done:
 - About introduction (owner, Dec 21): the second paragraph now ends "...start to finish. Or, you can create that dream
   setlist. There's always another door to open, another show to find; whether it's the way they actually played it, or the
   way you imagined they did." (replaces "There's always another door to open."; "they way" read as "the way").
+- About wording pass (owner approved 8 suggestions, Dec 21): "same year" (was "same era"), "Or build your dream setlist
+  with the Wish Set coin on the Shows page.", a colon before "whether it's the way…", "longtime head", "so they flowed
+  together the way we all know they do?", Best sound "Picks songs…", Keep segues "played that segue", "MIT license".
 - About (owner, Dec 21): "Why Estimated?" is now "Why Estimated Setlist?" (the owner wrote "Why Estimated Playlist?"; the
   app's name was used, and the owner confirmed "Keep Setlist"). After its first paragraph, a second in the owner's words: "As a long time head,
   Matthew stumbled upon an idea to guard against the jarring random shuffle on streaming apps... like we all know they do?" (owner, later: "the songs chosen come from an actual show" became "the songs felt like a set, not just a string of
