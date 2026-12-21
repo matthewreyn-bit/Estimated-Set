@@ -555,7 +555,7 @@ Done:
   playing, the empty button row is hidden (`.card-actions[hidden]`).
   Revised the same day (owner): while a show plays the card lists the whole setlist (no "+ N more"); Lift the curtain sits
   beside the title (`.title-row`, the dotted line under both; the title wraps under 380 px); Show sources is back on the Set 1
-  row; the "? = the mystery night" key sits at the bottom of the setlist (`.card-key`). Lift the curtain and Show sources are
+  row; the "? = the mystery night" key sits at the bottom of the setlist, on the left above "+ N more" (`.card-key`; owner, Dec 21). Lift the curtain and Show sources are
   the same size (138 x 32 px, text centred) and end at the dotted line's edge (measured at 375/390/430 px).
 - **Owner, Dec 21:** "the reshuffle button on the mystery show doesn't have the explanation": the note under the buttons is
   back ("Reshuffle keeps this setlist and picks new nights for every song."; "Rebuild plays..." on an original night).
