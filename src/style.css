@@ -933,3 +933,8 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .chips.withcoin.years .chip { padding: 8px 8px; font-size: 13px; }
 .chips.withcoin.years .wcoin { margin-left: 9px; }
 .chips.withcoin.years .wcoin svg { width: 48px; height: 48px; }
+
+/* Full screen from the icon (html.app): every page starts below the clock and island, where iOS blurs (owner, Dec 21:
+   the Tonight title and others were blurred). + 30 px like the About sheet and the Update ready button. */
+html.app #view, html.app .myst { padding-top: calc(env(safe-area-inset-top) + 30px); }
+html.app #overlay.after { padding-top: calc(env(safe-area-inset-top) + 30px); }
