@@ -334,6 +334,7 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 .reshuffle-btn:active { transform: scale(0.97); }
 .reshuffle-hint { margin: 10px 0 0; }
 .card .reshuffle-hint { color: var(--muted); text-align: left; font-size: 13px; }
+.card .play-hint { margin: 10px 0 0; color: var(--muted); text-align: left; font-size: 13px; } /* Tonight while something else plays */
 .card-actions .btn-play { gap: 8px; font-size: 17px; min-width: 0; white-space: nowrap; }
 @media (max-width: 380px) { .reshuffle-btn { padding: 0 12px; } .card-actions .btn-play { font-size: 16px; } }
 /* pinned just below the clock and island (full screen from the icon), with navy behind them (owner, Dec 20) */
@@ -481,7 +482,7 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 .src-key { margin-left: auto; }
 .song-src.mystery-src { color: var(--red); font-weight: 700; font-size: 16px; min-width: 1.2em; text-align: center; }
 /* taglines and notes in the strip's typeface, Josefin Sans, in normal capitals (owner's pick B, Dec 19) */
-.tagline, .reshuffle-hint, .panel-sub, .loading-note small, .np-src {
+.tagline, .reshuffle-hint, .play-hint, .panel-sub, .loading-note small, .np-src {
   font-family: var(--display); font-weight: 600; letter-spacing: 0.6px;
 }
 .tagline { font-size: 17px; }

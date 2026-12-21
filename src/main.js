@@ -846,7 +846,7 @@ async function openSavedSong(i) {
   if (s.mystery) revealSongs((x) => x.date === s.date);
   return playOriginal(s.date, s.date.slice(0, 4), s.pos, null);
 }
-function toggleSave() {
+function toggleSave(draw = true) {
   const g = state.ghost;
   if (isSaved()) {
     state.saved = state.saved.filter((s) => !(s.ghost.template === g.template && s.ghost.seed === g.seed));
@@ -857,7 +857,7 @@ function toggleSave() {
     toast('Show saved. Find it in the Saved tab.');
   }
   localStorage.setItem(LS_SAVED, JSON.stringify(state.saved));
-  render();
+  if (draw) render();
 }
 async function openSaved(i) {
   const s = state.saved[i];
@@ -2165,45 +2165,53 @@ function tonightAway() {
   const strip = `<div class="np-strip"><button class="np-strip-main" data-action="go" data-view="playing" aria-label="Open Playing">
     ${g.shuffle ? roadIcon(40) : ''}<span><small>${esc(label)}</small><b>${esc(e.items.map((k) => g.items[k].name).join(' > '))}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}</em></span></button>
     <button class="ctl" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button></div>`;
-  const header = `
-  <header class="top">
-    <div>
-      <h1 class="brand">Estimated Setlist</h1>
-      <p class="tagline">Same show. Different nights.</p>
-    </div>
-    <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
-  </header>`;
   const m = tonightShow();
-  if (!m) return header + strip;
+  if (!m) return `<header class="top"><div><h1 class="brand">Estimated Setlist</h1><p class="tagline">Same show. Different nights.</p></div><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></header>${strip}`;
+  // the whole Tonight page for your Estimated Setlist, as when nothing plays (owner, Dec 21: the year buttons, Mystery
+  // mode, New nights and Save show had gone), its buttons acting on it without stopping what plays
+  return onMix(() => {
+    let at = '';
+    if (m.pos) {
+      const q = playQueue(state.era, state.ghost)[m.pos.entry];
+      const it = q && state.ghost.items[q.items[0]];
+      if (it) at = ` from ${esc(it.setLabel)}, song ${q.items[0] + 1}, where you left off`;
+    }
+    const swap = { 'play-show': 'tonight-play', reshuffle: 'mix-reshuffle', save: 'mix-save', surprise: 'tonight-new', era: 'mix-era', reveal: 'mix-reveal' };
+    return tonightView()
+      .replace('</header>', `</header>${strip}`)
+      .replace(/data-action="(play-show|reshuffle|save|surprise|era|reveal)"/g, (x, a) => `data-action="${swap[a]}"`)
+      .replace(/ data-action="jump" data-i="\d+"/g, '') // a song tapped here would jump in the show playing, not this one
+      .replace(/(<p class="fine reshuffle-hint">)/, `<p class="fine play-hint">Play this show stops ${what} and plays your Estimated Setlist${at}.</p>$1`);
+  });
+}
+
+let liftMix = false; // Lift the curtain asked from Tonight while something else plays: lifts it on your Estimated Setlist
+/** Runs fn with your Estimated Setlist (state.mix) standing in for the show playing, then puts the playing one back. */
+function onMix(fn) {
+  const m = state.mix;
   const keep = { ghost: state.ghost, era: state.era, eraKey: state.eraKey, revealed: state.revealed, guess: state.guess, cur: state.cur, resume: state.resume };
   Object.assign(state, { ghost: m.ghost, era: eras[m.eraKey], eraKey: m.eraKey, revealed: m.revealed, guess: m.guess, cur: -1, resume: null });
   try {
-    const tg = state.ghost;
-    const tp = template();
-    const n = tg.items.length;
-    const title = hidden() ? 'Estimated Setlist' : `${fmtDate(tp.date)} ${esc(shortVenue(tp.venue))}`;
-    const sub = hidden() ? `${eraLabel()} · ${n} songs` : `${esc(place(tp))} · ${n} songs`;
-    let at = '';
-    if (m.pos) {
-      const q = playQueue(state.era, tg)[m.pos.entry];
-      const it = q && tg.items[q.items[0]];
-      if (it) at = ` from ${esc(it.setLabel)}, song ${q.items[0] + 1}, where you left off`;
-    }
-    const rows = tg.items.slice(0, 3).map((it, i) => songRow(it, i, { compact: true })).join('');
-    return `${header}${strip}
-  <section class="card label">
-    <p class="eyebrow">${hidden() ? 'Mystery mode' : "Tonight's show"}</p>
-    <div class="title-row"><h2 class="show-title">${title}</h2></div>
-    <p class="show-sub">${sub}</p>
-    <div class="preview"><div class="sheet-head card-head"><div class="set-label">${esc(tg.items[0]?.setLabel || '')}</div></div>${rows}
-      ${n > 3 ? `<div class="more-row"><span class="more">+ ${n - 3} more songs</span></div>` : ''}</div>
-    <div class="card-actions"><button class="btn-play" data-action="tonight-play">${icon('play')}<span>Play this show</span></button></div>
-    <p class="fine reshuffle-hint">Play this show stops ${what} and plays your Estimated Setlist${at}.</p>
-  </section>
-  <button class="btn-outline" data-action="tonight-new">Surprise me — pick another show</button>`;
+    return fn();
   } finally {
     Object.assign(state, keep);
   }
+}
+
+/** A new Estimated Setlist for Tonight while something else plays: a year's random show, or new nights for this setlist. */
+async function newMix({ year, same = false } = {}) {
+  const m = state.mix;
+  let y = year || m?.eraKey || state.eraKey;
+  const e = ERAS.find((x) => x.key === y);
+  if (e?.years) { await loadGroup(y); y = pickYear(y); }
+  const era = eras[y] || await loadEra(y);
+  const tplShow = same && m ? era.byDate[m.ghost.template] : makeRng((Math.random() * 2 ** 32) >>> 0).pick(era.shows.filter((x) => x.rec && x.date !== m?.ghost.template));
+  const ghost = buildGhostShow(era, tplShow, (Math.random() * 2 ** 32) >>> 0, { bestSound: state.bestSound, keepSegues: state.keepSegues });
+  state.mix = same && m ? { ...m, ghost, pos: null } : { eraKey: y, ghost, revealed: false, guess: null, pos: null };
+  state.showAll = false;
+  persist();
+  if (same) toast('Rebuilt from a new set of nights.');
+  render();
 }
 
 /** The Estimated Setlist Tonight holds while something else plays: the one you came from, else a new one. */
@@ -2775,7 +2783,15 @@ document.addEventListener('click', async (ev) => {
     case 'close-overlay': overlay = null; return render();
     case 'road-back': overlay = null; return backToMix({ play: true });
     case 'tonight-play': return backToMix({ play: true });
-    case 'tonight-new': state.mix = null; persist(); return render();
+    case 'tonight-new': return newMix();
+    case 'mix-era': {
+      const e = ERAS.find((x) => x.key === el.dataset.era);
+      if (!e?.ready) return toast(`${e.label} is coming soon, once its recordings have been checked.`);
+      return newMix({ year: e.key });
+    }
+    case 'mix-reshuffle': return newMix({ same: true });
+    case 'mix-save': onMix(() => toggleSave(false)); return render();
+    case 'mix-reveal': liftMix = true; overlay = 'lift'; return renderOverlay(); // asks first, as on the normal page
     case 'done-comparing': overlay = 'after'; state.afterMode = 'mid'; return render();
     case 'after-night': {
       overlay = null;
@@ -2814,8 +2830,11 @@ document.addEventListener('click', async (ev) => {
       return playVersions(i, 0);
     }
     case 'guess': state.guess = el.dataset.date; persist(); return render();
-    case 'reveal': overlay = 'lift'; return renderOverlay();
-    case 'reveal-now': overlay = null; renderOverlay(); return reveal();
+    case 'reveal': liftMix = false; overlay = 'lift'; return renderOverlay();
+    case 'reveal-now':
+      overlay = null; renderOverlay();
+      if (liftMix && state.mix) { liftMix = false; state.mix.revealed = true; persist(); return render(); }
+      return reveal();
     case 'lift-cancel': overlay = null; return renderOverlay();
   }
 });
@@ -2842,6 +2861,7 @@ document.addEventListener('change', (ev) => {
     state.mystery = ev.target.checked;
     state.revealed = false;
     state.guess = null;
+    if (state.mix) { state.mix.revealed = false; state.mix.guess = null; }
     persist();
     render();
   }

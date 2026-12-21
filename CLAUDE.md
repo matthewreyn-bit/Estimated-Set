@@ -731,6 +731,12 @@ Done:
   (`tonightAway`), a strip on top shows it (tap: Playing; its own play button; the mini player is hidden there) and under it
   the Estimated Setlist you came from (`state.mix`) or a new one dealt without stopping the music (`tonightShow`), with Play
   this show (`tonight-play` = backToMix with play) and Surprise me (`tonight-new`). `tonightShuffle` is gone.
+  Owner, Dec 21: that card had lost the year buttons, Mystery mode, New nights, Save show and the notes, and sat tight on
+  Surprise me. Now `tonightAway` renders `tonightView()` itself for the mix (`onMix(fn)` stands state.mix in for the show
+  playing) and renames its actions: play-show > tonight-play, reshuffle > mix-reshuffle, save > mix-save, surprise >
+  tonight-new, era > mix-era, reveal > mix-reveal (the lift sheet, then `liftMix` reveals the mix); song rows aren't
+  tappable there. `newMix({ year, same })` deals a new one / new nights without touching the music. A play note
+  (`.play-hint`) sits over the New nights note.
 - **Fonts checked** (owner, Dec 21, thought the setlists' lettering had changed): the Tonight card of the 6:02 am build and the
   live one render the same fonts and sizes (Josefin song names, typewriter labels). The On Tour card's grey typewriter lines
   (city, "Heading toward…") are the app's typewriter in its regular weight, as since On Tour was built.
