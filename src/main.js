@@ -1737,7 +1737,7 @@ function arrangeBlock(a) {
 // One link under Play (owner, Dec 21: "too cluttered"), opening a small sheet (shapeView); after Line it up or Fill out,
 // one line with Undo
 function setsLink() {
-  if (state.wishUndo) return `<p class="boys-done">${state.wishUndoWhat === 'fill' ? `Added ${state.wishFilled} song${state.wishFilled === 1 ? '' : 's'}` : 'Lined up like the boys'} · <button class="arr-link" data-action="wish-undo">Undo</button></p>`;
+  if (state.wishUndo) return `<p class="boys-done">${state.wishUndoWhat === 'fill-boys' && state.wishFilled ? `Added ${state.wishFilled} song${state.wishFilled === 1 ? '' : 's'}, lined up like the boys` : state.wishUndoWhat === 'fill' ? `Added ${state.wishFilled} song${state.wishFilled === 1 ? '' : 's'}` : 'Lined up like the boys'} · <button class="arr-link" data-action="wish-undo">Undo</button></p>`;
   if (state.wish.split) return '<button class="boys-link sets-link" data-action="wish-sets-off">Take out the set break and encore</button>';
   if (state.setsOpen) return '<button class="boys-link sets-link" data-action="wish-sets">Hide the set break and encore ⌃</button>';
   return '<button class="boys-link sets-link" data-action="shape-open">Set break and encore ›</button>';
@@ -1751,8 +1751,10 @@ function shapeView() {
     <h2>Set break and encore</h2>
     <span class="after-rule"></span>
     <p>${short ? `${k} songs so far. ${label} ran about ${n}.` : esc(setTip())}</p>
-    <button class="btn-play" data-action="shape-boys"><span>Line it up like the boys</span></button>
-    ${short ? '<button class="after-opt" data-action="shape-fill">Fill out the night for me</button>' : ''}
+    ${short
+      ? `<button class="btn-play" data-action="shape-fill-boys"><span>Fill it out and line it up</span></button>
+    <button class="after-opt" data-action="shape-boys">Just line up my ${k} song${k === 1 ? '' : 's'}</button>`
+      : '<button class="btn-play" data-action="shape-boys"><span>Line it up like the boys</span></button>'}
     <button class="after-opt" data-action="shape-self">I'll place them myself</button>
   </div>`;
 }
@@ -2904,6 +2906,19 @@ document.addEventListener('click', async (ev) => {
       Object.assign(state, { wishUndo: undo, wishUndoWhat: 'fill', wishFilled: n });
       render();
       return toast(n ? `Added ${n} songs: each from its own night` : 'Your night is full.');
+    }
+    case 'shape-fill-boys': {
+      // A short set (owner's pick A, Dec 21): fill it to a night's size, then line it all up like the boys; one Undo.
+      overlay = null;
+      renderOverlay();
+      await loadSongIndex();
+      const w = state.wish;
+      const undo = JSON.stringify({ items: w.items, split: !!w.split });
+      const n = fillNight();
+      boysLineUp();
+      Object.assign(state, { wishUndo: undo, wishUndoWhat: 'fill-boys', wishFilled: n });
+      render();
+      return toast(n ? `Added ${n} songs and lined it up like the boys` : 'Lined up like the boys');
     }
     case 'shape-self':
       overlay = null;

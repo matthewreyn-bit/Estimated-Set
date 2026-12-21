@@ -784,6 +784,11 @@ Done:
   box: the song and its count, two quick rows (`.w-q`: ★ "The most played night" with date · venue, ? "Choose one for me"),
   "Or pick the night", then one line a night (date, short venue, + or "in set"; a segue run under the venue), the first 7
   and "Show all N nights" (`state.wishAllNights`, reset on typing; `refreshPart` so the box keeps focus).
+- **Fill it out and line it up** (owner's pick A, Dec 21: a short set should be filled when lined up like the boys): for a
+  short set (`shortNight`) the Set break and encore sheet's main button is "Fill it out and line it up" (`shape-fill-boys`:
+  `fillNight` then `boysLineUp`, one Undo back to the songs before; line "Added N songs, lined up like the boys · Undo"),
+  then "Just line up my N songs" (`shape-boys`) and "I'll place them myself". "Fill out the night for me" is gone from the
+  sheet (its `shape-fill` action stays). A full-size set keeps "Line it up like the boys". Tested: 6 > 20 songs in sets, Undo.
 - **Gold coin on the Miracle Set page** (owner, Dec 21): the coin beside "My Night · N songs" is gold (`coin(id, { gold: true })`
   in coin.js: gold face, dark lettering pressed in); the coin elsewhere (the tab animation) stays the sky's blue.
 - **Crowd borrowed from the track before** (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama Tried
