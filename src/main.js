@@ -1937,7 +1937,7 @@ function shuffleCard() {
 function tabsView() {
   const t = (view, ic, label) =>
     `<button class="tab ${state.view === view ? 'on' : ''}" data-action="go" data-view="${view}" ${state.view === view ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span></button>`;
-  return t('tonight', 'home', 'Tonight') + t('playing', 'music', 'Playing') + t('shows', 'list', 'Shows') + t('shuffle', 'tour', 'On Tour') + t('saved', 'heart', 'Saved');
+  return t('tonight', 'home', 'Tonight') + t('playing', 'train', 'Playing') + t('shows', 'list', 'Shows') + t('shuffle', 'tour', 'On Tour') + t('saved', 'heart', 'Saved');
 }
 
 let overlay = null; // 'mystery' | 'settings' | 'after' (what next, after comparing versions) | 'lift' (before lifting the curtain)
