@@ -589,6 +589,9 @@ Done:
   the others slide to make room, a red line shows where it lands, and the page scrolls when the finger nears the top or
   the tab bar. Dropping it saves the order as shown with the song moved, as "My order" (was "As I added them"; an
   arranged order becomes My order). A segue run is one row, so it moves whole. Tested with mouse and touch (iPhone 13).
+- **When the coin's animation plays** (owner, Dec 21: "I don't want the animation to get overused"): only when the
+  Miracle Set is empty (starting a new one), and at most once a day (`coinWaveDue`, `estimated-setlist:coin-day`); a set
+  with songs opens at once from the coin. The Shows tab always opens the shows list (Claude's advice, owner agreed).
 - **Wish Set is now the Miracle Set** (owner, Dec 21): every word in the app (page title, buttons, band, toasts, Shows
   tagline, Saved button, About intro, credits "Miracle Set: Greg"); the coin reads MIRACLE along the top of the rim and SET
   along the bottom (`coin.js`), everything else on it unchanged, so the spinning coin matches. A set started before the
@@ -691,6 +694,11 @@ Open ideas the owner asked about (Dec 21), not started; the owner decides:
   song, not one sample per tape; (4) a longer, gentler fade where a segue had to be broken (~4% of songs); (5) starting
   3 nights / a Wish Set while a show plays cuts instead of blending; (6) trims for 1989-90.
   Confirmed to the owner: there is no canned crowd sound; all crowd/tuning comes from the two real tapes at each change.
+- **Share a Miracle Set** (owner asked, Dec 21; mocked up, then held for the fan test, owner's choice): a "Share my
+  Miracle Set" button under Play opens the phone's share sheet with a link that carries the set itself (date + track
+  position per song, "Choose one for me" songs with the night last given; no server, no accounts). Opening the link
+  shows the set marked "Shared with you" with Play it / Make it mine; the friend's own set is untouched unless they
+  tap Make it mine. Links must keep working through later changes, so settle the Miracle Set's format first.
 - **App stores** (owner asked what it takes; advice given, nothing done): finish phone tests and the small fan test
   first. Android: Google Play account ($25 once), PWABuilder package, privacy policy, closed test with 12+ testers for
   14 days, listing. iPhone: Apple Developer Program ($99/year), Capacitor wrapper built on a Mac (Xcode), background audio

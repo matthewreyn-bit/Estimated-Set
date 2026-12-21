@@ -73,6 +73,10 @@ const MAX_TRIM_IN = 85; // seconds of tuning skipped at most at the start of a t
 const MAX_TRIM_CUT = 60; // a longer cut is used only after a long break in the music (LONG_GAP_TRIM)
 const LONG_GAP_TRIM = 20; // seconds without music after the song: clearly over, not a soft passage
 const LS_WISH = 'estimated-setlist:wish';
+// When the coin's animation plays (owner, Dec 21: "I don't want the animation to get overused"): only when starting a
+// new Miracle Set (the set is empty), and at most once a day. A set with songs opens at once.
+const LS_COIN_DAY = 'estimated-setlist:coin-day';
+const coinWaveDue = () => !state.wish.items.length && localStorage.getItem(LS_COIN_DAY) !== new Date().toDateString();
 const LS_ENHANCED = 'estimated-setlist:enhanced'; // unset: on everywhere (owner, Dec 20; was off on iPhone and Safari)
 
 // ------------------------------------------------------------------- state ---
@@ -1841,9 +1845,10 @@ document.addEventListener('click', async (ev) => {
   const a = el.dataset.action;
   switch (a) {
     case 'go':
-      if (el.dataset.view === 'wish' && el.classList.contains('wcoin') && !document.querySelector('.coin-wave')
+      if (el.dataset.view === 'wish' && el.classList.contains('wcoin') && coinWaveDue() && !document.querySelector('.coin-wave')
         && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         // the coin's way in (owner, Dec 21): centre, grow, spin, ripples, white, then My Night
+        try { localStorage.setItem(LS_COIN_DAY, new Date().toDateString()); } catch {}
         return playCoinWave(coin('wave'), el.querySelector('svg').getBoundingClientRect().width, () => go('wish'));
       }
       if (el.dataset.view === 'shows') state.browseKey = groupOf(state.eraKey)?.key || state.eraKey;
