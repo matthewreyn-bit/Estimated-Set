@@ -1089,7 +1089,7 @@ function savedView() {
     <p class="section-label saved-head">Shows</p>
     ${rows || '<p class="empty">No shows yet. Tap Save show on the show card to keep one.</p>'}
     <p class="section-label saved-head">Songs</p>
-    ${state.savedSongs.length >= 2 ? `<button class="saved-hearts" data-action="wish-hearts">${icon('heartFill')}<span>Make a Miracle Set from my ${state.savedSongs.length} songs</span></button>` : ''}
+    ${state.savedSongs.length >= 2 ? `<button class="saved-hearts" data-action="wish-hearts">${icon('rose')}<span>Make a Miracle Set from my ${state.savedSongs.length} songs</span></button>` : ''}
     ${songs || '<p class="empty">No songs yet. Tap the heart beside a song on the Now playing screen to keep that version.</p>'}
   </div>`;
 }
