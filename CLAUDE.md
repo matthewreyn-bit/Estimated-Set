@@ -678,6 +678,8 @@ Done:
   The cover shows only in landscape; an installed Android app is locked upright, so there it appears only in a browser tab.
 - **"+ Add to Miracle Set" on Saved** (owner, Dec 21: red on the sky was too bright and hard to read): the same text link
   in white (a pill button was tried and declined: "not another button"); "In your Miracle Set ✓" white at 80%.
+- **Tonight tab icon** (owner, Dec 21): a vintage stage proscenium (`stage` in icons.js: arch, scalloped valance, curtains
+  tied back, stage floor) instead of the house.
 - **Playing tab icon** (owner, Dec 21): a steam engine seen from the front (`train` in icons.js: smokestack, round
   face with the headlight, cowcatcher) instead of the music notes. A side view with a puff of smoke was "too cute".
 - **Miracle Set tab replaced Shows** (owner, Dec 21, after mockups; tabs: Tonight, Playing, Miracle Set, On Tour, Saved): the
