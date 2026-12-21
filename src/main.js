@@ -1045,7 +1045,7 @@ function savedView() {
       const open = state.versionsOpen === i;
       return `<div class="saved-row">
         <button class="sr-main" data-action="open-saved-song" data-i="${i}"><b>${esc(s.name)}</b><small>${where}</small></button>
-        <button class="reshuffle-btn versions-btn ${open ? 'on' : ''}" data-action="versions" data-i="${i}" aria-expanded="${open}">Same song, 3 nights</button>
+        <button class="reshuffle-btn versions-btn ${open ? 'on' : ''}" data-action="versions" data-i="${i}" aria-expanded="${open}">${open ? 'Close 3 nights' : 'Same song, 3 nights'}</button>
         <button class="round small-x" data-action="del-saved-song" data-i="${i}" aria-label="Delete">${icon('x')}</button>
       </div>${open ? versionsCard(s, i) : ''}`;
     })

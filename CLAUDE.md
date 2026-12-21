@@ -584,6 +584,8 @@ Done:
   join as the tape does. A song comes with the songs it segued with that night (owner, Dec 21: Help > Slip > Franklin's,
   Scarlet > Fire; `wishRun`, `segueRun` + `cleanAudio`, Drums/Space end a run; owner chose whole runs, e.g. Scarlet > Fire > Good Lovin', over stopping after the pair), shown on each night's row. Band button "Edit Wish Set", and "Back to the mystery show" / "Back to your Estimated Setlist" when you came from a show (owner, Dec 21; `backToShowButton`, also on the Tonight card, which keeps its buttons while a Wish Set plays); no "what next" card at the end. Shows tagline (owner's pick 2):
   "Tap a night to rebuild it, or the coin to build your Wish Set".
+- **Close 3 nights** (owner, Dec 21: "no way to turn off the same song, 3 nights"): the Saved song's button already
+  toggled the card, but nothing said so and the ✕ beside it deletes the song; while open it now reads "Close 3 nights".
 - **The gear on every tab page** (owner, Dec 21): Shows, Songs and Saved have the About gear too, on the title's line
   (`.top.tab-top`, `.title-line`), the tagline full width under it; not on Wish Set / My Night or the Mystery page.
 - **The coin's way in** (owner's design, Dec 21, mockup version 4 approved): tapping the Wish Set coin on Shows plays
