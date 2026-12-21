@@ -2536,7 +2536,9 @@ function liftSearch(el) {
   const safe = parseFloat(getComputedStyle(probe).paddingTop) || 0;
   probe.remove();
   const top = safe ? safe + 30 : 12;
-  const go = () => { if (document.activeElement === el) window.scrollBy(0, el.getBoundingClientRect().top - top); };
+  // the box's own label comes up with it (owner, Dec 21: "Add a song" sat in the blur)
+  const lab = el.previousElementSibling?.matches('.w-lab') ? el.previousElementSibling : el;
+  const go = () => { if (document.activeElement === el) window.scrollBy(0, lab.getBoundingClientRect().top - top); };
   go(); setTimeout(go, 350); setTimeout(go, 700); // again once the keyboard is up (the phone scrolls the page itself)
 }
 document.addEventListener('focusin', (ev) => {

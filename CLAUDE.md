@@ -657,7 +657,7 @@ Done:
   keyboard and the bar with the check mark above it): focusing any `input.search` scrolls it to the top of the screen
   (below the clock: safe area + 30 px, measured with a probe; again at 350 and 700 ms, after the phone's own scroll) and
   `body.typing` gives the page 75vh of room below, taken away 0.8 s after the box loses focus (so a tap on a match lands
-  first). `liftSearch` at the end of main.js. Tested (iPhone 13 size): box at the top, six matches under it, a tap picks one.
+  first). `liftSearch` at the end of main.js. Tested (iPhone 13 size): box at the top, six matches under it, a tap picks one. The box's label ("Add a song") comes up with it, so it isn't under the blur (owner, Dec 21).
 - **Blue at the bottom of the black title** (owner, Dec 21, from the icon: a flash of blue at the bottom after the title
   fades in, before the scene). Not reproducible in Chromium (every frame black until the scene). Two likely iPhone causes
   removed: the manifest's `theme_color` was navy (now black; main.js still switches the meta theme to navy once the app
