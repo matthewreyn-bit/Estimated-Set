@@ -555,7 +555,7 @@ const busy = () => state.playing && state.loading;
 // Once shown it stays at least WAIT_HOLD, so it can be read, then goes. Miracle Set on Playing: the black band; elsewhere the
 // red note on the paper and the mini player's line.
 const WAIT_SHOW = 3000;
-const WAIT_HOLD = 2500;
+const WAIT_HOLD = 4000; // owner, Dec 21: 2.5 s was short for the line and the small print
 let waitOn = false;
 let waitTimer = null;
 let waitSince = 0;
