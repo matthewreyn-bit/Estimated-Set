@@ -10,7 +10,7 @@ song taken from a different night of the same year. Audio streams from the Inter
   They are not a developer. Explain in plain words, keep them in the decision seat, and give them clear
   click-by-click steps whenever they have to do something on GitHub.
 
-## Where things stand (updated 2026-12-19)
+## Where things stand (updated 2026-12-21)
 
 **Phase 1 is done and deployed.** Next is **Phase 2: polish and test** (see the brief, section 7).
 
@@ -655,6 +655,18 @@ Not yet verified:
 - Real audio plays on the owner's iPhone (confirmed Dec 18, with Enhanced playback off). Still to check
   with them: wrong songs, lock-screen playback, and whether Enhanced playback can work on iPhone
   (turn it on in About, press play, and if it fails ask for the copied playback log).
+
+Open ideas the owner asked about (Dec 21), not started; the owner decides:
+- **Transitions, still to refine** (Claude's list, most useful first): (1) the owner's real-phone listening with the
+  playback log; (2) count tracks with no start/end analysis and spot-check the worst trims; (3) loudness measured per
+  song, not one sample per tape; (4) a longer, gentler fade where a segue had to be broken (~4% of songs); (5) starting
+  3 nights / a Wish Set while a show plays cuts instead of blending; (6) trims for 1989-90.
+  Confirmed to the owner: there is no canned crowd sound; all crowd/tuning comes from the two real tapes at each change.
+- **App stores** (owner asked what it takes; advice given, nothing done): finish phone tests and the small fan test
+  first. Android: Google Play account ($25 once), PWABuilder package, privacy policy, closed test with 12+ testers for
+  14 days, listing. iPhone: Apple Developer Program ($99/year), Capacitor wrapper built on a Mac (Xcode), background audio
+  and lock-screen controls, TestFlight, listing; expect review questions on music rights / the band's name (guidelines
+  4.2 and 5.2). The brief's trademark check and the hobby-or-business decision come first.
 
 Next up (Phase 2, in rough order):
 1. Collect the owner's phone-test feedback: wrong songs, gaps between songs, songs that won't load.
