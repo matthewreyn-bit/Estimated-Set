@@ -580,6 +580,16 @@ Done:
   join as the tape does. A song comes with the songs it segued with that night (owner, Dec 21: Help > Slip > Franklin's,
   Scarlet > Fire; `wishRun`, `segueRun` + `cleanAudio`, Drums/Space end a run; owner chose whole runs, e.g. Scarlet > Fire > Good Lovin', over stopping after the pair), shown on each night's row. Band button "Edit Wish Set", and "Back to the mystery show" / "Back to your Estimated Setlist" when you came from a show (owner, Dec 21; `backToShowButton`, also on the Tonight card, which keeps its buttons while a Wish Set plays); no "what next" card at the end. Shows tagline (owner's pick 2):
   "Tap a night to rebuild it, or the coin to build your Wish Set".
+- **Arrange my set** (owner's design, Dec 21, mockup approved): on the Saved tab, "Make a Wish Set from my N songs"
+  (`wishFromHearts`, 2+ hearted songs) adds each hearted song from the night it was hearted (a song from a mystery night
+  not yet revealed stays out; songs already in the set or in a run already there are skipped). The Wish Set (2+ songs) has
+  "Arrange my set": As I added them / Like a real night (`bestNights` in the years picked: the night that played the most
+  of the songs, most played night on a tie; "Another night ›" steps to the next, `nightSkip`; songs it didn't play go to
+  their usual spot, tagged "usual spot") / Usual <year> order (the one year picked, else the year most of the set's nights
+  come from) / Usual order, all years. engine.js `songSpots` (each song's places per set, 0..1), `usualSpot` (its most
+  common set, median place), `arrangeSets`; units are segue runs named by their first song, so segues stay together.
+  Stored as `arrange` in `estimated-setlist:wish`; the items keep the order they were added in. It plays in that order
+  with Set 1 / Set 2 / Encore labels (`playWish`). Test in engine.test.js.
 - The Tonight card's title in a mystery reads "Estimated Show" under the red "Mystery mode" line, and so do the mini player, a saved mystery on the Saved tab ("Estimated Show · 1977 / not yet revealed") and the Mystery page title (owner, Dec 21; was "Mystery show").
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show

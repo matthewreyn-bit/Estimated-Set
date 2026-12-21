@@ -464,3 +464,55 @@ export function songVersions(eraList) {
   for (const v of out.values()) v.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.srcPos - b.srcPos));
   return out;
 }
+
+// ------------------------------------------------------- Arrange my set ---
+// (owner, Dec 21): a Wish Set put in show order, like a real night or in the usual order of a year or of all years.
+// Units are songs or whole segue runs, named by their first song, so segues always stay together.
+const setCat = (f) => (f.setLabel === 'Encore' ? 'E' : f.set === 0 ? '1' : '2');
+const relPos = (len, i) => (len > 1 ? i / (len - 1) : 0.5);
+
+/** Where each song was played: Map name -> { 1: [], 2: [], E: [] } of places in its set, 0 (first) to 1 (last). */
+export function songSpots(shows) {
+  const m = new Map();
+  for (const s of shows) {
+    const len = {};
+    s.flat.forEach((f) => { len[f.set] = (len[f.set] || 0) + 1; });
+    s.flat.forEach((f) => {
+      if (!m.has(f.name)) m.set(f.name, { 1: [], 2: [], E: [] });
+      m.get(f.name)[setCat(f)].push(relPos(len[f.set], f.idxInSet));
+    });
+  }
+  return m;
+}
+
+/** A song's usual spot: the set it was most often in, and its middle place there. */
+export function usualSpot(spots, name) {
+  const s = spots.get(name);
+  if (!s) return { c: '2', r: 0.5 };
+  const c = ['1', '2', 'E'].sort((a, b) => s[b].length - s[a].length)[0];
+  const rs = [...s[c]].sort((a, b) => a - b);
+  return { c, r: rs[Math.floor(rs.length / 2)] };
+}
+
+/** Real nights that played the most of these songs (`keys`: first songs of the units), most played night first on a tie. */
+export function bestNights(shows, keys, loved = {}) {
+  return shows.map((show) => ({ show, hit: keys.filter((k) => show.flat.some((f) => f.name === k)).length }))
+    .filter((x) => x.hit > 0)
+    .sort((a, b) => b.hit - a.hit || (loved[b.show.date] || 0) - (loved[a.show.date] || 0));
+}
+
+/**
+ * Put units in sets: as on `night` (a show) where it played them, else in their usual spot. Returns
+ * [{ label, rows: [{ k, usual }] }] (k: the unit's index), sets in order, each in playing order.
+ */
+export function arrangeSets(keys, spots, night = null) {
+  const placed = keys.map((key, k) => {
+    const f = night?.flat.find((x) => x.name === key);
+    if (f) return { k, c: setCat(f), r: relPos(night.flat.filter((x) => x.set === f.set).length, f.idxInSet), usual: false };
+    return { k, ...usualSpot(spots, key), usual: !!night };
+  });
+  const label = { 1: 'Set 1', 2: 'Set 2', E: 'Encore' };
+  return ['1', '2', 'E'].map((c) => ({ label: label[c],
+    rows: placed.filter((x) => x.c === c).sort((a, b) => a.r - b.r || a.k - b.k).map(({ k, usual }) => ({ k, usual })) }))
+    .filter((s) => s.rows.length);
+}

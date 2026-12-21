@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildGhostShow, prepareEra, playQueue, cleanAudio } from '../src/engine.js';
+import { buildGhostShow, prepareEra, playQueue, cleanAudio, songSpots, usualSpot, bestNights, arrangeSets } from '../src/engine.js';
 
 // ---- tiny fixture helpers -------------------------------------------------
 // show('1977-01-01', ['A>B', 'C'], ['D']) : sets of songs, '>' marks a segue.
@@ -292,4 +292,24 @@ test('New nights brings nights not just shown, whenever the year has others', ()
     assert.equal(again.length, 2);
     for (const x of again) assert.ok(!first.some((f) => f.date === x.date), `seed ${seed}: ${x.date} shown again`);
   }
+});
+
+test('Arrange my set: usual spots and a real night', () => {
+  const y77 = yearsData['1977'];
+  const spots = songSpots(y77.shows);
+  assert.equal(usualSpot(spots, 'U.S. Blues').c, 'E');
+  assert.equal(usualSpot(spots, 'Jack Straw').c, '1');
+  assert.equal(usualSpot(spots, 'Morning Dew').c, '2');
+  const keys = ['Morning Dew', 'U.S. Blues', 'Jack Straw', 'Bertha', 'Estimated Prophet'];
+  const sets = arrangeSets(keys, spots);
+  assert.deepEqual(sets.map((s) => s.label), ['Set 1', 'Set 2', 'Encore']);
+  assert.deepEqual(sets.flatMap((s) => s.rows.map((r) => r.k)).sort(), [0, 1, 2, 3, 4]);
+  assert.equal(keys[sets[2].rows[0].k], 'U.S. Blues');
+  // like a real night: its own order where it played the song, the usual spot (marked) where it didn't
+  const best = bestNights(y77.shows, keys)[0];
+  const onNight = arrangeSets(keys, spots, best.show);
+  const order = (s) => onNight.flatMap((x) => x.rows).filter((r) => !r.usual).map((r) => keys[r.k]);
+  const played = best.show.flat.map((f) => f.name).filter((n) => keys.includes(n));
+  assert.deepEqual(order(onNight), played);
+  assert.equal(onNight.flatMap((x) => x.rows).filter((r) => r.usual).length, keys.length - best.hit);
 });

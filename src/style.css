@@ -916,3 +916,15 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .w-play .btn-play { width: 100%; }
 .back-pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .wish .w-head .wcoin { margin-left: 0; }
+/* Arrange my set (owner, Dec 21) */
+.arr-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 6px; }
+.arr-opt { font: 700 11.5px var(--type); padding: 8px 6px; border: 1.5px solid var(--deep); border-radius: 10px; background: #fff; color: var(--deep); text-align: center; line-height: 1.25; cursor: pointer; }
+.arr-opt small { display: block; font: 400 10.5px var(--type); margin-top: 2px; opacity: .85; }
+.arr-opt.on { background: var(--deep); color: #fff; }
+.arr-note { font: 12px var(--type); color: #3b4254; margin: 8px 0 2px; padding: 8px 10px; border-left: 3px solid var(--red); background: rgba(255, 255, 255, .7); }
+.arr-note b { color: var(--ink); }
+.arr-link { font: inherit; color: var(--blue); text-decoration: underline dotted; background: none; border: 0; padding: 0; cursor: pointer; }
+.arr-set { font: 700 13px var(--type); letter-spacing: .18em; text-transform: uppercase; color: var(--red); margin: 16px 0 0; padding-bottom: 4px; border-bottom: 1px dotted var(--blue); }
+.usual { display: inline-block; font: 700 9.5px var(--type); letter-spacing: .06em; text-transform: uppercase; color: var(--blue); border: 1px solid var(--blue); border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
+.saved-hearts { margin: 6px 0 14px; width: 100%; font: 700 13px var(--type); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--red); border: 0; border-radius: 22px; padding: 12px; display: flex; gap: 8px; align-items: center; justify-content: center; cursor: pointer; }
+.saved-hearts svg { width: 16px; height: 16px; }
