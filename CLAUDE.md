@@ -789,6 +789,9 @@ Done:
   `fillNight` then `boysLineUp`, one Undo back to the songs before; line "Added N songs, lined up like the boys · Undo"),
   then "Just line up my N songs" (`shape-boys`) and "I'll place them myself". "Fill out the night for me" is gone from the
   sheet (its `shape-fill` action stays). A full-size set keeps "Line it up like the boys". Tested: 6 > 20 songs in sets, Undo.
+- **No saving complete original nights** (owner's decision, Dec 21: "keep our focus"): Saved keeps only what this app makes
+  (Estimated Setlists, Miracle Sets, tours, the versions of songs you found). A complete night is reached through a saved
+  song or kept in Relisten. Don't add a Save show for original nights.
 - **Gold coin on the Miracle Set page** (owner, Dec 21): the coin beside "My Night · N songs" is gold (`coin(id, { gold: true })`
   in coin.js: gold face, dark lettering pressed in); the coin elsewhere (the tab animation) stays the sky's blue.
 - **Crowd borrowed from the track before** (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama Tried
