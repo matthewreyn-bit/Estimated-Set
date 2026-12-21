@@ -2064,7 +2064,7 @@ function settingsView() {
     <div class="sheet-head"><div class="strip" aria-hidden="true"></div><h3>About Estimated Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
     <div class="vision">
       <p>Of course we all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights are sacred and irreplaceable, each one a piece of art that happened once and can't happen again.</p>
-      <p>But what if there were an alternate universe where the band played that same setlist on a different night, and every song came from somewhere else in time? Same songs, same order, but a night that never was.</p>
+      <p>But what if time folded, and a whole year of nights collapsed into one: each song arriving from a different stage, a different crowd, a different night, and the same band carrying you through?</p>
       <p class="door">Step through the door.</p>
     </div>
     <div class="intro-rule" aria-hidden="true"><i></i></div>
