@@ -1902,7 +1902,7 @@ function shuffleStart(playing) {
     <p class="sh-note">Starts at one end and moves slowly toward the other, a few nights at a time, so each song sits close in time to the last.</p>
     <p class="sh-eye sh-eye2">Or stay in one year</p>
     <div class="chips sh-chips">${chips}</div>
-    <button class="btn-play sh-start" data-action="shuffle-start">${icon('tour')}<span>Start the tour</span></button>
+    <button class="btn-play sh-start" data-action="shuffle-start">${icon('tour')}<span>Go on tour</span></button>
     ${playing ? '<button class="sh-change" data-action="shuffle-keep">Keep listening</button>' : ''}
   </section>`;
 }
