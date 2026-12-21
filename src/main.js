@@ -1673,7 +1673,7 @@ function settingsView() {
       <button class="btn-outline" data-action="copy-log">Copy the log</button>
     </details>
     <p class="fine">Estimated Setlist is an independent fan project. It is not affiliated with or endorsed by the band or its representatives.</p>
-    <p class="fine credits">Graphic Design: Matthew · Engineering: Claude</p>
+    <p class="fine credits">Graphic Design: Matthew · Wish Set: Greg<br>Engineering: Claude</p>
     <button class="btn-play sheet-done" data-action="close-overlay">Back to the show</button>
   </div>`;
 }
