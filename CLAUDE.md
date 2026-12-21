@@ -675,7 +675,7 @@ Done:
   keys under the Now playing header and on the Mystery page are gone. Its ? is the same size as the dates column's
   (16 px bold red typewriter). Wording D (owner, Dec 21): "from the mystery night ?", the ? in the same column as the songs' ?s (`.src-key b`, min-width 1.2em, centred; measured 351-370 px for both).
 - **Turn-your-phone icon** (owner's pick B, Dec 21: the old one's arrow curled down and its line sat at the bottom, read
-  as upside down): an upright phone with the island line at the top, two curved arrows around it (`#turn` in index.html).
+  as upside down): an upright phone outline, two curved arrows around it (`#turn` in index.html). The island line was taken off later the same day (owner: "simpler, more universal").
   The cover shows only in landscape; an installed Android app is locked upright, so there it appears only in a browser tab.
 - **"+ Add to Miracle Set" on Saved** (owner, Dec 21: red on the sky was too bright and hard to read): the same text link
   in white (a pill button was tried and declined: "not another button"); "In your Miracle Set ✓" white at 80%.
