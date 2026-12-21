@@ -7,7 +7,7 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './style.css';
-import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, yearNights, songVersions, playQueue, nightsUsed, makeRng } from './engine.js';
+import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, yearNights, songVersions, playQueue, nightsUsed, makeRng } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer } from './player.js';
 import { playOpening, cssReady } from './opening.js';
@@ -1283,6 +1283,16 @@ const nightText = (v) => {
   const sh = showByDate(v.date);
   return `${fmtDate(v.date)} ${v.date} ${sh.venue} ${sh.city} ${sh.state || ''}`.toLowerCase();
 };
+/** A song on its night with the songs it segued with there (owner, Dec 21: Help > Slip > Franklin's, Scarlet > Fire
+ * stay together), when the tape has the whole run: { first, names }. */
+function wishRun(date, srcPos) {
+  const sh = showByDate(date);
+  const one = { first: srcPos, names: [sh?.flat[srcPos]?.name] };
+  if (!sh?.flat[srcPos]) return one;
+  const [a, b] = segueRun(sh, srcPos);
+  return a < b && cleanAudio(sh, a, b - a + 1) ? { first: a, names: sh.flat.slice(a, b + 1).map((x) => x.name) } : one;
+}
+const runTitle = (x) => (x.date ? wishRun(x.date, x.srcPos).names.join(' > ') : x.name);
 const favourite = (nights) => nights.reduce((a, b) => (lovedScore(b) > lovedScore(a) ? b : a), nights[0]);
 const yearsLabel = () => {
   const ys = state.wish.years;
@@ -1303,8 +1313,8 @@ function wishView() {
   const rows = w.items.map((x, i) => {
     const sh = x.date && showByDate(x.date);
     return `<div class="w-item"><span class="no">${i + 1}.</span>
-      <button class="w-item-main" data-action="wish-song" data-name="${esc(x.name)}"><b>${esc(x.name)}</b>
-        <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : 'Chosen for you · a different night each play'}</small></button>
+      <button class="w-item-main" data-action="wish-song" data-name="${esc(x.name)}"><b>${esc(runTitle(x))}</b>
+        <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>`;
   }).join('');
   return `${head}
@@ -1348,8 +1358,9 @@ function wishResults() {
   const mark = (v) => inSet && inSet.date === v.date && inSet.srcPos === v.srcPos;
   const row = (v) => {
     const sh = showByDate(v.date);
+    const run = wishRun(v.date, v.srcPos).names;
     return `<button class="w-night ${mark(v) ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date="${v.date}" data-pos="${v.srcPos}" aria-pressed="${!!mark(v)}">
-      <span class="bx">[${mark(v) ? 'X' : ' '}]</span><span class="d">${fmtDate(v.date)}</span><span class="v">${esc(shortVenue(sh.venue))}, ${esc(sh.city)}${v === fav ? ' <em>· played most</em>' : ''}</span></button>`;
+      <span class="bx">[${mark(v) ? 'X' : ' '}]</span><span class="d">${fmtDate(v.date)}</span><span class="v">${esc(shortVenue(sh.venue))}, ${esc(sh.city)}${v === fav ? ' <em>· played most</em>' : ''}${run.length > 1 ? `<span class="w-run">${run.map(esc).join(' &gt; ')}</span>` : ''}</span></button>`;
   };
   const shown = nights.slice(0, 60);
   const fsh = showByDate(fav.date);
@@ -1367,13 +1378,17 @@ function wishResults() {
 function wishAdd(name, date, srcPos) {
   const w = state.wish;
   const item = { name, date: date || null, srcPos: date ? srcPos : null };
+  if (date) { // the songs this one segued with that night come along; their own entries go
+    const run = wishRun(date, srcPos).names.filter((n) => n !== name);
+    w.items = w.items.filter((x) => !run.includes(x.name));
+  }
   const i = w.items.findIndex((x) => x.name === name);
   if (i >= 0) w.items[i] = item; // marking another night swaps it
   else if (w.items.length >= MAX_WISH) return toast(`A Wish Set holds up to ${MAX_WISH} songs.`);
   else w.items.push(item);
   saveWish();
   state.wishQuery = '';
-  toast(i >= 0 ? `${name}: night changed` : `${name} added`);
+  toast(i >= 0 ? `${name}: night changed` : `${date ? runTitle(item) : name} added`);
   if (date) warm([[date, srcPos]]);
   render();
 }
@@ -1391,7 +1406,10 @@ async function playWish() {
     const best = Math.min(...vs.map((v) => v.grade));
     const v = rng.pick(vs.filter((u) => u.grade === best));
     return { name: x.name, date: v.date, srcPos: v.srcPos };
-  }).filter(Boolean);
+  }).filter(Boolean).flatMap((x) => {
+    const r = wishRun(x.date, x.srcPos);
+    return r.names.map((name, k) => ({ name, date: x.date, srcPos: r.first + k }));
+  });
   if (!list.length) return;
   const make = (era) => ({
     era: era.era, template: list[0].date, seed: 0, original: true, versions: true, wish: true, song: 'My Night',

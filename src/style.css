@@ -857,7 +857,7 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 /* ---- Wish Set (owner's design, Dec 21) ---- */
 /* the coin, to the right of the year chips on Shows: relief in the sky's blue, not an object */
 .chips.withcoin { flex-wrap: nowrap; align-items: center; }
-.wcoin { flex: none; display: inline-flex; background: none; border: 0; padding: 0; margin-left: 2px; cursor: pointer; }
+.wcoin { flex: none; display: inline-flex; background: none; border: 0; padding: 0; margin-left: 14px; cursor: pointer; }
 .wcoin svg { width: 62px; height: 62px; display: block; }
 /* the show card's paper, very subtly crinkled and flattened, with a faint coffee ring and stain */
 .paper { position: relative; background-color: #fffdf8; }
@@ -898,6 +898,7 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .w-night .bx { font: 700 14px var(--type); color: var(--deep); white-space: pre; }
 .w-night .d { font-weight: 700; color: var(--ink); min-width: 62px; }
 .w-night .v { color: #6b7385; }
+.w-run { display: block; color: var(--deep); font-weight: 700; margin-top: 2px; }
 .w-night .v em { font-style: normal; color: var(--red); }
 .w-night.on .bx { color: var(--red); }
 .w-night.on .v { color: var(--ink); }
@@ -913,3 +914,4 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .w-play { margin-top: 14px; }
 .w-play .btn-play { width: 100%; }
 .back-pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.wish .w-head .wcoin { margin-left: 0; }

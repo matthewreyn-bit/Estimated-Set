@@ -567,14 +567,15 @@ Done:
   a half sheet "Lift the curtain now?" (`liftView`, overlay 'lift', `.lift-sheet`: show card paper, red and blue rules on four
   sides) saying the curtain rises on its own at the encore; "Lift the curtain now" (`reveal-now`) or "Not yet" / tap outside.
 - **Wish Set** (owner's design, Dec 21; approved and published): the coin right of the year chips on
-  Shows (`src/coin.js`, relief in the sky's blue, WISH SET on the rim) opens `wishView` (view 'wish', no tab). Year chips
+  Shows (`src/coin.js`, relief in the sky's blue, WISH SET on the rim; 14 px clear of 1978, owner) opens `wishView` (view 'wish', no tab). Year chips
   combine (none = all years); "Add a song": typing a title lists its nights in those years, a date, venue or city after it
   narrows them ("Morning Dew 5/8/77", `wishParse`); "Add <date>" offers the night listeners play most (`loved.json`: the
   Archive's play counts for all of a night's tapes, `scripts/fetch_loved.py`, soundboard weighted first), "Choose one for
   me" leaves it to the app (best sound in the years picked, a new night each play). Marking another night swaps it. Stored
   in `estimated-setlist:wish`. Plays as a Same song show (`versions: true, wish: true`, built by `playWish` through
   `startVersions(..., make)`): songs blend between nights from memory; two songs in a row from one night that segued there
-  join as the tape does. Band button "Edit Wish Set", and "Back to the mystery show" / "Back to your Estimated Setlist" when you came from a show (owner, Dec 21; `backToShowButton`, also on the Tonight card, which keeps its buttons while a Wish Set plays); no "what next" card at the end. Shows tagline (owner's pick 2):
+  join as the tape does. A song comes with the songs it segued with that night (owner, Dec 21: Help > Slip > Franklin's,
+  Scarlet > Fire; `wishRun`, `segueRun` + `cleanAudio`, Drums/Space end a run), shown on each night's row. Band button "Edit Wish Set", and "Back to the mystery show" / "Back to your Estimated Setlist" when you came from a show (owner, Dec 21; `backToShowButton`, also on the Tonight card, which keeps its buttons while a Wish Set plays); no "what next" card at the end. Shows tagline (owner's pick 2):
   "Tap a night to rebuild it, or the coin to build your Wish Set".
 - About, "Why Estimated?": the beams carry "the titles of the songs" (was "the names of the old venues"; owner, Dec 20, to match the opening, which flies song titles).
 - A show picked on the Shows tab is revealed (it was a mystery before: owner, Dec 20); Reshuffle keeps a revealed show
