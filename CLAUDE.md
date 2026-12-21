@@ -603,6 +603,10 @@ Done:
   usually went in the one year picked or across the years), then a line "Lined up the way the boys might have · Undo"
   (`state.wishUndo`, until the next edit). Plays with Set 1 / Set 2 / Encore labels. Song counts are a suggestion only.
   Tested in Chromium (iPhone size): bar drags, add, the link, Line it up, Undo, labels in the show.
+  Then (owner, Dec 21: "simplify... hide them", tappable text, no button): the bars are hidden until "Want a set break and
+  encore? ›" under Play is tapped (`setsLink`, `state.setsOpen`; "Hide the set break and encore ⌃" closes them); once the
+  set has a break or encore they stay, and the text reads "Take out the set break and encore" (back to one set, order as
+  shown). With no break the show is labelled "Your Miracle Set", not "Set 1". Hint without bars: "Drag ⠿ to move a song."
 - **Play any song from the Miracle Set page** (owner, Dec 21, mockup approved): each song has a ▶ (`wish-play-at`); the
   song playing is pink with "Now playing" and red sound bars (`wishNow`); "Change night ›" shows under each song (tapping
   the song still opens its nights, as before); hint "Tap ▶ to play a song now; the set carries on from there." While the

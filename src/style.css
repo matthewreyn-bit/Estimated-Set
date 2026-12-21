@@ -1048,3 +1048,5 @@ body.typing #view { padding-bottom: 75vh; }
   font: 700 13px var(--type); color: var(--deep); cursor: pointer; }
 .boys-done { text-align: center; margin: 12px 0 2px; font: 400 12.5px var(--type); color: #444; }
 .boys-done .arr-link { font-weight: 700; }
+.sets-link { margin-top: 16px; }
+.sets-link + .boys-link { margin-top: 10px; }

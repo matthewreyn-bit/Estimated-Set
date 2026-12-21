@@ -1594,6 +1594,11 @@ function arrangeBlock(a) {
 
 /** "How would the boys have played it?" (owner, Dec 21): hidden under Play until tapped; one line and one button, then a
  * single line with Undo. The listener's order stays the default. */
+/** "Want a set break and encore?" (owner, Dec 21): tappable text under Play that shows the two bars in the list. */
+function setsLink() {
+  if (state.wish.split) return '<button class="boys-link sets-link" data-action="wish-sets-off">Take out the set break and encore</button>';
+  return `<button class="boys-link sets-link" data-action="wish-sets">${state.setsOpen ? 'Hide the set break and encore ⌃' : 'Want a set break and encore? ›'}</button>`;
+}
 function boysBlock() {
   if (state.wishUndo) return `<p class="boys-done">Lined up the way the boys might have · <button class="arr-link" data-action="wish-undo">Undo</button></p>`;
   return `<button class="boys-link" data-action="wish-boys-open" aria-expanded="${!!state.boysOpen}">How would the boys have played it? ${state.boysOpen ? '⌃' : '›'}</button>
@@ -1651,7 +1656,10 @@ function wishView() {
     const count = (n) => o.filter((r) => r.set === n).length;
     const bar = (kind, text, sub) => `<div class="w-item w-bar drag" data-bar="${kind}"><span class="w-grip" aria-label="Drag the ${text.toLowerCase()}" role="button">${GRIP}</span><b>${text}</b><small>${sub}</small></div>`;
     const plural = (n) => `${n} song${n === 1 ? '' : 's'}`;
-    rows = '<p class="w-hint w-set-tip">Your order, your night. Drag ⠿ to move songs, the set break or the encore.</p><p class="arr-set">Set 1</p>';
+    // the bars show once asked for (owner, Dec 21: "hide them"), and stay while the set has a break or encore
+    const showBars = w.split || state.setsOpen;
+    rows = showBars ? '<p class="w-hint w-set-tip">Your order, your night. Drag ⠿ to move songs, the set break or the encore.</p><p class="arr-set">Set 1</p>'
+      : '<p class="w-hint w-set-tip">Your order, your night. Drag ⠿ to move a song.</p>';
     const brk = () => bar('break', 'Set break', o.some((r) => r.set >= 2) ? `${plural(count(1))} in set 1` : 'drag up to start set 2');
     const enc = () => bar('enc', 'Encore', o.some((r) => r.set === 3) ? `${plural(count(2))} in set 2` : 'drag up for an encore');
     o.forEach((r, j) => {
@@ -1659,8 +1667,8 @@ function wishView() {
       if (r.set === 3 && (j === 0 || o[j - 1].set < 3)) rows += enc();
       rows += wishItemRow(r.x, r.k, j + 1);
     });
-    if (!o.some((r) => r.set >= 2)) rows += brk();
-    if (!o.some((r) => r.set === 3)) rows += enc();
+    if (showBars && !o.some((r) => r.set >= 2)) rows += brk();
+    if (showBars && !o.some((r) => r.set === 3)) rows += enc();
   }
   return `${head}
   <section class="card label paper wish">
@@ -1672,7 +1680,7 @@ function wishView() {
     ${w.items.length ? '<p class="w-hint w-tap-hint">Tap ▶ to play a song now; the set carries on from there.</p>' : ''}
     ${rows || '<p class="w-note">Add a song below, like Morning Dew, to start your set.</p>'}
     ${w.items.length ? `<div class="card-actions w-play"><button class="btn-play" data-action="wish-play">${icon('play')}<span>Play my Miracle Set</span></button></div>` : ''}
-    ${w.items.length >= 2 ? boysBlock() : ''}
+    ${w.items.length >= 2 ? setsLink() + boysBlock() : ''}
     <p class="w-lab w-add-lab">Add a song</p>
     <input class="search w-search" type="search" placeholder="Song, then a date or venue" value="${esc(state.wishQuery)}" data-action="wish-search" aria-label="Find a song, then a date or venue" autocomplete="off">
     <div class="w-found">${state.wishQuery.trim() ? wishResults() : '<p class="w-note">Type Morning Dew for all its nights in your years, or Morning Dew 5/8/77 for that one.</p>'}</div>
@@ -1796,7 +1804,7 @@ function wishList(given = new Map()) {
   const a = wishArranged();
   const order = a.sets ? a.sets.flatMap((st) => st.rows.map((r) => ({ x: w.items[r.k], k: r.k, label: st.label })))
     : w.items.length < 2 ? w.items.map((x, k) => ({ x, k, label: 'Your Miracle Set' }))
-    : myOrder().map(({ x, k, set }) => ({ x, k, label: SET_NAME[set] }));
+    : myOrder().map(({ x, k, set }) => ({ x, k, label: w.split ? SET_NAME[set] : 'Your Miracle Set' }));
   const list = order.map(({ x, k: wishK, label }) => {
     if (x.date) return { ...x, wishK, label };
     if (given.has(x.name)) return { name: x.name, ...given.get(x.name), wishK, label };
@@ -2371,6 +2379,19 @@ document.addEventListener('click', async (ev) => {
       }
       if (state.wish.fresh) { state.wish.fresh = false; saveWish(); }
       return playWish();
+    case 'wish-sets':
+      state.setsOpen = !state.setsOpen;
+      render();
+      if (state.setsOpen) document.querySelector('.w-bar')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    case 'wish-sets-off': { // back to one set, the songs in the order shown
+      const w = state.wish;
+      w.items = myOrder().map(({ x }) => { const { part, ...rest } = x; return rest; });
+      w.split = false;
+      state.setsOpen = false;
+      saveWish();
+      return render();
+    }
     case 'wish-boys-open':
       state.boysOpen = !state.boysOpen;
       return render();
