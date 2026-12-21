@@ -945,4 +945,4 @@ html.app #overlay.after { padding-top: calc(env(safe-area-inset-top) + 30px); }
 .cw-floor { position: absolute; left: 0; right: 0; bottom: 0; height: calc(34px + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none;
   background: linear-gradient(0deg, var(--deep), #16306a); border-top: 2px solid #d9a441;
   box-shadow: 0 -2px 0 var(--deep), 0 -4px 0 #b8862f; }
-.sheet-modal.label > p.fine.credits { width: fit-content; } .credits .credit-2 { display: block; text-align: center; } /* the second credit line centred under the first (owner, Dec 21) */
+.credits span { display: block; text-align: center; } /* two centred credit lines (owner's pick B, Dec 21) */
