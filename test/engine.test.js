@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildGhostShow, prepareEra, playQueue, cleanAudio, songSpots, usualSpot, bestNights, arrangeSets } from '../src/engine.js';
+import { buildGhostShow, prepareEra, playQueue, cleanAudio, songSpots, usualSpot, bestNights, arrangeSets, shuffleOrder, makeRng } from '../src/engine.js';
 
 // ---- tiny fixture helpers -------------------------------------------------
 // show('1977-01-01', ['A>B', 'C'], ['D']) : sets of songs, '>' marks a segue.
@@ -336,4 +336,22 @@ test('a song that stands alone comes from a night where it had a real start and 
   // with no such night, a version that ran on is still used rather than none
   const e2 = era(tpl, into, show('1977-01-05', ['Mama']));
   assert.equal(buildGhostShow(e2, tpl, 1).items[0].date, '1977-01-02');
+});
+
+test('Shuffle: songs from nights near the clock, runs kept whole, no Drums/Space/Rhythm Devils, turns at the end', () => {
+  const nights = [];
+  for (let k = 0; k < 40; k++) {
+    const d = `1977-${String(1 + Math.floor(k / 4)).padStart(2, '0')}-${String(1 + (k % 4) * 7).padStart(2, '0')}`;
+    nights.push(show(d, ['A', 'B>Drums>C', 'D>E', 'F', 'G', 'H', 'I'], ['Rhythm Devils>Space>J', 'K', 'L']));
+  }
+  const r = shuffleOrder(nights, 0, 1, 1, makeRng(3));
+  const names = r.items.map((x) => x.name);
+  assert.ok(!names.some((x) => /^(Drums|Space|Rhythm Devils)$/.test(x)));
+  assert.ok(names.includes('J') && names.includes('C'));
+  const idx = (d) => nights.findIndex((s) => s.date === d);
+  for (const x of r.items) assert.ok(idx(x.date) <= 6 + 1 + r.items.length, `${x.date} is near the clock`);
+  const d = r.items.find((x) => x.name === 'D');
+  assert.equal(r.items[r.items.indexOf(d) + 1].date, d.date); // D > E from one night
+  const back = shuffleOrder(nights, 38, 1, 1, makeRng(4));
+  assert.equal(back.dir, -1); // reached the end: heading back
 });

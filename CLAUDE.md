@@ -386,7 +386,7 @@ Done:
   in curtain.js, `--fan-grey`), a black stepped-corner card with silver double rules, "Turn your phone upright" in silver
   Poiret One, under it "(In other words... take a step back!)" (owner, Dec 21, pick A: an old stage call, deliberately
   not credited to anyone), "The music keeps playing". The music carries on underneath.
-- Era buttons in time order (owner): 1972–74, 1977, 1978, 1989–90, Any era.
+- Era buttons in time order (owner): one per year since Dec 21 (1972, 1973, 1974, 1975–76 when ready, 1977, 1978); 1989–90 and Any era hidden.
   The "Any era · soon" button is hidden too (owner, Dec 20: `hidden: true` in `ERAS`).
   **1989–90 is off the app for now** (owner, Dec 20, after hearing it has no trims yet): `ready: false, hidden: true`
   in `ERAS`, so no button; the data and tests stay. A phone that last played 1989 opens on 1977. To bring it back:
@@ -622,6 +622,37 @@ Done:
   The same log: a retry for a piece of a song got the whole file back (200, not 206), and the song dropped to a plain load
   ("no range support"). Now the body is dropped and the storage server it came from is asked (if it redirected), else the
   Archive is asked afresh twice more before giving up. Tested with a fake retry answering the whole file: joined, no gap.
+- **Shuffle replaced the Songs tab** (owner, Dec 21, mockup approved; tabs: Tonight, Playing, Shows, Shuffle, Saved). One
+  tap and it plays without end: a real night's running order, every song (segue runs whole) from another night near it in
+  time, best sound first, the next tape's own crowd at each change. "Through the years" (1972 > 1978 or 1978 > 1972) moves
+  a clock through the nights in date order, a few nights per song (about 120 songs, ~8 hours, per trip), with the running
+  orders taken from the same stretch; at the end it turns around. "Or stay in one year" uses one year button's nights. No
+  Drums, Rhythm Devils, Space (or Tuning) in Shuffle (owner): a run is split around them, its songs kept. engine.js
+  `shuffleOrder` (test in engine.test.js); main.js `shuffleView`/`shuffleStart`/`shuffleCard` (song, heart, big date,
+  venue, city, tape type, "Hear this whole night ›", progress, controls, a years line with the clock's place and
+  direction, "in the running order of …", "Change direction or year"), `startShuffle` (through `startVersions` like the
+  Miracle Set: `versions` + `shuffle`, the show you came from kept in `state.mix`), `extendShuffle` (3 songs before the end
+  of what's lined up, the next running order is added under the playing song with `player.adopt`, retried each second
+  while it can't swap; after an ended last song it carries straight on). The first running order is picked 6 s after the
+  app opens and when the Shuffle page shows (`prepShuffle`), and its first song's opening is fetched from where it will
+  start (`warmOpenings` takes `{ url, at }` now), so Start plays from memory. Playing shows the same card; Tonight shows
+  "Shuffle is playing" with Open Shuffle and Back to your Estimated Setlist; no player bar under the Shuffle card (owner).
+  Mode stored in `estimated-setlist:shuffle`. Never says "golden era" (owner: keep the 70s theme light). Tested with fake
+  tapes (iPhone path): Start to sound 0.28 s from memory, 10 s of crowd first, every change a blend from memory with ~9 s of
+  crowd, no silence; skipping 24 songs lined up the next running order (13 > 29 songs) with no gap; 1978 > 1972 counts
+  down; desktop path: no silence. The owner asked for name ideas (Shuffle is a working name).
+- **Less overlap between pages** (owner, Dec 21, Claude's recommendations): the Songs tab is gone (Miracle Set picks nights
+  of a song, Saved compares versions; its code stays unused; a stored 'songs' view opens Shuffle; "Compare another song"
+  goes to Saved); "Reshuffle" is now "New nights" (refresh icon; Rebuild too), so it isn't confused with Shuffle; one year
+  button per year everywhere (`yearButtons()`: Tonight, Shows, Miracle Set, Shuffle; the 1972–74 group is gone; a group
+  button like 1975–76 turns both years on); the Tonight card shows three songs while a show plays (the whole setlist is on
+  Now playing); a hearted song on Saved has "+ Add to Miracle Set" (or "In your Miracle Set ✓", `heartToWish`).
+- **1975–76 and 1979** (owner, Dec 21): setlists from gdshowsdb, matched (1975 4 shows 100% of songs with audio, 1976 41 /
+  96%, 1979 75 / 74 with a recording, 96%; misses mostly Drums, Space, Jam). 1975 (the touring break) and 1976 share one
+  button, "1975–76". Off until their trims are in (owner: seamless first): the trims and features workflows were started
+  for 1975 1976 1979 on Dec 21; then merge the `trims` branch, fetch `features-YEAR` into `features/`, run
+  `scripts/find_tuning.py 1975 1976 1979` (add them to its default list and `usual_lengths`), and set `ready: true`,
+  drop `hidden` for 1975-76. **1979 stays off the site for now** (owner, Dec 21), data and trims kept.
 - **Search boxes lift to the top while typing** (owner, Dec 21: on the Miracle Set the matches were hidden under the
   keyboard and the bar with the check mark above it): focusing any `input.search` scrolls it to the top of the screen
   (below the clock: safe area + 30 px, measured with a probe; again at 350 and 700 ms, after the phone's own scroll) and
@@ -775,7 +806,7 @@ from the brief still applies. Open decisions belong to the owner (brief section 
 | --- | --- |
 | Song-picking engine, rules 1–8 | `src/engine.js` |
 | Engine tests (one or more per rule, plus every real show) | `test/engine.test.js` |
-| UI: all screens, Mystery, Saved | `src/main.js`, `src/style.css`, `src/icons.js` |
+| UI: all screens, Mystery, Saved, Shuffle | `src/main.js`, `src/style.css`, `src/icons.js` |
 | Opening, encore curtain, background relief, psychedelic mode, Wish Set coin animation | `src/opening.js`, `src/curtain.js`, `src/psych.js`, `src/trip.js`, `src/coinwave.js` |
 | Player: two decks, crossfades, Web Audio route, fallback | `src/player.js` |
 | Background loading of song openings, tape level measurement | `src/prefetch.js` (tests: `test/level.test.js`) |

@@ -247,9 +247,16 @@ export function createPrefetcher({ want, busy, onLevel }) {
  */
 const warming = new Set();
 export async function warmOpenings(urls) {
-  for (const url of urls) {
-    if (openings.has(url) || warming.has(url)) continue;
+  for (const u of urls) {
+    // { url, at }: a song that will start well into its file (after the tape's tuning): that part too, kept as the
+    // player looks for it (`<url>#at`)
+    const url = typeof u === 'string' ? u : u.url;
+    const at = typeof u === 'string' ? null : u.at;
+    if (warming.has(url)) continue;
     warming.add(url);
-    try { await fetchOpening(url); } catch {} finally { warming.delete(url); }
+    try {
+      if (!openings.has(url)) await fetchOpening(url);
+      if (at >= 8 && openings.get(`${url}#at`)?.at !== at) await fetchAt(url, `${url}#at`, at);
+    } catch {} finally { warming.delete(url); }
   }
 }

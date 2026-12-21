@@ -540,3 +540,67 @@ export function arrangeSets(keys, spots, night = null) {
     rows: placed.filter((x) => x.c === c).sort((a, b) => a.r - b.r || a.k - b.k).map(({ k, usual }) => ({ k, usual })) }))
     .filter((s) => s.rows.length);
 }
+
+// ---------------------------------------------------------------- Shuffle ---
+// (owner, Dec 21): endless play with nothing to choose. A real night's running order, every song (segue runs whole)
+// from another night near it in time. "Through the years" moves a clock through the nights a few at a time, so the
+// sound changes slowly, and the running orders come from the same stretch; at either end it turns around.
+const SHUFFLE_WINDOWS = [6, 15, 40];
+const SHUFFLE_SKIP = /^(drums|space|rhythm devils|tuning)$/i; // nights either side of the clock to look in, wider only when a song isn't there
+
+/**
+ * One running order of Shuffle. `nights`: shows with a recording, in date order. `clock`: index into nights (may be
+ * fractional); `dir`: +1 or -1, or 0 to stay in place (one year: then songs and orders come from any of its nights).
+ * `step`: nights the clock moves per song. `recent`: "date:pos" keys heard lately, avoided while others exist.
+ * Returns { tpl, items: [{ name, date, srcPos, label }], clock, dir }.
+ */
+export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent = new Set(), bestSound = true } = {}) {
+  for (const s of nights) if (!s.flat) prepareEra({ shows: [s] });
+  const n = nights.length;
+  const near = (c, w) => (dir === 0 ? nights : nights.slice(Math.max(0, Math.round(c) - w), Math.min(n, Math.round(c) + w + 1)));
+  const tpls = near(clock, 6).filter((s) => s.flat.length >= 8);
+  const tpl = rng.pick(tpls.length ? tpls : near(clock, 6));
+  const items = [];
+  let c = clock;
+  let d = dir;
+  for (let p = 0; p < tpl.flat.length;) {
+    const [, b] = segueRun(tpl, p);
+    const label = tpl.flat[p].setLabel;
+    // no Drums, Rhythm Devils or Space in Shuffle (owner, Dec 21): a run is split around them, its songs kept
+    const chunks = [[]];
+    for (const x of tpl.flat.slice(p, b + 1)) {
+      if (SHUFFLE_SKIP.test(x.name)) chunks.push([]);
+      else chunks[chunks.length - 1].push(x.name);
+    }
+    p = b + 1;
+    for (const names of chunks.filter((ch) => ch.length)) {
+    let found = null;
+    for (const w of dir === 0 ? [n] : SHUFFLE_WINDOWS) {
+      let cands = [];
+      for (const show of near(c, w)) {
+        if (show === tpl && near(c, w).length > 1) continue;
+        show.flat.forEach((x, q) => {
+          if (x.name === names[0] && playsRunAt(show, q, names) && names.every((_, k) => k === names.length - 1 || show.flat[q + k].segue)
+            && !(names.length === 1 && isRepeat(show, q))) cands.push({ show, q });
+        });
+      }
+      const fresh = cands.filter((x) => !recent.has(`${x.show.date}:${x.q}`));
+      if (fresh.length) cands = fresh;
+      if (bestSound && cands.length) {
+        const best = Math.min(...cands.map((x) => soundGrade(x.show)));
+        cands = cands.filter((x) => soundGrade(x.show) === best);
+      }
+      if (cands.length) { found = rng.pick(cands); break; }
+    }
+    if (!found) continue; // no night close enough played it on its own track (next chunk)
+    names.forEach((name, k) => items.push({ name, date: found.show.date, srcPos: found.q + k, label }));
+    recent.add(`${found.show.date}:${found.q}`);
+    if (d) {
+      c += d * step * names.length;
+      if (c > n - 1) { c = n - 1 - (c - (n - 1)); d = -1; }
+      if (c < 0) { c = -c; d = 1; }
+    }
+    }
+  }
+  return { tpl: tpl.date, items, clock: c, dir: d };
+}
