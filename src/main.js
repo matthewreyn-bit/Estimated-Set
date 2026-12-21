@@ -942,6 +942,16 @@ function songRow(it, i, { compact = false } = {}) {
   </${tag}>`;
 }
 
+/** The songs from i on that no tape has, in the same set, as one line: "8 songs missing from the tape" and their names. */
+function missingRun(i) {
+  const its = state.ghost.items;
+  const run = [];
+  for (let k = i; k < its.length && its[k].kind === 'none' && its[k].setLabel === its[i].setLabel; k++) run.push(its[k]);
+  const n = run.length;
+  const what = `${n === 1 ? 'One song' : `${n} songs`} missing from the tape${isOriginal() ? '' : 's'}`;
+  return `<div class="song missing-run"><span class="miss-head">${what}</span><span class="miss-names">${run.map((x) => esc(x.name)).join(', ')}</span></div>`;
+}
+
 function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
   const out = [];
   let label = null;
@@ -956,7 +966,11 @@ function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
       label = it.setLabel;
       if (!(first && skipFirstLabel)) out.push(`<div class="set-label">${esc(label)}</div>`);
     }
-    out.push(rowFn(it, i));
+    // songs no tape has, back to back in one set: one red line with their names instead of crossed-out rows (owner, Dec 21)
+    if (it.kind === 'none') {
+      const pv = state.ghost.items[i - 1];
+      if (!(pv && pv.kind === 'none' && pv.setLabel === it.setLabel)) out.push(missingRun(i));
+    } else out.push(rowFn(it, i));
     // comparing versions: each night ends with a link to its complete show (owner, Dec 21)
     const nx = state.ghost.items[i + 1];
     // the Miracle Set too (owner, Dec 21), each song's night opening at that song

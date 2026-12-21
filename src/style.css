@@ -117,6 +117,9 @@ svg { display: block; }
 .song.past .arrow { color: #e79a9a; }
 .song.current { background: var(--pink); border-radius: 6px; padding-left: 8px; padding-right: 8px; border-bottom-color: transparent; }
 .song.current .song-src { font-weight: 700; color: var(--ink); }
+.song.missing-run { display: block; cursor: default; }
+.miss-head { display: block; font: 700 13px var(--type); letter-spacing: 1.5px; text-transform: uppercase; color: var(--red); }
+.miss-names { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; color: #555; }
 .song.missing .song-name { color: #9aa0aa; text-decoration: line-through; }
 .more { color: #777; font-weight: 600; font-size: 14px; margin: 6px 0 2px; font-family: var(--display); }
 .set-label { color: var(--red); font-weight: 700; font-size: 13px; margin: 14px 0 2px; }

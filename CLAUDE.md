@@ -733,6 +733,10 @@ Done:
 - **Fonts checked** (owner, Dec 21, thought the setlists' lettering had changed): the Tonight card of the 6:02 am build and the
   live one render the same fonts and sizes (Josefin song names, typewriter labels). The On Tour card's grey typewriter lines
   (city, "Heading toward…") are the app's typewriter in its regular weight, as since On Tour was built.
+- **Missing songs: one red line** (owner, Dec 21, picked option D of four mockups): songs no tape has (`kind: 'none'`), back to
+  back in one set, show in `setlistGroups` as one `missingRun(i)` row: red typewriter "8 songs missing from the tape" (tapes,
+  plural, outside an original night) with their names in small grey under it, instead of grey crossed-out rows. Not tappable.
+  The Tonight card's first-three preview still uses plain rows. 11/17/78: all 7 Archive tapes lack those 8 songs, so it's real.
 - **Gold coin on the Miracle Set page** (owner, Dec 21): the coin beside "My Night · N songs" is gold (`coin(id, { gold: true })`
   in coin.js: gold face, dark lettering pressed in); the coin elsewhere (the tab animation) stays the sky's blue.
 - **Crowd borrowed from the track before** (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama Tried
