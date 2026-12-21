@@ -622,6 +622,9 @@ Done:
   The same log: a retry for a piece of a song got the whole file back (200, not 206), and the song dropped to a plain load
   ("no range support"). Now the body is dropped and the storage server it came from is asked (if it redirected), else the
   Archive is asked afresh twice more before giving up. Tested with a fake retry answering the whole file: joined, no gap.
+- **Long show titles wrap inside the card** (owner, Dec 21: "5/9/78 Onondaga County War Memorial" and "9/15/78 Gizah
+  Sound and Light" ran past the card's edge): the title had been kept on one line for the Lift button beside it, which
+  has since moved to the bottom; it wraps again (checked at 375/390/430 px).
 - **When the coin's animation plays** (owner, Dec 21: "I don't want the animation to get overused"): only when the
   Miracle Set is empty (starting a new one), and at most once a day (`coinWaveDue`, `estimated-setlist:coin-day`); a set
   with songs opens at once from the coin. The Shows tab always opens the shows list (Claude's advice, owner agreed).

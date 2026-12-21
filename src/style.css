@@ -825,9 +825,9 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .card.label .title-row .lift-btn span { color: inherit; font-size: inherit; }
 .card.label .card-key { justify-content: flex-start; text-align: left; margin: 8px 0 0; }
 .card.label .card-key .src-key { margin-left: 0; } /* left, above "+ N more" (owner, Dec 21) */
-.card.label .title-row .show-title { white-space: nowrap; }
+/* the title wraps inside the card (owner, Dec 21: long venue names ran out of it; nowrap was for the Lift button beside it) */
 .card.label .title-row { gap: 8px; }
-@media (max-width: 379px) { .card.label .title-row .show-title { white-space: normal; } }
+.card.label .title-row .show-title { min-width: 0; overflow-wrap: anywhere; }
 /* Lift the curtain and Show sources the same size, text centred, inside the card's edge (owner, Dec 21) */
 .card.label:not(.log) .title-row .lift-btn, .card.label:not(.log) .card-head .src-btn {
   flex: none; width: 138px; min-height: 32px; height: 32px; padding: 0 6px; gap: 5px; justify-content: center;
