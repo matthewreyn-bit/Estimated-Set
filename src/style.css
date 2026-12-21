@@ -1038,3 +1038,13 @@ body.typing #view { padding-bottom: 75vh; }
 .w-item.w-bar small { margin-left: auto; font: 400 12px var(--type); color: #555; }
 .w-item.w-bar .w-grip { color: var(--red); }
 .w-set-tip { margin-bottom: 2px; }
+
+/* "How would the boys have played it?" under Play (owner, Dec 21) */
+.boys-link { display: block; margin: 14px auto 2px; padding: 0; background: none; border: 0; font: 700 13px var(--type); color: var(--blue);
+  text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.boys-panel { margin: 10px 0 4px; padding: 10px 12px; border-top: 1px dotted var(--blue); border-bottom: 1px dotted var(--blue); text-align: center; }
+.boys-panel p { margin: 0 0 8px; font: 400 12.5px/1.45 var(--type); color: #444; }
+.boys-do { display: inline-block; margin: 4px auto 2px; padding: 9px 18px; border: 1.5px solid var(--deep); border-radius: 999px; background: #fff;
+  font: 700 13px var(--type); color: var(--deep); cursor: pointer; }
+.boys-done { text-align: center; margin: 12px 0 2px; font: 400 12.5px var(--type); color: #444; }
+.boys-done .arr-link { font-weight: 700; }

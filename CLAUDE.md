@@ -589,15 +589,20 @@ Done:
   the others slide to make room, a red line shows where it lands, and the page scrolls when the finger nears the top or
   the tab bar. Dropping it saves the order as shown with the song moved, as "My order" (was "As I added them"; an
   arranged order becomes My order). A segue run is one row, so it moves whole. Tested with mouse and touch (iPhone 13).
-- **Sets in My order** (owner, Dec 21: "create set 1 and set 2 and put the set break where they like"; mockup A approved):
-  with 2+ songs in My order, the list has a red dashed "Set break" bar and an "Encore" bar, dragged with the same handle as
-  the songs (`myOrder()`, `w.split`, each song's `part` 1/2/3 in `estimated-setlist:wish`; the first bar after a drop is
-  the set break). Until a bar is first dragged the sets are dealt evenly (an encore from 4 songs); after that a song keeps
-  its set, a new one goes to the end of set 2, and a swapped night keeps its set. Dragging a song in an arranged order
-  turns it into My order with the arranged sets kept. It plays with Set 1 / Set 2 / Encore labels. A light tip above the
-  list, from the real shows (`SET_SIZE`: songs per set, 2-set shows): one year (or 1975–76) "In 1977 a set ran about 10
-  songs, then an encore or two before everybody hit the lot."; several years "A set usually ran 10 to 13 songs, ...".
-  Wording to be finalised with the owner. Tested in Chromium (iPhone size): drags, add, year tips, labels in the show.
+- **Sets in My order** (owner, Dec 21: "create set 1 and set 2 and put the set break where they like"; then "the user's
+  order should be the default despite any real average"): the list has a red dashed "Set break" bar and an "Encore" bar,
+  dragged with the same handle as the songs (`myOrder()`, `w.split`, each song's `part` 1/2/3 in `estimated-setlist:wish`;
+  the first bar after a drop is the set break). The listener's order is the default: one set, the bars waiting at the
+  bottom ("drag up to start set 2", "drag up for an encore") until dragged; after that a song keeps its set, a new one goes
+  to the end of set 2, a swapped night keeps its set. Hint: "Your order, your night. Drag ⠿ to move songs, the set break or
+  the encore." The four "Arrange my set" buttons are gone from the page (`arrangeBlock` unused; an older set in an arranged
+  order turns into My order with those sets, `lineUp`). Under Play, a blue link "How would the boys have played it? ›"
+  (`boysBlock`, owner's simplest mockup) opens one line from the real shows (`SET_SIZE`, `setTip()`: "About 10 songs a set
+  in 1977, then an encore or two before everybody hit the lot."; several years: "10 to 13 songs a set, ...") and one
+  button, "Line it up for me" (`boysLineUp`: the real night that played at least half the songs, else where each song
+  usually went in the one year picked or across the years), then a line "Lined up the way the boys might have · Undo"
+  (`state.wishUndo`, until the next edit). Plays with Set 1 / Set 2 / Encore labels. Song counts are a suggestion only.
+  Tested in Chromium (iPhone size): bar drags, add, the link, Line it up, Undo, labels in the show.
 - **Play any song from the Miracle Set page** (owner, Dec 21, mockup approved): each song has a ▶ (`wish-play-at`); the
   song playing is pink with "Now playing" and red sound bars (`wishNow`); "Change night ›" shows under each song (tapping
   the song still opens its nights, as before); hint "Tap ▶ to play a song now; the set carries on from there." While the
