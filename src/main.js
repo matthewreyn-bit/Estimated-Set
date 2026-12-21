@@ -984,7 +984,7 @@ function miniSub() {
   if (isOriginal()) return `The original night · ${showName(template())}`;
   // the setlist's lone '?' has its key next to it; on its own here it confused (owner, Dec 19)
   if (state.showSources && it.kind === 'own' && hidden()) return '??/??/?? · the mystery night';
-  return state.showSources ? sourceLabel(it) : hidden() ? 'Mystery show' : showName(template());
+  return state.showSources ? sourceLabel(it) : hidden() ? 'Estimated Show' : showName(template());
 }
 
 function miniView() {
@@ -1025,7 +1025,7 @@ function savedView() {
     .map((s, i) => {
       const e = eras[s.eraKey];
       const tpl = e?.byDate[s.ghost.template];
-      const name = s.mystery ? `Mystery show · ${esc(groupOf(s.eraKey)?.label || s.eraKey)}` : tpl ? `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}` : s.ghost.template;
+      const name = s.mystery ? `Estimated Show · ${esc(groupOf(s.eraKey)?.label || s.eraKey)}` : tpl ? `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}` : s.ghost.template;
       const nights = new Set(s.ghost.items.map((x) => x.date)).size;
       return `<div class="saved-row">
         <button class="sr-main" data-action="open-saved" data-i="${i}"><b>${name}</b><small>${s.mystery ? 'not yet revealed' : s.eraKey} · ${s.ghost.items.length} songs ${s.ghost.original ? '· the original night' : `from ${nights} nights`} · saved ${new Date(s.savedAt).toLocaleDateString()}</small></button>
@@ -1535,7 +1535,7 @@ function mysteryView() {
       <span class="pill-red static">Mystery mode on</span>
       <span class="spacer"></span>
     </header>
-    <h2 class="myst-title">Mystery show</h2>
+    <h2 class="myst-title">Estimated Show</h2>
     <p class="myst-sub">${eraLabel()}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
     ${result}
     <section class="card myst-card label log"><div class="sheet-head card-head"><div class="set-label">${esc(state.ghost.items[0]?.setLabel || '')}</div></div>${srcKey() ? `<p class="sheet-hint">${srcKey()}</p>` : ''}${setlistGroups((it, k) => songRow(it, k, { compact: true }), { skipFirstLabel: true })}</section>
