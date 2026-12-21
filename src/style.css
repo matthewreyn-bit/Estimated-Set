@@ -959,10 +959,21 @@ html.app #overlay.after { padding-top: calc(env(safe-area-inset-top) + 30px); }
 .top.tab-top .title-line .ghost-btn { margin-top: 0; }
 
 /* Miracle Set: drag to reorder (owner's pick A, Dec 21) */
-.w-item.drag { grid-template-columns: 30px 24px 1fr auto; }
+.w-item.drag { grid-template-columns: 30px 24px 1fr auto auto; }
 .w-grip { width: 30px; height: 44px; display: grid; place-items: center; color: #8a93a8; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
 .w-grip svg { width: 16px; height: 16px; }
 .w-item.make-room { transition: transform 0.18s ease; }
 .w-item.lift { position: relative; z-index: 5; background: #fff; border: 1.5px solid var(--blue); border-radius: 10px; box-shadow: 0 10px 24px rgba(15, 29, 61, 0.28), 0 2px 4px rgba(15, 29, 61, 0.2); }
 .w-item.lift .w-grip { color: var(--blue); cursor: grabbing; }
 .w-line { position: fixed; z-index: 4; height: 3px; border-radius: 2px; background: var(--red); pointer-events: none; opacity: 0; transition: top 0.12s ease; }
+
+/* Miracle Set: play any song from the page (owner, Dec 21) */
+.w-item { grid-template-columns: 24px 1fr auto auto; }
+.w-item.now { background: var(--pink); border-radius: 8px; border-bottom-color: transparent; }
+.now-tag { display: block; margin: 2px 0 1px; font: 700 10.5px var(--type); letter-spacing: 0.06em; text-transform: uppercase; color: var(--red); }
+.w-night-link { display: inline-block; margin-top: 3px; font: 700 11px var(--type); color: var(--blue); text-decoration: underline dotted; text-underline-offset: 3px; }
+.w-tri { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--deep); display: grid; place-items: center; color: var(--deep); background: #fff; padding: 0; cursor: pointer; }
+.w-tri svg { width: 12px; height: 12px; margin-left: 2px; }
+.w-item.now .w-tri { background: var(--red); border-color: var(--red); color: #fff; cursor: default; }
+.w-item.now .w-tri svg { margin-left: 0; }
+.w-tap-hint { margin: 6px 0 2px; }

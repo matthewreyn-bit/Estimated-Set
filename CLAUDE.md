@@ -589,6 +589,12 @@ Done:
   the others slide to make room, a red line shows where it lands, and the page scrolls when the finger nears the top or
   the tab bar. Dropping it saves the order as shown with the song moved, as "My order" (was "As I added them"; an
   arranged order becomes My order). A segue run is one row, so it moves whole. Tested with mouse and touch (iPhone 13).
+- **Play any song from the Miracle Set page** (owner, Dec 21, mockup approved): each song has a ▶ (`wish-play-at`); the
+  song playing is pink with "Now playing" and red sound bars (`wishNow`); "Change night ›" shows under each song (tapping
+  the song still opens its nights, as before); hint "Tap ▶ to play a song now; the set carries on from there." While the
+  set plays, ▶ jumps to that song like a tap on Now playing (blend from memory, measured 0.00 s of silence), then
+  `liveWish` lines the songs after it up with the page; otherwise `playWish(k)` starts the set at that song. The page
+  stays put (`startVersions(..., { startItem, stay })`). wishList/ghost items carry `wishK` (the Miracle Set row).
 - **Update ready didn't always update** (owner, Dec 21: "I have to close the app"): GitHub Pages keeps the plain page
   for up to 10 minutes after a deploy, and sw.js fetched the update reload as './' (dropping `?v=<build>`), so it could
   get the old page back; then the same update was never offered again that session. Now sw.js fetches the page by its

@@ -1155,7 +1155,7 @@ function versionsCard(s, i) {
  * Play a "Same song" show (3 nights, across the years, or your picks) from its k-th night. Like a whole night:
  * "Back to…" returns to your show. `list`: [{ date, srcPos, label }] in date order.
  */
-async function startVersions(names, list, k, { title, sub } = {}, from = {}, make = null) {
+async function startVersions(names, list, k, { title, sub } = {}, from = {}, make = null, { startItem = 0, stay = false } = {}) {
   if (!isOriginal()) {
     const c = player.current || (state.resume && { entry: state.resume.entry, file: state.resume.file });
     const t = state.resume ? state.resume.t : Math.floor(player.time().t);
@@ -1171,8 +1171,9 @@ async function startVersions(names, list, k, { title, sub } = {}, from = {}, mak
   Object.assign(g, from);
   setGhost(g, { keepMystery: true });
   persist();
-  playEntry(make ? 0 : Math.max(0, state.queue.findIndex((e) => e.items.includes(k * names.length))));
-  go('playing');
+  playEntry(make ? Math.max(0, state.queue.findIndex((e) => e.items.includes(startItem))) : Math.max(0, state.queue.findIndex((e) => e.items.includes(k * names.length))));
+  if (stay) render();
+  else go('playing');
 }
 
 /** Play saved song i's nights in a row, from the k-th. */
@@ -1477,13 +1478,30 @@ function wishArranged() {
   return { sets: arrangeSets(keys, spotsFor(mode === 'year' ? [arrangeYear()] : readyYears())) };
 }
 const GRIP = '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></g></svg>';
+const PLAY_TRI = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>';
+const NOW_BARS = '<svg viewBox="0 0 12 12" aria-hidden="true"><g fill="currentColor"><rect x="1" y="5" width="2" height="6"/><rect x="5" y="2" width="2" height="9"/><rect x="9" y="4" width="2" height="7"/></g></svg>';
+/** Is Miracle Set song x the one playing now? (its night, or for "Choose one for me", its name) */
+function wishNow(x) {
+  const g = state.ghost;
+  const e = state.queue[state.cur];
+  if (!g?.wish || !e) return false;
+  const it = g.items[e.items[0]];
+  if (!it) return false;
+  if (!x.date) return it.name === x.name || g.items.some((o, k) => o.wishK === state.wish.items.indexOf(x) && e.items.includes(k));
+  const r = wishRun(x.date, x.srcPos);
+  return it.date === x.date && it.srcPos >= r.first && it.srcPos < r.first + r.names.length;
+}
 function wishItemRow(x, i, no, usual = false) {
   const sh = x.date && showByDate(x.date);
   const grip = state.wish.items.length > 1
     ? `<span class="w-grip" aria-label="Drag to move ${esc(x.name)}" role="button">${GRIP}</span>` : '';
-  return `<div class="w-item ${grip ? 'drag' : ''}" data-k="${i}">${grip}<span class="no">${no}.</span>
+  const now = wishNow(x);
+  return `<div class="w-item ${grip ? 'drag' : ''} ${now ? 'now' : ''}" data-k="${i}">${grip}<span class="no">${no}.</span>
       <button class="w-item-main" data-action="wish-song" data-name="${esc(x.name)}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
-        <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
+        ${now ? '<span class="now-tag">Now playing</span>' : ''}
+        <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : 'Chosen for you · a different night each play, with its segues'}</small>
+        <span class="w-night-link">Change night ›</span></button>
+      <button class="w-tri" data-action="wish-play-at" data-i="${i}" aria-label="${now ? `${esc(x.name)} is playing` : `Play ${esc(x.name)} now`}">${now ? NOW_BARS : PLAY_TRI}</button>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>`;
 }
 function arrangeBlock(a) {
@@ -1528,6 +1546,7 @@ function wishView() {
     <div class="w-chips">${chips}</div>
     <p class="w-hint">Tap as many years as you like</p>
     <div class="sheet-head card-head w-set-head"><div class="set-label">Your set</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
+    ${w.items.length ? '<p class="w-hint w-tap-hint">Tap ▶ to play a song now; the set carries on from there.</p>' : ''}
     ${arrangeBlock(a)}
     ${rows || '<p class="w-note">Add a song below, like Morning Dew, to start your set.</p>'}
     ${w.items.length ? `<div class="card-actions w-play"><button class="btn-play" data-action="wish-play">${icon('play')}<span>Play my Miracle Set</span></button></div>` : ''}
@@ -1619,12 +1638,18 @@ async function wishFromHearts() {
 }
 
 /** Play the Miracle Set: "Choose one for me" songs get a night now (best sound in the years picked, at random). */
-async function playWish() {
+async function playWish(startK = null) {
   if (!state.wish.items.length) return;
   await loadSongIndex();
-  const list = wishList();
+  // while it plays, "Choose one for me" songs keep the nights they were given
+  const given = new Map();
+  if (isWish()) for (const it of state.ghost.items) if (!given.has(it.name)) given.set(it.name, { date: it.date, srcPos: it.srcPos });
+  const list = wishList(given);
   if (!list.length) return;
-  return startVersions([], list, 0, { title: 'Miracle Set', sub: `${list.length} songs, each from the night you chose` }, {}, wishMaker(list));
+  // ▶ on a song of the Miracle Set page (owner, Dec 21): play from that song, and stay on the page
+  const start = startK == null ? 0 : Math.max(0, list.findIndex((x) => x.wishK === startK));
+  return startVersions([], list, 0, { title: 'Miracle Set', sub: `${list.length} songs, each from the night you chose` }, {}, wishMaker(list),
+    { startItem: start, stay: startK != null });
 }
 
 /** The Miracle Set as songs to play, in its order, each with its segue run; `given`: nights already chosen for "Choose one for me" songs. */
@@ -1632,19 +1657,19 @@ function wishList(given = new Map()) {
   const w = state.wish;
   const rng = makeRng();
   const a = wishArranged();
-  const order = a.sets ? a.sets.flatMap((st) => st.rows.map((r) => ({ x: w.items[r.k], label: st.label })))
-    : w.items.map((x) => ({ x, label: 'Your Miracle Set' }));
-  const list = order.map(({ x, label }) => {
-    if (x.date) return { ...x, label };
-    if (given.has(x.name)) return { name: x.name, ...given.get(x.name), label };
+  const order = a.sets ? a.sets.flatMap((st) => st.rows.map((r) => ({ x: w.items[r.k], k: r.k, label: st.label })))
+    : w.items.map((x, k) => ({ x, k, label: 'Your Miracle Set' }));
+  const list = order.map(({ x, k: wishK, label }) => {
+    if (x.date) return { ...x, wishK, label };
+    if (given.has(x.name)) return { name: x.name, ...given.get(x.name), wishK, label };
     const vs = (songIndex.get(x.name) || []).filter(inYears);
     if (!vs.length) return null;
     const best = Math.min(...vs.map((v) => v.grade));
     const v = rng.pick(vs.filter((u) => u.grade === best));
-    return { name: x.name, date: v.date, srcPos: v.srcPos, label };
+    return { name: x.name, date: v.date, srcPos: v.srcPos, wishK, label };
   }).filter(Boolean).flatMap((x) => {
     const r = wishRun(x.date, x.srcPos);
-    return r.names.map((name, k) => ({ name, date: x.date, srcPos: r.first + k, label: x.label }));
+    return r.names.map((name, k) => ({ name, date: x.date, srcPos: r.first + k, wishK: x.wishK, label: x.label }));
   });
   return list;
 }
@@ -1655,7 +1680,7 @@ function wishMaker(list) {
       const nx = list[k + 1];
       // two songs in a row from one night that segued there play as the tape does
       const segue = !!(nx && nx.date === x.date && nx.srcPos === x.srcPos + 1 && showByDate(x.date)?.flat[x.srcPos]?.segue);
-      return { name: x.name, setLabel: x.label, segue: segue && nx.label === x.label, kind: 'own', date: x.date, srcPos: x.srcPos };
+      return { name: x.name, setLabel: x.label, segue: segue && nx.label === x.label, kind: 'own', date: x.date, srcPos: x.srcPos, wishK: x.wishK };
     }),
   });
 }
@@ -1941,6 +1966,25 @@ document.addEventListener('click', async (ev) => {
       render();
       return $('.w-search')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     case 'wish-add': return wishAdd(el.dataset.name, el.dataset.date, +el.dataset.pos);
+    case 'wish-play-at': {
+      const k = +el.dataset.i;
+      const x = state.wish.items[k];
+      if (wishNow(x)) return; // already playing
+      // the set is playing and has this song: jump to it the way a tap on Now playing does (a blend from memory, no
+      // restart), then line the songs after it up with the page's order
+      if (isWish() && state.cur >= 0) {
+        const g = state.ghost;
+        const item = g.items.findIndex((it) => (x.date ? it.date === x.date && it.srcPos === x.srcPos : it.wishK === k || it.name === x.name));
+        const entry = item < 0 ? -1 : state.queue.findIndex((e) => e.items.includes(item));
+        if (entry >= 0) {
+          playEntry(entry);
+          clearTimeout(liveTimer);
+          liveTimer = setTimeout(liveWish, 1500);
+          return render();
+        }
+      }
+      return playWish(k);
+    }
     case 'wish-remove':
       state.wish.items.splice(+el.dataset.i, 1);
       saveWish();
