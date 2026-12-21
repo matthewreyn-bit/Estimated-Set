@@ -663,7 +663,7 @@ Done:
   removed: the manifest's `theme_color` was navy (now black; main.js still switches the meta theme to navy once the app
   shows), and style.css switched `color-scheme` to light as soon as the stylesheet arrived (about then); now only on
   `html.shown`. Awaiting the owner's check.
-- **On Tour** (owner, Dec 21): Shuffle is called "On Tour" everywhere in the app (tab with a route icon `tour`, page title,
+- **On Tour** (owner, Dec 21): Shuffle is called "On Tour" everywhere in the app (tab with a road-into-the-distance icon `tour` (owner, Dec 21; was a route line between two dots), page title,
   "Start the tour", "Now playing · On Tour", "Open On Tour"); code names (`shuffle*`, view 'shuffle') stay. Notes above that
   say Shuffle mean On Tour.
 - **No tab bar during the title page** (owner, Dec 21: the bottom tabs flashed while the title loaded): index.html hides
