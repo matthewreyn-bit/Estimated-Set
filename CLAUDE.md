@@ -767,6 +767,7 @@ Done:
   two paragraphs ("Of course we all have our favorite shows... the same band carrying you through."; the second combines options 3 and 4 (time folding a year into one; "Somewhere between the songs, the door at the back of the bus would open onto another night"; owner: "hall" became "bus", "Every time a song ended" made more mysterious, "quietly swing open" declined), no door picture (owner), owner, Dec 21: the first draft's "same setlist on a different night" was dropped, the band never did that) and a red Limelight line "Step
   through the door." (`.vision`), then the dotted rule with the red diamond, then the introduction. Look B (thin Poiret One)
   was offered and not picked.
+- Vision statement wording (owner, Dec 21): "Those nights are magic" (was "sacred").
 - About introduction (owner, Dec 21): the second paragraph now ends "...start to finish. Or, you can create that dream
   setlist. There's always another door to open, another show to find; whether it's the way they actually played it, or the
   way you imagined they did." (replaces "There's always another door to open."; "they way" read as "the way").
