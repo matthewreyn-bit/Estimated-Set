@@ -622,6 +622,8 @@ Done:
 - About introduction (owner, Dec 21): the second paragraph now ends "...start to finish. Or, you can create that dream
   setlist. There's always another door to open, another show to find; whether it's the way they actually played it, or the
   way you imagined they did." (replaces "There's always another door to open."; "they way" read as "the way").
+- About, "Why Estimated Setlist?" (owner, Dec 21): "The band first played it on February 26, 1977, the very show that opens
+  this app's 1977 shelf." (checked: 2/26/77 is the first 1977 show and has Estimated Prophet); "The app's artwork" (was "picture").
 - About introduction opens "Estimated Setlist takes an actual Grateful Dead show and plays it in order" (owner, Dec 21; "real" before that;
   was "…Dead setlist…"); "discover shows you've never heard" became "fall for a version you've never heard" (owner's pick; then "the whole concert,
   start to finish" and "another tape to find" (was "show" both times, owner).
