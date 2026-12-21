@@ -672,6 +672,14 @@ Done:
   as complete as 1977; 1979 443 / 848. Engine tests cover 1975, 1976 and 1979 shows. Played a 1976 show with fake tapes
   (iPhone path): first sound 0.19 s from memory, 9-10 s of crowd at each change, every change a blend from memory, no
   silence. Owner's rule (Dec 21): crowd and tuning between songs never too long, and never a hard gap.
+- **Banter says it's the Archive** (owner, Dec 21): new lines in `BANTER` (main.js), each making plain the wait is the
+  Archive's, not the app's ("We're trying to get it exactly right…" first each day, then e.g. "Hang on, folks, the
+  Archive's still sending the tape…"); written for the app, never attributed to anyone. The line is as big as the song title
+  (Josefin 400 38 px on Now playing, 600 30 px on the On Tour card) with "Waiting on the Internet Archive to send the tape"
+  under it. It shows only while play is on and the audio element is waiting on the Archive (a plain load or a stall);
+  never while playing from memory or when paused by the listener. The mini player says "Waiting on the Internet Archive…".
+- **Gold coin on the Miracle Set page** (owner, Dec 21): the coin beside "My Night · N songs" is gold (`coin(id, { gold: true })`
+  in coin.js: gold face, dark lettering pressed in); the coin elsewhere (the tab animation) stays the sky's blue.
 - **Crowd borrowed from the track before** (owner, Dec 21: 10/9/77 Estimated Prophet came in "too fast" after Mama Tried
   2/26/77 in a Miracle Set): tapes are often split right on a song's first note, so its own track has no crowd (found for
   about 40-60% of tracks) while its crowd and tuning sit at the end of the track before it on the tape. find_tuning.py now

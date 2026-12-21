@@ -533,13 +533,14 @@ const playLabel = () => (busy() ? 'Loading — tap to pause' : state.playing ? '
 // something is happening and that the wait is the Archive's. Written for the app in the spirit of
 // the band's banter (the first is the owner's favourite); not attributed quotes.
 const BANTER = [
-  "We're trying to get everything exactly perfect…",
-  'Hang on, we\'re tuning up…',
-  'Bear with us, folks…',
-  'Little technical difficulty up here…',
-  'We\'ll be right with you…',
-  'Give us a second to get it together…',
-  'Checking the monitors…',
+  "We're trying to get it exactly right…", // the owner's line: first each day
+  "Hang on, folks, the Archive's still sending the tape…",
+  "Bear with us, somebody down at the Archive is threading the next reel…",
+  "We'll be right with you, the tape's coming down the line from the Archive…",
+  "Little delay up here… the Archive's a bit slow tonight…",
+  "Give the Archive a second to find the right reel…",
+  "Tuning up while the Archive catches up…",
+  "It's not the band, it's the tape… the Archive's sending it now…",
 ];
 const BANTER_EVERY = 15000; // ms between lines (owner: slower)
 const LS_BANTER_DAY = 'estimated-setlist:banter-day';
@@ -555,6 +556,7 @@ function pickBanter() {
   clearTimeout(banterSeen);
   if (first) banterSeen = setTimeout(() => { if (busy()) try { localStorage.setItem(LS_BANTER_DAY, new Date().toDateString()); } catch {} }, 1500);
 }
+// the line as big as the song title, "Waiting on the Internet Archive" under it (owner, Dec 21)
 const banterHtml = () =>
   `<b>“${esc(BANTER[banterIdx])}”</b><small>Waiting on the Internet Archive to send the tape</small>`;
 
@@ -1720,7 +1722,7 @@ function wishView() {
   }
   return `${head}
   <section class="card label paper wish">
-    <div class="w-head"><span class="wcoin">${coin('wish')}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title">My Night · ${w.items.length} song${w.items.length === 1 ? '' : 's'}</h2></div></div>
+    <div class="w-head"><span class="wcoin">${coin('wish', { gold: true })}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title">My Night · ${w.items.length} song${w.items.length === 1 ? '' : 's'}</h2></div></div>
     <p class="w-lab">Songs come from</p>
     <div class="w-chips">${chips}</div>
     <p class="w-hint">Tap as many years as you like</p>

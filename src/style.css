@@ -1050,3 +1050,11 @@ body.typing #view { padding-bottom: 75vh; }
 .boys-done .arr-link { font-weight: 700; }
 .sets-link { margin-top: 16px; }
 .sets-link + .boys-link { margin-top: 10px; }
+
+/* the banter while the Archive sends a song: as big as the song title, the reason under it (owner, Dec 21) */
+.loading-note { gap: 6px; margin: 4px 0 14px; }
+.loading-note b { font: 400 38px/1.08 var(--display); color: var(--salmon); text-wrap: balance; }
+.sh-card .loading-note b { font: 600 30px/1.12 var(--display); } /* On Tour: its song title size */
+.loading-note small { font-size: 15px; }
+.sh-card .loading-note b { color: var(--red, #c8102e); }
+.sh-card .loading-note small { color: var(--ink); }
