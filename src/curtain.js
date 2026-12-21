@@ -190,10 +190,11 @@ export function playCurtain({ date, venue, city, verdict = '', win = false, enco
     <div class="cw-curtain" aria-hidden="true"><div class="cw-velvet" style='--damask: ${damaskUrl()}'></div><div class="cw-fringe"></div>
       <div class="cw-encore">${encore ? 'Encore' : 'Curtain up'}<small>${encore ? 'The curtain is going up' : 'Here comes the show'}</small></div></div>
     <div class="cw-valance" aria-hidden="true"></div>
+    <div class="cw-floor" aria-hidden="true"></div>
     <div class="cw-flash" aria-hidden="true"></div>`;
   document.body.appendChild(box);
   const $ = (c) => box.querySelector(c);
-  const curtain = $('.cw-curtain'), words = $('.cw-encore'), sweep = $('.cw-sweep'), flash = $('.cw-flash'), card = $('.cw-card'), burst = $('.cw-burst');
+  const curtain = $('.cw-curtain'), words = $('.cw-encore'), sweep = $('.cw-sweep'), flash = $('.cw-flash'), card = $('.cw-card'), burst = $('.cw-burst'), floor = $('.cw-floor');
 
   const frame = (t) => {
     curtain.style.transform = `translateY(${-ease(clamp((t - T_UP[0]) / (T_UP[1] - T_UP[0]))) * 104}%)`;
@@ -203,6 +204,7 @@ export function playCurtain({ date, venue, city, verdict = '', win = false, enco
     flash.style.opacity = t < T_FLASH[1] ? clamp((t - T_FLASH[0]) / (T_FLASH[1] - T_FLASH[0])) ** 2 : 1 - clamp((t - T_FLASH[1]) / (T_FLASH[2] - T_FLASH[1]));
     const c = clamp((t - T_CARD[0]) / (T_CARD[1] - T_CARD[0]));
     card.style.opacity = c;
+    floor.style.opacity = c; // the bottom band comes with the card
     card.style.transform = `translateY(calc(-50% + ${((1 - ease(c)) * 14).toFixed(1)}px))`;
     card.style.pointerEvents = c > 0.5 ? 'auto' : 'none';
     if (burst) {

@@ -272,6 +272,9 @@ Done:
   (owner, Dec 21: one turn per 80 s, CSS `rotate`, none with Reduce Motion). The burst is a fixed 1800 px square so it
   reaches as far on a full-size iPhone as in the picked mockup (sized by vmax it filled the whole screen). A wrong guess or no
   guess keeps the navy card.
+  **Bottom band** (owner, Dec 21): on the night's card (right guess or not), two gold lines over a blue band at the bottom
+  of the screen mirror the valance at the top (`.cw-floor`, safe area included); it fades in with the card, so the rising
+  curtain has only the top band.
 - **Relief wallpaper on every blue background** (owner, Dec 20): the sky gradient had been hidden since the opening's
   inline black on html/body (negative z-index layers paint under a body background); now the page colour is on html
   and body is transparent (style.css). Over the sky, on every screen, one psychedelic picture made from the encore wallpaper's elements (`src/psych.js`,
