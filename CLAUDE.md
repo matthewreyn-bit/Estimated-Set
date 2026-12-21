@@ -681,6 +681,7 @@ Done:
 - **Tonight tab icon** (owner, Dec 21): an Art Deco proscenium (`stage` in icons.js: stepped frame, the stage opening inside,
   a straight stage line wider than the frame) instead of the house. Tried and declined the same day: an arch with a scalloped
   valance and curtains ("looks weird"), curtain versions, and a curved stage edge (owner: "a straight line instead").
+- **Saved tab icon** (owner's pick F, Dec 21): a rose seen from above, four rings of scalloped petals (3, 4, 5, 6), each ring turned to sit between the one below (`rose` in icons.js). A spiral centre was declined ("causing problems"); hidden-line versions after a photo were drawn but F was kept. The heart stays for saving a song.
 - **Playing tab icon** (owner, Dec 21): a steam engine seen from the front (`train` in icons.js: smokestack, round
   face with the headlight, cowcatcher) instead of the music notes. A side view with a puff of smoke was "too cute".
 - **Miracle Set tab replaced Shows** (owner, Dec 21, after mockups; tabs: Tonight, Playing, Miracle Set, On Tour, Saved): the
