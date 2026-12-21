@@ -784,7 +784,7 @@ Done:
   setlist. There's always another door to open, another show to find; whether it's the way they actually played it, or the
   way you imagined they did." (replaces "There's always another door to open."; "they way" read as "the way").
 - About, "Why Estimated Setlist?" (owner, Dec 21): "The band first played it on February 26, 1977, the very show that opens
-  this app's 1977 shelf." (checked: 2/26/77 is the first 1977 show and has Estimated Prophet); "The app's artwork" (was "picture"). "…the way we all know they should?" (was "do", owner). Then "...That's where it all began." (owner; the dots added later).
+  this app's 1977 shelf." (checked: 2/26/77 is the first 1977 show and has Estimated Prophet); later "the very show that opened their 1977 tour" (owner: no "shelf"); "The app's artwork" (was "picture"). "…the way we all know they should?" (was "do", owner). Then "...That's where it all began." (owner; the dots added later).
 - About introduction opens "Estimated Setlist takes an actual Grateful Dead show and plays it in order" (owner, Dec 21; "real" before that;
   was "…Dead setlist…"); "discover shows you've never heard" became "fall for a version you've never heard" (owner's pick; then "the whole concert,
   start to finish" and "another tape to find" (was "show" both times, owner).
