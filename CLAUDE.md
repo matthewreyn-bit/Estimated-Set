@@ -621,8 +621,9 @@ Done:
   way you imagined they did." (replaces "There's always another door to open."; "they way" read as "the way").
 - About (owner, Dec 21): "Why Estimated?" is now "Why Estimated Setlist?" (the owner wrote "Why Estimated Playlist?"; the
   app's name was used, and the owner confirmed "Keep Setlist"). After its first paragraph, a second in the owner's words: "As a long time head,
-  Matthew stumbled upon an idea to guard against the jarring random shuffle on streaming apps... like we all know they do?"
-  then "As a historical record it's lunacy, but as a social thing, it's pretty cool." (moved there from Foretell the night;
+  Matthew stumbled upon an idea to guard against the jarring random shuffle on streaming apps... like we all know they do?" (owner, later: "the songs chosen come from an actual show" became "the songs felt like a set, not just a string of
+  songs", and "pretty cool" became "pretty fun")
+  then "As a historical record it's lunacy, but as a social thing, it's pretty fun." (moved there from Foretell the night;
   plain sentence, no attribution). The sheet ends with credits under the disclaimer, on one line (owner; `.credits`, nowrap,
   a touch smaller on narrow phones): "Graphic Design: Matthew ·
   Engineering: Claude".
