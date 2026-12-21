@@ -1183,3 +1183,9 @@ html.app #overlay.road { padding-top: calc(env(safe-area-inset-top) + 30px); }
 .sh-rule { border-bottom: 1px dotted var(--blue, #2c4aa0); margin: 14px 0 18px; }
 .sh-note.sh-after { margin-top: 14px; }
 .sh-foot.center { justify-content: center; }
+
+/* which real tour (owner, Dec 21) */
+.sh-tour { margin: 16px 0 0; font: 600 22px/1.2 var(--display); color: var(--ink); }
+.sh-tour + .sh-order { margin-top: 4px; }
+.tl-set { margin: 14px 0 2px; font: 700 12px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--red); }
+.tl .save-tour { display: flex; margin: 22px auto 0; }

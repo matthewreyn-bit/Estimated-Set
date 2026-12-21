@@ -750,6 +750,23 @@ Done:
   1977, a skip 25 s later blended from memory with no silence (a skip 1 s after the change waited on the Archive, as any skip
   right after a song starts can).
   The direction arrow on the years line is a bold red SVG arrow, 34 px (owner, Dec 21: the → was too small).
+- **On Tour follows real tours** (owner, Dec 21: "base it on actual spring, fall, summer tours... indicate which tour"):
+  `tourOf(date)` names a night's tour: Winter (Jan-Feb), Spring (Mar to Jun 15), Summer (to Aug), Fall (Sep to Dec 25),
+  New Year's run (Dec 26-31), Europe '72 / '74 (no state, not Canada), Egypt '78 (Cairo); Canada rides with the season.
+  `tourList(mode)` keeps tours with 3+ recorded nights. The clock (`shufClock`) now counts tours: each running order is one
+  night of the tour it's on, every song from another night of that tour (`shuffleOrder(tour.nights, 0, 0, ...)`), then the
+  next tour (through the years, turning at the ends) or the year's next tour. Shown as "Spring 1977 tour" on the On Tour page
+  (`.sh-tour`, with "The running order of 5/8/77, Barton Hall · heading toward 1978"), "On Tour · Spring 1977" on Playing,
+  and a label where each tour starts in Song by song (`.tl-set`). A retune goes to the tour after (or before) the one
+  playing, or the year's first tour.
+  The On Tour page shows the song on now and its night again, small (`.sh-now` row: road icon, song, date · venue, city, its
+  own play button; tap opens Playing), under the tour's name; the mini player is hidden there again (owner, Dec 21).
+- **Save this tour** (owner, Dec 21): on Playing while On Tour, above Song by song (`save-tour`, the Save show button's
+  look; "Tour saved" when it holds every song so far, tapping again removes it; saving later adds the songs since, same
+  `seed`). `estimated-setlist:saved-tours`: { seed, meta, items, savedAt }. The Saved tab has a Tours list between Shows and
+  Songs ("Spring 1977 tour" or "Spring 1977 → Fall 1977", N songs from N nights); a tap plays it from the start
+  (`playSavedTour`, `shuffleMaker`), then it rolls on with the tour after the last one saved. Tagline "Shows, tours and
+  songs you kept".
 - **Fonts checked** (owner, Dec 21, thought the setlists' lettering had changed): the Tonight card of the 6:02 am build and the
   live one render the same fonts and sizes (Josefin song names, typewriter labels). The On Tour card's grey typewriter lines
   (city, "Heading toward…") are the app's typewriter in its regular weight, as since On Tour was built.

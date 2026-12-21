@@ -73,6 +73,7 @@ const ERAS = [
 ];
 const LS_STATE = 'ghost-setlist:state';
 const LS_SAVED = 'ghost-setlist:saved';
+const LS_TOURS = 'estimated-setlist:saved-tours'; // tours kept with Save this tour (owner, Dec 21)
 const LS_SONGS = 'ghost-setlist:saved-songs'; // songs hearted on Now playing (owner, Dec 21)
 // new key: everyone starts with sources hidden again after the rename
 const LS_SOURCES = 'estimated-setlist:show-sources';
@@ -114,6 +115,7 @@ const state = {
   browseYears: null, // years listed on the Shows tab, one button each, several at once (owner, Dec 21)
   saved: load(LS_SAVED, []),
   savedSongs: load(LS_SONGS, []),
+  savedTours: load(LS_TOURS, []), // [{ seed, meta, items: [{ name, date, srcPos, label, order }], savedAt }]
   showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
   bestSound: load(LS_BEST, true), // soundboard nights first; audience tapes only when needed
   keepSegues: load(LS_KEEP, true), // a segue no other night played comes whole from the original night
@@ -897,7 +899,7 @@ function render() {
   const mini = $('#mini');
   // the Shuffle card has its own controls: no player bar under it
   // no bar where the page already shows the song and its play button: Playing, the On Tour card, Tonight's strip
-  mini.hidden = !(state.cur >= 0 && v !== 'playing'
+  mini.hidden = !(state.cur >= 0 && v !== 'playing' && !(v === 'shuffle' && state.ghost.shuffle)
     && !(v === 'tonight' && state.ghost.original));
   if (!mini.hidden) mini.innerHTML = miniView();
   document.body.classList.toggle('has-mini', !mini.hidden);
@@ -1203,10 +1205,15 @@ function savedView() {
     })
     .join('');
   return `
-  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Saved</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Shows and songs you kept</p></div></header>
+  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Saved</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Shows, tours and songs you kept</p></div></header>
   <div class="show-list">
     <p class="section-label saved-head">Shows</p>
     ${rows || '<p class="empty">No shows yet. Tap Save show on the show card to keep one.</p>'}
+    <p class="section-label saved-head">Tours</p>
+    ${state.savedTours.map((t, i) => `<div class="saved-row">
+        <button class="sr-main" data-action="open-saved-tour" data-i="${i}"><b>${esc(savedTourTitle(t))}</b><small>${t.items.length} song${t.items.length === 1 ? '' : 's'} from ${new Set(t.items.map((x) => x.date)).size} night${new Set(t.items.map((x) => x.date)).size === 1 ? '' : 's'} · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
+        <button class="round small-x" data-action="del-saved-tour" data-i="${i}" aria-label="Delete">${icon('x')}</button>
+      </div>`).join('') || '<p class="empty">No tours yet. Tap Save this tour on Playing while On Tour.</p>'}
     <p class="section-label saved-head">Songs</p>
     ${state.savedSongs.length >= 2 ? `<button class="saved-hearts" data-action="wish-hearts">${icon('rose')}<span>Make a Miracle Set from my ${state.savedSongs.length} songs</span></button>` : ''}
     ${songs || '<p class="empty">No songs yet. Tap the rose beside a song on the Now playing screen to keep that version.</p>'}
@@ -2037,10 +2044,9 @@ async function prepShuffle() {
   if (shufflePlan?.mode === mode) return shufflePlan;
   await loadAll();
   if (state.shuffleMode !== mode) return null;
-  const nights = shuffleNights(mode);
-  if (!nights.length) return null;
-  const meta = { shufMode: mode, shufDir: mode === 'down' ? -1 : 1, shufClock: mode === 'down' ? nights.length - 1 : 0, seed: (Math.random() * 2 ** 32) >>> 0 };
-  if (mode !== 'up' && mode !== 'down') meta.shufClock = Math.floor(Math.random() * nights.length);
+  const tours = tourList(mode);
+  if (!tours.length) return null;
+  const meta = { shufMode: mode, shufDir: mode === 'down' ? -1 : 1, shufClock: mode === 'down' ? tours.length - 1 : 0, seed: (Math.random() * 2 ** 32) >>> 0 };
   const r = nextShuffleOrder({ items: [], ...meta });
   if (!r.items.length) return null;
   Object.assign(meta, { shufClock: r.clock, shufDir: r.dir });
@@ -2061,13 +2067,54 @@ function shuffleNights(mode) {
 }
 const shuffleKey = (x) => `${x.date}:${x.srcPos}`;
 
-/** One running order, from where the ghost's clock is. */
+/**
+ * Real tours (owner, Dec 21: "base it on actual spring, fall, summer tours"): the nights grouped the way Deadheads name
+ * them: Winter (Jan-Feb), Spring (Mar to mid-June), Summer (to Aug), Fall (Sep to Dec 25), the New Year's run (Dec 26-31),
+ * Europe '72 / '74 and Egypt '78 (Canada rides with the season's tour). A tour needs 3 recorded nights.
+ */
+const CANADA = /^(Vancouver|Toronto|Montreal|Ottawa|Edmonton|Calgary|Winnipeg)$/;
+function tourOf(date) {
+  const sh = showByDate(date);
+  const y = date.slice(0, 4);
+  const m = +date.slice(5, 7);
+  const d = +date.slice(8, 10);
+  if (sh && !sh.state && !CANADA.test(sh.city || '')) return sh.city === 'Cairo' ? `Egypt '${y.slice(2)}` : `Europe '${y.slice(2)}`;
+  if (m === 12 && d >= 26) return `New Year's run ${y}`;
+  if (m <= 2) return `Winter ${y}`;
+  if (m < 6 || (m === 6 && d <= 15)) return `Spring ${y}`;
+  if (m < 9) return `Summer ${y}`;
+  return `Fall ${y}`;
+}
+/** "Spring 1977 tour", "Europe '72 tour", "the New Year's run 1977". */
+const tourName = (t) => (/^New Year/.test(t) ? t.replace(/^New/, "the New") : `${t} tour`);
+/** The tours a mode visits, in date order: [{ name, nights }]. */
+function tourList(mode) {
+  const out = [];
+  for (const n of shuffleNights(mode)) {
+    const name = tourOf(n.date);
+    if (out.at(-1)?.name !== name) out.push({ name, nights: [] });
+    out.at(-1).nights.push(n);
+  }
+  return out.filter((t) => t.nights.length >= 3);
+}
+
+/**
+ * One running order: a night of the tour the clock is on (the clock counts tours), every song from another night of that
+ * tour; then the clock moves to the next tour (through the years) or the year's next tour (one year), turning at the ends.
+ */
 function nextShuffleOrder(g) {
-  const nights = shuffleNights(g.shufMode);
-  const dir = g.shufMode === 'up' || g.shufMode === 'down' ? g.shufDir : 0;
+  const tours = tourList(g.shufMode);
+  if (!tours.length) return { items: [], clock: 0, dir: 1 };
+  const travel = g.shufMode === 'up' || g.shufMode === 'down';
+  const i = Math.min(tours.length - 1, Math.max(0, Math.round(g.shufClock) || 0));
   const recent = new Set(g.items.slice(-400).map(shuffleKey));
-  const r = shuffleOrder(nights, g.shufClock, dir, Math.max(0.5, (nights.length - 1) / SHUFFLE_PASS), makeRng(), { recent, bestSound: state.bestSound });
-  return { ...r, items: r.items.map((x) => ({ ...x, order: r.tpl })) };
+  const r = shuffleOrder(tours[i].nights, 0, 0, 0, makeRng(), { recent, bestSound: state.bestSound });
+  let dir = travel ? (g.shufDir || 1) : 1;
+  let clock = i + dir;
+  if (travel && (clock < 0 || clock > tours.length - 1)) { dir = -dir; clock = i + dir; }
+  if (!travel) clock = (i + 1) % tours.length;
+  clock = Math.min(tours.length - 1, Math.max(0, clock));
+  return { ...r, clock, dir, items: r.items.map((x) => ({ ...x, order: r.tpl })) };
 }
 
 function shuffleMaker(list, meta) {
@@ -2153,14 +2200,19 @@ function retuneShuffle(mode, tries = 0) {
   const entry = curEntry() || state.queue[0];
   const keepTo = Math.max(...entry.items);
   const kept = g.items.slice(0, keepTo + 1).map((it) => ({ name: it.name, date: it.date, srcPos: it.srcPos, label: it.setLabel, order: it.order }));
-  const nights = shuffleNights(mode);
-  if (!nights.length) return;
+  const tours = tourList(mode);
+  if (!tours.length) return;
   const travel = mode === 'up' || mode === 'down';
   const dir = mode === 'down' ? -1 : 1;
-  let clock = Math.floor(Math.random() * nights.length);
+  // through the years: the tour after (or before) the one playing; one year: its first tour
+  const day = g.items[entry.items[0]].order || entry.date;
+  let clock = 0;
   if (travel) {
-    const at = nights.findIndex((x) => x.date >= entry.date);
-    clock = at < 0 ? nights.length - 1 : at;
+    const at = tours.findIndex((t) => t.name === tourOf(day));
+    if (at >= 0) clock = at + dir;
+    else if (dir > 0) clock = tours.findIndex((t) => t.nights[0].date > day);
+    else clock = tours.findLastIndex((t) => t.nights[0].date < day);
+    clock = Math.min(tours.length - 1, Math.max(0, clock < 0 ? (dir > 0 ? tours.length - 1 : 0) : clock));
   }
   const meta = { shufMode: mode, shufDir: dir, shufClock: clock, seed: g.seed };
   const r = nextShuffleOrder({ items: kept, ...meta });
@@ -2283,8 +2335,16 @@ function tourHead() {
   }
   const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : `Staying in ${shuffleLabel(g.shufMode)}`;
   const wait = `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`;
-  const order = `<p class="sh-order">${heading}${ord ? ` · in the running order of ${fmtDate(ord.date)}, ${esc(shortVenue(ord.venue))}` : ''}</p>`;
-  return `<p class="sh-eye">The tour so far</p>${line}${order}`;
+  // which real tour it's on (owner, Dec 21), and the night whose running order plays
+  const tour = ord ? `<p class="sh-tour">${esc(tourName(tourOf(ord.date)))}</p>` : '';
+  const order = `<p class="sh-order">${ord ? `The running order of ${fmtDate(ord.date)}, ${esc(shortVenue(ord.venue))} · ` : ''}${heading.replace(/^H/, ord ? 'h' : 'H').replace(/^S/, ord ? 's' : 'S')}</p>`;
+  // the song on now and its night, small, opening Playing (owner, Dec 21: the page shows it without competing with Playing)
+  const src = showByDate(entry.date);
+  const now = `<div class="sh-now">
+      <button class="sh-now-main" data-action="go" data-view="playing" aria-label="Open Playing">${roadIcon(44)}<span><small>Now playing</small><b>${esc(entry.items.map((k) => g.items[k].name).join(' > '))}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}, ${esc(place(src))}</em></span></button>
+      <button class="ctl" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
+    </div>`;
+  return `<p class="sh-eye">The tour so far</p>${line}${tour}${order}${now}`;
 }
 
 function shuffleStart(playing) {
@@ -2297,7 +2357,7 @@ function shuffleStart(playing) {
     ${playing ? `${tourHead()}<div class="sh-rule"></div>` : ''}
     <p class="sh-eye">Through the years</p>
     <div class="sh-seg">${seg('up', `${ys[0]} → ${ys.at(-1)}`)}${seg('down', `${ys.at(-1)} → ${ys[0]}`)}</div>
-    <p class="sh-note">Starts at one end and moves slowly toward the other, a few nights at a time, so each song sits close in time to the last.</p>
+    <p class="sh-note">Tour by tour, from one end to the other. Each tour plays one of its nights, every song from another night of that tour.</p>
     <p class="sh-eye sh-eye2">Or stay in one year</p>
     <div class="chips sh-chips">${chips}</div>
     ${playing
@@ -2324,7 +2384,7 @@ function shuffleCard(onPlaying = false) {
   return `
   <section class="card label sh-card">
     ${roadIcon(84).replace('class="road"', 'class="road sh-road"')}
-    <p class="sh-eye center">On Tour</p>
+    <p class="sh-eye center">On Tour${it.order ? ` · ${esc(tourOf(it.order))}` : ''}</p>
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
     <p class="sh-date">${fmtDate(src.date)}</p>
     <p class="sh-venue">${esc(src.venue)}</p>
@@ -2360,10 +2420,71 @@ function tourSongs() {
   const from = state.tourAll ? 0 : Math.max(0, now - TOUR_SHOWN);
   let h = '<p class="tl-h">Song by song</p><div class="tl-rule"></div>';
   if (from > 0) h += `<button class="tl-more" data-action="tour-all">Show ${from} earlier song${from === 1 ? '' : 's'}</button>`;
-  for (let k = from; k < now; k++) h += row(q[k], k, 'past');
-  if (q[now]) h += row(q[now], now, 'now');
-  if (q[now + 1]) h += `<p class="tl-h tl-next">Up next</p><div class="tl-rule"></div>${row(q[now + 1], now + 1, 'next')}`;
-  return `<div class="tl">${h}</div>`;
+  // each tour's name where its songs start, like a set label (owner, Dec 21)
+  let last = null;
+  const label = (k) => {
+    const t = g.items[q[k].items[0]].order && tourOf(g.items[q[k].items[0]].order);
+    if (!t || t === last) return '';
+    last = t;
+    return `<p class="tl-set">${esc(tourName(t))}</p>`;
+  };
+  for (let k = from; k < now; k++) h += label(k) + row(q[k], k, 'past');
+  if (q[now]) h += label(now) + row(q[now], now, 'now');
+  if (q[now + 1]) h += `<p class="tl-h tl-next">Up next</p><div class="tl-rule"></div>${label(now + 1)}${row(q[now + 1], now + 1, 'next')}`;
+  const kept = tourSaved();
+  const save = `<button class="reshuffle-btn save-show save-tour ${kept ? 'on' : ''}" data-action="save-tour" aria-label="${kept ? 'Remove this tour from Saved' : 'Save this tour'}">${icon(kept ? 'roseFill' : 'rose')}<span>${kept ? 'Tour saved' : 'Save this tour'}</span></button>`;
+  return `<div class="tl">${save}${h}</div>`;
+}
+
+/** The songs of the tour heard so far, up to the one on now (a saved tour keeps these). */
+function tourSoFar() {
+  const g = state.ghost;
+  const e = curEntry() || state.queue[0];
+  return g.items.slice(0, Math.max(...e.items) + 1).map((it) => ({ name: it.name, date: it.date, srcPos: it.srcPos, label: it.setLabel, order: it.order }));
+}
+/** This tour is in Saved, up to the song on now. */
+function tourSaved() {
+  const g = state.ghost;
+  const t = state.savedTours.find((x) => x.seed === g.seed);
+  return !!t && t.items.length >= tourSoFar().length;
+}
+/** Save this tour (owner, Dec 21): keeps its songs so far, each from its night; saving again later adds the songs since. */
+function toggleTour() {
+  const g = state.ghost;
+  const i = state.savedTours.findIndex((x) => x.seed === g.seed);
+  if (tourSaved()) {
+    state.savedTours.splice(i, 1);
+    toast('Removed from Saved.');
+  } else {
+    const items = tourSoFar();
+    // played back, it rolls on with the tour after the last one saved
+    const tours = tourList(g.shufMode);
+    const travel = g.shufMode === 'up' || g.shufMode === 'down';
+    const lastOrder = items.at(-1).order;
+    let dir = travel ? (g.shufMode === 'down' ? -1 : 1) : 1;
+    const at = tours.findIndex((x) => x.name === tourOf(lastOrder || items.at(-1).date));
+    let clock = at + dir;
+    if (travel && (clock < 0 || clock > tours.length - 1)) { dir = -dir; clock = at + dir; }
+    if (!travel) clock = (at + 1) % Math.max(1, tours.length);
+    clock = Math.min(Math.max(0, tours.length - 1), Math.max(0, clock));
+    const t = { seed: g.seed, meta: { shufMode: g.shufMode, shufDir: dir, shufClock: clock, seed: g.seed }, items, savedAt: Date.now() };
+    if (i >= 0) state.savedTours.splice(i, 1);
+    state.savedTours.unshift(t);
+    toast('Tour saved. Find it in the Saved tab.');
+  }
+  localStorage.setItem(LS_TOURS, JSON.stringify(state.savedTours));
+  render();
+}
+/** "Spring 1977 tour" or "Spring 1977 → Fall 1977": the tours a saved tour went through. */
+function savedTourTitle(t) {
+  const names = [...new Set(t.items.map((x) => x.order && tourOf(x.order)).filter(Boolean))];
+  return names.length > 1 ? `${names[0]} → ${names.at(-1)}` : names[0] ? tourName(names[0]) : 'On Tour';
+}
+/** A saved tour plays from its first song, then rolls on from where it was saved. */
+async function playSavedTour(i) {
+  const t = state.savedTours[i];
+  if (!t) return;
+  await startVersions([], t.items, 0, { title: 'On Tour', sub: shuffleLabel(t.meta.shufMode) }, {}, shuffleMaker(t.items, t.meta), { startItem: 0 });
 }
 
 function tabsView() {
@@ -2836,6 +2957,12 @@ document.addEventListener('click', async (ev) => {
       state.versionsOpen = null;
       state.savedSongs.splice(+el.dataset.i, 1);
       localStorage.setItem(LS_SONGS, JSON.stringify(state.savedSongs));
+      return render();
+    case 'save-tour': return toggleTour();
+    case 'open-saved-tour': return playSavedTour(+el.dataset.i);
+    case 'del-saved-tour':
+      state.savedTours.splice(+el.dataset.i, 1);
+      localStorage.setItem(LS_TOURS, JSON.stringify(state.savedTours));
       return render();
     case 'del-saved':
       state.saved.splice(+el.dataset.i, 1);
