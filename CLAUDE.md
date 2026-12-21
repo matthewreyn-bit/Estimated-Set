@@ -672,6 +672,17 @@ Done:
   as complete as 1977; 1979 443 / 848. Engine tests cover 1975, 1976 and 1979 shows. Played a 1976 show with fake tapes
   (iPhone path): first sound 0.19 s from memory, 9-10 s of crowd at each change, every change a blend from memory, no
   silence. Owner's rule (Dec 21): crowd and tuning between songs never too long, and never a hard gap.
+- **Set break and encore, simplified** (owner, Dec 21: "too cluttered"; mockup approved): under Play one link, "Set break
+  and encore ›" (`setsLink`; "How would the boys have played it?" and "Want a set break and encore?" are gone, `boysBlock`
+  unused), opening a small sheet (`shapeView`, overlay 'shape', ✕ or a tap outside closes it): one line (the year's set size,
+  `setTip`, or for a short set "6 songs so far. A 1977 night ran about 20.", `nightSize`, `SET_SIZE` + 1 encore) and at
+  most three buttons: Line it up like the boys (`boysLineUp`), Fill out the night for me (short sets only, `shortNight`:
+  under the night's size less 2; `fillNight` adds "Choose one for me" songs from the years picked, drawn by how often they
+  were played, no Drums/Space/Jam/Tuning/reprises, none already in the set or its runs, up to the night's size; at the end,
+  i.e. set 2 when there are sets), I'll place them myself (shows the bars). After Line it up or Fill out: "Lined up like the
+  boys · Undo" / "Added N songs · Undo" (`wishUndoWhat`). The bars are thin red lines with their names (no counts, no
+  dashed boxes); hint "Drag the red lines up into place." then "Drag ⠿ to move songs or the red lines.". Tested (iPhone
+  size): fill 6 > 20 and Undo, line up and Undo, place myself and drag, the long-set sheet without Fill, ✕ and tap outside.
 - **One button on each gold band** (owner, Dec 21): back to where you came from only: Miracle Set "Edit Miracle Set", the
   original night "Back to your Estimated Setlist" or (from a Miracle Set song) "Back to your Miracle Set", Same song
   "Done comparing".

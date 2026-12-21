@@ -1064,3 +1064,13 @@ body.typing #view { padding-bottom: 75vh; }
 .w-main-col { display: flex; flex-direction: column; min-width: 0; }
 .w-links { display: flex; gap: 22px; margin: 2px 0 4px; }
 button.w-night-link { background: none; border: 0; padding: 6px 0; cursor: pointer; white-space: nowrap; }
+
+/* the set break and encore as two thin red lines with their names (owner, Dec 21: "too cluttered") */
+.w-item.w-bar { border: 0; border-top: 2px solid var(--red); border-radius: 0; background: none; margin: 10px 0 0; padding: 0; min-height: 0; }
+.w-item.w-bar .w-grip { padding: 6px 4px; }
+.w-item.w-bar b { font-size: 12px; color: var(--red); }
+/* the small "Set break and encore" sheet: one line, at most three buttons, a ✕ */
+#overlay.shape { display: flex; align-items: flex-end; background: rgba(6, 14, 38, 0.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.shape-sheet { position: relative; min-height: 0; }
+.shape-sheet .after-opt { width: 100%; }
+.shape-x { position: absolute; top: 16px; right: 18px; background: none; border: 0; font: 700 20px var(--type); color: #8a93a8; padding: 6px; cursor: pointer; }
