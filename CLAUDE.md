@@ -584,6 +584,12 @@ Done:
   join as the tape does. A song comes with the songs it segued with that night (owner, Dec 21: Help > Slip > Franklin's,
   Scarlet > Fire; `wishRun`, `segueRun` + `cleanAudio`, Drums/Space end a run; owner chose whole runs, e.g. Scarlet > Fire > Good Lovin', over stopping after the pair), shown on each night's row. Band button "Edit Wish Set", and "Back to the mystery show" / "Back to your Estimated Setlist" when you came from a show (owner, Dec 21; `backToShowButton`, also on the Tonight card, which keeps its buttons while a Wish Set plays); no "what next" card at the end. Shows tagline (owner's pick 2):
   "Tap a night to rebuild it, or the coin to build your Wish Set".
+- **The coin's way in** (owner's design, Dec 21, mockup version 4 approved): tapping the Wish Set coin on Shows plays
+  `src/coinwave.js` (`playCoinWave`): the coin appears in the centre and grows to 230 px (readable), turns clockwise twice
+  flat on the screen, dips, and 32 overlapping relief ripples spread from its edge (one every 0.08 s) while the page
+  darkens to water blue; then light rises from the centre to white (the opening's peach/pink edge), My Night opens under
+  it and the white lifts. About 6.4 s; a tap jumps to the white; Reduce Motion goes straight to My Night. Owner's steps,
+  in order: "begin in the center, enlarge, spin in circles clockwise not as if flipped, ripple, white"; "more ripples".
 - **Arrange my set** (owner's design, Dec 21, mockup approved): on the Saved tab, "Make a Wish Set from my N songs"
   (`wishFromHearts`, 2+ hearted songs) adds each hearted song from the night it was hearted (a song from a mystery night
   not yet revealed stays out; songs already in the set or in a run already there are skipped). The Wish Set (2+ songs) has
@@ -691,7 +697,7 @@ from the brief still applies. Open decisions belong to the owner (brief section 
 | Song-picking engine, rules 1–8 | `src/engine.js` |
 | Engine tests (one or more per rule, plus every real show) | `test/engine.test.js` |
 | UI: all screens, Mystery, Saved | `src/main.js`, `src/style.css`, `src/icons.js` |
-| Opening, encore curtain, background relief, psychedelic mode | `src/opening.js`, `src/curtain.js`, `src/psych.js`, `src/trip.js` |
+| Opening, encore curtain, background relief, psychedelic mode, Wish Set coin animation | `src/opening.js`, `src/curtain.js`, `src/psych.js`, `src/trip.js`, `src/coinwave.js` |
 | Player: two decks, crossfades, Web Audio route, fallback | `src/player.js` |
 | Background loading of song openings, tape level measurement | `src/prefetch.js` (tests: `test/level.test.js`) |
 | Seamless streaming of same-tape runs (MP3 header reader) | `src/mse.js` (tests: `test/mse.test.js`) |

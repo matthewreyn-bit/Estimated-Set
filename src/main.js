@@ -16,6 +16,7 @@ import { warmOpenings } from './prefetch.js';
 import { psychUrl } from './psych.js';
 import { setupTrip, toggleTrip } from './trip.js';
 import { coin } from './coin.js';
+import { playCoinWave } from './coinwave.js';
 
 // the wallpaper's elements as one psychedelic relief behind every screen (owner, Dec 20)
 document.documentElement.style.setProperty('--relief', psychUrl());
@@ -1700,6 +1701,11 @@ document.addEventListener('click', async (ev) => {
   const a = el.dataset.action;
   switch (a) {
     case 'go':
+      if (el.dataset.view === 'wish' && el.classList.contains('wcoin') && !document.querySelector('.coin-wave')
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // the coin's way in (owner, Dec 21): centre, grow, spin, ripples, white, then My Night
+        return playCoinWave(coin('wave'), el.querySelector('svg').getBoundingClientRect().width, () => go('wish'));
+      }
       if (el.dataset.view === 'shows') state.browseKey = groupOf(state.eraKey)?.key || state.eraKey;
       return go(el.dataset.view);
     case 'play-show':
