@@ -8,6 +8,7 @@ const ICONS = {
   shuffle: s('<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/>'),
   refresh: s('<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>'),
   train: s('<path d="M9 2.5h6"/><path d="M10 2.5v3.5M14 2.5v3.5"/><rect x="5" y="6" width="14" height="11" rx="6"/><circle cx="12" cy="10.5" r="2"/><path d="M5 17l-2 4h18l-2-4"/><path d="M9 17v4M12 17v4M15 17v4"/>'), // a steam engine seen from the front, the Playing tab (owner, Dec 21; the side view was "too cute")
+  coin: s('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.2" stroke-width="1.2"/><path d="M12 8.6l1 2.2 2.3.2-1.8 1.5.6 2.3-2.1-1.3-2.1 1.3.6-2.3-1.8-1.5 2.3-.2z" stroke-width="1.1"/>'), // the Miracle Set tab (owner, Dec 21)
   tour: s('<path d="M7.6 10.5a4.4 4.4 0 0 1 8.8 0"/><path d="M12 1.8v2.2"/><path d="m5.9 4.4 1.5 1.5"/><path d="m18.1 4.4-1.5 1.5"/><path d="M2.6 10.5h2.2"/><path d="M19.2 10.5h2.2"/><path d="M2 22 10.8 12.3"/><path d="M22 22 13.2 12.3"/><path d="M12 22v-3"/><path d="M12 16.4v-1.7"/><path d="M12 13.3v-.7"/>'), // a road to the sun going down at its end (owner, Dec 21)
   play: f('<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>'),
   pause: f('<rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/>'),

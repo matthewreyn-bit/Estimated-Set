@@ -429,6 +429,7 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 .chip { font-size: 14px; }
 .chip.on { font-weight: 700; }
 .tab { font-size: 12px; }
+.tab span { white-space: nowrap; font-size: 11px; } /* "Miracle Set" on one line (owner, Dec 21) */
 .section-label, .panel-title, .set-label, .eyebrow { text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
 .section-label { font-size: 13px; }
 .panel-title { font-size: 14px; }

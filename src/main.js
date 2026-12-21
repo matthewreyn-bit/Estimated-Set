@@ -779,7 +779,7 @@ const sourcesButton = (extra = '') => isOriginal() ? '' :
 function go(view) {
   // leaving a search box: close the keyboard (and any zoom it brought)
   if (document.activeElement?.matches?.('input')) document.activeElement.blur();
-  state.view = view === 'songs' ? 'shuffle' : view; // the Songs tab became Shuffle (owner, Dec 21)
+  state.view = view === 'songs' ? 'shuffle' : view === 'shows' ? 'wish' : view; // the Songs tab became Shuffle, the Shows tab the Miracle Set (owner, Dec 21)
   render();
   window.scrollTo(0, 0);
 }
@@ -1548,7 +1548,7 @@ function arrangeBlock(a) {
 }
 
 function wishView() {
-  const head = `<header class="top"><div><button class="back-link" data-action="go" data-view="shows">‹ Shows</button><h1 class="brand small">Miracle Set</h1>
+  const head = `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Miracle Set</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div>
     <p class="tagline">Your songs, from the nights you choose</p></div></header>`;
   if (!songIndex || !loved || loved instanceof Promise) {
     Promise.all([loadSongIndex(), loadLoved()]).then(() => state.view === 'wish' && render(), () => toast("Couldn't load the songs. Check your connection."));
@@ -1937,7 +1937,7 @@ function shuffleCard() {
 function tabsView() {
   const t = (view, ic, label) =>
     `<button class="tab ${state.view === view ? 'on' : ''}" data-action="go" data-view="${view}" ${state.view === view ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span></button>`;
-  return t('tonight', 'home', 'Tonight') + t('playing', 'train', 'Playing') + t('shows', 'list', 'Shows') + t('shuffle', 'tour', 'On Tour') + t('saved', 'heart', 'Saved');
+  return t('tonight', 'home', 'Tonight') + t('playing', 'train', 'Playing') + t('wish', 'coin', 'Miracle Set') + t('shuffle', 'tour', 'On Tour') + t('saved', 'heart', 'Saved');
 }
 
 let overlay = null; // 'mystery' | 'settings' | 'after' (what next, after comparing versions) | 'lift' (before lifting the curtain)
@@ -2069,7 +2069,7 @@ function settingsView() {
     </div>
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="intro">Estimated Setlist takes an actual Grateful Dead show and plays it in order, with every song from a different night of the same year. Songs joined by segues stay together and come from one night.</p>
-    <p class="intro">Think of it as a listening companion. Hear how a song changed from one night to the next, fall for a version you've never heard, and follow any song home to the night it was played: the whole concert, start to finish. Or build your dream setlist with the Miracle Set coin on the Shows page. There's always another door to open, another tape to find: whether it's the way they actually played it, or the way you imagined they did.</p>
+    <p class="intro">Think of it as a listening companion. Hear how a song changed from one night to the next, fall for a version you've never heard, and follow any song home to the night it was played: the whole concert, start to finish. Or build your dream setlist in the Miracle Set tab. There's always another door to open, another tape to find: whether it's the way they actually played it, or the way you imagined they did.</p>
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="about-more"><b>Foretell the night</b>Every show starts as a mystery: you know the year, but not the night. Consult the setlist, trust your visions, and pick your night from the guesses on the Mystery page. Call it right and the night is revealed in gold. Can't wait? Lift the curtain yourself. Otherwise the curtain rises at the encore.</p>
     <p class="about-more"><b>Why Estimated Setlist?</b>The name tips its hat to <i>Estimated Prophet</i>. The band first played it on February 26, 1977, the very show that opens this app's 1977 shelf. The app's artwork comes from the same visionary mood: fire on the water, a door glowing open at the horizon, and beams of light carrying the titles of the songs.</p>
@@ -2128,7 +2128,7 @@ document.addEventListener('click', async (ev) => {
   const a = el.dataset.action;
   switch (a) {
     case 'go':
-      if (el.dataset.view === 'wish' && el.classList.contains('wcoin') && coinWaveDue() && !document.querySelector('.coin-wave')
+      if (el.dataset.view === 'wish' && (el.classList.contains('wcoin') || el.classList.contains('tab')) && state.view !== 'wish' && coinWaveDue() && !document.querySelector('.coin-wave')
         && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         // the coin's way in (owner, Dec 21): centre, grow, spin, ripples, white, then My Night
         try { localStorage.setItem(LS_COIN_DAY, new Date().toDateString()); } catch {}

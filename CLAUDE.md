@@ -680,6 +680,14 @@ Done:
   in white (a pill button was tried and declined: "not another button"); "In your Miracle Set ✓" white at 80%.
 - **Playing tab icon** (owner, Dec 21): a steam engine seen from the front (`train` in icons.js: smokestack, round
   face with the headlight, cowcatcher) instead of the music notes. A side view with a puff of smoke was "too cute".
+- **Miracle Set tab replaced Shows** (owner, Dec 21, after mockups; tabs: Tonight, Playing, Miracle Set, On Tour, Saved): the
+  Shows list (pick a night to rebuild, "Original" buttons) overlapped with Relisten and is gone from the tabs (`showsView`
+  stays, unused; `go('shows')` opens the Miracle Set). Tonight is unchanged: Surprise me / the year buttons deal a random
+  real setlist (owner: one job per tab: Tonight the app chooses, Miracle Set you choose; picking a specific night was left
+  out, it would spoil Mystery mode). The tab (`coin` icon) opens `wishView`, now a tab page with the gear (no "‹ Shows").
+  The coin animation plays on tapping the tab when the set is empty, at most once a day (same rule as the old coin on
+  Shows). Tab labels 11 px, one line ("Miracle Set" fills its tab at 375 px). About intro: "in the Miracle Set tab".
+  Owner's open idea: play the coin animation when "Play my Miracle Set" is tapped instead (asked, not decided).
 - **Desktop testing** (owner, Dec 21: "no one will use it there"): test on the iPhone path; the desktop path is a quick
   extra check only when a change touches the shared player code.
 - **Long show titles wrap inside the card** (owner, Dec 21: "5/9/78 Onondaga County War Memorial" and "9/15/78 Gizah
