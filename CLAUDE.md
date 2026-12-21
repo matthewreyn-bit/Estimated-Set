@@ -604,7 +604,7 @@ Done:
 - **Wish Set is now the Miracle Set** (owner, Dec 21): every word in the app (page title, buttons, band, toasts, Shows
   tagline, Saved button, About intro, credits "Miracle Set: Greg"); the coin reads MIRACLE along the top of the rim and SET
   along the bottom (`coin.js`), everything else on it unchanged, so the spinning coin matches. A set started before the
-  rename shows the new name (`setGhost`). Code names (`wish*`, `estimated-setlist:wish`) stay as they are. The credits'
+  rename shows the new name, its setlist label too ("Your Miracle Set", `setGhost`; owner, Dec 21). Code names (`wish*`, `estimated-setlist:wish`) stay as they are. The credits'
   second line stacks up to 429 px wide (was 389) since "Miracle Set: Greg" is longer. Notes below that say "Wish Set"
   mean the Miracle Set.
 - **Live Wish Set edits** (owner, Dec 21: "can you change the order while playing?"): any edit while the Wish Set plays

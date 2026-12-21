@@ -269,7 +269,10 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
     const t = tplShow.trackAt[i];
     if (it.kind === 'none' && t != null && tplShow.rec.tracks[t].pos.length === 1) Object.assign(it, { kind: 'own', date: tplShow.date, srcPos: i });
   });
-  if (ghost.wish && ghost.title === 'Wish Set') ghost.title = 'Miracle Set'; // a set started before the rename (owner, Dec 21)
+  if (ghost.wish) { // a set started before the rename (owner, Dec 21): its title and set label too
+    if (ghost.title === 'Wish Set') ghost.title = 'Miracle Set';
+    for (const it of ghost.items) if (it.setLabel === 'Your Wish Set') it.setLabel = 'Your Miracle Set';
+  }
   state.ghost = ghost;
   state.resume = null;
   state.showAll = false;
