@@ -62,7 +62,7 @@ const ERAS = [
   { key: '1972', label: '1972', ready: true },
   { key: '1973', label: '1973', ready: true },
   { key: '1974', label: '1974', ready: true },
-  { key: '1975-76', label: '1975–76', years: ['1975', '1976'], ready: false, hidden: true }, // on once its trims are in
+  { key: '1975-76', label: '1975–76', years: ['1975', '1976'], ready: true }, // on since Dec 21, with its trims
   { key: '1977', label: '1977', ready: true },
   { key: '1978', label: '1978', ready: true },
   { key: '1979', label: '1979', ready: false, hidden: true }, // off the site for now (owner, Dec 21); data and trims kept

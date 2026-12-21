@@ -647,6 +647,12 @@ Done:
   button per year everywhere (`yearButtons()`: Tonight, Shows, Miracle Set, Shuffle; the 1972–74 group is gone; a group
   button like 1975–76 turns both years on); the Tonight card shows three songs while a show plays (the whole setlist is on
   Now playing); a hearted song on Saved has "+ Add to Miracle Set" (or "In your Miracle Set ✓", `heartToWish`).
+- **1975–76 is on the site** (Dec 21): trims workflow results merged (1975 4 shows, 1976 41; 1979 too, still off), then
+  `find_tuning.py 1975 1976 1979` (now trained on every year's fingerprints whichever years it rewrites; `song_in` skips
+  a track with nothing measured, which crashed 1979): 1976 329 starts skip tuning (median 9 s) and 601 ends found, about
+  as complete as 1977; 1979 443 / 848. Engine tests cover 1975, 1976 and 1979 shows. Played a 1976 show with fake tapes
+  (iPhone path): first sound 0.19 s from memory, 9-10 s of crowd at each change, every change a blend from memory, no
+  silence. Owner's rule (Dec 21): crowd and tuning between songs never too long, and never a hard gap.
 - **1975–76 and 1979** (owner, Dec 21): setlists from gdshowsdb, matched (1975 4 shows 100% of songs with audio, 1976 41 /
   96%, 1979 75 / 74 with a recording, 96%; misses mostly Drums, Space, Jam). 1975 (the touring break) and 1976 share one
   button, "1975–76". Off until their trims are in (owner: seamless first): the trims and features workflows were started

@@ -141,7 +141,7 @@ test('play queue merges songs that share one track', () => {
 });
 
 // ---- real data: every template in every ready year ---------------------------
-for (const year of ['1972', '1973', '1974', '1977', '1978', '1989', '1990']) {
+for (const year of ['1972', '1973', '1974', '1975', '1976', '1977', '1978', '1979', '1989', '1990']) {
   test(`real data ${year}: every rebuilt show follows the rules`, () => {
     const e = prepareEra(JSON.parse(readFileSync(new URL(`../public/data/era-${year}.json`, import.meta.url))));
     let total = 0, own = 0, none = 0;

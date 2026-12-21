@@ -206,6 +206,8 @@ def all_tuning(p, tot, ref, free):
 
 
 def song_in(m, ref, P, free=False):
+    if len(m) < 20:  # nothing (or almost nothing) measured for this track
+        return None
     p = P(window_x(m, ref))
     tot = bands(m)[0]
     runs = stretches(p)
@@ -310,8 +312,10 @@ def run_year(year, P, usual=({}, {})):
 
 
 if __name__ == "__main__":
-    years = sys.argv[1:] or ["1972", "1973", "1974", "1977", "1978"]
-    P = train([y for y in years if (ROOT / f"features/features-{y}.npz").exists()])
-    usual = usual_lengths(["1972", "1973", "1974", "1977", "1978"])
+    ALL = ["1972", "1973", "1974", "1975", "1976", "1977", "1978", "1979"]
+    years = sys.argv[1:] or ALL
+    # trained on every year we have fingerprints for, whichever years are rewritten
+    P = train([y for y in ALL if (ROOT / f"features/features-{y}.npz").exists()])
+    usual = usual_lengths(ALL)
     for y in years:
         run_year(y, P, usual)
