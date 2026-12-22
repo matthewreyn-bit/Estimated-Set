@@ -1680,6 +1680,7 @@ function wishView() {
     Promise.all([loadSongIndex(), loadLoved()]).then(() => state.view === 'wish' && render(), () => toast("Couldn't load the songs. Check your connection."));
     return `${head}<p class="empty">Loading the songs…</p>`;
   }
+  if (state.stubFinding) return head + stubFinder();
   if (state.stub) {
     if (!setlistsReady()) {
       loadSetlists().then(() => state.view === 'wish' && render(), () => toast("Couldn't load the setlists. Check your connection."));
@@ -1927,6 +1928,7 @@ function wishMaker(list) {
 const LS_STUBS = 'estimated-setlist:stubs';
 state.stubs = load(LS_STUBS, []); // [{ date, venue, city, state, songs, savedAt }]
 state.stub = null; // the date of the stub open on the Miracle Set page
+state.stubFinding = false; // typing which show, on the Miracle Set page
 state.stubQuery = '';
 let setlists = null;
 const loadSetlists = () => setlists || (setlists = fetch(`data/setlists.json${typeof __BUILD__ === 'undefined' ? '' : `?v=${__BUILD__}`}`)
@@ -2006,16 +2008,20 @@ function stubView() {
   </section>`;
 }
 
-/** The sheet: type a date or a venue, pick your show. */
-function stubSheet() {
-  return `<div class="lift-sheet shape-sheet stub-sheet" role="dialog" aria-label="Ticket Stub">
-    <button class="shape-x" data-action="stub-sheet-close" aria-label="Close">✕</button>
-    <h2>Ticket Stub</h2>
-    <span class="after-rule"></span>
-    <p>Which show were you at? Type its date or the venue, any year from 1965 to 1995.</p>
-    <input class="search stub-search" type="search" placeholder="Like 7/7/89 or Winterland" value="${esc(state.stubQuery)}" data-action="stub-search" aria-label="A date or venue" autocomplete="off">
+/**
+ * Finding your show: on the Miracle Set page itself, not a sheet (owner, Dec 22: a sheet at the bottom sat under the
+ * iPhone keyboard). The box lifts to the top while typing (liftSearch, its label with it), matches below it.
+ */
+function stubFinder() {
+  return `<button class="stub-back" data-action="stub-close">‹ My Miracle Set</button>
+  <section class="card label paper wish stub-card">
+    <p class="eyebrow">Ticket Stub</p>
+    <h2 class="show-title stub-find-title">Which show were you at?</h2>
+    <p class="w-hint">Type its date or the venue, any year from 1965 to 1995.</p>
+    <p class="w-lab">Your show</p>
+    <input class="search w-search stub-search" type="search" placeholder="Like 7/7/89 or Winterland" value="${esc(state.stubQuery)}" data-action="stub-search" aria-label="A date or venue" autocomplete="off">
     <div class="stub-found">${stubResults()}</div>
-  </div>`;
+  </section>`;
 }
 const fullYear = (y) => (y.length === 2 ? `19${y}` : y);
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -2591,7 +2597,6 @@ function renderOverlay() {
   else if (overlay === 'lift') el.innerHTML = liftView();
   else if (overlay === 'shape') el.innerHTML = shapeView();
   else if (overlay === 'road') el.innerHTML = roadView();
-  else if (overlay === 'stub') el.innerHTML = stubSheet();
   el.className = (overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
@@ -2789,7 +2794,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
-    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'stub')) {
+    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road')) {
       overlay = null;
       render();
     }
@@ -2953,24 +2958,24 @@ document.addEventListener('click', async (ev) => {
     }
     case 'shape-open': overlay = 'shape'; return renderOverlay();
     case 'stub-open': {
-      overlay = 'stub';
+      state.stubFinding = true;
       state.stubQuery = '';
-      renderOverlay();
+      render();
+      window.scrollTo(0, 0);
       $('.stub-search')?.focus(); // in the tap itself, so the phone's keyboard opens
-      if (!setlistsReady()) loadSetlists().then(() => { const f = $('.stub-found'); if (overlay === 'stub' && f) f.innerHTML = stubResults(); }, () => toast("Couldn't load the setlists. Check your connection."));
+      if (!setlistsReady()) loadSetlists().then(() => { const f = $('.stub-found'); if (state.stubFinding && f) f.innerHTML = stubResults(); }, () => toast("Couldn't load the setlists. Check your connection."));
       return;
     }
-    case 'stub-sheet-close': overlay = null; return renderOverlay();
     case 'stub-pick':
-      overlay = null;
-      renderOverlay();
+      $('.stub-search')?.blur();
+      state.stubFinding = false;
       state.stub = el.dataset.date;
       render();
       return window.scrollTo(0, 0);
-    case 'stub-close': state.stub = null; render(); return window.scrollTo(0, 0);
+    case 'stub-close': state.stub = null; state.stubFinding = false; render(); return window.scrollTo(0, 0);
     case 'stub-save': toggleStub(); return render();
     case 'stub-play': return playStub();
-    case 'open-stub': state.stub = state.stubs[+el.dataset.i].date; go('wish'); return window.scrollTo(0, 0);
+    case 'open-stub': state.stubFinding = false; state.stub = state.stubs[+el.dataset.i].date; go('wish'); return window.scrollTo(0, 0);
     case 'del-stub':
       state.stubs.splice(+el.dataset.i, 1);
       localStorage.setItem(LS_STUBS, JSON.stringify(state.stubs));

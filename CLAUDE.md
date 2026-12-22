@@ -838,6 +838,8 @@ Done:
   The show's own night is used only for a song played on no other night we have (owner, Dec 22: "if they were played in
   the 70s" they should go). Two shows on one day: keys 1968-03-08-0 / -1, `day` is the date. A song played in our years
   with no clean recording reads "no clean recording yet". Of 494 shows whose songs were all played 1972-78, 485 play.
+  Finding the show is on the Miracle Set page itself (`state.stubFinding`, `stubFinder`), not a bottom sheet (owner, Dec 22:
+  the sheet sat under the iPhone keyboard): label "Your show" and the box lift to the top while typing (liftSearch).
   Full-play count by song name: every 1972-78 show, a few from the 60s and early 70s, about half of 1979, almost no 80s/90s.
 - **Saved wording** (owner, Dec 22): tagline "The keepers. Setlists, tours, songs and stubs worth another spin." (owner's pick;
   no "tape": it implies whole original shows); the Shows list is "Estimated Setlists", each "Setlist of <date> <venue>"; a

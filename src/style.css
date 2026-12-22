@@ -1265,10 +1265,10 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .stub-song b { display: block; font: 600 18px/1.2 'Josefin Sans', sans-serif; color: var(--ink); }
 .stub-song small { display: block; font: 400 13px var(--type); color: #555; margin-top: 3px; }
 .stub-song small.late { color: var(--blue); }
-#overlay.stub { display: flex; align-items: flex-end; background: rgba(6, 14, 38, 0.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-.stub-sheet { max-height: 88vh; overflow-y: auto; }
 .stub-search { width: 100%; box-sizing: border-box; margin: 6px 0 4px; }
 .stub-hit { display: flex; gap: 12px; align-items: baseline; width: 100%; padding: 12px 2px; background: none; border: 0; border-bottom: 1px dotted #aab1be; font: 14px var(--type); color: var(--ink); text-align: left; cursor: pointer; }
 .stub-hit .dd { font-weight: 700; min-width: 74px; }
 .stub-hit .vv { flex: 1; }
 .stub-hit .pl { color: var(--red); font-weight: 700; white-space: nowrap; }
+.stub-find-title { margin: 2px 0 6px; }
+.stub-card .w-lab { margin-top: 16px; }
