@@ -881,6 +881,8 @@ Done:
   would give it away. Trust your gut!" (`GIVEAWAY`). Text fixed on opening (`helps.clues`). Checked over 360 random games:
   never only the answer left. Test hook: `estimatedSetlist.clues()`. Day of the week was tried and dropped (owner: doesn't help). Runs say "a four-night run", not "in a
   row" (Winterland 1977 had a night off); the Tidbit too.
+- **Opening's dawn a little slower** (owner, Dec 22): the pinks and peaches rise to white over 1.6 s (was 1.1; `T_WHITE`,
+  `T_HOLD`, `T_APP` in opening.js), the whole opening about 0.5 s longer. Same colours as the welcome card's dawn and the coin's.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
