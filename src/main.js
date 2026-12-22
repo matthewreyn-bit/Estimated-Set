@@ -444,7 +444,7 @@ const player = createPlayer({
 });
 
 // for checking playback from the browser console: estimatedSetlist.player.seamless
-window.estimatedSetlist = { player, state, tidbitFor: async (d) => { await loadEra(d.slice(0, 4)); await loadSetlists(); return nightTidbit(showByDate(d)); }, setLoading: (v) => { state.loading = v; renderPlayButtons(); } }; // setLoading: for tests of the waiting message
+window.estimatedSetlist = { player, state, clues: () => ({ pickClue, clueFacts, CLUE_KINDS }), tidbitFor: async (d) => { await loadEra(d.slice(0, 4)); await loadSetlists(); return nightTidbit(showByDate(d)); }, setLoading: (v) => { state.loading = v; renderPlayButtons(); } }; // setLoading: for tests of the waiting message
 // fetch the reveal card's typeface ahead of time, so the night never shows in a stand-in font first
 setTimeout(() => document.fonts?.load("400 31px 'Poiret One'").catch(() => {}), 3000);
 // the sideways cover's pattern (index.html #turn, style.css)
@@ -2846,39 +2846,49 @@ const REGIONS = [
   ['down South', /^(TX|OK|LA|AR|MS|AL|GA|FL|TN|KY|NC|SC|VA|WV)$/],
   ['back East', /^(NY|NJ|PA|CT|MA|RI|VT|NH|ME|MD|DE|DC)$/],
 ];
+// Each kind of fact has wordings from exact to vague; a clue takes the first wording that rules out at least one wrong choice
+// still in play while leaving at least one standing, counting choices crossed off, a missed guess and the other clue if it
+// is open (owner, Dec 22: the exact run clue plus the tour named the night outright). Failing that, a wording that rules out
+// none (true, just no help), never one that leaves only the answer.
 function clueFacts(d) {
   const sh = showByDate(d);
-  const facts = {};
-  // nights in a row at one hall (no more than two days apart), from that year's shows
-  const same = (eras[d.slice(0, 4)]?.shows || []).filter((x) => x.venue === sh.venue).map((x) => x.date).sort();
+  const shows = eras[d.slice(0, 4)]?.shows || [];
+  const same = shows.filter((x) => x.venue === sh.venue).map((x) => x.date).sort();
   const k = same.indexOf(d);
   let a = k, b = k;
   while (a > 0 && dayNo(same[a]) - dayNo(same[a - 1]) <= 2) a--;
   while (b < same.length - 1 && dayNo(same[b + 1]) - dayNo(same[b]) <= 2) b++;
   const n = b - a + 1;
-  facts.run = n > 1 && n <= 8
-    ? `The ${k === b && n > 2 ? 'last' : ORDINAL[k - a]} night of a ${NUMWORD[n]}-night run at the same hall.`
-    : (eras[d.slice(0, 4)]?.shows || []).filter((x) => x.city === sh.city).length === 1
-      ? `A one-night stand: their only show in that town all year.`
-      : `A single night at that hall, not part of a run.`;
+  const run = n > 1 && n <= 8
+    ? [`The ${k === b && n > 2 ? 'last' : ORDINAL[k - a]} night of a ${NUMWORD[n]}-night run at the same hall.`,
+      `Part of a ${NUMWORD[n]}-night run at the same hall.`, 'Part of a run of nights at the same hall.']
+    : shows.filter((x) => x.city === sh.city).length === 1
+      ? ['A one-night stand: their only show in that town all year.', 'A single night at that hall, not part of a run.']
+      : ['A single night at that hall, not part of a run.'];
   const t = tourOf(d);
-  facts.tour = `This one's from ${/^New Year/.test(t) ? t.replace(/^New/, 'the New') : `the ${t} tour`}.`;
+  const tour = [`This one's from ${/^New Year/.test(t) ? t.replace(/^New/, 'the New') : `the ${t} tour`}.`];
   const reg = !sh.state ? (CANADA.test(sh.city || '') ? 'up in Canada' : 'overseas') : (REGIONS.find(([, re]) => re.test(sh.state))?.[0] || 'out West');
-  facts.region = `A show ${reg}.`;
-  return facts;
-}
-function pickClue(tpl, kinds) {
-  const h = state.ghost.helps || {};
-  const left = state.guesses.filter((d) => d !== tpl.date && !h.crossed?.includes(d) && d !== h.wrong1);
-  const mine = clueFacts(tpl.date);
-  const scored = kinds.map((k) => ({ k, out: left.filter((d) => clueFacts(d)[k] !== mine[k]).length }));
-  const good = scored.find((x) => x.out >= 1 && x.out < left.length) || scored.find((x) => x.out < left.length || !left.length) || scored[0];
-  return mine[good.k];
+  return { run, tour, region: [`A show ${reg}.`] };
 }
 const CLUE_KINDS = { night: ['run'], road: ['tour', 'region'] };
-function clueText(tpl, key) {
+// when every wording would leave only the answer, the clue says so instead of giving it away
+const GIVEAWAY = "You're down to the last two, and this clue would give it away. Trust your gut!";
+// a fact's wording at a given level fits a night when that night's own wordings include it
+const fits = (d, kind, text) => clueFacts(d)[kind].includes(text);
+function pickClue(tpl, key) {
   const h = state.ghost.helps || {};
-  return h.clues?.[key] || pickClue(tpl, CLUE_KINDS[key]);
+  const other = Object.entries(h.clues || {}).filter(([k2, t]) => k2 !== key && t !== GIVEAWAY);
+  const left = state.guesses.filter((d) => d !== tpl.date && !h.crossed?.includes(d) && d !== h.wrong1
+    && other.every(([k2, text]) => CLUE_KINDS[k2].some((kind) => fits(d, kind, text))));
+  const mine = clueFacts(tpl.date);
+  const options = CLUE_KINDS[key].flatMap((kind) => mine[kind].map((text) => ({ text, out: left.filter((d) => !fits(d, kind, text)).length })));
+  // the gentlest help first: the wording that rules out the fewest (at least one), so the other clue still has work to do
+  const helps = options.filter((o) => o.out >= 1 && o.out < left.length);
+  const pick = helps.reduce((a, o) => (!a || o.out < a.out ? o : a), null) || options.find((o) => o.out === 0);
+  return pick ? pick.text : GIVEAWAY;
+}
+function clueText(tpl, key) {
+  return state.ghost.helps?.clues?.[key] || pickClue(tpl, key);
 }
 
 function mysteryView() {
@@ -3310,7 +3320,7 @@ document.addEventListener('click', async (ev) => {
       const h = (state.ghost.helps ||= { crossed: [], wrong1: null, open: {} });
       h.open[el.dataset.key] = true;
       const tpl = template();
-      if (tpl && CLUE_KINDS[el.dataset.key]) (h.clues ||= {})[el.dataset.key] ||= pickClue(tpl, CLUE_KINDS[el.dataset.key]);
+      if (tpl && CLUE_KINDS[el.dataset.key]) (h.clues ||= {})[el.dataset.key] ||= pickClue(tpl, el.dataset.key);
       persist();
       return render();
     }
