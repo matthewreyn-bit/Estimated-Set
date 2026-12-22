@@ -825,6 +825,9 @@ Done:
   the boys, then Take out / Hide / I'll place them myself. No link on an empty set.
 - **No Save show for an original night** (owner, Dec 22): the Tonight card could still offer Save show for a complete night
   loaded but not playing; it's hidden there and `toggleSave` refuses one.
+- **Saved wording** (owner, Dec 22): tagline "The keepers. Setlists, tours, songs and stubs worth another spin." (owner's pick;
+  no "tape": it implies whole original shows); the Shows list is "Estimated Setlists", each "Setlist of <date> <venue>"; a
+  complete original night saved by an older version isn't listed (kept in storage). "Stubs" anticipates Ticket Stub.
 - **Redundancy cleanup** (owner, Dec 21): the song on now in Song by song has no "Whole night ›" (the card's "Hear this
   whole night ›" above it does that); the last-tour card has no Save (see above); and the unused code is gone: the Shows
   list (`showsView`, year-browse, pick-show), the Songs tab (`songsView`, `songListView`, `songNightsView`, `playPicks`,

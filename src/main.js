@@ -1157,14 +1157,16 @@ function miniView() {
 
 
 function savedView() {
+  // only Estimated Setlists: a complete original night saved by an older version isn't listed (owner, Dec 22)
   const rows = state.saved
     .map((s, i) => {
+      if (s.ghost.original) return '';
       const e = eras[s.eraKey];
       const tpl = e?.byDate[s.ghost.template];
-      const name = s.mystery ? `Estimated Setlist · ${esc(groupOf(s.eraKey)?.label || s.eraKey)}` : tpl ? `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}` : s.ghost.template;
+      const name = s.mystery ? `Estimated Setlist · ${esc(groupOf(s.eraKey)?.label || s.eraKey)}` : `Setlist of ${tpl ? `${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}` : s.ghost.template}`;
       const nights = new Set(s.ghost.items.map((x) => x.date)).size;
       return `<div class="saved-row">
-        <button class="sr-main" data-action="open-saved" data-i="${i}"><b>${name}</b><small>${s.mystery ? 'not yet revealed' : s.eraKey} · ${s.ghost.items.length} songs ${s.ghost.original ? '· the original night' : `from ${nights} nights`} · saved ${new Date(s.savedAt).toLocaleDateString()}</small></button>
+        <button class="sr-main" data-action="open-saved" data-i="${i}"><b>${name}</b><small>${s.mystery ? 'not yet revealed' : s.eraKey} · ${s.ghost.items.length} songs from ${nights} nights · saved ${new Date(s.savedAt).toLocaleDateString()}</small></button>
         <button class="round small-x" data-action="del-saved" data-i="${i}" aria-label="Delete">${icon('x')}</button>
       </div>`;
     })
@@ -1181,10 +1183,10 @@ function savedView() {
     })
     .join('');
   return `
-  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Saved</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">Shows, tours and songs you kept</p></div></header>
+  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Saved</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">The keepers. Setlists, tours, songs and stubs worth another spin.</p></div></header>
   <div class="show-list">
-    <p class="section-label saved-head">Shows</p>
-    ${rows || '<p class="empty">No shows yet. Tap Save show on the show card to keep one.</p>'}
+    <p class="section-label saved-head">Estimated Setlists</p>
+    ${rows || '<p class="empty">None yet. Tap Save show on Tonight to keep one.</p>'}
     <p class="section-label saved-head">Tours</p>
     ${state.savedTours.map((t, i) => `<div class="saved-row">
         <button class="sr-main" data-action="open-saved-tour" data-i="${i}"><b>${esc(savedTourTitle(t))}</b><small>${t.items.length} song${t.items.length === 1 ? '' : 's'} from ${new Set(t.items.map((x) => x.date)).size} night${new Set(t.items.map((x) => x.date)).size === 1 ? '' : 's'} · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
