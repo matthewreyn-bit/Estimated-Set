@@ -1274,7 +1274,11 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .stub-card .w-lab { margin-top: 16px; }
 
 /* Guessing helps (owner, Dec 22) */
-.guess.out { opacity: 0.45; text-decoration: line-through; text-decoration-thickness: 2px; }
+/* crossed off at a set break (owner's pick 2, Dec 22; no strikethrough): faded, with a blue tag matching the missed guess's red one */
+.guess.out { position: relative; background: transparent; color: rgba(255, 255, 255, 0.4); }
+.guess.out:not(.missed) { border: 2px solid rgba(143, 168, 224, 0.35); }
+.guess.out::after { content: 'Set break · out'; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); background: #8fa8e0; color: var(--deep);
+  font: 700 10px var(--type); letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
 /* a first wrong guess (owner's pick A, Dec 22; grey wasn't right): red outline, faded text, a red "✕ Not this one" tag */
 .guess.missed { position: relative; background: transparent; border: 2px solid #d9534f; color: rgba(255, 255, 255, 0.55); }
 .guess.missed::after { content: '✕ Not this one'; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); background: var(--red); color: #fff;
@@ -1286,7 +1290,7 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .hc p:not(.hc-t) { margin: 0; font: 500 15px/1.45 var(--body); }
 .clue-head { margin-top: 22px !important; }
 /* guess buttons: brighter borders (owner, Dec 22: too faint) */
-.guess:not(.missed) { border: 2px solid #8fa8e0; }
+.guess:not(.missed):not(.out) { border: 2px solid #8fa8e0; }
 .clues { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 18px; }
 .clue { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; padding: 14px 16px; border: 1.5px dashed rgba(242, 193, 78, 0.75);
   border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #fff; font: 500 15px/1.4 var(--body); cursor: pointer; } /* a sentence: Inter */
