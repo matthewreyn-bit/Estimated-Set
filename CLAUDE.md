@@ -825,6 +825,17 @@ Done:
   the boys, then Take out / Hide / I'll place them myself. No link on an empty set.
 - **No Save show for an original night** (owner, Dec 22): the Tonight card could still offer Save show for a complete night
   loaded but not playing; it's hidden there and `toggleSave` refuses one.
+- **Ticket Stub** (owner's design, Dec 22): on Miracle Set, a dashed line above the card, "You were there. Go again" /
+  "Your night, sent back in time." (no "›": owner). It opens a sheet ("Which show were you at?", date like 7/7/89, m/yy,
+  a year, or venue/city words); picking a show opens its stub on the Miracle Set page (`state.stub`, "‹ My Miracle Set"
+  back): red ticket (M·D·YY in Limelight), the line, then Play my night or, when any song isn't in our years, the blue
+  dashed "Sound check's running long" box (owner's pick), Keep my stub in Saved, and the setlist (each song "from <date> ·
+  <venue>", or blue "not in our years yet"). Picks (`stubPicks`): best grade, then most-played night (lovedScore), each
+  night once, a segue partner from the same night, never the show itself (our lane: Relisten plays whole nights). Every
+  setlist 1965-95 is text only, public/data/setlists.json (~70 KB gzipped) from `scripts/build_setlists.py` (gdshowsdb,
+  cached in .cache/). No recordings for 1979-95: post-70s songs wait (owner: "leave out post 70s songs for now"). Plays
+  as versions (wishMaker, wish false, title "Ticket Stub"). Saved: "Ticket Stubs" (LS `estimated-setlist:stubs`).
+  Full-play count by song name: every 1972-78 show, a few from the 60s and early 70s, about half of 1979, almost no 80s/90s.
 - **Saved wording** (owner, Dec 22): tagline "The keepers. Setlists, tours, songs and stubs worth another spin." (owner's pick;
   no "tape": it implies whole original shows); the Shows list is "Estimated Setlists", each "Setlist of <date> <venue>"; a
   complete original night saved by an older version isn't listed (kept in storage). "Stubs" anticipates Ticket Stub.

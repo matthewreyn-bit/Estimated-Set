@@ -1234,3 +1234,41 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .song.current { border-bottom-color: transparent; }
 .song:has(+ .night-full) { border-bottom-color: transparent; }
 .card.label .night-full, .sheet.label .night-full { border-bottom-style: dotted; }
+
+/* Ticket Stub (owner's design, Dec 22) */
+.tk-line { display: flex; align-items: center; gap: 12px; width: calc(100% - 8px); margin: 0 4px 14px; padding: 12px 16px; box-sizing: border-box;
+  background: none; border: 1.5px dashed rgba(255, 255, 255, 0.7); border-radius: 10px; color: #fff; text-align: left; cursor: pointer; }
+.tk-line svg { flex: none; }
+.tk-line b { display: block; font: 600 17px/1.3 'Josefin Sans', sans-serif; }
+.tk-line small { display: block; font: 400 13px var(--type); opacity: 0.85; margin-top: 2px; }
+.stub-back { display: block; margin: 0 4px 10px; background: none; border: 0; color: #fff; font: 700 13px var(--type); letter-spacing: 1px; padding: 4px 0; cursor: pointer; }
+.stub { position: relative; margin: 6px 0 18px; border: 2px solid var(--red); border-radius: 6px; display: grid; grid-template-columns: 1fr 64px; color: var(--red);
+  -webkit-mask: radial-gradient(circle 10px at calc(100% - 64px) 0, #0000 98%, #000) top/100% 51% no-repeat, radial-gradient(circle 10px at calc(100% - 64px) 100%, #0000 98%, #000) bottom/100% 51% no-repeat;
+  mask: radial-gradient(circle 10px at calc(100% - 64px) 0, #0000 98%, #000) top/100% 51% no-repeat, radial-gradient(circle 10px at calc(100% - 64px) 100%, #0000 98%, #000) bottom/100% 51% no-repeat; }
+.stub-main { padding: 14px 16px; border-right: 2px dashed var(--red); min-width: 0; }
+.stub-k { font: 700 11px var(--type); letter-spacing: 3px; text-transform: uppercase; margin: 0; }
+.stub-d { font: 400 40px/1.05 'Limelight', serif; margin: 8px 0 4px; letter-spacing: 1px; }
+.stub-v { font: 600 20px/1.2 'Josefin Sans', sans-serif; margin: 0; }
+.stub-c { font: 400 13px var(--type); margin: 2px 0 10px; }
+.stub-row { display: flex; justify-content: space-between; gap: 8px; font: 700 11px var(--type); letter-spacing: 1.5px; text-transform: uppercase; border-top: 1px dotted var(--red); padding-top: 8px; }
+.stub-side { display: flex; align-items: center; justify-content: center; }
+.stub-side span { writing-mode: vertical-rl; transform: rotate(180deg); font: 700 13px var(--type); letter-spacing: 4px; text-transform: uppercase; white-space: nowrap; }
+.stub-note { font: 600 17px/1.35 'Josefin Sans', sans-serif; color: var(--deep); text-align: center; margin: 0 0 14px; }
+.stub-play { width: 100%; }
+.stub-keep-row { text-align: center; margin: 10px 0 4px; }
+.stub-keep.on { color: var(--deep); }
+.soon { border: 2px dashed var(--blue); border-radius: 10px; padding: 14px 16px 16px; text-align: center; margin: 4px 0 6px; }
+.soon-h { font: 700 13px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin: 0 0 6px; }
+.soon p:not(.soon-h) { font: 600 16px/1.35 'Josefin Sans', sans-serif; color: var(--deep); margin: 0 0 12px; }
+.stub-set { font: 700 13px var(--type); letter-spacing: 2px; color: var(--red); text-transform: uppercase; margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px dotted var(--blue); }
+.stub-song { padding: 9px 0; border-bottom: 1px dotted #aab1be; }
+.stub-song b { display: block; font: 600 18px/1.2 'Josefin Sans', sans-serif; color: var(--ink); }
+.stub-song small { display: block; font: 400 13px var(--type); color: #555; margin-top: 3px; }
+.stub-song small.late { color: var(--blue); }
+#overlay.stub { display: flex; align-items: flex-end; background: rgba(6, 14, 38, 0.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.stub-sheet { max-height: 88vh; overflow-y: auto; }
+.stub-search { width: 100%; box-sizing: border-box; margin: 6px 0 4px; }
+.stub-hit { display: flex; gap: 12px; align-items: baseline; width: 100%; padding: 12px 2px; background: none; border: 0; border-bottom: 1px dotted #aab1be; font: 14px var(--type); color: var(--ink); text-align: left; cursor: pointer; }
+.stub-hit .dd { font-weight: 700; min-width: 74px; }
+.stub-hit .vv { flex: 1; }
+.stub-hit .pl { color: var(--red); font-weight: 700; white-space: nowrap; }

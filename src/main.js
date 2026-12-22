@@ -1187,6 +1187,11 @@ function savedView() {
   <div class="show-list">
     <p class="section-label saved-head">Estimated Setlists</p>
     ${rows || '<p class="empty">None yet. Tap Save show on Tonight to keep one.</p>'}
+    <p class="section-label saved-head">Ticket Stubs</p>
+    ${state.stubs.map((t, i) => `<div class="saved-row">
+        <button class="sr-main" data-action="open-stub" data-i="${i}"><b>${fmtDate(t.date)} ${esc(shortVenue(t.venue))}</b><small>${esc(place(t))} · ${t.songs} songs · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
+        <button class="round small-x" data-action="del-stub" data-i="${i}" aria-label="Delete">${icon('x')}</button>
+      </div>`).join('') || '<p class="empty">None yet. On Miracle Set, tap You were there.</p>'}
     <p class="section-label saved-head">Tours</p>
     ${state.savedTours.map((t, i) => `<div class="saved-row">
         <button class="sr-main" data-action="open-saved-tour" data-i="${i}"><b>${esc(savedTourTitle(t))}</b><small>${t.items.length} song${t.items.length === 1 ? '' : 's'} from ${new Set(t.items.map((x) => x.date)).size} night${new Set(t.items.map((x) => x.date)).size === 1 ? '' : 's'} · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
@@ -1675,6 +1680,14 @@ function wishView() {
     Promise.all([loadSongIndex(), loadLoved()]).then(() => state.view === 'wish' && render(), () => toast("Couldn't load the songs. Check your connection."));
     return `${head}<p class="empty">Loading the songs…</p>`;
   }
+  if (state.stub) {
+    if (!setlistsReady()) {
+      loadSetlists().then(() => state.view === 'wish' && render(), () => toast("Couldn't load the setlists. Check your connection."));
+      return `${head}<p class="empty">Loading your night…</p>`;
+    }
+    const v = stubView();
+    if (v) return head + v;
+  }
   const w = state.wish;
   const chips = yearButtons().map((e) => { const on = yearsOf(e.key).every((y) => w.years.includes(y)); return `<button class="w-chip ${on ? 'on' : ''}" data-action="wish-year" data-year="${e.key}" aria-pressed="${on}">${e.label}</button>`; }).join('')
     + `<button class="w-chip ${w.years.length ? '' : 'on'}" data-action="wish-year" data-year="all" aria-pressed="${!w.years.length}">All years</button>`;
@@ -1705,6 +1718,7 @@ function wishView() {
     if (showBars && !o.some((r) => r.set === 3)) rows += enc();
   }
   return `${head}
+  <button class="tk-line" data-action="stub-open">${TICKET}<span><b>You were there. Go again</b><small>Your night, sent back in time.</small></span></button>
   <section class="card label paper wish">
     <div class="w-head"><span class="wcoin">${coin('wish', { gold: true })}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title">My Night · ${w.items.length} song${w.items.length === 1 ? '' : 's'}</h2></div></div>
     <p class="w-lab">Songs come from</p>
@@ -1902,6 +1916,144 @@ function wishMaker(list) {
       return { name: x.name, setLabel: x.label, segue: segue && nx.label === x.label, kind: 'own', date: x.date, srcPos: x.srcPos, wishK: x.wishK };
     }),
   });
+}
+
+// ------------------------------------------------------------- Ticket Stub ---
+// (owner's design, Dec 22): "You were there. Go again" on the Miracle Set page. Type a show you went to, any year
+// 1965-95 (every setlist, text only: public/data/setlists.json by scripts/build_setlists.py); its stub and setlist show,
+// each song from another night in our years: the best-sounding recording, then the night listeners play most, each
+// night once (a segue keeps its partner from the same night). Never the night itself (keeps our lane; Relisten has it).
+// A song not in our years yet reads so in blue, and the night doesn't play ("Sound check's running long") until all are.
+const LS_STUBS = 'estimated-setlist:stubs';
+state.stubs = load(LS_STUBS, []); // [{ date, venue, city, state, songs, savedAt }]
+state.stub = null; // the date of the stub open on the Miracle Set page
+state.stubQuery = '';
+let setlists = null;
+const loadSetlists = () => setlists || (setlists = fetch(`data/setlists.json${typeof __BUILD__ === 'undefined' ? '' : `?v=${__BUILD__}`}`)
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error('setlists'))))
+  .then((j) => {
+    const list = j.shows.map(([date, venue, city, st, sets]) => ({ date, venue, city, state: st,
+      sets: sets.map(([label, cs]) => ({ label, songs: cs.map((c) => ({ name: j.songs[c >> 1], segue: !!(c & 1) })) })) }));
+    return (setlists = { list, byDate: new Map(list.map((s) => [s.date, s])) });
+  })
+  .catch((e) => { setlists = null; throw e; }));
+const setlistsReady = () => setlists && !(setlists instanceof Promise);
+const TICKET = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M15 7v10" stroke-dasharray="1.6 1.8"/></svg>';
+
+const stubPickCache = new Map();
+/** The stub's songs in order, each { name, segue, label, pick: { date, srcPos } or null when not in our years yet }. */
+function stubPicks(sh) {
+  if (stubPickCache.has(sh.date)) return stubPickCache.get(sh.date);
+  const used = new Set();
+  let prev = null;
+  const rows = sh.sets.flatMap((st) => st.songs.map((sg) => ({ ...sg, label: st.label }))).map((sg) => {
+    const vs = (songIndex.get(sg.name) || []).filter((v) => v.date !== sh.date);
+    // after a segue, the partner from the same night when it was played there too (Scarlet > Fire)
+    let pick = prev?.segue && prev.pick ? vs.find((v) => v.date === prev.pick.date && v.srcPos === prev.pick.srcPos + 1) || null : null;
+    if (!pick && vs.length) {
+      const fresh = vs.filter((v) => !used.has(v.date));
+      const pool = fresh.length ? fresh : vs;
+      const best = Math.min(...pool.map((v) => v.grade));
+      pick = pool.filter((v) => v.grade === best).reduce((a, b) => (lovedScore(b) > lovedScore(a) ? b : a));
+    }
+    if (pick) used.add(pick.date);
+    return (prev = { ...sg, pick: pick && { date: pick.date, srcPos: pick.srcPos } });
+  });
+  stubPickCache.set(sh.date, rows);
+  return rows;
+}
+
+const nightDots = (iso) => { const [y, m, d] = iso.split('-'); return `${+m}·${+d}·${y.slice(2)}`; };
+function stubTicket(sh, n) {
+  const labels = sh.sets.map((st) => st.label).join(' · ');
+  return `<div class="stub" role="img" aria-label="Ticket stub: ${esc(fmtDate(sh.date))}, ${esc(sh.venue)}">
+    <div class="stub-main"><p class="stub-k">Admit one · You were there</p><p class="stub-d">${nightDots(sh.date)}</p>
+    <p class="stub-v">${esc(sh.venue)}</p><p class="stub-c">${esc(place(sh))}</p>
+    <div class="stub-row"><span>${labels}</span><span>${n} songs</span></div></div>
+    <div class="stub-side"><span>My ticket stub</span></div></div>`;
+}
+
+function stubView() {
+  const sh = setlists.byDate.get(state.stub);
+  if (!sh) { state.stub = null; return null; }
+  const rows = stubPicks(sh);
+  const ready = rows.length && rows.every((r) => r.pick);
+  const kept = state.stubs.some((s) => s.date === sh.date);
+  const keep = `<button class="save-show reshuffle-btn stub-keep ${kept ? 'on' : ''}" data-action="stub-save" aria-pressed="${kept}">${kept ? 'Kept in Saved ✓' : 'Keep my stub in Saved'}</button>`;
+  if (ready) setTimeout(() => warmOpenings([firstOpening(rows[0].pick.date, rows[0].pick.srcPos)].filter(Boolean)), 0);
+  const sets = sh.sets.map((st, i) => {
+    const before = sh.sets.slice(0, i).reduce((t, x) => t + x.songs.length, 0);
+    return `<p class="stub-set">${esc(st.label)}</p>${rows.slice(before, before + st.songs.length).map((r) => {
+      const v = r.pick && showByDate(r.pick.date);
+      return `<div class="stub-song"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b><small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : 'not in our years yet'}</small></div>`;
+    }).join('')}`;
+  }).join('');
+  return `<button class="stub-back" data-action="stub-close">‹ My Miracle Set</button>
+  <section class="card label paper wish stub-card">
+    ${stubTicket(sh, rows.length)}
+    <p class="stub-note">Your night, sent back in time.</p>
+    ${ready ? `<button class="btn-play stub-play" data-action="stub-play">${icon('play')}<span>Play my night</span></button><div class="stub-keep-row">${keep}</div>`
+    : `<div class="soon"><p class="soon-h">Sound check's running long</p><p>A few songs from your night aren't ready yet. We'll play it start to finish once they are.</p>${keep}</div>`}
+    ${sets}
+  </section>`;
+}
+
+/** The sheet: type a date or a venue, pick your show. */
+function stubSheet() {
+  return `<div class="lift-sheet shape-sheet stub-sheet" role="dialog" aria-label="Ticket Stub">
+    <button class="shape-x" data-action="stub-sheet-close" aria-label="Close">✕</button>
+    <h2>Ticket Stub</h2>
+    <span class="after-rule"></span>
+    <p>Which show were you at? Type its date or the venue, any year from 1965 to 1995.</p>
+    <input class="search stub-search" type="search" placeholder="Like 7/7/89 or Winterland" value="${esc(state.stubQuery)}" data-action="stub-search" aria-label="A date or venue" autocomplete="off">
+    <div class="stub-found">${stubResults()}</div>
+  </div>`;
+}
+const fullYear = (y) => (y.length === 2 ? `19${y}` : y);
+const pad2 = (n) => String(n).padStart(2, '0');
+const dayNo = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5;
+/** Shows for what was typed, and whether the first is the exact date. */
+function stubFind(q) {
+  const L = setlists.list;
+  let m = q.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/) || q.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) {
+    const iso = m[1].length === 4 ? `${m[1]}-${pad2(m[2])}-${pad2(m[3])}` : `${fullYear(m[3])}-${pad2(m[1])}-${pad2(m[2])}`;
+    const exact = setlists.byDate.get(iso);
+    const near = L.filter((s) => s !== exact).map((s) => [Math.abs(dayNo(s.date) - dayNo(iso)), s]).sort((a, b) => a[0] - b[0])
+      .slice(0, exact ? 2 : 3).map((x) => x[1]).sort((a, b) => (a.date < b.date ? -1 : 1));
+    return { hits: exact ? [exact, ...near] : near, exact: !!exact };
+  }
+  m = q.match(/^(\d{1,2})[/.-](\d{2}|\d{4})$/);
+  if (m) { const pre = `${fullYear(m[2])}-${pad2(m[1])}`; return { hits: L.filter((s) => s.date.startsWith(pre)) }; }
+  m = q.match(/^(19)?(\d{2})$/);
+  if (m) return { hits: L.filter((s) => s.date.startsWith(`19${m[2]}`)).slice(0, 120) };
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  return { hits: L.filter((s) => { const t = fold(`${s.venue} ${s.city} ${s.state} ${s.date.slice(0, 4)} ${s.date.slice(2, 4)}`); return words.every((w) => t.includes(w)); }).slice(0, 60) };
+}
+function stubResults() {
+  if (!setlistsReady()) return '<p class="w-note">Loading the setlists…</p>';
+  const q = state.stubQuery.trim();
+  if (!q) return '';
+  const { hits, exact } = stubFind(q);
+  if (!hits.length) return `<p class="w-note">No show found for “${esc(q)}”. Try a date like 7/7/89, or a venue or city.</p>`;
+  return hits.map((s, i) => `<button class="stub-hit" data-action="stub-pick" data-date="${s.date}"><span class="dd">${fmtDate(s.date)}</span><span class="vv">${esc(s.venue)}, ${esc(place(s))}</span>${exact && i === 0 ? '<span class="pl">This one</span>' : ''}</button>`).join('');
+}
+
+async function playStub() {
+  const sh = setlists.byDate.get(state.stub);
+  const rows = sh && stubPicks(sh);
+  if (!rows || !rows.every((r) => r.pick)) return;
+  const list = rows.map((r) => ({ name: r.name, date: r.pick.date, srcPos: r.pick.srcPos, label: r.label }));
+  const make = wishMaker(list);
+  return startVersions([], list, 0, { title: 'Ticket Stub', sub: `${fmtDate(sh.date)} ${shortVenue(sh.venue)}, sent back in time` },
+    { stub: sh.date }, (era) => ({ ...make(era), wish: false, song: 'Ticket Stub' }));
+}
+function toggleStub() {
+  const sh = setlists.byDate.get(state.stub);
+  const i = state.stubs.findIndex((s) => s.date === sh.date);
+  if (i >= 0) state.stubs.splice(i, 1);
+  else state.stubs.unshift({ date: sh.date, venue: sh.venue, city: sh.city, state: sh.state, songs: sh.sets.reduce((t, x) => t + x.songs.length, 0), savedAt: Date.now() });
+  localStorage.setItem(LS_STUBS, JSON.stringify(state.stubs));
 }
 
 // ------------------------------------------------------------------ Shuffle ---
@@ -2431,6 +2583,7 @@ function renderOverlay() {
   else if (overlay === 'lift') el.innerHTML = liftView();
   else if (overlay === 'shape') el.innerHTML = shapeView();
   else if (overlay === 'road') el.innerHTML = roadView();
+  else if (overlay === 'stub') el.innerHTML = stubSheet();
   el.className = (overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
@@ -2628,7 +2781,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
-    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road')) {
+    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'stub')) {
       overlay = null;
       render();
     }
@@ -2791,6 +2944,29 @@ document.addEventListener('click', async (ev) => {
       return render();
     }
     case 'shape-open': overlay = 'shape'; return renderOverlay();
+    case 'stub-open': {
+      overlay = 'stub';
+      state.stubQuery = '';
+      renderOverlay();
+      $('.stub-search')?.focus(); // in the tap itself, so the phone's keyboard opens
+      if (!setlistsReady()) loadSetlists().then(() => { const f = $('.stub-found'); if (overlay === 'stub' && f) f.innerHTML = stubResults(); }, () => toast("Couldn't load the setlists. Check your connection."));
+      return;
+    }
+    case 'stub-sheet-close': overlay = null; return renderOverlay();
+    case 'stub-pick':
+      overlay = null;
+      renderOverlay();
+      state.stub = el.dataset.date;
+      render();
+      return window.scrollTo(0, 0);
+    case 'stub-close': state.stub = null; render(); return window.scrollTo(0, 0);
+    case 'stub-save': toggleStub(); return render();
+    case 'stub-play': return playStub();
+    case 'open-stub': state.stub = state.stubs[+el.dataset.i].date; go('wish'); return window.scrollTo(0, 0);
+    case 'del-stub':
+      state.stubs.splice(+el.dataset.i, 1);
+      localStorage.setItem(LS_STUBS, JSON.stringify(state.stubs));
+      return render();
     case 'shape-off': case 'shape-hide':
       overlay = null;
       renderOverlay();
@@ -2918,6 +3094,10 @@ document.addEventListener('input', (ev) => {
   const a = ev.target.dataset.action;
   if (ev.target.id === 'progress') {
     player.seek(+ev.target.value);
+  } else if (a === 'stub-search') {
+    state.stubQuery = ev.target.value;
+    const f = $('.stub-found');
+    if (f) f.innerHTML = stubResults();
   } else if (a === 'wish-search') {
     state.wishQuery = ev.target.value;
     state.wishAllNights = false;
