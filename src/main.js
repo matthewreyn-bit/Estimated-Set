@@ -2815,7 +2815,7 @@ function firstTryCheer() {
 // a guess months off rotates through nods to song titles, never lyrics (owner's picks and order, Dec 22); kept with the
 // show so the curtain card and the Mystery page say the same
 const FAR_MISSES = ["Wrong door, but the music's still good.", 'Missed that one, but the music never stopped.',
-  'Way off. Must have been the roses.', "Not this night. Keep on truckin'.", 'Off course, but going down the road feeling fine.'];
+  'Way off. Must have been the roses.', "Not this night. Keep on truckin'.", "Off course, but goin' down the road feeling fine."];
 const LS_FAR = 'estimated-setlist:far-n';
 function farMiss() {
   const h = state.ghost.helps || (state.ghost.helps = { crossed: [], wrong1: null, open: {} });
