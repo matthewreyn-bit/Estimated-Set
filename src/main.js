@@ -2812,13 +2812,27 @@ function firstTryCheer() {
 }
 // The verdict on the reveal (owner, Dec 22, picks B and 3): a right second try is plain (no "!", so it isn't the
 // first-try cheer); a miss says how close it was, on hotCold's measure, then names the guess.
+// a guess months off rotates through nods to song titles, never lyrics (owner's picks and order, Dec 22); kept with the
+// show so the curtain card and the Mystery page say the same
+const FAR_MISSES = ["Wrong door, but the music's still good.", 'Missed that one, but the music never stopped.',
+  'Way off. Must have been the roses.', "Not this night. Keep on truckin'.", 'Off course, but going down the road feeling fine.'];
+const LS_FAR = 'estimated-setlist:far-n';
+function farMiss() {
+  const h = state.ghost.helps || (state.ghost.helps = { crossed: [], wrong1: null, open: {} });
+  if (!h.far) {
+    const n = Number(localStorage.getItem(LS_FAR)) || 0;
+    h.far = FAR_MISSES[n % FAR_MISSES.length];
+    localStorage.setItem(LS_FAR, String(n + 1));
+  }
+  return h.far;
+}
 function verdictText(g, tpl, name) {
   if (!g) return '';
   if (g === tpl.date) return state.ghost.helps?.wrong1 ? 'Found it on the second try.' : firstTryCheer();
   const days = Math.abs(dayNo(g) - dayNo(tpl.date));
   const line = days <= 14 ? 'So close. Same tour, just a few nights off.'
     : tourOf(g) === tourOf(tpl.date) || days <= 60 ? 'Right tour, wrong night.'
-    : "Wrong door, but the music's still good.";
+    : farMiss();
   return `${line} You guessed ${name}.`;
 }
 function hotCold(d, tpl, guessName) {

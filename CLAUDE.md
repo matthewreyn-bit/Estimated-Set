@@ -860,7 +860,10 @@ Done:
   perfectly!", "Second sight!", "The prophecy holds!", "You're a savant!"; always "You're a savant!" after the rare-song clue was opened; `CHEERS`, counter
   `estimated-setlist:cheer-n`, the line kept on `ghost.helps.cheer`); second try "Found it on the second try." (no "!"); a miss
   by closeness: within two weeks "So close. Same tour, just a few nights off.", same tour or within two months "Right tour,
-  wrong night.", further "Wrong door, but the music's still good.", then "You guessed <date venue>.". No guess: blank.
+  wrong night.", further one of five nods to song titles in the owner's order, the next each time ("Wrong door, but the music's still good.",
+  "Missed that one, but the music never stopped.", "Way off. Must have been the roses.", "Not this night. Keep on truckin'.",
+  "Off course, but going down the road feeling fine."; `FAR_MISSES`, `estimated-setlist:far-n`, kept on `helps.far`; titles
+  only, never lyrics), then "You guessed <date venue>.". No guess: blank.
 - **"Setlist from", not "running order"** (owner, Dec 22): On Tour says "The setlist from 2/23/74, Winterland · 1974 tours"
   (was "The running order of … · staying in 1974"), Playing "Setlist from <date> · <venue>", the last-tour card "following the
   setlists from:", the tagline "Real setlists, songs from any night." Kept: About's "an Estimated Setlist already waiting: a
