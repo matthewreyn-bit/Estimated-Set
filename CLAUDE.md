@@ -852,7 +852,8 @@ Done:
   through the door.", the dotted rule with the red diamond, a red Go to the show button and "More about the app any time
   under the gear" (`welcomeView`, overlay 'welcome', `#overlay.settings.welcome`). Go to the show fades to white
   (`#white-fade`, 0.75 s), shows Tonight and fades the white off; nothing plays until then. Shown once per phone
-  (`estimated-setlist:welcomed`, set on the tap). Tests must set that key in their init script, or the card covers the app.
+  (`estimated-setlist:welcomed-2`, set on the tap; bumped from `welcomed` on Dec 22 so the owner and friends see it once
+  more: bump the number to show it to everyone again). Tests must set that key in their init script, or the card covers the app.
 - **Reveal verdicts** (owner, Dec 22, picks B and 3; `verdictText` in main.js, curtain card and Mystery answer): first try
   one of five lines in the owner's order, the next at each win ("Prophetic!", "Called it!", "Estimated
   perfectly!", "Second sight!", "The prophecy holds!"; `CHEERS`, counter
