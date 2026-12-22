@@ -854,7 +854,9 @@ Done:
   (`#white-fade`, 0.75 s), shows Tonight and fades the white off; nothing plays until then. Shown once per phone
   (`estimated-setlist:welcomed`, set on the tap). Tests must set that key in their init script, or the card covers the app.
 - **Reveal verdicts** (owner, Dec 22, picks B and 3; `verdictText` in main.js, curtain card and Mystery answer): first try
-  "You got it!" (rotating prophecy lines offered, awaiting pick); second try "Found it on the second try." (no "!"); a miss
+  one of six lines in the owner's order, the next at each win ("Prophetic!", "Called it!", "Estimated
+  perfectly!", "The crystal ball was right!", "Second sight!", "The prophecy holds!"; `CHEERS`, counter
+  `estimated-setlist:cheer-n`, the line kept on `ghost.helps.cheer`); second try "Found it on the second try." (no "!"); a miss
   by closeness: within two weeks "So close. Same tour, just a few nights off.", same tour or within two months "Right tour,
   wrong night.", further "Wrong door, but the music's still good.", then "You guessed <date venue>.". No guess: blank.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s

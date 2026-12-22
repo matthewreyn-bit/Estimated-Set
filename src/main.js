@@ -2797,11 +2797,24 @@ function stepHelps(tpl) {
   h.more = allLabels.length >= 3 && h.crossed.length < 2;
   return h;
 }
+// A right first guess cheers with the app's prophecy (owner's picks and order, Dec 22), the next line at each win; the
+// line is kept with the show so the curtain card and the Mystery page say the same.
+const CHEERS = ['Prophetic!', 'Called it!', 'Estimated perfectly!', 'The crystal ball was right!', 'Second sight!', 'The prophecy holds!'];
+const LS_CHEER = 'estimated-setlist:cheer-n';
+function firstTryCheer() {
+  const h = state.ghost.helps || (state.ghost.helps = { crossed: [], wrong1: null, open: {} });
+  if (!h.cheer) {
+    const n = Number(localStorage.getItem(LS_CHEER)) || 0;
+    h.cheer = CHEERS[n % CHEERS.length];
+    localStorage.setItem(LS_CHEER, String(n + 1));
+  }
+  return h.cheer;
+}
 // The verdict on the reveal (owner, Dec 22, picks B and 3): a right second try is plain (no "!", so it isn't the
 // first-try cheer); a miss says how close it was, on hotCold's measure, then names the guess.
 function verdictText(g, tpl, name) {
   if (!g) return '';
-  if (g === tpl.date) return state.ghost.helps?.wrong1 ? 'Found it on the second try.' : 'You got it!';
+  if (g === tpl.date) return state.ghost.helps?.wrong1 ? 'Found it on the second try.' : firstTryCheer();
   const days = Math.abs(dayNo(g) - dayNo(tpl.date));
   const line = days <= 14 ? 'So close. Same tour, just a few nights off.'
     : tourOf(g) === tourOf(tpl.date) || days <= 60 ? 'Right tour, wrong night.'
