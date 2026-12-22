@@ -853,7 +853,7 @@ Done:
   under the gear" (`welcomeView`, overlay 'welcome', `#overlay.settings.welcome`). Go to the show raises a dawn from
   the button (white with the opening's peach and pink edge, 1.3 s, `#white-fade`; a plain white fade was invisible over the
   white card, owner, Dec 22), shows Tonight and lifts the white (0.9 s); nothing plays until then. Shown once per phone
-  (`estimated-setlist:welcomed-2`, set on the tap; bumped from `welcomed` on Dec 22 so the owner and friends see it once
+  (`estimated-setlist:welcomed-3`, set on the tap; bumped from `welcomed` twice on Dec 22 so the owner and friends see it once
   more: bump the number to show it to everyone again). Tests must set that key in their init script, or the card covers the app.
 - **Reveal verdicts** (owner, Dec 22, picks B and 3; `verdictText` in main.js, curtain card and Mystery answer): first try
   one of five lines in the owner's order, the next at each win ("Prophetic!", "Called it!", "Estimated
