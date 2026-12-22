@@ -2799,10 +2799,12 @@ function stepHelps(tpl) {
 }
 // A right first guess cheers with the app's prophecy (owner's picks and order, Dec 22), the next line at each win; the
 // line is kept with the show so the curtain card and the Mystery page say the same.
-const CHEERS = ['Prophetic!', 'Called it!', 'Estimated perfectly!', 'Second sight!', 'The prophecy holds!'];
+const CHEERS = ['Prophetic!', 'Called it!', 'Estimated perfectly!', 'Second sight!', 'The prophecy holds!', "You're a savant!"];
 const LS_CHEER = 'estimated-setlist:cheer-n';
 function firstTryCheer() {
   const h = state.ghost.helps || (state.ghost.helps = { crossed: [], wrong1: null, open: {} });
+  // the rare-song clue is a stat only a savant could use (owner, Dec 22), so a right guess after opening it says so
+  if (!h.cheer && h.open?.rare) h.cheer = "You're a savant!";
   if (!h.cheer) {
     const n = Number(localStorage.getItem(LS_CHEER)) || 0;
     h.cheer = CHEERS[n % CHEERS.length];

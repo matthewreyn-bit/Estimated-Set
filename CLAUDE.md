@@ -857,7 +857,7 @@ Done:
   more: bump the number to show it to everyone again). Tests must set that key in their init script, or the card covers the app.
 - **Reveal verdicts** (owner, Dec 22, picks B and 3; `verdictText` in main.js, curtain card and Mystery answer): first try
   one of five lines in the owner's order, the next at each win ("Prophetic!", "Called it!", "Estimated
-  perfectly!", "Second sight!", "The prophecy holds!"; `CHEERS`, counter
+  perfectly!", "Second sight!", "The prophecy holds!", "You're a savant!"; always "You're a savant!" after the rare-song clue was opened; `CHEERS`, counter
   `estimated-setlist:cheer-n`, the line kept on `ghost.helps.cheer`); second try "Found it on the second try." (no "!"); a miss
   by closeness: within two weeks "So close. Same tour, just a few nights off.", same tour or within two months "Right tour,
   wrong night.", further "Wrong door, but the music's still good.", then "You guessed <date venue>.". No guess: blank.
