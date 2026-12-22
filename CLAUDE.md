@@ -873,7 +873,7 @@ Done:
   choice, the part of the country ("A show out West / in the Midwest / down South / back East / up in Canada / overseas").
   `clueFacts` gives each kind's wordings from exact to vague (run: "The second night of a three-night run…" > "Part of a
   three-night run…" > "Part of a run of nights…"); `pickClue` takes the one ruling out the fewest wrong choices (at least
-  one) while leaving at least one standing, counting set-break crossings, a missed guess and the other clue if open (owner,
+  one; on a tie the vaguer wording, owner: vague to exact) while leaving at least one standing, counting set-break crossings, a missed guess and the other clue if open (owner,
   Dec 22: exact run + tour named 6/8/77 outright); else one ruling out none; else "You're down to the last two, and this clue
   would give it away. Trust your gut!" (`GIVEAWAY`). Text fixed on opening (`helps.clues`). Checked over 360 random games:
   never only the answer left. Test hook: `estimatedSetlist.clues()`. Day of the week was tried and dropped (owner: doesn't help). Runs say "a four-night run", not "in a

@@ -2884,7 +2884,8 @@ function pickClue(tpl, key) {
   const options = CLUE_KINDS[key].flatMap((kind) => mine[kind].map((text) => ({ text, out: left.filter((d) => !fits(d, kind, text)).length })));
   // the gentlest help first: the wording that rules out the fewest (at least one), so the other clue still has work to do
   const helps = options.filter((o) => o.out >= 1 && o.out < left.length);
-  const pick = helps.reduce((a, o) => (!a || o.out < a.out ? o : a), null) || options.find((o) => o.out === 0);
+  // on a tie the vaguer wording wins (owner, Dec 22: vague to exact); an exact one only when nothing vaguer helps
+  const pick = helps.reduce((a, o) => (!a || o.out <= a.out ? o : a), null) || options.filter((o) => o.out === 0).at(-1);
   return pick ? pick.text : GIVEAWAY;
 }
 function clueText(tpl, key) {
