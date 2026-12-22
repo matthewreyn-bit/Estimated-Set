@@ -799,7 +799,7 @@ function reveal(auto = false) {
     date: fmtDate(tpl.date),
     venue: shortVenue(tpl.venue),
     city: place(tpl),
-    verdict: !g ? '' : g === tpl.date ? (state.ghost.helps?.wrong1 ? 'You got it on the second try!' : 'You got it!') : `You guessed ${fmtDate(g)} ${guessed ? shortVenue(guessed.venue) : ''}.`.replace(' .', '.'),
+    verdict: verdictText(g, tpl, `${fmtDate(g || tpl.date)} ${guessed ? shortVenue(guessed.venue) : ''}`.trim()),
     win: !!g && g === tpl.date,
     tidbit: nightTidbit(tpl),
     encore: auto,
@@ -2797,6 +2797,17 @@ function stepHelps(tpl) {
   h.more = allLabels.length >= 3 && h.crossed.length < 2;
   return h;
 }
+// The verdict on the reveal (owner, Dec 22, picks B and 3): a right second try is plain (no "!", so it isn't the
+// first-try cheer); a miss says how close it was, on hotCold's measure, then names the guess.
+function verdictText(g, tpl, name) {
+  if (!g) return '';
+  if (g === tpl.date) return state.ghost.helps?.wrong1 ? 'Found it on the second try.' : 'You got it!';
+  const days = Math.abs(dayNo(g) - dayNo(tpl.date));
+  const line = days <= 14 ? 'So close. Same tour, just a few nights off.'
+    : tourOf(g) === tourOf(tpl.date) || days <= 60 ? 'Right tour, wrong night.'
+    : "Wrong door, but the music's still good.";
+  return `${line} You guessed ${name}.`;
+}
 function hotCold(d, tpl, guessName) {
   const days = Math.abs(dayNo(d) - dayNo(tpl.date));
   const [t, msg] = days <= 14 ? ['Close', "you're on the right tour, within two weeks"]
@@ -2855,7 +2866,7 @@ function mysteryView() {
         <h3>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</h3>
         <p>${esc(tpl.venue)}, ${esc(place(tpl))}</p>
         <p class="tidbit"><span>Tidbit</span>${esc(nightTidbit(tpl))}</p>
-        ${state.guess ? `<p class="verdict">${state.guess === tpl.date ? (g.helps?.wrong1 ? 'You got it on the second try!' : 'You got it!') : `You guessed ${guessName(state.guess)}.`}</p>` : ''}
+        ${state.guess ? `<p class="verdict">${esc(verdictText(state.guess, tpl, guessName(state.guess)))}</p>` : ''}
       </section>`
     : '';
   return `<div class="myst">

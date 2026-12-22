@@ -853,6 +853,10 @@ Done:
   under the gear" (`welcomeView`, overlay 'welcome', `#overlay.settings.welcome`). Go to the show fades to white
   (`#white-fade`, 0.75 s), shows Tonight and fades the white off; nothing plays until then. Shown once per phone
   (`estimated-setlist:welcomed`, set on the tap). Tests must set that key in their init script, or the card covers the app.
+- **Reveal verdicts** (owner, Dec 22, picks B and 3; `verdictText` in main.js, curtain card and Mystery answer): first try
+  "You got it!" (rotating prophecy lines offered, awaiting pick); second try "Found it on the second try." (no "!"); a miss
+  by closeness: within two weeks "So close. Same tour, just a few nights off.", same tour or within two months "Right tour,
+  wrong night.", further "Wrong door, but the music's still good.", then "You guessed <date venue>.". No guess: blank.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
