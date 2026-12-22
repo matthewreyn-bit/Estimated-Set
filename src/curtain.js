@@ -169,7 +169,7 @@ export function reliefUrl() {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-export function playCurtain({ date, venue, city, verdict = '', win = false, encore = true, button = 'Back to the music' }) {
+export function playCurtain({ date, venue, city, verdict = '', tidbit = '', win = false, encore = true, button = 'Back to the music' }) {
   document.getElementById('curtain-show')?.remove();
   const box = document.createElement('div');
   box.id = 'curtain-show';
@@ -185,6 +185,7 @@ export function playCurtain({ date, venue, city, verdict = '', win = false, enco
       <p class="cw-city">${esc(city)}</p>
       <div class="cw-rule"></div>
       ${verdict ? `<p class="cw-verdict">${esc(verdict)}</p>` : ''}
+      ${tidbit ? `<p class="cw-why"><span class="tb">Tidbit</span>${esc(tidbit)}</p>` : ''}
       <button class="cw-done" type="button">${esc(button)}</button>
     </div>
     <div class="cw-curtain" aria-hidden="true"><div class="cw-velvet" style='--damask: ${damaskUrl()}'></div><div class="cw-fringe"></div>

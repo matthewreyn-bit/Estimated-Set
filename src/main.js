@@ -362,6 +362,7 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
     state.guess = null;
   } else if (prevHelps && prevHelps.template === ghost.template) ghost.helps = prevHelps;
   state.guesses = pickGuesses();
+  if (state.mystery && !ghost.original) setTimeout(() => Promise.resolve(loadSetlists()).catch(() => {}), 0); // for the reveal's Tidbit
   persist();
 }
 
@@ -443,7 +444,7 @@ const player = createPlayer({
 });
 
 // for checking playback from the browser console: estimatedSetlist.player.seamless
-window.estimatedSetlist = { player, state, setLoading: (v) => { state.loading = v; renderPlayButtons(); } }; // setLoading: for tests of the waiting message
+window.estimatedSetlist = { player, state, tidbitFor: async (d) => { await loadEra(d.slice(0, 4)); await loadSetlists(); return nightTidbit(showByDate(d)); }, setLoading: (v) => { state.loading = v; renderPlayButtons(); } }; // setLoading: for tests of the waiting message
 // fetch the reveal card's typeface ahead of time, so the night never shows in a stand-in font first
 setTimeout(() => document.fonts?.load("400 31px 'Poiret One'").catch(() => {}), 3000);
 // the sideways cover's pattern (index.html #turn, style.css)
@@ -800,9 +801,84 @@ function reveal(auto = false) {
     city: place(tpl),
     verdict: !g ? '' : g === tpl.date ? (state.ghost.helps?.wrong1 ? 'You got it on the second try!' : 'You got it!') : `You guessed ${fmtDate(g)} ${guessed ? shortVenue(guessed.venue) : ''}.`.replace(' .', '.'),
     win: !!g && g === tpl.date,
+    tidbit: nightTidbit(tpl),
     encore: auto,
     button: auto && state.playing ? 'Back to the encore' : 'Back to the music',
   });
+}
+
+
+// ---- the Tidbit on the reveal card (owner, Dec 22: "more about the set list ... a learning about the band rather than
+// wonky archive info"): one fact from the night's setlist, best first: a song played for the first time ever (or the only
+// time ever), a song back after a year or more, a rare song that year, the year's only show to open (or close) with a
+// song, its place in a run of nights at one hall; else its opener and closer. From every setlist 1965-95
+// (setlists.json); before that has loaded, from the year's own shows (no first-ever or long-break facts then).
+// The setlist source has a few slips (it lists an Estimated Prophet on 2/22/74; its real first was 2/26/77), so a song
+// whose performance that night has no other within a year of it gets no first-ever or long-break fact, and a first-ever
+// fact needs the night to be the earliest listing of all (2/26/77 then names only Terrapin: a fact left out, never a
+// false one). Long breaks say "over N years", true even when a slip shortens the gap.
+const NOT_A_SONG = /^(drums|space|jam|tuning|.* jam)$/i;
+const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+const NUMWORD = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+let songHistory = null; // name -> sorted days it was played
+function nightTidbit(tpl) {
+  const year = tpl.date.slice(0, 4);
+  const all = setlistsReady()
+    ? setlists.list.map((x) => ({ day: x.day, venue: x.venue, names: x.sets.flatMap((st) => st.songs.map((sg) => sg.name)) }))
+    : yearsOf(year).flatMap((y) => eras[y]?.shows || []).map((x) => ({ day: x.date, venue: x.venue, names: x.flat.map((f) => f.name) }));
+  const me = all.find((x) => x.day === tpl.date) || { day: tpl.date, venue: tpl.venue, names: tpl.flat.map((f) => f.name) };
+  const names = [...new Set(me.names)].filter((n) => !NOT_A_SONG.test(n));
+  if (!names.length) return '';
+  const yr = all.filter((x) => x.day.startsWith(year));
+  const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
+  if (setlistsReady()) {
+    if (!songHistory) {
+      const raw = new Map();
+      for (const x of all) for (const n of new Set(x.names)) { if (!raw.has(n)) raw.set(n, []); raw.get(n).push(x.day); }
+      songHistory = raw;
+    }
+    const only = names.filter((n) => songHistory.get(n)?.length === 1 && songHistory.get(n)[0] === me.day);
+    if (only.length) return `The only time they ever played ${and(only)}.`;
+    const lone = (n) => { // that night's performance has no other within a year: maybe a slip in the source
+      const ds = songHistory.get(n) || [], i = ds.indexOf(me.day);
+      return !((i > 0 && dayNo(me.day) - dayNo(ds[i - 1]) <= 365) || (i < ds.length - 1 && dayNo(ds[i + 1]) - dayNo(me.day) <= 365));
+    };
+    const firsts = names.filter((n) => songHistory.get(n)?.[0] === me.day && !lone(n));
+    if (firsts.length) {
+      const list = firsts.length > 4 ? [...firsts.slice(0, 3), `${NUMWORD[firsts.length - 3] || firsts.length - 3} more`] : firsts;
+      return `The first time they ever played ${and(list)}${firsts.length === 1 && me.names[0] === firsts[0] ? ', and they opened the show with it' : ''}.`;
+    }
+    let back = null;
+    for (const n of names) {
+      if (lone(n)) continue;
+      const ds = songHistory.get(n) || [];
+      const i = ds.indexOf(me.day);
+      if (i > 0) { const gap = dayNo(me.day) - dayNo(ds[i - 1]); if (gap >= 365 && (!back || gap > back.gap)) back = { n, gap }; }
+    }
+    if (back) {
+      const yrs = Math.floor(back.gap / 365);
+      return `Their first ${back.n} in over ${yrs === 1 ? 'a year' : `${NUMWORD[yrs] || yrs} years`}.`;
+    }
+  }
+  const count = (n) => yr.filter((x) => x.names.includes(n)).length;
+  const rare = names.map((n) => [n, count(n)]).sort((a, b) => a[1] - b[1])[0];
+  if (rare[1] === 1) return `They played ${rare[0]} only once in ${year}, and this was the night.`;
+  if (rare[1] <= 5) return `${rare[0]} was a rare treat in ${year}: they played it just ${NUMWORD[rare[1]]} times all year, and this was one.`;
+  const open = me.names.find((n) => !NOT_A_SONG.test(n));
+  if (open && yr.filter((x) => x.names.find((n) => !NOT_A_SONG.test(n)) === open).length === 1) return `The only show of ${year} to open with ${open}.`;
+  const close = [...me.names].reverse().find((n) => !NOT_A_SONG.test(n));
+  if (close && yr.filter((x) => [...x.names].reverse().find((n) => !NOT_A_SONG.test(n)) === close).length === 1) return `The only show of ${year} to end with ${close}.`;
+  // a run of nights at one hall (no more than two days apart)
+  const sorted = all.filter((x) => x.venue === me.venue).sort((a, b) => (a.day < b.day ? -1 : 1));
+  let k = sorted.findIndex((x) => x.day === me.day);
+  if (k >= 0) {
+    let a = k, b = k;
+    while (a > 0 && dayNo(sorted[a].day) - dayNo(sorted[a - 1].day) <= 2) a--;
+    while (b < sorted.length - 1 && dayNo(sorted[b + 1].day) - dayNo(sorted[b].day) <= 2) b++;
+    const n = b - a + 1;
+    if (n >= 2 && n <= 8) return `The ${k === b && n > 2 ? 'last' : ORDINAL[k - a]} of ${NUMWORD[n]} nights in a row at ${shortVenue(me.venue)}.`;
+  }
+  return `They opened with ${open} and closed with ${close}.`;
 }
 
 // ------------------------------------------------------------------ saving ---
@@ -2777,6 +2853,7 @@ function mysteryView() {
         <p class="eyebrow">The show was</p>
         <h3>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</h3>
         <p>${esc(tpl.venue)}, ${esc(place(tpl))}</p>
+        <p class="tidbit"><span>Tidbit</span>${esc(nightTidbit(tpl))}</p>
         ${state.guess ? `<p class="verdict">${state.guess === tpl.date ? (g.helps?.wrong1 ? 'You got it on the second try!' : 'You got it!') : `You guessed ${guessName(state.guess)}.`}</p>` : ''}
       </section>`
     : '';

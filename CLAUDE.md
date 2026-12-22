@@ -838,6 +838,15 @@ Done:
   hot-or-cold and Ticket Stub "Sound check" sentences are Inter (the lettering rule: sentences in Inter). A missed first guess (owner's pick A,
   Dec 22; grey wasn't right): red outline, faded text, a red "✕ Not this one" tag. A choice crossed off at a set break (owner's pick 2):
   faded, faint border, a blue "Set break · out" tag (no strikethrough, no stripes).
+- **Tidbit on the reveal** (owner, Dec 22: after the show is revealed, "an interesting tidbit... about the set list and
+  band, not Archive stats"): the curtain's card (navy and gold) and the Mystery page's answer show one fact from the night's
+  setlist under the verdict (`nightTidbit` in main.js, `tidbit` in playCurtain, `.cw-why`, sentence in Inter). Best first:
+  the only time they ever played a song; the first time (", and they opened the show with it"; more than four: "… and two
+  more"); "Their first X in over N years"; a song played once / up to five times that year; the year's only show to open or
+  end with a song; its place in a run of nights at one hall; else "They opened with X and closed with Y" (about 1 in 4
+  nights). From setlists.json (preloaded when a mystery is dealt), else the year's shows. Never a false fact: gdshowsdb has
+  slips (an Estimated Prophet on 2/22/74), so a performance with no other within a year gets no first/long-break fact, and
+  "first ever" needs the earliest listing of all (2/26/77 names only Terrapin). Test hook: `estimatedSetlist.tidbitFor(date)`.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

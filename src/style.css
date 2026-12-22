@@ -1302,3 +1302,11 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .clue-ic svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 0 rgba(255, 255, 240, 0.8)); }
 .clue small { display: block; font: 400 12.5px var(--type); opacity: 0.8; margin-top: 2px; }
 .clue.open { border-style: solid; background: rgba(242, 193, 78, 0.12); cursor: default; }
+
+/* the Tidbit on the reveal card (owner, Dec 22): one fact from the night's setlist, under the verdict */
+.cw-why { font: 400 14px/1.5 var(--body); color: #e9dcc0; margin: 10px 4px 0; }
+.cw-why .tb { display: block; font: 700 10.5px var(--type); letter-spacing: 2.5px; text-transform: uppercase; color: #ffd9a0; margin-bottom: 3px; }
+.cw-card.win .cw-why { color: #4a3410; }
+.cw-card.win .cw-why .tb { color: #a4231c; }
+.answer .tidbit { font: 400 14px/1.5 var(--body); margin: 10px 0 0; }
+.answer .tidbit span { display: block; font: 700 10.5px var(--type); letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 3px; opacity: 0.85; }
