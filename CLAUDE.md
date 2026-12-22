@@ -835,7 +835,8 @@ Done:
   city on choices (already there) and decoys from other tours (needs a photographic memory).
   Clue icons (owner's pick A, Dec 22): a star (rare song, `icon('star')`) and the rose (how loved) on 50 px round gold
   medallions with rays from the centre like a right guess; guess buttons' borders brighter (#8fa8e0, 2 px). The clue,
-  hot-or-cold and Ticket Stub "Sound check" sentences are Inter (the lettering rule: sentences in Inter).
+  hot-or-cold and Ticket Stub "Sound check" sentences are Inter (the lettering rule: sentences in Inter). A missed first guess (owner's pick A,
+  Dec 22; grey wasn't right): red outline, faded text, a red "✕ Not this one" tag.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

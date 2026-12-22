@@ -1275,7 +1275,10 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 
 /* Guessing helps (owner, Dec 22) */
 .guess.out { opacity: 0.45; text-decoration: line-through; text-decoration-thickness: 2px; }
-.guess.missed { background: #5a6275; border-color: #5a6275; color: #fff; opacity: 0.85; }
+/* a first wrong guess (owner's pick A, Dec 22; grey wasn't right): red outline, faded text, a red "✕ Not this one" tag */
+.guess.missed { position: relative; background: transparent; border: 2px solid #d9534f; color: rgba(255, 255, 255, 0.55); }
+.guess.missed::after { content: '✕ Not this one'; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); background: var(--red); color: #fff;
+  font: 700 10px var(--type); letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
 .cross-note { font: 400 13px/1.45 var(--type); color: #cfd6e6; margin: 8px 2px 0; }
 .cross-note b { color: #f2c14e; }
 .hc { margin: 14px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--blue); color: #fff; text-align: center; }
@@ -1283,7 +1286,7 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .hc p:not(.hc-t) { margin: 0; font: 500 15px/1.45 var(--body); }
 .clue-head { margin-top: 22px !important; }
 /* guess buttons: brighter borders (owner, Dec 22: too faint) */
-.guess { border: 2px solid #8fa8e0; }
+.guess:not(.missed) { border: 2px solid #8fa8e0; }
 .clues { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 18px; }
 .clue { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; padding: 14px 16px; border: 1.5px dashed rgba(242, 193, 78, 0.75);
   border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #fff; font: 500 15px/1.4 var(--body); cursor: pointer; } /* a sentence: Inter */
