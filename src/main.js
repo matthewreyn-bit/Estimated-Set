@@ -1189,7 +1189,7 @@ function savedView() {
     ${rows || '<p class="empty">None yet. Tap Save show on Tonight to keep one.</p>'}
     <p class="section-label saved-head">Ticket Stubs</p>
     ${state.stubs.map((t, i) => `<div class="saved-row">
-        <button class="sr-main" data-action="open-stub" data-i="${i}"><b>${fmtDate(t.date)} ${esc(shortVenue(t.venue))}</b><small>${esc(place(t))} · ${t.songs} songs · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
+        <button class="sr-main" data-action="open-stub" data-i="${i}"><b>${fmtDate(t.date.slice(0, 10))} ${esc(shortVenue(t.venue))}</b><small>${esc(place(t))} · ${t.songs} songs · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
         <button class="round small-x" data-action="del-stub" data-i="${i}" aria-label="Delete">${icon('x')}</button>
       </div>`).join('') || '<p class="empty">None yet. On Miracle Set, tap You were there.</p>'}
     <p class="section-label saved-head">Tours</p>
@@ -1932,7 +1932,8 @@ let setlists = null;
 const loadSetlists = () => setlists || (setlists = fetch(`data/setlists.json${typeof __BUILD__ === 'undefined' ? '' : `?v=${__BUILD__}`}`)
   .then((r) => (r.ok ? r.json() : Promise.reject(new Error('setlists'))))
   .then((j) => {
-    const list = j.shows.map(([date, venue, city, st, sets]) => ({ date, venue, city, state: st,
+    // two shows on one day (early and late) have keys like 1968-03-08-0; `day` is the date itself
+    const list = j.shows.map(([date, venue, city, st, sets]) => ({ date, day: date.slice(0, 10), venue, city, state: st,
       sets: sets.map(([label, cs]) => ({ label, songs: cs.map((c) => ({ name: j.songs[c >> 1], segue: !!(c & 1) })) })) }));
     return (setlists = { list, byDate: new Map(list.map((s) => [s.date, s])) });
   })
@@ -1947,7 +1948,10 @@ function stubPicks(sh) {
   const used = new Set();
   let prev = null;
   const rows = sh.sets.flatMap((st) => st.songs.map((sg) => ({ ...sg, label: st.label }))).map((sg) => {
-    const vs = (songIndex.get(sg.name) || []).filter((v) => v.date !== sh.date);
+    // never the show itself, except a song played on no other night we have (a one-off like 3/25/72's How Sweet It Is)
+    const all = songIndex.get(sg.name) || [];
+    const others = all.filter((v) => v.date !== sh.day);
+    const vs = others.length ? others : all;
     // after a segue, the partner from the same night when it was played there too (Scarlet > Fire)
     let pick = prev?.segue && prev.pick ? vs.find((v) => v.date === prev.pick.date && v.srcPos === prev.pick.srcPos + 1) || null : null;
     if (!pick && vs.length) {
@@ -1963,11 +1967,13 @@ function stubPicks(sh) {
   return rows;
 }
 
+let ourSongs = null;
+const playedInOurYears = (name) => (ourSongs ||= new Set(readyYears().flatMap((y) => eras[y]?.shows.flatMap((sh) => sh.flat.map((f) => f.name)) || []))).has(name);
 const nightDots = (iso) => { const [y, m, d] = iso.split('-'); return `${+m}·${+d}·${y.slice(2)}`; };
 function stubTicket(sh, n) {
   const labels = sh.sets.map((st) => st.label).join(' · ');
-  return `<div class="stub" role="img" aria-label="Ticket stub: ${esc(fmtDate(sh.date))}, ${esc(sh.venue)}">
-    <div class="stub-main"><p class="stub-k">Admit one · You were there</p><p class="stub-d">${nightDots(sh.date)}</p>
+  return `<div class="stub" role="img" aria-label="Ticket stub: ${esc(fmtDate(sh.day))}, ${esc(sh.venue)}">
+    <div class="stub-main"><p class="stub-k">Admit one · You were there</p><p class="stub-d">${nightDots(sh.day)}</p>
     <p class="stub-v">${esc(sh.venue)}</p><p class="stub-c">${esc(place(sh))}</p>
     <div class="stub-row"><span>${labels}</span><span>${n} songs</span></div></div>
     <div class="stub-side"><span>My ticket stub</span></div></div>`;
@@ -1985,7 +1991,9 @@ function stubView() {
     const before = sh.sets.slice(0, i).reduce((t, x) => t + x.songs.length, 0);
     return `<p class="stub-set">${esc(st.label)}</p>${rows.slice(before, before + st.songs.length).map((r) => {
       const v = r.pick && showByDate(r.pick.date);
-      return `<div class="stub-song"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b><small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : 'not in our years yet'}</small></div>`;
+      // played in our years but with no clean recording (a cut-off tape): said so, not "not in our years"
+      const why = playedInOurYears(r.name) ? 'no clean recording yet' : 'not in our years yet';
+      return `<div class="stub-song"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b><small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : why}</small></div>`;
     }).join('')}`;
   }).join('');
   return `<button class="stub-back" data-action="stub-close">‹ My Miracle Set</button>
@@ -2018,10 +2026,10 @@ function stubFind(q) {
   let m = q.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/) || q.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (m) {
     const iso = m[1].length === 4 ? `${m[1]}-${pad2(m[2])}-${pad2(m[3])}` : `${fullYear(m[3])}-${pad2(m[1])}-${pad2(m[2])}`;
-    const exact = setlists.byDate.get(iso);
-    const near = L.filter((s) => s !== exact).map((s) => [Math.abs(dayNo(s.date) - dayNo(iso)), s]).sort((a, b) => a[0] - b[0])
-      .slice(0, exact ? 2 : 3).map((x) => x[1]).sort((a, b) => (a.date < b.date ? -1 : 1));
-    return { hits: exact ? [exact, ...near] : near, exact: !!exact };
+    const exact = L.filter((s) => s.day === iso);
+    const near = L.filter((s) => s.day !== iso).map((s) => [Math.abs(dayNo(s.day) - dayNo(iso)), s]).sort((a, b) => a[0] - b[0])
+      .slice(0, exact.length ? 2 : 3).map((x) => x[1]).sort((a, b) => (a.date < b.date ? -1 : 1));
+    return { hits: [...exact, ...near], exact: exact.length };
   }
   m = q.match(/^(\d{1,2})[/.-](\d{2}|\d{4})$/);
   if (m) { const pre = `${fullYear(m[2])}-${pad2(m[1])}`; return { hits: L.filter((s) => s.date.startsWith(pre)) }; }
@@ -2036,7 +2044,7 @@ function stubResults() {
   if (!q) return '';
   const { hits, exact } = stubFind(q);
   if (!hits.length) return `<p class="w-note">No show found for “${esc(q)}”. Try a date like 7/7/89, or a venue or city.</p>`;
-  return hits.map((s, i) => `<button class="stub-hit" data-action="stub-pick" data-date="${s.date}"><span class="dd">${fmtDate(s.date)}</span><span class="vv">${esc(s.venue)}, ${esc(place(s))}</span>${exact && i === 0 ? '<span class="pl">This one</span>' : ''}</button>`).join('');
+  return hits.map((s, i) => `<button class="stub-hit" data-action="stub-pick" data-date="${s.date}"><span class="dd">${fmtDate(s.day)}</span><span class="vv">${esc(s.venue)}, ${esc(place(s))}</span>${i < exact ? '<span class="pl">This one</span>' : ''}</button>`).join('');
 }
 
 async function playStub() {
@@ -2045,7 +2053,7 @@ async function playStub() {
   if (!rows || !rows.every((r) => r.pick)) return;
   const list = rows.map((r) => ({ name: r.name, date: r.pick.date, srcPos: r.pick.srcPos, label: r.label }));
   const make = wishMaker(list);
-  return startVersions([], list, 0, { title: 'Ticket Stub', sub: `${fmtDate(sh.date)} ${shortVenue(sh.venue)}, sent back in time` },
+  return startVersions([], list, 0, { title: 'Ticket Stub', sub: `${fmtDate(sh.day)} ${shortVenue(sh.venue)}, sent back in time` },
     { stub: sh.date }, (era) => ({ ...make(era), wish: false, song: 'Ticket Stub' }));
 }
 function toggleStub() {
