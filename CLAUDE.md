@@ -861,6 +861,11 @@ Done:
   `estimated-setlist:cheer-n`, the line kept on `ghost.helps.cheer`); second try "Found it on the second try." (no "!"); a miss
   by closeness: within two weeks "So close. Same tour, just a few nights off.", same tour or within two months "Right tour,
   wrong night.", further "Wrong door, but the music's still good.", then "You guessed <date venue>.". No guess: blank.
+- **"Setlist from", not "running order"** (owner, Dec 22): On Tour says "The setlist from 2/23/74, Winterland · 1974 tours"
+  (was "The running order of … · staying in 1974"), Playing "Setlist from <date> · <venue>", the last-tour card "following the
+  setlists from:", the tagline "Real setlists, songs from any night." Kept: About's "an Estimated Setlist already waiting: a
+  real show's running order" (setlist twice would be redundant) and the toast "the tour stays in 1974". Code comments keep
+  "running order".
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

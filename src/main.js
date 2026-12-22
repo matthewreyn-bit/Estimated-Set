@@ -2348,7 +2348,7 @@ function shuffleView(onPlaying = false) {
   const gear = `<button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>`;
   const header = onPlaying
     ? `<header class="np-top"><button class="round ghost-btn" data-action="go" data-view="shuffle" aria-label="Back to On Tour">${icon('chevronDown')}</button><div class="np-of"></div><div class="np-actions">${gear}</div></header>`
-    : `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">On Tour</h1>${gear}</div><p class="tagline">Shuffle, back from its first show. Real running orders, songs from any night. Just press play.</p></div></header>`;
+    : `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">On Tour</h1>${gear}</div><p class="tagline">Shuffle, back from its first show. Real setlists, songs from any night. Just press play.</p></div></header>`;
   // while the tour plays the On Tour page holds its controls, Playing the songs (owner, Dec 21)
   if (!on || !onPlaying) {
     if (!on) prepShuffle().catch(() => {});
@@ -2453,11 +2453,11 @@ function tourHead() {
     const ticks = firsts.map((f) => `<span style="left:${(f.k / n) * 100}%">'${f.key.slice(2, 4)}${f.key.length > 4 ? `–${f.key.slice(-2)}` : ''}</span>`).join('');
     line = `<div class="sh-line" aria-hidden="true"><div class="sh-track"><b style="left:${at}%"></b><em class="${g.shufDir < 0 ? 'back' : ''}" style="left:${at}%"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 8h27M21 2l8 6-8 6"/></svg></em></div><div class="sh-ticks">${ticks}</div></div>`;
   }
-  const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : `Staying in ${shuffleLabel(g.shufMode)}`;
+  const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : `${shuffleLabel(g.shufMode)} tours`;
   const wait = `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`;
   // which real tour it's on (owner, Dec 21), and the night whose running order plays
   const tour = ord ? `<p class="sh-tour">${esc(tourName(tourOf(ord.date)))}</p>` : '';
-  const order = `<p class="sh-order">${ord ? `The running order of ${fmtDate(ord.date)}, ${esc(shortVenue(ord.venue))} · ` : ''}${heading.replace(/^H/, ord ? 'h' : 'H').replace(/^S/, ord ? 's' : 'S')}</p>`;
+  const order = `<p class="sh-order">${ord ? `The setlist from ${fmtDate(ord.date)}, ${esc(shortVenue(ord.venue))} · ` : ''}${heading.replace(/^H/, ord ? 'h' : 'H').replace(/^S/, ord ? 's' : 'S')}</p>`;
   // the song on now and its night, small, opening Playing (owner, Dec 21: the page shows it without competing with Playing)
   const src = showByDate(entry.date);
   const now = `<div class="sh-now">
@@ -2505,7 +2505,7 @@ function shuffleCard(onPlaying = false) {
   <section class="card label sh-card">
     ${roadIcon(84).replace('class="road"', 'class="road sh-road"')}
     <p class="sh-eye center">On Tour${it.order ? ` · ${esc(tourOf(it.order))}` : ''}</p>
-    ${it.order && showByDate(it.order) ? `<p class="sh-based">Running order of ${fmtDate(it.order)} · ${esc(shortVenue(showByDate(it.order).venue))}</p>` : ''}
+    ${it.order && showByDate(it.order) ? `<p class="sh-based">Setlist from ${fmtDate(it.order)} · ${esc(shortVenue(showByDate(it.order).venue))}</p>` : ''}
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
     <p class="sh-date">${fmtDate(src.date)}</p>
     <p class="sh-venue">${esc(src.venue)}</p>
@@ -2639,7 +2639,7 @@ function lastTourCard() {
   return `<section class="card label sh-card lt-card">
     <p class="sh-eye">Your last tour</p>
     <p class="sh-tour">${esc(savedTourTitle(t))}</p>
-    <p class="sh-order">${t.items.length} songs from ${nights} nights, in the running orders of:</p>
+    <p class="sh-order">${t.items.length} songs from ${nights} nights, following the setlists from:</p>
     <div class="lt-list">${rows}</div>
     <button class="btn-play" data-action="last-tour-play">${icon('play')}<span>Pick up where you left off</span></button>
     <p class="sh-note">Kept here for a day${kept ? '; it\'s also in Saved' : '. To keep it for good, pick it up and tap Save this tour on Playing'}.</p>
