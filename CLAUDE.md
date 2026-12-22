@@ -850,8 +850,9 @@ Done:
 - **Welcome card on the very first open** (owner, Dec 22, mockup approved): after the opening turns white, a first-time
   phone sees "Welcome" on the About sheet's paper: the vision statement (`VISION`, shared with the About sheet), "Step
   through the door.", the dotted rule with the red diamond, a red Go to the show button and "More about the app any time
-  under the gear" (`welcomeView`, overlay 'welcome', `#overlay.settings.welcome`). Go to the show fades to white
-  (`#white-fade`, 0.75 s), shows Tonight and fades the white off; nothing plays until then. Shown once per phone
+  under the gear" (`welcomeView`, overlay 'welcome', `#overlay.settings.welcome`). Go to the show raises a dawn from
+  the button (white with the opening's peach and pink edge, 1.3 s, `#white-fade`; a plain white fade was invisible over the
+  white card, owner, Dec 22), shows Tonight and lifts the white (0.9 s); nothing plays until then. Shown once per phone
   (`estimated-setlist:welcomed-2`, set on the tap; bumped from `welcomed` on Dec 22 so the owner and friends see it once
   more: bump the number to show it to everyone again). Tests must set that key in their init script, or the card covers the app.
 - **Reveal verdicts** (owner, Dec 22, picks B and 3; `verdictText` in main.js, curtain card and Mystery answer): first try
