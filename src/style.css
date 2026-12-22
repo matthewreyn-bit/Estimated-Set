@@ -1310,3 +1310,17 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .cw-card.win .cw-why .tb { color: #a4231c; }
 .answer .tidbit { font: 400 14px/1.5 var(--body); margin: 10px 0 0; }
 .answer .tidbit span { display: block; font: 700 10.5px var(--type); letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 3px; opacity: 0.85; }
+
+/* the first open's welcome card (owner, Dec 22): the About sheet's paper, vision statement, Go to the show */
+#overlay.welcome .welcome-card { display: flex; flex-direction: column; justify-content: center; }
+#overlay.welcome .welcome-card .sheet-head { position: static; }
+#overlay.welcome .welcome-card .welcome-go { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 20px; margin: 4px auto 0; }
+#overlay.welcome .welcome-card .welcome-more { font: 400 12px/1.4 var(--type); color: #666; text-align: center; margin: 14px 0 4px; }
+#overlay.welcome .welcome-card .welcome-more svg { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; }
+@media (max-height: 700px) {
+  #overlay.welcome .welcome-card .vision p { font-size: 15.5px; margin-bottom: 8px; }
+  #overlay.welcome .welcome-card .vision .door { font-size: 20px; margin-top: 8px; }
+  #overlay.welcome .welcome-card .intro-rule { margin: 12px 0 14px; }
+}
+#white-fade { position: fixed; inset: 0; background: #fff; opacity: 0; transition: opacity 0.7s ease; z-index: 9999; pointer-events: none; }
+#white-fade.on { opacity: 1; pointer-events: auto; }

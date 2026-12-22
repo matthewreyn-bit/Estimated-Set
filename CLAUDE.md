@@ -847,6 +847,12 @@ Done:
   nights). From setlists.json (preloaded when a mystery is dealt), else the year's shows. Never a false fact: gdshowsdb has
   slips (an Estimated Prophet on 2/22/74), so a performance with no other within a year gets no first/long-break fact, and
   "first ever" needs the earliest listing of all (2/26/77 names only Terrapin). Test hook: `estimatedSetlist.tidbitFor(date)`.
+- **Welcome card on the very first open** (owner, Dec 22, mockup approved): after the opening turns white, a first-time
+  phone sees "Welcome" on the About sheet's paper: the vision statement (`VISION`, shared with the About sheet), "Step
+  through the door.", the dotted rule with the red diamond, a red Go to the show button and "More about the app any time
+  under the gear" (`welcomeView`, overlay 'welcome', `#overlay.settings.welcome`). Go to the show fades to white
+  (`#white-fade`, 0.75 s), shows Tonight and fades the white off; nothing plays until then. Shown once per phone
+  (`estimated-setlist:welcomed`, set on the tap). Tests must set that key in their init script, or the card covers the app.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

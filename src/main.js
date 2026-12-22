@@ -2674,7 +2674,8 @@ function renderOverlay() {
   else if (overlay === 'lift') el.innerHTML = liftView();
   else if (overlay === 'shape') el.innerHTML = shapeView();
   else if (overlay === 'road') el.innerHTML = roadView();
-  el.className = (overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
+  else if (overlay === 'welcome') el.innerHTML = welcomeView();
+  el.className = (overlay === 'welcome' ? 'settings welcome' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
   if (!el.dataset.watch) {
@@ -2887,14 +2888,43 @@ function mysteryView() {
   </div>`;
 }
 
-function settingsView() {
-  return `<div class="sheet-modal label" role="dialog" aria-label="About Estimated Setlist">
-    <div class="sheet-head"><div class="strip" aria-hidden="true"></div><h3>About Estimated Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
-    <div class="vision">
+const VISION = `<div class="vision">
       <p>Of course we all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights are magic and one of a kind, each one a piece of art that happened once and can't happen again.</p>
       <p>But what if time folded, and a whole year of nights collapsed into one? Somewhere between the songs, a door opens onto another night: a different stage, a different vibe, and the same band carrying you through.</p>
       <p class="door">Step through the door.</p>
-    </div>
+    </div>`;
+
+// The very first open (owner, Dec 22): the vision statement on the About sheet's paper, then Go to the show, a fade to
+// white and the Tonight page. Shown once per phone (LS_WELCOMED, set on Go to the show).
+const LS_WELCOMED = 'estimated-setlist:welcomed';
+function welcomeView() {
+  return `<div class="sheet-modal label welcome-card" role="dialog" aria-label="Welcome">
+    <div class="sheet-head"><div class="strip" aria-hidden="true"></div><h3>Welcome</h3></div>
+    ${VISION}
+    <div class="intro-rule" aria-hidden="true"><i></i></div>
+    <button class="btn-play wide welcome-go" data-action="welcome-go">Go to the show</button>
+    <p class="welcome-more">More about the app any time under the gear ${icon('gear')}</p>
+  </div>`;
+}
+function welcomeGo() {
+  localStorage.setItem(LS_WELCOMED, '1');
+  const w = document.createElement('div');
+  w.id = 'white-fade';
+  document.body.appendChild(w);
+  requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('on')));
+  setTimeout(() => {
+    overlay = null;
+    render();
+    window.scrollTo(0, 0);
+    w.classList.remove('on');
+    setTimeout(() => w.remove(), 800);
+  }, 750);
+}
+
+function settingsView() {
+  return `<div class="sheet-modal label" role="dialog" aria-label="About Estimated Setlist">
+    <div class="sheet-head"><div class="strip" aria-hidden="true"></div><h3>About Estimated Setlist</h3><button class="round small-x" data-action="close-overlay" aria-label="Close">${icon('x')}</button></div>
+    ${VISION}
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="intro">Estimated Setlist takes an actual Grateful Dead show and plays it in order, with every song from a different night of the same year. Songs joined by segues stay together and come from one night.</p>
     <p class="intro">Think of it as a listening companion. Hear how a song changed from one night to the next, fall for a version you've never heard, and follow any song home to the night it was played: the whole concert, start to finish. Or build your dream setlist in the Miracle Set tab. There's always another door to open, another tape to find: whether it's the way they actually played it, or the way you imagined they did.</p>
@@ -3186,6 +3216,7 @@ document.addEventListener('click', async (ev) => {
       return;
     }
     case 'close-overlay': overlay = null; return render();
+    case 'welcome-go': return welcomeGo();
     case 'road-back': overlay = null; return backToMix({ play: true });
     case 'tonight-play': return backToMix({ play: true });
     case 'tonight-new': return newMix();
@@ -3348,6 +3379,7 @@ function updateButton(u) {
 }
 
 (async function boot() {
+  if (!localStorage.getItem(LS_WELCOMED)) { overlay = 'welcome'; renderOverlay(); }
   const saved = load(LS_STATE, {});
   state.mystery = saved.mysteryOn ?? true; // Mystery mode is the default
   state.eraKey = /^\d{4}$/.test(saved.eraKey || '') && groupOf(saved.eraKey)?.ready ? saved.eraKey : '1977';
