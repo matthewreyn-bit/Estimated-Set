@@ -849,6 +849,7 @@ async function openSavedSong(i) {
 }
 function toggleSave(draw = true) {
   const g = state.ghost;
+  if (g.original) return; // complete original nights aren't saved here (owner, Dec 21): Relisten keeps those
   if (isSaved()) {
     state.saved = state.saved.filter((s) => !(s.ghost.template === g.template && s.ghost.seed === g.seed));
     toast('Removed from Saved.');
@@ -1041,7 +1042,7 @@ function tonightView() {
       ${g.wish ? `<button class="reshuffle-btn" data-action="go" data-view="wish"><span>Edit Miracle Set</span></button>${state.mix ? `<button class="reshuffle-btn" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : ''}` : g.versions ? '' : g.original
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('refresh')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="New nights: same setlist, every song from another night">${icon('refresh')}<span>New nights</span></button>`}
-      ${g.versions ? '' : `<button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'roseFill' : 'rose')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>`}
+      ${g.versions || g.original ? '' : `<button class="reshuffle-btn save-show ${isSaved() ? 'on' : ''}" data-action="save" aria-label="${isSaved() ? 'Remove this show from Saved' : 'Save this show'}">${icon(isSaved() ? 'roseFill' : 'rose')}<span>${isSaved() ? 'Saved' : 'Save show'}</span></button>`}
     </div>
     ${g.versions ? '' : `<p class="fine reshuffle-hint">${g.original ? 'Rebuild plays this setlist with every song from a different night.' : 'New nights keeps this setlist and picks other nights for every song.'}</p>`}
     ${g.wish ? '' : backButton()}
@@ -1583,15 +1584,6 @@ function setTip() {
   const when = one && sizes.length ? ` in ${eraLabelFor(ys[0])}` : '';
   return `${size[0].toUpperCase()}${size.slice(1)} a set${when}, then the encore.`;
 }
-/** Songs in a whole night (two sets and an encore) in the years picked, and how to say it (owner, Dec 21). */
-function nightSize() {
-  const ys = wishYears().filter((y) => SET_SIZE[y]);
-  const tot = ys.map((y) => SET_SIZE[y][0] + SET_SIZE[y][1] + 1);
-  const n = tot.length ? Math.round(tot.reduce((a, b) => a + b, 0) / tot.length) : 21;
-  const one = new Set(ys.map((y) => groupOf(y)?.key || y)).size === 1;
-  return { n, label: one && ys.length ? `A ${eraLabelFor(ys[0])} night` : 'A night back then' };
-}
-const shortNight = () => state.wish.items.length < nightSize().n - 2;
 const GRIP = '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></g></svg>';
 const PLAY_TRI = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>';
 const NOW_BARS = '<svg viewBox="0 0 12 12" aria-hidden="true"><g fill="currentColor"><rect x="1" y="5" width="2" height="6"/><rect x="5" y="2" width="2" height="9"/><rect x="9" y="4" width="2" height="7"/></g></svg>';
@@ -1629,52 +1621,23 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
 // One link under Play (owner, Dec 21: "too cluttered"), opening a small sheet (shapeView); after Line it up or Fill out,
 // one line with Undo
 function setsLink() {
-  if (state.wishUndo) return `<p class="boys-done">${state.wishUndoWhat === 'fill-boys' && state.wishFilled ? `Added ${state.wishFilled} song${state.wishFilled === 1 ? '' : 's'}, lined up like the boys` : state.wishUndoWhat === 'fill' ? `Added ${state.wishFilled} song${state.wishFilled === 1 ? '' : 's'}` : 'Lined up like the boys'} · <button class="arr-link" data-action="wish-undo">Undo</button></p>`;
+  if (state.wishUndo) return '<p class="boys-done">Lined up like the boys · <button class="arr-link" data-action="wish-undo">Undo</button></p>';
   // the sheet always opens from here (owner, Dec 22: once a set break was in, Line it up couldn't be found)
-  if (!state.wish.items.length) return '<button class="boys-link sets-link" data-action="shape-fill-boys">Build a night for me ›</button>';
+  // the Miracle Set is yours to pick: the app never fills it for you (owner, Dec 22: that's just Tonight without the mystery)
+  if (!state.wish.items.length) return '';
   return '<button class="boys-link sets-link" data-action="shape-open">Set break and encore ›</button>';
 }
 function shapeView() {
-  const { n, label } = nightSize();
-  const k = state.wish.items.length;
-  const short = shortNight();
   return `<div class="lift-sheet shape-sheet" role="dialog" aria-label="Set break and encore">
     <button class="shape-x" data-action="shape-close" aria-label="Close">✕</button>
     <h2>Set break and encore</h2>
     <span class="after-rule"></span>
-    <p>${short ? `${k} song${k === 1 ? '' : 's'} so far. ${label} ran about ${n}.` : esc(setTip())}</p>
-    ${short
-      ? `<button class="btn-play" data-action="shape-fill-boys"><span>Fill it out and line it up</span></button>
-    <button class="after-opt" data-action="shape-boys">Just line up my ${k} song${k === 1 ? '' : 's'}</button>`
-      : '<button class="btn-play" data-action="shape-boys"><span>Line it up like the boys</span></button>'}
+    <p>${esc(setTip())}</p>
+    <button class="btn-play" data-action="shape-boys"><span>Line it up like the boys</span></button>
     ${state.wish.split ? '<button class="after-opt" data-action="shape-off">Take out the set break and encore</button>'
     : state.setsOpen ? '<button class="after-opt" data-action="shape-hide">Hide the set break and encore</button>'
     : '<button class="after-opt" data-action="shape-self">I\'ll place them myself</button>'}
   </div>`;
-}
-/** Fill out the night (owner, Dec 21): songs the band played in the years picked, picked at random by how often they
- * were played, each "Choose one for me" (its own night each play), added at the end (of set 2 when there are sets). */
-function fillNight() {
-  const w = state.wish;
-  const want = Math.min(MAX_WISH, nightSize().n) - w.items.length;
-  if (want <= 0) return 0;
-  const taken = new Set(w.items.flatMap((x) => runTitle(x).split(' > ')).map(fold));
-  const pool = [];
-  for (const [name, vs] of songIndex) {
-    if (/^(drums|space|rhythm devils|tuning|jam)$/i.test(name) || /reprise|tuning|jam$/i.test(name) || taken.has(fold(name))) continue;
-    const c = vs.filter(inYears).length;
-    if (c >= 3) pool.push([name, c]);
-  }
-  const rng = makeRng();
-  let added = 0;
-  while (added < want && pool.length) {
-    let r = rng() * pool.reduce((a, [, c]) => a + c, 0);
-    const j = pool.findIndex(([, c]) => (r -= c) < 0);
-    const [name] = pool.splice(Math.max(0, j), 1)[0];
-    w.items.push({ name, date: null, srcPos: null });
-    added++;
-  }
-  return added;
 }
 /** Puts the set in an arranged order (real / year / all) as My order: songs reordered, each in its set. */
 function lineUp(mode) {
@@ -1693,7 +1656,6 @@ function lineUp(mode) {
 function boysLineUp() {
   const w = state.wish;
   state.wishUndo = JSON.stringify({ items: w.items, split: !!w.split });
-  state.wishUndoWhat = 'boys';
   const real = lineUp('real');
   if (!(real && real.night && real.night.hit * 2 >= real.of)) {
     Object.assign(w, JSON.parse(state.wishUndo));
@@ -2835,19 +2797,6 @@ document.addEventListener('click', async (ev) => {
       return render();
     case 'shape-close': overlay = null; return renderOverlay();
     case 'shape-boys': overlay = null; renderOverlay(); return boysLineUp();
-    case 'shape-fill-boys': {
-      // A short set (owner's pick A, Dec 21): fill it to a night's size, then line it all up like the boys; one Undo.
-      overlay = null;
-      renderOverlay();
-      await loadSongIndex();
-      const w = state.wish;
-      const undo = JSON.stringify({ items: w.items, split: !!w.split });
-      const n = fillNight();
-      boysLineUp();
-      Object.assign(state, { wishUndo: undo, wishUndoWhat: 'fill-boys', wishFilled: n });
-      render();
-      return toast(n ? `Added ${n} songs and lined it up like the boys` : 'Lined up like the boys');
-    }
     case 'shape-self':
       overlay = null;
       renderOverlay();

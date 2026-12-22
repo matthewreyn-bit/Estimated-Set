@@ -819,6 +819,12 @@ Done:
   NFA) stays. Checked: 12 built nights (1972, 1977), no song played by two rows.
 - **Darker lines between songs** (owner, Dec 22: too faint): setlist rows, Complete show links, On Tour's song by song and the
   Miracle Set list use #aab1be (was #e3e6ec / #c9ced8), dotted on the white labels (end of style.css).
+- **The Miracle Set never picks songs for you** (owner, Dec 22: "it seems weird to have it pick all the songs... just like the
+  estimated set but without the mystery"): "Build a night for me" and "Fill it out and line it up" are gone (`fillNight`,
+  `nightSize`, `shortNight`, `shape-fill-boys` removed). The Set break and encore sheet: the year's set size, Line it up like
+  the boys, then Take out / Hide / I'll place them myself. No link on an empty set.
+- **No Save show for an original night** (owner, Dec 22): the Tonight card could still offer Save show for a complete night
+  loaded but not playing; it's hidden there and `toggleSave` refuses one.
 - **Redundancy cleanup** (owner, Dec 21): the song on now in Song by song has no "Whole night ›" (the card's "Hear this
   whole night ›" above it does that); the last-tour card has no Save (see above); and the unused code is gone: the Shows
   list (`showsView`, year-browse, pick-show), the Songs tab (`songsView`, `songListView`, `songNightsView`, `playPicks`,
