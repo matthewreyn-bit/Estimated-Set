@@ -825,6 +825,15 @@ Done:
   the boys, then Take out / Hide / I'll place them myself. No link on an empty set.
 - **No Save show for an original night** (owner, Dec 22): the Tonight card could still offer Save show for a complete night
   loaded but not playing; it's hidden there and `toggleSave` refuses one.
+- **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
+  stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
+  night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
+  (a "Watch from your night" mark under those songs). Opens a dark video screen (YouTube's privacy-enhanced embed, our
+  music paused, the turn-your-phone cover off while open, Set 1/Set 2/Encore jump points). Needs a free YouTube Data API
+  key from the owner; videos found by a script (length > 2 h = full show, HD, channel, "pro-shot"/"multicam" in title,
+  official channels first, only embeddable ones), owner spot-checks a sample, weekly check drops dead links. Trial:
+  1987-95, full shows only. Mockup: docs/parked/video-on-ticket-stub.png. Owner to decide on purpose: the one place the
+  app would show a real night as it happened.
 - **Ticket Stub** (owner's design, Dec 22): on Miracle Set, a dashed line above the card, "You were there. Go again" /
   "Your night, sent back in time." (no "›": owner). It opens a sheet ("Which show were you at?", date like 7/7/89, m/yy,
   a year, or venue/city words); picking a show opens its stub on the Miracle Set page (`state.stub`, "‹ My Miracle Set"
