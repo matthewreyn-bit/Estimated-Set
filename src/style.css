@@ -1228,3 +1228,9 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .sh-card .sh-based { text-align: center; font: 400 13px/1.4 var(--type); color: var(--muted); margin: -4px 0 0; }
 .sh-card .sh-title-row { align-items: center; margin-top: 22px; }
 .sh-title-row .np-heart, .sh-title-row .np-heart.saved { margin-top: 0; }
+/* Lines between songs a bit darker (owner, Dec 22: too faint): setlists, their Complete show links, On Tour's song by song,
+   the Miracle Set list */
+.song, .card.label .preview .song, .night-full, .tl-row, .w-item { border-bottom-color: #aab1be; }
+.song.current { border-bottom-color: transparent; }
+.song:has(+ .night-full) { border-bottom-color: transparent; }
+.card.label .night-full, .sheet.label .night-full { border-bottom-style: dotted; }

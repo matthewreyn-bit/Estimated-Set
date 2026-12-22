@@ -817,6 +817,8 @@ Done:
   now picks nights whose run brings in no other song of the set or one already heard (else none already heard), skips a
   song already heard, and drops a song from a run when another row already played it. A night's own reprise (NFA > GDTRFB >
   NFA) stays. Checked: 12 built nights (1972, 1977), no song played by two rows.
+- **Darker lines between songs** (owner, Dec 22: too faint): setlist rows, Complete show links, On Tour's song by song and the
+  Miracle Set list use #aab1be (was #e3e6ec / #c9ced8), dotted on the white labels (end of style.css).
 - **Redundancy cleanup** (owner, Dec 21): the song on now in Song by song has no "Whole night ›" (the card's "Hear this
   whole night ›" above it does that); the last-tour card has no Save (see above); and the unused code is gone: the Shows
   list (`showsView`, year-browse, pick-show), the Songs tab (`songsView`, `songListView`, `songNightsView`, `playPicks`,
