@@ -321,6 +321,7 @@ function withLeadIn(e, prev) {
 }
 
 function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
+  const prevHelps = state.ghost?.helps && { ...state.ghost.helps, template: state.ghost.template };
   if (!keepPlayer) stop();
   // leaving the whole-night mode any other way than the "Back to…" button lets the show you came from go
   if (!ghost.original && ghost !== state.mix?.ghost) state.mix = null;
@@ -359,7 +360,7 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
   if (!keepMystery) {
     state.revealed = false;
     state.guess = null;
-  }
+  } else if (prevHelps && prevHelps.template === ghost.template) ghost.helps = prevHelps;
   state.guesses = pickGuesses();
   persist();
 }
@@ -797,7 +798,7 @@ function reveal(auto = false) {
     date: fmtDate(tpl.date),
     venue: shortVenue(tpl.venue),
     city: place(tpl),
-    verdict: !g ? '' : g === tpl.date ? 'You got it!' : `You guessed ${fmtDate(g)} ${guessed ? shortVenue(guessed.venue) : ''}.`.replace(' .', '.'),
+    verdict: !g ? '' : g === tpl.date ? (state.ghost.helps?.wrong1 ? 'You got it on the second try!' : 'You got it!') : `You guessed ${fmtDate(g)} ${guessed ? shortVenue(guessed.venue) : ''}.`.replace(' .', '.'),
     win: !!g && g === tpl.date,
     encore: auto,
     button: auto && state.playing ? 'Back to the encore' : 'Back to the music',
@@ -2695,6 +2696,70 @@ function afterView() {
 /** The saved song a "Same song, 3 nights" show came from, as its index in Saved (-1 if gone). */
 const eraLabelFor = (year) => groupOf(year)?.label || year;
 
+// ---- guessing helps (owner, Dec 22: "too difficult because of the similarity of the songs played") ----
+// One wrong choice crossed off at each set break (two at most, so two are left by the encore); two clues you tap for (the
+// rarest song of the setlist that year, and how much the night is played on the Archive); and a first wrong guess says
+// hot or cold and gives one more try. Kept on the ghost (`ghost.helps`), so they last through a rebuild of the same night.
+function stepHelps(tpl) {
+  const g = state.ghost;
+  const h = (g.helps ||= { crossed: [], wrong1: null, open: {} });
+  const items = g.items;
+  const i = curItemIndex();
+  const labels = [];
+  items.slice(0, i >= 0 ? i + 1 : 0).forEach((it) => { if (it.setLabel && !labels.includes(it.setLabel)) labels.push(it.setLabel); });
+  const allLabels = [...new Set(items.map((it) => it.setLabel).filter(Boolean))];
+  const need = Math.min(Math.max(0, labels.length - 1), 2, state.guesses.length - 2);
+  if (h.crossed.length < need) {
+    const rng = makeRng(g.seed ^ 0x51ed);
+    // never your current pick; a choice you already missed only last (crossing it tells you nothing new)
+    const cands = state.guesses.map((d) => [rng(), d]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const pool = cands.filter((d) => d !== tpl.date && d !== state.guess && !h.crossed.includes(d)).sort((a, b) => (a === h.wrong1) - (b === h.wrong1));
+    while (h.crossed.length < need && pool.length) h.crossed.push(pool.shift());
+    persist();
+  }
+  h.more = allLabels.length >= 3 && h.crossed.length < 2;
+  return h;
+}
+function hotCold(d, tpl, guessName) {
+  const days = Math.abs(dayNo(d) - dayNo(tpl.date));
+  const [t, msg] = days <= 14 ? ['Close', "you're on the right tour, within two weeks"]
+    : tourOf(d) === tourOf(tpl.date) ? ['Warm', 'same tour, but more than two weeks away']
+    : days <= 60 ? ['Warm', 'within two months of it']
+    : ['Cold', 'your night is months away from that one'];
+  const stuck = state.guess === d;
+  return `<div class="hc"><p class="hc-t">${t}</p><p>Not ${guessName(d)}: ${msg}.${stuck ? ' One more try.' : ''}</p></div>`;
+}
+function clueCard(key, mark, ask, text, n) {
+  const open = state.ghost.helps?.open[key];
+  return `<button class="clue ${open ? 'open' : ''}" data-action="clue" data-key="${key}" aria-expanded="${!!open}"><span class="clue-ic" aria-hidden="true">${mark}</span>
+    <span>${open ? esc(text) : ask}<small>${open ? `Clue ${n} of 2` : 'Tap for a clue'}</small></span></button>`;
+}
+/** The setlist's rarest song in its year(s), and how often it was played then. */
+function rareClue(tpl) {
+  const shows = yearsOf(state.eraKey).flatMap((y) => eras[y]?.shows || []);
+  const count = new Map();
+  for (const sh of shows) for (const n of new Set(sh.flat.map((f) => f.name))) count.set(n, (count.get(n) || 0) + 1);
+  const names = [...new Set(tpl.flat.map((f) => f.name))].filter((n) => !/^(drums|space|jam|tuning)\b/i.test(n));
+  if (!names.length) return 'No rare songs tonight.';
+  const rare = names.reduce((a, b) => ((count.get(b) || 0) < (count.get(a) || 0) ? b : a));
+  const c = count.get(rare) || 1;
+  const when = eraLabel();
+  if (c === 1) return `${rare} was played on this night only, in all of ${when}.`;
+  if (c > 20) return `No real rarities tonight: every song was played at least ${c} times in ${when}.`;
+  return `They played ${rare} only ${c} times in ${when}.`;
+}
+/** Where the night ranks among its year's nights by plays on the Archive (loved.json). */
+function lovedClue(tpl) {
+  if (!loved || loved instanceof Promise) { loadLoved().then(() => overlay === 'mystery' && render()); return 'Checking the Archive…'; }
+  const shows = yearsOf(state.eraKey).flatMap((y) => eras[y]?.shows || []).filter((s) => s.rec);
+  const rank = shows.filter((s) => (loved[s.date] || 0) > (loved[tpl.date] || 0)).length + 1;
+  const when = eraLabel();
+  if (rank <= 10) return `One of the 10 most-played nights of ${when} on the Archive.`;
+  if (rank <= shows.length / 4) return `Well loved: in the top quarter of ${when}'s nights on the Archive.`;
+  if (rank <= shows.length / 2) return `A solid night, played more than most of ${when}, but not one of the famous ones.`;
+  return `A lesser-known night: played less than most of ${when} on the Archive.`;
+}
+
 function mysteryView() {
   const tpl = template();
   const g = state.ghost;
@@ -2706,12 +2771,13 @@ function mysteryView() {
       : '';
     return `${fmtDate(d)} ${esc(school || s.city)}`;
   };
+  const h = !state.revealed && tpl ? stepHelps(tpl) : null;
   const result = state.revealed
     ? `<section class="answer">
         <p class="eyebrow">The show was</p>
         <h3>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</h3>
         <p>${esc(tpl.venue)}, ${esc(place(tpl))}</p>
-        ${state.guess ? `<p class="verdict">${state.guess === tpl.date ? 'You got it!' : `You guessed ${guessName(state.guess)}.`}</p>` : ''}
+        ${state.guess ? `<p class="verdict">${state.guess === tpl.date ? (g.helps?.wrong1 ? 'You got it on the second try!' : 'You got it!') : `You guessed ${guessName(state.guess)}.`}</p>` : ''}
       </section>`
     : '';
   return `<div class="myst">
@@ -2726,7 +2792,18 @@ function mysteryView() {
     <section class="card myst-card label log"><div class="sheet-head card-head"><div class="set-label">${esc(state.ghost.items[0]?.setLabel || '')}</div></div>${setlistGroups((it, k) => songRow(it, k, { compact: true }), { skipFirstLabel: true })}</section>
     ${state.revealed ? '' : `
     <p class="section-label">Your guess</p>
-    <div class="guesses">${state.guesses.map((d) => `<button class="guess ${state.guess === d ? 'on' : ''}" data-action="guess" data-date="${d}">${guessName(d)}</button>`).join('')}</div>
+    <div class="guesses">${state.guesses.map((d) => {
+      const out = h.crossed.includes(d);
+      const missed = h.wrong1 === d;
+      return `<button class="guess ${state.guess === d && !missed ? 'on' : ''}${out ? ' out' : ''}${missed ? ' missed' : ''}" data-action="guess" data-date="${d}"${out || missed ? ' disabled' : ''}>${guessName(d)}</button>`;
+    }).join('')}</div>
+    ${h.crossed.map((d, i) => `<p class="cross-note"><b>${i ? 'Set 2 is over' : 'Set break'}:</b> it wasn't ${guessName(d)}.${!i && h.more ? ' One more goes at the end of Set 2.' : ''}</p>`).join('')}
+    ${h.wrong1 ? hotCold(h.wrong1, tpl, guessName) : ''}
+    <p class="section-label clue-head">Clues</p>
+    <div class="clues">
+      ${clueCard('rare', '♪', 'A rare song tonight?', rareClue(tpl), 1)}
+      ${clueCard('loved', '♥', 'How loved is this night?', lovedClue(tpl), 2)}
+    </div>
     <button class="btn-play wide" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>
     <p class="fine">The curtain lifts by itself when the encore starts.</p>`}
     ${state.revealed ? '<button class="btn-outline" data-action="close-overlay">Back to the music</button>' : ''}
@@ -3055,7 +3132,22 @@ document.addEventListener('click', async (ev) => {
     case 'after-find':
       overlay = null;
       return go('saved');
-    case 'guess': state.guess = el.dataset.date; persist(); return render();
+    case 'guess': {
+      const d = el.dataset.date;
+      const h = (state.ghost.helps ||= { crossed: [], wrong1: null, open: {} });
+      if (h.crossed.includes(d) || h.wrong1 === d) return;
+      // a first wrong pick says hot or cold and gives one more try (owner, Dec 22)
+      if (!h.wrong1 && d !== template()?.date) h.wrong1 = d;
+      state.guess = d;
+      persist();
+      return render();
+    }
+    case 'clue': {
+      const h = (state.ghost.helps ||= { crossed: [], wrong1: null, open: {} });
+      h.open[el.dataset.key] = true;
+      persist();
+      return render();
+    }
     case 'reveal': liftMix = false; overlay = 'lift'; return renderOverlay();
     case 'reveal-now':
       overlay = null; renderOverlay();

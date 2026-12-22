@@ -1272,3 +1272,19 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .stub-hit .pl { color: var(--red); font-weight: 700; white-space: nowrap; }
 .stub-find-title { margin: 2px 0 6px; }
 .stub-card .w-lab { margin-top: 16px; }
+
+/* Guessing helps (owner, Dec 22) */
+.guess.out { opacity: 0.45; text-decoration: line-through; text-decoration-thickness: 2px; }
+.guess.missed { background: #5a6275; border-color: #5a6275; color: #fff; opacity: 0.85; }
+.cross-note { font: 400 13px/1.45 var(--type); color: #cfd6e6; margin: 8px 2px 0; }
+.cross-note b { color: #f2c14e; }
+.hc { margin: 14px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--blue); color: #fff; text-align: center; }
+.hc-t { font: 700 13px var(--type); letter-spacing: 2px; text-transform: uppercase; color: #ffd27a; margin: 0 0 4px; }
+.hc p:not(.hc-t) { margin: 0; font: 600 16px/1.35 'Josefin Sans', sans-serif; }
+.clue-head { margin-top: 20px; }
+.clues { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 18px; }
+.clue { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border: 1.5px dashed rgba(242, 193, 78, 0.75);
+  border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #fff; font: 600 15px/1.35 'Josefin Sans', sans-serif; cursor: pointer; }
+.clue-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #f2c14e; color: var(--deep); display: flex; align-items: center; justify-content: center; font: 700 15px var(--type); }
+.clue small { display: block; font: 400 12.5px var(--type); opacity: 0.8; margin-top: 2px; }
+.clue.open { border-style: solid; background: rgba(242, 193, 78, 0.12); cursor: default; }

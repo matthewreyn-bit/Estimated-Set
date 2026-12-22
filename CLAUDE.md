@@ -825,6 +825,14 @@ Done:
   the boys, then Take out / Hide / I'll place them myself. No link on an empty set.
 - **No Save show for an original night** (owner, Dec 22): the Tonight card could still offer Save show for a complete night
   loaded but not playing; it's hidden there and `toggleSave` refuses one.
+- **Guessing helps** (owner, Dec 22: guessing was "too difficult because of the similarity of the songs played"; owner
+  picked these): on the Mystery card, one wrong choice crossed off at each set break (`stepHelps`, two at most, never your
+  current pick; "Set break: it wasn't …. One more goes at the end of Set 2."); two tap-for-a-clue cards, the setlist's
+  rarest song in its year(s) (`rareClue`, Drums/Space/Jam skipped) and how much the night is played on the Archive
+  (`lovedClue`: top 10, top quarter, solid, lesser-known); a first wrong guess says Close (≤ 2 weeks) / Warm (same tour
+  or ≤ 2 months) / Cold and gives one more try (`hotCold`; the missed choice greys out). Kept on `ghost.helps` (lasts
+  through a rebuild of the same night). A right second try: "You got it on the second try!". The owner turned down: the
+  city on choices (already there) and decoys from other tours (needs a photographic memory).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
