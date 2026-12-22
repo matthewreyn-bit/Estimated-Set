@@ -876,7 +876,7 @@ function nightTidbit(tpl) {
     while (a > 0 && dayNo(sorted[a].day) - dayNo(sorted[a - 1].day) <= 2) a--;
     while (b < sorted.length - 1 && dayNo(sorted[b + 1].day) - dayNo(sorted[b].day) <= 2) b++;
     const n = b - a + 1;
-    if (n >= 2 && n <= 8) return `The ${k === b && n > 2 ? 'last' : ORDINAL[k - a]} of ${NUMWORD[n]} nights in a row at ${shortVenue(me.venue)}.`;
+    if (n >= 2 && n <= 8) return `The ${k === b && n > 2 ? 'last' : ORDINAL[k - a]} night of a ${NUMWORD[n]}-night run at ${shortVenue(me.venue)}.`;
   }
   return `They opened with ${open} and closed with ${close}.`;
 }
@@ -2803,8 +2803,6 @@ const CHEERS = ['Prophetic!', 'Called it!', 'Estimated perfectly!', 'Second sigh
 const LS_CHEER = 'estimated-setlist:cheer-n';
 function firstTryCheer() {
   const h = state.ghost.helps || (state.ghost.helps = { crossed: [], wrong1: null, open: {} });
-  // the rare-song clue is a stat only a savant could use (owner, Dec 22), so a right guess after opening it says so
-  if (!h.cheer && h.open?.rare) h.cheer = "You're a savant!";
   if (!h.cheer) {
     const n = Number(localStorage.getItem(LS_CHEER)) || 0;
     h.cheer = CHEERS[n % CHEERS.length];
@@ -2837,30 +2835,50 @@ function clueCard(key, mark, ask, text, n) {
   return `<button class="clue ${open ? 'open' : ''}" data-action="clue" data-key="${key}" aria-expanded="${!!open}"><span class="clue-ic" aria-hidden="true">${mark}</span>
     <span>${open ? esc(text) : ask}<small>${open ? `Clue ${n} of 2` : 'Tap for a clue'}</small></span></button>`;
 }
-/** The setlist's rarest song in its year(s), and how often it was played then. */
-function rareClue(tpl) {
-  const shows = yearsOf(state.eraKey).flatMap((y) => eras[y]?.shows || []);
-  const count = new Map();
-  for (const sh of shows) for (const n of new Set(sh.flat.map((f) => f.name))) count.set(n, (count.get(n) || 0) + 1);
-  const names = [...new Set(tpl.flat.map((f) => f.name))].filter((n) => !/^(drums|space|jam|tuning)\b/i.test(n));
-  if (!names.length) return 'No rare songs tonight.';
-  const rare = names.reduce((a, b) => ((count.get(b) || 0) < (count.get(a) || 0) ? b : a));
-  const c = count.get(rare) || 1;
-  const when = eraLabel();
-  if (c === 1) return `${rare} was played on this night only, in all of ${when}.`;
-  if (c > 20) return `No real rarities tonight: every song was played at least ${c} times in ${when}.`;
-  return `They played ${rare} only ${c} times in ${when}.`;
+// ---- clues anyone can use (owner, Dec 22: the rare-song and Archive-plays clues needed a savant). Each points at
+// something on the guess cards (date, city): clue 1, gentle: the run of nights at that hall (the day of the week was
+// tried and dropped the same day, owner: it doesn't help either);
+// clue 2, stronger: the tour or the part of the country. Of each pair, the first that rules out at least one wrong choice
+// still in play but not all of them; the text is fixed when the clue is opened (h.clues), so it never changes under you.
+const REGIONS = [
+  ['out West', /^(CA|OR|WA|NV|AZ|UT|CO|NM|ID|MT|WY|AK|HI)$/],
+  ['in the Midwest', /^(IL|IN|MI|OH|WI|MN|IA|MO|KS|NE|ND|SD)$/],
+  ['down South', /^(TX|OK|LA|AR|MS|AL|GA|FL|TN|KY|NC|SC|VA|WV)$/],
+  ['back East', /^(NY|NJ|PA|CT|MA|RI|VT|NH|ME|MD|DE|DC)$/],
+];
+function clueFacts(d) {
+  const sh = showByDate(d);
+  const facts = {};
+  // nights in a row at one hall (no more than two days apart), from that year's shows
+  const same = (eras[d.slice(0, 4)]?.shows || []).filter((x) => x.venue === sh.venue).map((x) => x.date).sort();
+  const k = same.indexOf(d);
+  let a = k, b = k;
+  while (a > 0 && dayNo(same[a]) - dayNo(same[a - 1]) <= 2) a--;
+  while (b < same.length - 1 && dayNo(same[b + 1]) - dayNo(same[b]) <= 2) b++;
+  const n = b - a + 1;
+  facts.run = n > 1 && n <= 8
+    ? `The ${k === b && n > 2 ? 'last' : ORDINAL[k - a]} night of a ${NUMWORD[n]}-night run at the same hall.`
+    : (eras[d.slice(0, 4)]?.shows || []).filter((x) => x.city === sh.city).length === 1
+      ? `A one-night stand: their only show in that town all year.`
+      : `A single night at that hall, not part of a run.`;
+  const t = tourOf(d);
+  facts.tour = `This one's from ${/^New Year/.test(t) ? t.replace(/^New/, 'the New') : `the ${t} tour`}.`;
+  const reg = !sh.state ? (CANADA.test(sh.city || '') ? 'up in Canada' : 'overseas') : (REGIONS.find(([, re]) => re.test(sh.state))?.[0] || 'out West');
+  facts.region = `A show ${reg}.`;
+  return facts;
 }
-/** Where the night ranks among its year's nights by plays on the Archive (loved.json). */
-function lovedClue(tpl) {
-  if (!loved || loved instanceof Promise) { loadLoved().then(() => overlay === 'mystery' && render()); return 'Checking the Archive…'; }
-  const shows = yearsOf(state.eraKey).flatMap((y) => eras[y]?.shows || []).filter((s) => s.rec);
-  const rank = shows.filter((s) => (loved[s.date] || 0) > (loved[tpl.date] || 0)).length + 1;
-  const when = eraLabel();
-  if (rank <= 10) return `One of the 10 most-played nights of ${when} on the Archive.`;
-  if (rank <= shows.length / 4) return `Well loved: in the top quarter of ${when}'s nights on the Archive.`;
-  if (rank <= shows.length / 2) return `A solid night, played more than most of ${when}, but not one of the famous ones.`;
-  return `A lesser-known night: played less than most of ${when} on the Archive.`;
+function pickClue(tpl, kinds) {
+  const h = state.ghost.helps || {};
+  const left = state.guesses.filter((d) => d !== tpl.date && !h.crossed?.includes(d) && d !== h.wrong1);
+  const mine = clueFacts(tpl.date);
+  const scored = kinds.map((k) => ({ k, out: left.filter((d) => clueFacts(d)[k] !== mine[k]).length }));
+  const good = scored.find((x) => x.out >= 1 && x.out < left.length) || scored.find((x) => x.out < left.length || !left.length) || scored[0];
+  return mine[good.k];
+}
+const CLUE_KINDS = { night: ['run'], road: ['tour', 'region'] };
+function clueText(tpl, key) {
+  const h = state.ghost.helps || {};
+  return h.clues?.[key] || pickClue(tpl, CLUE_KINDS[key]);
 }
 
 function mysteryView() {
@@ -2905,8 +2923,8 @@ function mysteryView() {
     ${h.wrong1 ? hotCold(h.wrong1, tpl, guessName) : ''}
     <p class="section-label clue-head">Clues</p>
     <div class="clues">
-      ${clueCard('rare', icon('star'), 'A rare song tonight?', rareClue(tpl), 1)}
-      ${clueCard('loved', icon('rose'), 'How loved is this night?', lovedClue(tpl), 2)}
+      ${clueCard('night', icon('star'), 'What kind of night was it?', clueText(tpl, 'night'), 1)}
+      ${clueCard('road', icon('rose'), 'Where on the road?', clueText(tpl, 'road'), 2)}
     </div>
     <button class="btn-play wide" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>
     <p class="fine">The curtain lifts by itself when the encore starts.</p>`}
@@ -3291,6 +3309,8 @@ document.addEventListener('click', async (ev) => {
     case 'clue': {
       const h = (state.ghost.helps ||= { crossed: [], wrong1: null, open: {} });
       h.open[el.dataset.key] = true;
+      const tpl = template();
+      if (tpl && CLUE_KINDS[el.dataset.key]) (h.clues ||= {})[el.dataset.key] ||= pickClue(tpl, CLUE_KINDS[el.dataset.key]);
       persist();
       return render();
     }

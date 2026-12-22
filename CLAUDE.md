@@ -866,6 +866,14 @@ Done:
   setlists from:", the tagline "Real setlists, songs from any night." Kept: About's "an Estimated Setlist already waiting: a
   real show's running order" (setlist twice would be redundant) and the toast "the tour stays in 1974". Code comments keep
   "running order".
+- **Clues anyone can use** (owner, Dec 22: the rare-song and Archive-plays clues needed a savant; replaces `rareClue`/`lovedClue`,
+  removed): star medallion "What kind of night was it?" = the run of nights at that hall ("The second night of a three-night run
+  at the same hall.", "A one-night stand: their only show in that town all year.", "A single night at that hall, not part of a
+  run."); rose medallion "Where on the road?" = the tour ("This one's from the Spring 1977 tour.") or, when that rules out no
+  choice, the part of the country ("A show out West / in the Midwest / down South / back East / up in Canada / overseas").
+  `clueFacts`, `pickClue`: the first fact that rules out at least one wrong choice still in play but not all; text fixed on
+  opening (`helps.clues`). Day of the week was tried and dropped (owner: doesn't help). Runs say "a four-night run", not "in a
+  row" (Winterland 1977 had a night off); the Tidbit too.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
