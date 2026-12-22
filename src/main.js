@@ -1893,19 +1893,40 @@ function wishList(given = new Map()) {
   const order = a.sets ? a.sets.flatMap((st) => st.rows.map((r) => ({ x: w.items[r.k], k: r.k, label: st.label })))
     : w.items.length < 2 ? w.items.map((x, k) => ({ x, k, label: 'Your Miracle Set' }))
     : myOrder().map(({ x, k, set }) => ({ x, k, label: w.split ? SET_NAME[set] : 'Your Miracle Set' }));
+  // a "Choose one for me" song takes a night whose segue run doesn't bring in another song of the set, or one already
+  // heard (owner, Dec 22: Not Fade Away and Black Peter each came with 10/6/77's NFA > Black Peter > NFA, twice)
+  const others = new Set(order.map(({ x }) => fold(x.name)));
+  const heard = new Set();
   const list = order.map(({ x, k: wishK, label }) => {
-    if (x.date) return { ...x, wishK, label };
-    if (given.has(x.name)) return { name: x.name, ...given.get(x.name), wishK, label };
-    const vs = (songIndex.get(x.name) || []).filter(inYears);
-    if (!vs.length) return null;
-    const best = Math.min(...vs.map((v) => v.grade));
-    const v = rng.pick(vs.filter((u) => u.grade === best));
-    return { name: x.name, date: v.date, srcPos: v.srcPos, wishK, label };
-  }).filter(Boolean).flatMap((x) => {
+    let out;
+    if (x.date) out = { ...x, wishK, label };
+    else if (given.has(x.name)) out = { name: x.name, ...given.get(x.name), wishK, label };
+    else {
+      const vs = (songIndex.get(x.name) || []).filter(inYears);
+      if (!vs.length) return null;
+      const me = fold(x.name);
+      if (heard.has(me)) return null; // already played in another song's segue run
+      const clean = vs.filter((u) => wishRun(u.date, u.srcPos).names.every((n) => fold(n) === me || !(others.has(fold(n)) || heard.has(fold(n)))));
+      // else at least no song heard already
+      const fresh = vs.filter((u) => wishRun(u.date, u.srcPos).names.every((n) => fold(n) === me || !heard.has(fold(n))));
+      const pool = clean.length ? clean : fresh.length ? fresh : vs;
+      const best = Math.min(...pool.map((v) => v.grade));
+      const v = rng.pick(pool.filter((u) => u.grade === best));
+      out = { name: x.name, date: v.date, srcPos: v.srcPos, wishK, label };
+    }
+    for (const n of wishRun(out.date, out.srcPos).names) heard.add(fold(n));
+    return out;
+  }).filter(Boolean);
+  // a song already heard in an earlier song's run isn't played again at the start of another's (China Cat > Rider, when
+  // both are in the set and no night has Rider without China Cat); a night's own reprise (NFA > ... > NFA) stays
+  const played = new Map(); // song -> the Miracle Set row that played it
+  return list.flatMap((x) => {
     const r = wishRun(x.date, x.srcPos);
-    return r.names.map((name, k) => ({ name, date: x.date, srcPos: r.first + k, wishK: x.wishK, label: x.label }));
+    const out = r.names.map((name, k) => ({ name, date: x.date, srcPos: r.first + k, wishK: x.wishK, label: x.label }))
+      .filter((y) => !played.has(fold(y.name)) || played.get(fold(y.name)) === x.wishK);
+    out.forEach((y) => played.set(fold(y.name), x.wishK));
+    return out;
   });
-  return list;
 }
 function wishMaker(list) {
   return (era) => ({
@@ -2277,6 +2298,7 @@ function shuffleCard(onPlaying = false) {
   <section class="card label sh-card">
     ${roadIcon(84).replace('class="road"', 'class="road sh-road"')}
     <p class="sh-eye center">On Tour${it.order ? ` · ${esc(tourOf(it.order))}` : ''}</p>
+    ${it.order && showByDate(it.order) ? `<p class="sh-based">Running order of ${fmtDate(it.order)} · ${esc(shortVenue(showByDate(it.order).venue))}</p>` : ''}
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
     <p class="sh-date">${fmtDate(src.date)}</p>
     <p class="sh-venue">${esc(src.venue)}</p>

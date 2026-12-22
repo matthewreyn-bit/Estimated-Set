@@ -807,6 +807,16 @@ Done:
   them myself. An empty set shows "Build a night for me ›" (`shape-fill-boys`: a night's worth of songs from the years
   picked, lined up like the boys, Undo). China Cat Sunflower in 1977: one night (12/29/77, its return after 10/20/74; next
   2/3/79), which the app shows; checked against gdshowsdb and fan setlists.
+- **Complete show link sits with its song** (owner, Dec 22: in a Miracle Set setlist the "Complete show <date> ›" link
+  floated between the last song and the Encore label): the song's dividing line now runs under its link
+  (`.song:has(+ .night-full)`, `.night-full` full width, right-aligned).
+- **On Tour on Playing** (owner, Dec 22): under "On Tour · <tour>" the real night whose running order plays, "Running order of
+  12/31/78 · Winterland" (`.sh-based`); the song title sits lower and centred on the rose (`.sh-title-row`).
+- **No song twice in a Miracle Set** (found Dec 22 testing Build a night): "Choose one for me" songs took nights whose segue
+  run brought in another song of the set (NFA and Black Peter each came with 10/6/77's NFA > Black Peter > NFA). `wishList`
+  now picks nights whose run brings in no other song of the set or one already heard (else none already heard), skips a
+  song already heard, and drops a song from a run when another row already played it. A night's own reprise (NFA > GDTRFB >
+  NFA) stays. Checked: 12 built nights (1972, 1977), no song played by two rows.
 - **Redundancy cleanup** (owner, Dec 21): the song on now in Song by song has no "Whole night ›" (the card's "Hear this
   whole night ›" above it does that); the last-tour card has no Save (see above); and the unused code is gone: the Shows
   list (`showsView`, year-browse, pick-show), the Songs tab (`songsView`, `songListView`, `songNightsView`, `playPicks`,
