@@ -2801,8 +2801,8 @@ function mysteryView() {
     ${h.wrong1 ? hotCold(h.wrong1, tpl, guessName) : ''}
     <p class="section-label clue-head">Clues</p>
     <div class="clues">
-      ${clueCard('rare', '♪', 'A rare song tonight?', rareClue(tpl), 1)}
-      ${clueCard('loved', '♥', 'How loved is this night?', lovedClue(tpl), 2)}
+      ${clueCard('rare', icon('star'), 'A rare song tonight?', rareClue(tpl), 1)}
+      ${clueCard('loved', icon('rose'), 'How loved is this night?', lovedClue(tpl), 2)}
     </div>
     <button class="btn-play wide" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>
     <p class="fine">The curtain lifts by itself when the encore starts.</p>`}

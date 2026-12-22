@@ -1259,7 +1259,7 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .stub-keep.on { color: var(--deep); }
 .soon { border: 2px dashed var(--blue); border-radius: 10px; padding: 14px 16px 16px; text-align: center; margin: 4px 0 6px; }
 .soon-h { font: 700 13px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin: 0 0 6px; }
-.soon p:not(.soon-h) { font: 600 16px/1.35 'Josefin Sans', sans-serif; color: var(--deep); margin: 0 0 12px; }
+.soon p:not(.soon-h) { font: 400 15px/1.45 var(--body); color: var(--deep); margin: 0 0 12px; }
 .stub-set { font: 700 13px var(--type); letter-spacing: 2px; color: var(--red); text-transform: uppercase; margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px dotted var(--blue); }
 .stub-song { padding: 9px 0; border-bottom: 1px dotted #aab1be; }
 .stub-song b { display: block; font: 600 18px/1.2 'Josefin Sans', sans-serif; color: var(--ink); }
@@ -1280,11 +1280,18 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .cross-note b { color: #f2c14e; }
 .hc { margin: 14px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--blue); color: #fff; text-align: center; }
 .hc-t { font: 700 13px var(--type); letter-spacing: 2px; text-transform: uppercase; color: #ffd27a; margin: 0 0 4px; }
-.hc p:not(.hc-t) { margin: 0; font: 600 16px/1.35 'Josefin Sans', sans-serif; }
-.clue-head { margin-top: 20px; }
+.hc p:not(.hc-t) { margin: 0; font: 500 15px/1.45 var(--body); }
+.clue-head { margin-top: 22px !important; }
+/* guess buttons: brighter borders (owner, Dec 22: too faint) */
+.guess { border: 2px solid #8fa8e0; }
 .clues { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 18px; }
-.clue { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border: 1.5px dashed rgba(242, 193, 78, 0.75);
-  border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #fff; font: 600 15px/1.35 'Josefin Sans', sans-serif; cursor: pointer; }
-.clue-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #f2c14e; color: var(--deep); display: flex; align-items: center; justify-content: center; font: 700 15px var(--type); }
+.clue { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; padding: 14px 16px; border: 1.5px dashed rgba(242, 193, 78, 0.75);
+  border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #fff; font: 500 15px/1.4 var(--body); cursor: pointer; } /* a sentence: Inter */
+/* round gold medallions, rays pressed in from the centre like a right guess's card (owner's pick A, Dec 22: star, rose) */
+.clue-ic { flex: none; width: 50px; height: 50px; border-radius: 50%; color: var(--deep); display: flex; align-items: center; justify-content: center;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(120, 78, 0, 0.25) 0 1.2deg, rgba(255, 255, 235, 0.65) 1.2deg 2.4deg, transparent 2.4deg 7deg),
+    radial-gradient(circle at 50% 50%, #fff4cc 0%, #f4d27e 48%, #dfa94f 100%);
+  box-shadow: 0 0 0 2px #8a5a12, 0 0 0 4px rgba(242, 193, 78, 0.35), 0 0 18px rgba(255, 214, 120, 0.45); }
+.clue-ic svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 0 rgba(255, 255, 240, 0.8)); }
 .clue small { display: block; font: 400 12.5px var(--type); opacity: 0.8; margin-top: 2px; }
 .clue.open { border-style: solid; background: rgba(242, 193, 78, 0.12); cursor: default; }
