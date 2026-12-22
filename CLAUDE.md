@@ -800,6 +800,13 @@ Done:
   (date · venue, its tour; the last "partway"), Pick up where you left off (`last-tour-play`: from the song it was on, then
   rolls on). Tested with an injected tour: card, pick up, hidden while touring, gone after 25 h. Its Save this tour button
   was taken off the same day (owner: clean up redundancies): one Save this tour, on Playing while touring.
+- **Line it up always reachable** (owner, Dec 22: "what happened to... line it up like the boys?"): once a set had a set
+  break, the link under Play read "Take out the set break and encore" and the sheet (Line it up, Fill it out) couldn't be
+  opened. Now "Set break and encore ›" always opens it (from 1 song); the sheet's last button is Take out the set break and
+  encore (`shape-off`) when there are sets, Hide the set break and encore (`shape-hide`) while placing them, else I'll place
+  them myself. An empty set shows "Build a night for me ›" (`shape-fill-boys`: a night's worth of songs from the years
+  picked, lined up like the boys, Undo). China Cat Sunflower in 1977: one night (12/29/77, its return after 10/20/74; next
+  2/3/79), which the app shows; checked against gdshowsdb and fan setlists.
 - **Redundancy cleanup** (owner, Dec 21): the song on now in Song by song has no "Whole night ›" (the card's "Hear this
   whole night ›" above it does that); the last-tour card has no Save (see above); and the unused code is gone: the Shows
   list (`showsView`, year-browse, pick-show), the Songs tab (`songsView`, `songListView`, `songNightsView`, `playPicks`,

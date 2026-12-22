@@ -1630,8 +1630,8 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
 // one line with Undo
 function setsLink() {
   if (state.wishUndo) return `<p class="boys-done">${state.wishUndoWhat === 'fill-boys' && state.wishFilled ? `Added ${state.wishFilled} song${state.wishFilled === 1 ? '' : 's'}, lined up like the boys` : state.wishUndoWhat === 'fill' ? `Added ${state.wishFilled} song${state.wishFilled === 1 ? '' : 's'}` : 'Lined up like the boys'} · <button class="arr-link" data-action="wish-undo">Undo</button></p>`;
-  if (state.wish.split) return '<button class="boys-link sets-link" data-action="wish-sets-off">Take out the set break and encore</button>';
-  if (state.setsOpen) return '<button class="boys-link sets-link" data-action="wish-sets">Hide the set break and encore ⌃</button>';
+  // the sheet always opens from here (owner, Dec 22: once a set break was in, Line it up couldn't be found)
+  if (!state.wish.items.length) return '<button class="boys-link sets-link" data-action="shape-fill-boys">Build a night for me ›</button>';
   return '<button class="boys-link sets-link" data-action="shape-open">Set break and encore ›</button>';
 }
 function shapeView() {
@@ -1642,12 +1642,14 @@ function shapeView() {
     <button class="shape-x" data-action="shape-close" aria-label="Close">✕</button>
     <h2>Set break and encore</h2>
     <span class="after-rule"></span>
-    <p>${short ? `${k} songs so far. ${label} ran about ${n}.` : esc(setTip())}</p>
+    <p>${short ? `${k} song${k === 1 ? '' : 's'} so far. ${label} ran about ${n}.` : esc(setTip())}</p>
     ${short
       ? `<button class="btn-play" data-action="shape-fill-boys"><span>Fill it out and line it up</span></button>
     <button class="after-opt" data-action="shape-boys">Just line up my ${k} song${k === 1 ? '' : 's'}</button>`
       : '<button class="btn-play" data-action="shape-boys"><span>Line it up like the boys</span></button>'}
-    <button class="after-opt" data-action="shape-self">I'll place them myself</button>
+    ${state.wish.split ? '<button class="after-opt" data-action="shape-off">Take out the set break and encore</button>'
+    : state.setsOpen ? '<button class="after-opt" data-action="shape-hide">Hide the set break and encore</button>'
+    : '<button class="after-opt" data-action="shape-self">I\'ll place them myself</button>'}
   </div>`;
 }
 /** Fill out the night (owner, Dec 21): songs the band played in the years picked, picked at random by how often they
@@ -1751,7 +1753,7 @@ function wishView() {
     <input class="search w-search" type="search" placeholder="Song, then a date or venue" value="${esc(state.wishQuery)}" data-action="wish-search" aria-label="Find a song, then a date or venue" autocomplete="off">
     <div class="w-found">${state.wishQuery.trim() ? wishResults() : '<p class="w-note">Type Morning Dew for all its nights in your years, or Morning Dew 5/8/77 for that one.</p>'}</div>
     ${w.items.length ? `<div class="card-actions w-play"><button class="btn-play" data-action="wish-play">${icon('play')}<span>Play my Miracle Set</span></button></div>` : ''}
-    ${w.items.length >= 2 ? setsLink() : ''}
+    ${setsLink()}
   </section>`;
 }
 
@@ -2803,6 +2805,12 @@ document.addEventListener('click', async (ev) => {
       return render();
     }
     case 'shape-open': overlay = 'shape'; return renderOverlay();
+    case 'shape-off': case 'shape-hide':
+      overlay = null;
+      renderOverlay();
+      if (a === 'shape-hide') { state.setsOpen = false; return render(); }
+      { const w = state.wish; w.items = myOrder().map(({ x }) => { const { part, ...rest } = x; return rest; }); w.split = false; state.setsOpen = false; saveWish(); }
+      return render();
     case 'shape-close': overlay = null; return renderOverlay();
     case 'shape-boys': overlay = null; renderOverlay(); return boysLineUp();
     case 'shape-fill-boys': {
