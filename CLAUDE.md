@@ -1012,6 +1012,14 @@ Done:
   sections aren't shown, and one line at the bottom names the rest ("Tours and stubs you save will show up here too.",
   `.saved-hint`; nothing saved at all: "Nothing saved yet. …"); (4) a section over 5 items shows 5 and "Show all N songs"
   (`.saved-more`, `state.savedAll`, for this visit).
+- **A Miracle Set never turns into an Estimated Setlist on opening** (owner's log, Dec 23: a paused Miracle Set, then six
+  Update ready reloads with stalls, then an Estimated Setlist of 11/23/78 was on). On opening, a stored show that doesn't
+  check out against the data was swapped for a new Estimated Setlist (`surprise()`); a Miracle Set, On Tour or Same song
+  needs every year loaded (`era: 'mix'`), and one failed year on a poor connection made it fail (likely cause; not proven
+  from the log, which has no line for it). Now boot asks for all years up to three times, a Miracle Set that still doesn't
+  match is rebuilt from the Miracle Set page (log: "the Miracle Set was rebuilt on opening"), and any show dropped on opening
+  is logged ("the show that was on couldn't be put back (…): a new Estimated Setlist"). Tested: year file failing twice,
+  and a stored set that no longer matches: the Miracle Set stays.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

@@ -3697,11 +3697,36 @@ function updateButton(u) {
     return;
   }
   const g = saved.ghost;
-  if (g?.era === 'mix') state.era = await loadAll().catch(() => state.era);
+  // a show from several years (Miracle Set, On Tour, Same song) needs every year: on a poor connection one could fail, and
+  // the show was dropped for a new Estimated Setlist (owner, Dec 23: "a miracle set was just on and now it's on an estimated
+  // setlist", after several Update ready reloads with stalls); ask again before giving up
+  if (g?.era === 'mix') {
+    for (let t = 0; t < 3 && state.era?.era !== 'mix'; t++) {
+      state.era = await loadAll().catch(() => state.era);
+      if (state.era?.era !== 'mix') await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
   const valid = g && (g.era === state.eraKey || g.era === 'mix') && state.era.byDate[g.template] &&
     g.items.every((it) => it.kind === 'none' || state.era.byDate[it.date]?.flat[it.srcPos]?.name === it.name &&
       state.era.byDate[it.date].trackAt?.[it.srcPos] != null);
-  if (valid) {
+  let rebuilt = false;
+  if (!valid && g?.wish && state.wish.items.length && state.era?.era === 'mix') {
+    // a Miracle Set that can't be put back as it was is rebuilt from the Miracle Set page, never swapped for another show
+    try {
+      await loadSongIndex();
+      const given = new Map(g.items.filter((it) => it.date).map((it) => [it.name, { date: it.date, srcPos: it.srcPos }]));
+      const list = wishList(given);
+      if (list.length) {
+        const ng = wishMaker(list)(state.era);
+        Object.assign(ng, { title: 'Miracle Set', sub: `${list.length} songs, each from the night you chose` });
+        setGhost(ng, { keepMystery: true });
+        state.mix = saved.mix || null;
+        rebuilt = true;
+        player.note('the Miracle Set was rebuilt on opening (it no longer matched the data)');
+      }
+    } catch {}
+  }
+  if (rebuilt) { /* the Miracle Set, ready to play */ } else if (valid) {
     setGhost(g, { keepMystery: true });
     state.revealed = !!saved.revealed;
     state.guess = saved.guess ?? null;
@@ -3710,7 +3735,10 @@ function updateButton(u) {
       state.fromPos = saved.fromPos ?? null;
     }
     restorePosition();
-  } else surprise();
+  } else {
+    if (g) player.note(`the show that was on couldn't be put back (${g.wish ? 'a Miracle Set' : g.shuffle ? 'On Tour' : g.versions ? 'Same song' : 'a show'}): a new Estimated Setlist`);
+    surprise();
+  }
   render();
 })();
 
