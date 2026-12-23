@@ -118,6 +118,12 @@ export function playOpening() {
 
     const NS = 'http://www.w3.org/2000/svg';
     const layer = box.querySelector('#op-titles');
+    // shadows under the titles (owner, Dec 23: "really flat... shadows that also radiate"): a dark copy of each title
+    // behind it, pushed away from the door and a little down, further the further out it flies
+    const shade = document.createElementNS(NS, 'g');
+    for (const at of ['clip-path', 'font-family', 'font-weight']) if (layer.getAttribute(at)) shade.setAttribute(at, layer.getAttribute(at));
+    shade.setAttribute('stroke-linejoin', 'round');
+    layer.parentNode.insertBefore(shade, layer);
     const shafts = box.querySelector('#op-shafts');
     const dawn = box.querySelector('#op-dawn');
     const peach = box.querySelectorAll('.op-peach');
@@ -140,7 +146,13 @@ export function playOpening() {
         el.setAttribute('text-anchor', a >= 0 ? 'start' : 'end'); // both read outward from the door
         el.setAttribute('opacity', '0');
         layer.appendChild(el);
-        return { el, a };
+        const sh = [0].map(() => {
+          const s2 = el.cloneNode(true);
+          s2.setAttribute('paint-order', 'stroke');
+          shade.appendChild(s2);
+          return s2;
+        });
+        return { el, a, sh };
       }));
       ANGLES.forEach((a, ray) => {
         let t0 = EMIT[0] + ((ray * 5) % 12) * 0.03; // shafts start a little apart
@@ -149,13 +161,13 @@ export function playOpening() {
           // (lengths and gaps grow with distance at the same rate, so then they never touch)
           const em = f.el.getComputedTextLength() / 100 || 0.75 * f.el.textContent.length;
           if (i > 0) t0 += Math.log(1 + SIZE * (em + GAP)) / GROW;
-          if (t0 >= EMIT[1]) return f.el.remove();
+          if (t0 >= EMIT[1]) { f.sh.forEach((s2) => s2.remove()); return f.el.remove(); }
           f.t0 = t0;
           f.on = false;
           flights.push(f);
         });
       });
-      for (const f of flights) f.el.setAttribute('letter-spacing', '0'); // set per frame with the size
+      for (const f of flights) [f.el, ...f.sh].forEach((e) => e.setAttribute('letter-spacing', '0')); // set per frame with the size
     }
 
     function frame(t) {
@@ -171,7 +183,7 @@ export function playOpening() {
       for (const f of flights) {
         const x = (t - f.t0) / FLIGHT;
         if (x <= 0 || x >= 1) {
-          if (f.on) { f.el.setAttribute('opacity', '0'); f.on = false; }
+          if (f.on) { f.el.setAttribute('opacity', '0'); f.sh.forEach((s2) => s2.setAttribute('opacity', '0')); f.on = false; }
           continue;
         }
         f.on = true;
@@ -190,6 +202,27 @@ export function playOpening() {
         f.el.setAttribute('fill', col);
         f.el.setAttribute('opacity', op.toFixed(3));
         f.el.setAttribute('transform', `rotate(${f.a >= 0 ? f.a - 90 : f.a + 90} ${px} ${py})`);
+        // the shadows: outward along the shaft and down, deeper with distance (near: an outline, far: a long cast)
+        const fs = SIZE * r;
+        // one soft shadow floating clear of the letters (owner, Dec 23: "keep some space between letters and shadows, not as
+        // raised"), thrown away from the door and down, further the further out the title flies
+        f.sh.forEach((s2) => {
+                    // the gap widens toward the screen's edges (owner, Dec 23): 0.12 em by the door, 0.6 em far out
+          const d = fs * mix(0.12, 0.6, smooth(clamp((r - 80) / 620))), sg = +px >= OX ? 1 : -1;
+          // a parallel twin beside the title, across its shaft, on the side away from the middle (owner's pick A, Dec 23:
+          // "more mirror the moving titles")
+          const sx = (+px + sg * d * Math.abs(Math.cos(rad))).toFixed(1);
+          const sy = (+py + d * Math.abs(Math.sin(rad))).toFixed(1);
+          s2.setAttribute('x', sx);
+          s2.setAttribute('y', sy);
+          s2.setAttribute('font-size', fs.toFixed(2));
+          s2.setAttribute('letter-spacing', (0.03 * fs).toFixed(2));
+          s2.setAttribute('fill', 'rgb(4,4,18)');
+          s2.setAttribute('stroke', 'rgba(4,4,18,0.3)');
+          s2.setAttribute('stroke-width', (fs * 0.03).toFixed(2));
+          s2.setAttribute('opacity', (op * 0.5).toFixed(3));
+          s2.setAttribute('transform', `rotate(${f.a >= 0 ? f.a - 90 : f.a + 90} ${sx} ${sy})`);
+        });
       }
       // a dawn of the icon's pinks and peaches rises from just above the horizon, brightening to white,
       // then the app shows through

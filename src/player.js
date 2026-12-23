@@ -18,7 +18,7 @@
 // If timers are slowed in the background, the 'ended' event still moves on.
 
 import { MseStream, mseSupported, parseMp3Head } from './mse.js';
-import { createPrefetcher, levels, openings, resolved, midStart, TAIL } from './prefetch.js';
+import { createPrefetcher, levels, openings, resolved, midStart, TAIL, hasTapeLevel, gainForTape } from './prefetch.js';
 import { locate, bytesFor } from './bridge.js';
 
 const CROSSFADE = 2.0; // seconds, between different nights when nothing is known about where the music is
@@ -282,9 +282,13 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const k = units[runStart(u)].segs[0];
     return segs[k].tail && segs[k + 1] ? segs[k + 1].url : segs[k].url;
   }
+  /** The tape a stretch plays from (queue entry id). */
+  const tapeId = (u) => segs[units[runStart(u)].segs[0]]?.entry?.id;
   function levelOf(u) {
     const unit = units[u];
-    return unit ? levels.get(levelUrl(u)) ?? 1 : 1;
+    if (!unit) return 1;
+    const id = tapeId(u);
+    return hasTapeLevel(id) ? gainForTape(id) : levels.get(levelUrl(u)) ?? 1;
   }
   function setLevel(deck, v, glide) {
     if (!deck.g) return;
@@ -311,7 +315,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
           if (opening) order.push({ url: tailKey(s.url), src: s.url, opening, tail: true, level: false });
           return;
         }
-        const level = graphWanted() && firstOfUnit.has(afterTuning ? k - 1 : k);
+        const level = graphWanted() && firstOfUnit.has(afterTuning ? k - 1 : k) && !hasTapeLevel(s.entry?.id);
         if (opening || level) order.push({ url: s.url, opening, level });
         // a song that starts well into its file (after the tape's tuning): the part it starts in, too
         const u = s.unit;

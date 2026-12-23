@@ -13,7 +13,7 @@ import { icon } from './icons.js';
 import { createPlayer } from './player.js';
 import { playOpening, cssReady } from './opening.js';
 import { playCurtain, fanGreyUrl } from './curtain.js';
-import { warmOpenings } from './prefetch.js';
+import { warmOpenings, setTapeLevels } from './prefetch.js';
 import { psychUrl } from './psych.js';
 import { setupTrip, toggleTrip } from './trip.js';
 import { coin } from './coin.js';
@@ -239,7 +239,11 @@ function pickYear(k) {
   return ys[ys.length - 1];
 }
 
+// how loud each tape is (scripts/tape_levels.py): loaded once, before any show plays; without it tapes are sampled
+let tapeLevelsLoad = null;
 async function loadEra(key) {
+  tapeLevelsLoad ||= fetch(`data/levels.json${typeof __BUILD__ === 'undefined' ? '' : `?v=${__BUILD__}`}`)
+    .then((r) => (r.ok ? r.json() : {})).then(setTapeLevels).catch(() => {});
   if (!eras[key]) {
     const v = typeof __BUILD__ === 'undefined' ? '' : `?v=${__BUILD__}`; // a new build fetches fresh data (see sw.js)
     const res = await fetch(`data/era-${key}.json${v}`);
@@ -248,6 +252,7 @@ async function loadEra(key) {
     // where the music starts and ends in each track (optional: playback works without it)
     eras[key].trims = await fetch(`data/trims-${key}.json${v}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   }
+  await tapeLevelsLoad;
   return eras[key];
 }
 
@@ -1186,7 +1191,7 @@ function playingView() {
       <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
     </div>
   </header>
-  ${g.versions ? `<div class="orig-banner"><p><b>${esc(vTitle(g))}</b><span>${esc(vSub(g))}</span></p>${backButton()}${g.wish ? `<div class="wait-band" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</div>` : ''}</div>`
+  ${g.versions ? `<div class="orig-banner"><p><b>${esc(vTitle(g))}</b><span>${esc(vSub(g))}</span></p>${backButton()}</div>`
     : g.original ? `<div class="orig-banner"><p><b>The original night</b><span>${twoTapes(showByDate(g.template)) ? 'two tapes, start to finish' : 'one tape, start to finish'}</span></p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
@@ -1203,7 +1208,7 @@ function playingView() {
     <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
   </div>
   <section class="sheet label">
-    ${g.wish ? '' : `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`}
+    <p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
     <div class="sheet-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${sourcesButton()}</div>
     ${setlistGroups((it2, k) => songRow(it2, k), { skipFirstLabel: true })}
     <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>
@@ -1717,7 +1722,10 @@ function setsLink() {
   // the sheet always opens from here (owner, Dec 22: once a set break was in, Line it up couldn't be found)
   // the Miracle Set is yours to pick: the app never fills it for you (owner, Dec 22: that's just Tonight without the mystery)
   if (!state.wish.items.length) return '';
-  return '<button class="boys-link sets-link" data-action="shape-open">Set break and encore ›</button>';
+  // two links that each say what they do, no sheet in between (owner's pick 5, Dec 23; placing them yourself on the left)
+  const mine = state.wish.split ? ['shape-off', 'Take out the breaks']
+    : state.setsOpen ? ['shape-hide', 'Hide the breaks'] : ['shape-self', 'Place the breaks myself'];
+  return `<div class="sets-links"><button class="boys-link" data-action="${mine[0]}">${mine[1]}</button><button class="boys-link" data-action="shape-boys">Line it up like the boys</button></div>`;
 }
 function shapeView() {
   return `<div class="lift-sheet shape-sheet" role="dialog" aria-label="Set break and encore">
