@@ -886,6 +886,10 @@ Done:
 - **Where a song was played** (owner, Dec 23: Help on the Way and Bird Song weren't choices in 1978; right, neither was played
   then): a Miracle Set search with no song in the years picked says "No Bird Song in 1978. Catch it in 1972 or 1973." (owner: informal)
   (`elsewhereNote`, up to three songs, year-button words: 1975–76); a song in none of our years keeps "No song by that name".
+- **Shadows under the opening's song titles** (owner, Dec 23: "really flat... shadows that also radiate"; then "keep some
+  space between letters and shadows, not as raised"; mockup 4 approved): each title has one dark copy behind it (`shade`
+  group before `#op-titles`, `f.sh`), offset 0.26 em out to the side away from the door and 0.6 of that down, at half the
+  title's opacity, so a gap shows and it grows with distance. A raised-letter version (side + cast) was declined.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
