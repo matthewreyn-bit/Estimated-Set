@@ -2717,6 +2717,7 @@ function shuffleCard(onPlaying = false) {
       <button class="ctl big" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
       <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
     </div>
+    <button class="come-down" data-action="come-down">Come down</button>
     ${tourSongs()}
   </section>`;
 }
@@ -3244,7 +3245,7 @@ const comeDown = (el) => {
   riseToWhite(() => stopTrip(true), { cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
 };
 document.addEventListener('click', (ev) => {
-  const title = ev.target.closest('.np-title');
+  const title = ev.target.closest('.np-title, .sh-title'); // the On Tour card's title too (owner, Dec 23)
   if (!title) return;
   const now = performance.now();
   if (tripOn()) {

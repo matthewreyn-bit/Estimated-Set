@@ -1373,3 +1373,12 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .toast-undo { margin-left: 10px; background: none; border: 0; padding: 2px 4px; font: 700 13px var(--type); letter-spacing: .06em; text-transform: uppercase; color: var(--red); text-decoration: underline dotted; text-underline-offset: 4px; }
 .saved-more { align-self: center; margin: 2px 0 10px; background: none; border: 0; padding: 4px 0; font: 700 12px var(--type); letter-spacing: 0.5px; text-transform: uppercase; color: #fff; text-decoration: underline dotted; text-underline-offset: 4px; }
 .saved-hint { margin: 18px 4px 0; font: 600 14px/1.5 'Josefin Sans', sans-serif; color: rgba(255, 255, 255, 0.8); text-align: center; }
+/* psychedelic mode on the On Tour card (owner, Dec 23: the triple tap didn't work there): the setlist's pastel paper, and
+   Come down in dark red (white words wouldn't show on the paper) */
+body.trip .sh-card.label { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2712%27%20height%3D%2716%27%20viewBox%3D%270%200%2012%2016%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27rgba%2815%2C29%2C61%2C.12%29%27%20stroke-width%3D%270.6%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M6%200%20C6%204%200%204%200%208%20C0%2012%206%2012%206%2016%20M6%200%20C6%204%2012%204%2012%208%20C12%2012%206%2012%206%2016%27/%3E%3Ccircle%20cx%3D%276%27%20cy%3D%278%27%20r%3D%270.9%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 12px 16px,
+    linear-gradient(135deg, #ffe2d6 0, #fff3d6 20%, #dcf7ea 40%, #e2e6ff 60%, #ffe2d6 80%, #fff3d6 100%) 0 0 / 300% 300%;
+  animation: trip-paper 40s ease-in-out infinite alternate;
+  box-shadow: inset 0 0 0 7px rgba(255,255,255,.6), inset 0 0 0 9px #f08aa0, inset 0 0 0 11px rgba(255,255,255,.6), inset 0 0 0 12px #66d6b4, 0 0 24px rgba(242,138,78,.45); }
+.sh-card .come-down { color: #8e1a18; text-shadow: 0 0 10px rgba(255,255,255,.95), 0 0 4px rgba(255,194,180,.9); }
+.sh-title { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) { body.trip .sh-card.label { animation: none; } }

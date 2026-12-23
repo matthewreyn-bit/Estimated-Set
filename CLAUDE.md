@@ -1020,6 +1020,9 @@ Done:
   match is rebuilt from the Miracle Set page (log: "the Miracle Set was rebuilt on opening"), and any show dropped on opening
   is logged ("the show that was on couldn't be put back (…): a new Estimated Setlist"). Tested: year file failing twice,
   and a stored set that no longer matches: the Miracle Set stays.
+- **Psychedelic mode from On Tour** (owner, Dec 23: three taps on the song on Playing did nothing while On Tour): the
+  triple tap also listens on the On Tour card's title (`.sh-title`); the card turns to the setlist's pastel paper in trip mode
+  and has its own Come down under the controls, in dark red with a white glow (the white words wouldn't show on the paper).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
