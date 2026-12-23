@@ -1203,6 +1203,13 @@ The playback log names every song as it starts ("▶ song 2: Mississippi Half St
 <tape id>", `noteSong` in main.js) and keeps 1500 lines (was 80), so the owner can note a change by its songs ("Mexicali
 into Me and My Uncle had a jump") and it can be found in a long listen. Copy the log copies it all.
 
+**Owner's listen, Dec 23 (a Miracle Set, log from before song names):** notes: Fire > Jam "harsh jump"; Jack-A-Roe > Brown
+Eyed Women "rough jump, no crowd noise or tuning"; Brown Eyed Women > Estimated Prophet "too quick"; Estimated Prophet > He's
+Gone "huge jump, no transition". Log: no drops, every change from memory; night changes onto a borrowed lead-in joined the
+song only 4-6 s after the blend began (so ~2-5 s of the new room heard). To do, confirm with the next named log: more
+crowd before the new night's first note (less overlap with the old song's fade), a softer change when neither tape has
+crowd, and why a Miracle Set lets songs that segued (Estimated > He's Gone) come from different nights.
+
 Open ideas the owner asked about (Dec 21), not started; the owner decides:
 - **Transitions, still to refine** (Claude's list, most useful first): (1) the owner's real-phone listening with the
   playback log; (2) count tracks with no start/end analysis and spot-check the worst trims; (3) loudness measured per
