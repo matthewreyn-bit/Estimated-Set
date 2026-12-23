@@ -22,7 +22,7 @@ const GAP = 1.6; // space between titles, in units of font size
 const FLIGHT = Math.log(R1 / R0) / GROW;
 
 // timeline, seconds
-const T_SCENE = 1.8, T_BEAMS = [0.3, 1.1], T_WHITE = [2.45, 4.05], T_HOLD = 4.25, T_APP = [4.25, 5.1]; // the dawn 1.6 s (was 1.1; owner, Dec 22: "slow down slightly")
+const T_SCENE = 1.8, T_BEAMS = [0.2, 1.3], T_WHITE = [2.45, 4.05], T_HOLD = 4.25, T_APP = [4.25, 5.1]; // the dawn 1.6 s (was 1.1; owner, Dec 22: "slow down slightly")
 const TITLE_HOLD = 2.6; // seconds the title stays alone on black before the scene fades in (owner, Dec 19; + its 1.55 s fade-in, Dec 21)
 const VIEW_W = 640; // the least of the scene's 1024 width that shows (the fire spans 262-800)
 const HORIZON = 708; // just above the horizon line (make_icon.py: 716, the red line from 708)
@@ -81,7 +81,7 @@ export function playOpening() {
   };
   fit();
   addEventListener('resize', fit);
-  box.querySelector('#op-shafts').setAttribute('opacity', '0.6');
+  box.querySelector('#op-shafts').setAttribute('opacity', '0'); // the shafts grow out of the door (owner, Dec 23)
   document.body.appendChild(box);
   pre?.remove();
   const white = box.querySelector('.op-white');
@@ -171,11 +171,12 @@ export function playOpening() {
     }
 
     function frame(t) {
-      // the scene fades in from black as a still (shafts lit) while the title fades out
+      // the scene fades in from black while the title fades out
       const sc = smooth(clamp(t / T_SCENE));
       svg.style.opacity = sc;
       if (title) title.style.opacity = 1 - sc;
-      const beams = 1;
+      // the shafts grow out of the door as the scene comes in, not there from the start (owner, Dec 23)
+      const beams = smooth(clamp((t - T_BEAMS[0]) / (T_BEAMS[1] - T_BEAMS[0])));
       const glare = smooth(clamp((t - T_WHITE[0] + 0.3) / 1.0));
       shafts.setAttribute('opacity', (0.6 * beams + 0.4 * glare).toFixed(3));
       const k = 0.05 + 0.95 * beams;
