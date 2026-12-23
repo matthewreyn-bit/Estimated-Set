@@ -1859,7 +1859,7 @@ function wishView() {
     <p class="w-lab">Songs come from</p>
     <div class="w-chips">${chips}</div>
     <p class="w-hint">Tap as many years as you like</p>
-    <div class="sheet-head card-head w-set-head"><div class="set-label">Your set${w.items.length ? ` · ${w.items.length} song${w.items.length === 1 ? '' : 's'}` : ''}</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
+    <div class="sheet-head card-head w-set-head"><div class="set-label">${w.items.length ? `${w.items.length} song${w.items.length === 1 ? '' : 's'}` : 'No songs yet'}</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
     ${w.items.length ? '<p class="w-hint w-tap-hint">Tap ▶ to play a song now; the set carries on from there.</p>' : ''}
     ${rows || '<p class="w-note">Add a song below, like Morning Dew, to start your set.</p>'}
     <p class="w-lab w-add-lab">Add a song</p>

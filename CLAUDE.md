@@ -927,7 +927,7 @@ Done:
   copy's `savedId`, an edit shows the rose empty until tapped again (updates that copy); Clear starts a new copy. Saved has a
   "Miracle Sets" list between Estimated Setlists and Ticket Stubs ("Miracle Set · 1977", N songs · set break and encore ·
   saved date); a tap opens it on the Miracle Set page (`openSavedWish`), first keeping the set there in Saved if it isn't
-  ("Your other set is in Saved too"). The song count moved from the title to "Your set · 12 songs" so the title stays on one
+  ("Your other set is in Saved too"). The song count moved from the title to the set's label, "12 songs" ("No songs yet" when empty; owner took out "Your set") so the title stays on one
   line (owner). Toasts are centred (owner).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
