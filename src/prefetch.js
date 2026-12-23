@@ -50,6 +50,30 @@ export function measureLevel(channels, sampleRate) {
   return { loudDb: 20 * Math.log10(loud), peak };
 }
 
+/**
+ * Tape levels from the data (owner, Dec 23: "level volume levels for consistency without overcooking"): the loud parts of
+ * each whole tape, measured from its sound fingerprints (scripts/tape_levels.py, public/data/levels.json), not from a 10 s
+ * sample of whichever song a stretch starts on (a ballad sample turned the whole stretch up). Each tape is brought 75% of
+ * the way toward the middle of all tapes, at most 6 dB either way, and a boost never lifts its loud parts above
+ * TAPE_CEIL (peaks stay clear of clipping). A tape in the data needs no sample from the Archive.
+ */
+let tapeDb = {};
+let tapeMid = null;
+const TAPE_CEIL = -14;
+export function setTapeLevels(obj) {
+  tapeDb = obj || {};
+  const v = Object.values(tapeDb).sort((a, b) => a - b);
+  tapeMid = v.length ? v[Math.floor(v.length / 2)] : null;
+}
+export const hasTapeLevel = (id) => tapeMid != null && tapeDb[id] != null;
+export function gainForTape(id) {
+  const l = tapeDb[id];
+  let db = STRENGTH * (tapeMid - l);
+  db = Math.max(MAX_CUT_DB, Math.min(MAX_BOOST_DB, db));
+  if (db > 0) db = Math.min(db, Math.max(0, TAPE_CEIL - l));
+  return 10 ** (db / 20);
+}
+
 /** Linear gain that brings a tape with this measurement toward the common level. */
 export function gainFor(m) {
   if (!m) return 1;

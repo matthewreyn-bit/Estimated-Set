@@ -1324,3 +1324,8 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 }
 #white-fade { position: fixed; inset: 0; z-index: 9999; transition: opacity 0.9s ease; }
 #white-fade.lift { opacity: 0; pointer-events: none; }
+
+/* the Miracle Set's two set links side by side (owner's pick 5, Dec 23) */
+.sets-links { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.sets-links .boys-link { margin: 0; text-align: left; }
+.sets-links .boys-link:last-child { text-align: right; }
