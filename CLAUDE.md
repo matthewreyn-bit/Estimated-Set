@@ -886,6 +886,19 @@ Done:
 - **Where a song was played** (owner, Dec 23: Help on the Way and Bird Song weren't choices in 1978; right, neither was played
   then): a Miracle Set search with no song in the years picked says "No Bird Song in 1978. Catch it in 1972 or 1973." (owner: informal)
   (`elsewhereNote`, up to three songs, year-button words: 1975–76); a song in none of our years keeps "No song by that name".
+- **Two-tape nights** (owner, Dec 23: "reduce audience recordings as much as possible", never break segues, no songs lost):
+  42 nights in 1972-78 have only an audience tape as their full recording; 24 have no soundboard at all, 15 have a partial
+  one (usually one set). On those 15 the soundboard's tracks sit in the same `rec.tracks` with their own `id`, `kind`,
+  `grade: 'sbd'` (build_data.py `second_tape`/`best_soundboard`; `scripts/second_tapes.py YEAR...` adds them to the data
+  without a rebuild). Only whole stretches move: a segue run, widened so no track of either tape crosses its edge. Engine:
+  `tapeOf(show, ti)`, `soundGrade(show, p)` (per song), `cleanAudio` refuses a run over both tapes, `playQueue` names each
+  entry's tape (`id`, urls) and joins songs only on the same tape (else a change: trims + blend, like a change of night).
+  main.js: `tapeKind` (soundboard/audience per song), `twoTapes` ("two tapes, start to finish" on the original night band),
+  tape tuning and borrowed lead-in only from the song's own tape. Songs on audience tapes: 1976 5.4 > 4.4%, 1977 5.0 > 3.9%,
+  1978 6.9 > 4.9% (5 seeds of every show); 0 segues split. Analysis for the new tapes: trims workflow with years
+  "1972 1976 1977 1978 --second-tapes" (analyze_trims only those tapes, merged into the year's file), features workflow for
+  those years, then `find_tuning.py 1972 1976 1977 1978 --second-tapes` (rewrites only those tapes' values). Tested with
+  fake tapes (iPhone path, 9/28/77 whole night): same-tape join exact, audience > soundboard blended from memory, no silence.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
