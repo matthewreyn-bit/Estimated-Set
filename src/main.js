@@ -1186,7 +1186,7 @@ function playingView() {
       <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
     </div>
   </header>
-  ${g.versions ? `<div class="orig-banner"><p><b>${esc(vTitle(g))}</b><span>${esc(vSub(g))}</span></p>${backButton()}${g.wish ? `<div class="wait-band" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</div>` : ''}</div>`
+  ${g.versions ? `<div class="orig-banner"><p><b>${esc(vTitle(g))}</b><span>${esc(vSub(g))}</span></p>${backButton()}</div>`
     : g.original ? `<div class="orig-banner"><p><b>The original night</b><span>one tape, start to finish</span></p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
@@ -1203,7 +1203,7 @@ function playingView() {
     <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
   </div>
   <section class="sheet label">
-    ${g.wish ? '' : `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`}
+    <p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
     <div class="sheet-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${sourcesButton()}</div>
     ${setlistGroups((it2, k) => songRow(it2, k), { skipFirstLabel: true })}
     <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>

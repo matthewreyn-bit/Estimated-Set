@@ -890,6 +890,8 @@ Done:
   space between letters and shadows, not as raised"; mockup 4 approved): each title has one dark copy behind it (`shade`
   group before `#op-titles`, `f.sh`), offset out to the side away from the door (0.12 em by the door widening to 0.6 em far out: owner, "further apart toward the edges") and 0.6 of that down, at half the
   title's opacity, so a gap shows and it grows with distance. A raised-letter version (side + cast) was declined.
+- **One waiting message everywhere** (owner, Dec 23: the Miracle Set doesn't need a special one): the Miracle Set's black band
+  (`.wait-band`) is gone from Playing; it shows the red words at the top of the setlist like every other show. CSS kept, unused.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
