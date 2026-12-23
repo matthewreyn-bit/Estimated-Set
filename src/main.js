@@ -1290,11 +1290,6 @@ function savedView() {
         <button class="sr-main" data-action="open-saved-wish" data-i="${i}"><b>Miracle Set · ${esc(m.set.years.length ? m.set.years.join(', ') : 'all years')}</b><small>${m.set.items.length} song${m.set.items.length === 1 ? '' : 's'}${m.set.split ? ' · set break and encore' : ''} · saved ${new Date(m.savedAt).toLocaleDateString()}</small></button>
         <button class="round small-x" data-action="del-saved-wish" data-i="${i}" aria-label="Delete">${icon('x')}</button>
       </div>`).join('') || '<p class="empty">None yet. Tap the rose beside your Miracle Set\'s title to keep it.</p>'}
-    <p class="section-label saved-head">Ticket Stubs</p>
-    ${state.stubs.map((t, i) => `<div class="saved-row">
-        <button class="sr-main" data-action="open-stub" data-i="${i}"><b>${fmtDate(t.date.slice(0, 10))} ${esc(shortVenue(t.venue))}</b><small>${esc(place(t))} · ${t.songs} songs · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
-        <button class="round small-x" data-action="del-stub" data-i="${i}" aria-label="Delete">${icon('x')}</button>
-      </div>`).join('') || '<p class="empty">None yet. On Miracle Set, tap You were there.</p>'}
     <p class="section-label saved-head">Tours</p>
     ${state.savedTours.map((t, i) => `<div class="saved-row">
         <button class="sr-main" data-action="open-saved-tour" data-i="${i}"><b>${esc(savedTourTitle(t))}</b><small>${t.items.length} song${t.items.length === 1 ? '' : 's'} from ${new Set(t.items.map((x) => x.date)).size} night${new Set(t.items.map((x) => x.date)).size === 1 ? '' : 's'} · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
@@ -1303,6 +1298,12 @@ function savedView() {
     <p class="section-label saved-head">Songs</p>
     ${state.savedSongs.length >= 2 ? `<button class="saved-hearts" data-action="wish-hearts">${icon('rose')}<span>Make a Miracle Set from my ${state.savedSongs.length} songs</span></button>` : ''}
     ${songs || '<p class="empty">No songs yet. Tap the rose beside a song on the Now playing screen to keep that version.</p>'}
+    <!-- Ticket Stubs last: not fully working yet (owner, Dec 23) -->
+    <p class="section-label saved-head">Ticket Stubs</p>
+    ${state.stubs.map((t, i) => `<div class="saved-row">
+        <button class="sr-main" data-action="open-stub" data-i="${i}"><b>${fmtDate(t.date.slice(0, 10))} ${esc(shortVenue(t.venue))}</b><small>${esc(place(t))} · ${t.songs} songs · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
+        <button class="round small-x" data-action="del-stub" data-i="${i}" aria-label="Delete">${icon('x')}</button>
+      </div>`).join('') || '<p class="empty">None yet. On Miracle Set, tap You were there.</p>'}
   </div>`;
 }
 

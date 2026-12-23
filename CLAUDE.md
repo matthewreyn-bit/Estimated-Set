@@ -1006,6 +1006,7 @@ Done:
   copy: the page's set takes that copy, no duplicate), in the usual message box; "Saved your Miracle Set" only for a new one.
   Also on opening the app, a saved set whose copy in Saved differs (changed before Dec 23's keep-itself-saved) catches the
   copy up (block after `state` in main.js), so the rose shows filled.
+- **Saved page order** (owner, Dec 23): Estimated Setlists, Miracle Sets, Tours, Songs, then Ticket Stubs last (not fully working yet).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
