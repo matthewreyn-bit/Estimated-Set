@@ -3042,7 +3042,7 @@ const LS_WELCOMED = 'estimated-setlist:welcomed-4';
 // here, so the About sheet's (VISION) keeps that line's weight
 const WELCOME = `<div class="vision">
       <p>We all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Each one happened once and can't happen again.</p>
-      <p>But what if a whole year of nights folded into one? Estimated Setlist plays a real show in order, every song from a different night of that year. Somewhere between the songs, a door opens onto another night: a different stage, a different vibe, the same band carrying you through.</p>
+      <p>But what if a whole year of nights folded into one? Estimated Setlist plays a real show in order, every song from a different night of that year.</p>
       <p>Follow any song home to its night, or build your dream setlist in the Miracle Set. There's always another tape to find, another door to open: the way they actually played it, or the way you imagined they did.</p>
     </div>`;
 function welcomeView() {

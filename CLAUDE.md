@@ -930,7 +930,7 @@ Done:
   ("Your other set is in Saved too"). The song count moved from the title to the set's label, "12 songs" ("No songs yet" when empty; owner took out "Your set") so the title stays on one
   line (owner). Toasts are centred (owner).
 - **Welcome card, shorter** (owner, Dec 23): its own text (`WELCOME`): the vision and the About introduction combined in three
-  paragraphs, ending "There's always another tape to find, another door to open: the way they actually played it, or the way
+  paragraphs (no "Somewhere between the songs…" sentence, owner, Dec 23), ending "There's always another tape to find, another door to open: the way they actually played it, or the way
   you imagined they did." No "Step through the door." on it (owner: kept for the About sheet, for more weight). The About
   sheet is unchanged (`VISION`). Shown once more to everyone: `estimated-setlist:welcomed-4` (test scripts must set this key).
 - **Shafts grow out of the door** (owner, Dec 23: the rays "should grow out of the door as well, not be there from the
