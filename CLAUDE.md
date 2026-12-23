@@ -912,7 +912,7 @@ Done:
   are no longer sampled from the Archive (fewer requests); others still are. Typical tapes move ±2 dB; spread 10-90% 5.3 >
   1.3 dB. No EQ. Rerun the script after a features workflow (it merges into the file).
 - **Miracle Set set links** (owner's pick 5, Dec 23: "Set break and encore" wasn't clear): under Play two links side by side,
-  "Place the breaks myself" (left; then "Hide the breaks", or "Take out the breaks" once sets exist) and "Line it up
+  "Place the breaks myself" (left; then "Hide the breaks", or "Take out set break and encore" once sets exist (owner, Dec 23)) and "Line it up
   like the boys" (right; no arrows, owner: the type is tappable); no sheet in between (`shapeView` unused).
 - **"Set it up like a real show"** (owner's pick 5, Dec 23, after "Order it like they played it"; replaces "Line it up like the
   boys" on the Miracle Set link, the unused sheet and the Undo line "Set up like a real show · Undo"). Same action (`shape-boys`, `boysLineUp`).
