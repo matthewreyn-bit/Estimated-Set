@@ -970,6 +970,8 @@ Done:
   (after 1 s, so the triple tap's end doesn't undo it; owner, Dec 23: keep Come down so anyone who wanders in can get out).
   Both come down with the app's light to white rising from what was tapped (`riseToWhite`, `stopTrip(true)` under the white).
   Reduce Motion: still coins, no drift. The tape log glow and the title shadow stay.
+  The big play/pause button turns to the light to white while it's on (owner's pick 2 of five, Dec 23: white centre to
+  peach and pink edge, soft glow, dark red symbol; `body.trip .ctl.big`); red again after.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

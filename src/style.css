@@ -601,6 +601,9 @@ body.trip:not(.down) .np-of { opacity: 0; pointer-events: none; }
   font: 400 24px var(--marquee); letter-spacing: .5px; white-space: nowrap;
   text-shadow: 0 0 10px rgba(255,138,74,.95), 0 0 3px rgba(40,5,10,.9); transition: opacity .4s;
 }
+/* the play button in this mode: the app's light to white (owner's pick 2 of five, Dec 23: the flat red was jarring) */
+body.trip .ctl.big { background: radial-gradient(circle, #fff 0, #fff 40%, #ffeadf 62%, #ffc2b4 80%, #f08aa0 100%); color: #8e1a18;
+  box-shadow: 0 0 22px 8px rgba(255,194,180,.6); transition: background .6s, box-shadow .6s, color .6s; }
 body.trip .come-down { display: block; animation: come-down-in .8s 1.5s backwards; } /* once the circle has opened past it */
 @keyframes come-down-in { from { opacity: 0; } }
 body.trip.down .come-down { opacity: 0; pointer-events: none; }
