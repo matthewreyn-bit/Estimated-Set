@@ -122,6 +122,12 @@ const state = {
   bestSound: load(LS_BEST, true), // soundboard nights first; audience tapes only when needed
   keepSegues: load(LS_KEEP, true), // a segue no other night played comes whole from the original night
 };
+// a saved Miracle Set changed before saved sets kept themselves saved (Dec 23) catches its copy in Saved up when the app opens
+{
+  const core = (w) => JSON.stringify({ years: w.years, items: w.items, split: !!w.split });
+  const e = state.savedWishes.find((x) => x.id === state.wish.savedId);
+  if (e && core(e.set) !== core(state.wish)) { e.set = JSON.parse(core(state.wish)); localStorage.setItem(LS_WISHES, JSON.stringify(state.savedWishes)); }
+}
 const eras = {};
 const $ = (sel) => document.querySelector(sel);
 
