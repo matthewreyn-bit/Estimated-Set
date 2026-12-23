@@ -899,8 +899,8 @@ Done:
   are no longer sampled from the Archive (fewer requests); others still are. Typical tapes move ±2 dB; spread 10-90% 5.3 >
   1.3 dB. No EQ. Rerun the script after a features workflow (it merges into the file).
 - **Miracle Set set links** (owner's pick 5, Dec 23: "Set break and encore" wasn't clear): under Play two links side by side,
-  "Place the breaks myself ›" (left; then "Hide the breaks ›", or "Take out the breaks ›" once sets exist) and "Line it up
-  like the boys ›" (right); no sheet in between (`shapeView` unused).
+  "Place the breaks myself" (left; then "Hide the breaks", or "Take out the breaks" once sets exist) and "Line it up
+  like the boys" (right; no arrows, owner: the type is tappable); no sheet in between (`shapeView` unused).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
