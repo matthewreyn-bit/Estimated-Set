@@ -1364,3 +1364,11 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .wish .w-head > div { min-width: 0; }
 /* the set's title stays on one line beside the coin and the rose (owner, Dec 23) */
 .wish .w-head .show-title { white-space: nowrap; }
+
+/* Where saved songs go (owner, Dec 23): two matching buttons on the lift sheet's paper */
+.hearts-sheet { min-height: 0; }
+.hearts-opt { display: block; width: 100%; margin: 0 0 12px; padding: 12px 14px; text-align: left; background: #fff;
+  border: 2px solid #8fa8e0; border-radius: 10px; color: var(--deep); cursor: pointer; }
+.hearts-opt b { display: block; font: 700 14px/1.3 var(--type); letter-spacing: .08em; text-transform: uppercase; }
+.hearts-opt small { display: block; margin-top: 3px; font: 400 13px/1.35 var(--type); color: #5b6272; }
+.hearts-opt:active { background: #eef2fb; }

@@ -980,6 +980,14 @@ Done:
   colour together: `--trip-hue` on <html>, a turn of hue every 40 s, set by trip.js (a CSS animation restarted with each
   redraw). The setlist on Playing is pastel paper, peach, butter, mint and lavender drifting across it (40 s), navy words,
   red set labels, a pink and mint frame (owner's pick 5; replaces the Dec 20 glowing border).
+- **Where saved songs go** (owner, Dec 23: "Make a Miracle Set from my N songs" on Saved added them to a set they had saved
+  the way they liked it): when the Miracle Set already has songs, a half sheet on the lift sheet's paper (`heartsView`,
+  overlay 'hearts', `.hearts-opt`) asks "Your N saved songs / Where should they go?" with two matching buttons: "Add to the
+  set that's playing" (a Miracle Set playing, not detached) or "Add to my Miracle Set", detail "Miracle Set · 1977 · 12
+  songs · added at the end" (`hearts-add` = `wishFromHearts`); "Make a new Miracle Set", "Your other sets stay in Saved,
+  just as they are" (`hearts-new` = `heartsNew`: the page's set goes into Saved first if it isn't, a playing set is
+  detached and plays on, a fresh set with the saved songs, coin on its first Play). No Not now button (owner); a tap
+  outside closes it. An empty set gets the songs at once.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

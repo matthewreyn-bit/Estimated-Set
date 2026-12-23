@@ -1987,7 +1987,39 @@ async function heartToWish(i) {
   toast(`${s.name.split(' > ')[0]} added to your Miracle Set`);
 }
 
-async function wishFromHearts() {
+/**
+ * Where saved songs go (owner, Dec 23: "Make a Miracle Set from my N songs" added them to a set they had saved the way they
+ * liked it): a half sheet with two matching buttons, add to the set (the one playing, or the one on the Miracle Set page)
+ * or make a new Miracle Set. No Not now button (owner): a tap outside closes it. An empty set needs no question.
+ */
+function heartsView() {
+  const w = state.wish;
+  const playing = isWish() && !state.ghost.detached;
+  const n = state.savedSongs.length;
+  const ys = w.years.length ? w.years.join(', ') : 'all years';
+  const opt = (action, title, sub) => `<button class="hearts-opt" data-action="${action}"><b>${title}</b><small>${sub}</small></button>`;
+  return `<div class="lift-sheet hearts-sheet" role="dialog" aria-label="Your ${n} saved songs">
+    <h2>Your ${n} saved songs</h2>
+    <span class="after-rule"></span>
+    <p>Where should they go?</p>
+    ${opt('hearts-add', playing ? "Add to the set that's playing" : 'Add to my Miracle Set', `Miracle Set · ${ys} · ${w.items.length} song${w.items.length === 1 ? '' : 's'} · added at the end`)}
+    ${opt('hearts-new', 'Make a new Miracle Set', 'Your other sets stay in Saved, just as they are')}
+  </div>`;
+}
+/** A new Miracle Set from the saved songs: the set on the page goes into Saved first if it isn't there; one playing plays on. */
+function heartsNew() {
+  const w = state.wish;
+  let kept = false;
+  if (w.items.length && !wishSaved()) { toggleWishSave(); kept = true; }
+  if (state.ghost?.wish) state.ghost.detached = true;
+  w.items = [];
+  w.split = false;
+  delete w.savedId;
+  w.fresh = true; // its first Play gets the coin, like any new set
+  state.wishUndo = null;
+  return wishFromHearts(kept ? ' · your other set is in Saved too' : '', true);
+}
+async function wishFromHearts(more = '', fresh = false) {
   await Promise.all([loadSongIndex(), loadLoved()]);
   const w = state.wish;
   let added = 0, hiddenN = 0;
@@ -2002,7 +2034,8 @@ async function wishFromHearts() {
   }
   saveWish();
   go('wish');
-  toast(`${added} saved song${added === 1 ? '' : 's'} added${hiddenN ? ` · ${hiddenN} from a mystery night stay${hiddenN === 1 ? 's' : ''} out until it's revealed` : ''}`, 5000);
+  window.scrollTo(0, 0);
+  toast(`${fresh ? `A new Miracle Set with ${added} saved song${added === 1 ? '' : 's'}` : `${added} saved song${added === 1 ? '' : 's'} added`}${more}${hiddenN ? ` · ${hiddenN} from a mystery night stay${hiddenN === 1 ? 's' : ''} out until it's revealed` : ''}`, 5000);
 }
 
 /** Play the Miracle Set: "Choose one for me" songs get a night now (best sound in the years picked, at random). */
@@ -2769,7 +2802,8 @@ function renderOverlay() {
   else if (overlay === 'shape') el.innerHTML = shapeView();
   else if (overlay === 'road') el.innerHTML = roadView();
   else if (overlay === 'welcome') el.innerHTML = welcomeView();
-  el.className = (overlay === 'welcome' ? 'settings welcome' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
+  else if (overlay === 'hearts') el.innerHTML = heartsView();
+  el.className = (overlay === 'welcome' ? 'settings welcome' : overlay === 'hearts' ? 'lift' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
   if (!el.dataset.watch) {
@@ -3151,7 +3185,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
-    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road')) {
+    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'hearts')) {
       overlay = null;
       render();
     }
@@ -3370,7 +3404,12 @@ document.addEventListener('click', async (ev) => {
       state.wishUndo = null;
       saveWish();
       return render();
-    case 'wish-hearts': return wishFromHearts();
+    case 'wish-hearts':
+      if (!state.wish.items.length) return wishFromHearts();
+      overlay = 'hearts';
+      return renderOverlay();
+    case 'hearts-add': overlay = null; renderOverlay(); return wishFromHearts();
+    case 'hearts-new': overlay = null; renderOverlay(); return heartsNew();
     case 'new-versions': versionsFor(state.savedSongs[+el.dataset.i], +el.dataset.i, true); return render();
     case 'play-versions': return playVersions(+el.dataset.i, +el.dataset.k);
     case 'del-saved-song':
