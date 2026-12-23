@@ -1481,7 +1481,7 @@ function liveWish(tries = 0) {
   clearTimeout(liveTimer);
   const g = state.ghost;
   const e = state.queue[state.cur];
-  if (!g?.wish || !e || !songIndex || !state.era) return;
+  if (!g?.wish || g.detached || !e || !songIndex || !state.era) return;
   const upTo = Math.max(...e.items);
   let end = upTo; // the rest of a segue run already under way stays with it
   while (g.items[end]?.segue && g.items[end + 1]) end++;
@@ -1659,6 +1659,9 @@ function openSavedWish(i) {
   const w = state.wish;
   let kept = false;
   if (w.items.length && !wishSaved() && e.id !== w.savedId) { toggleWishSave(); kept = true; }
+  // a Miracle Set playing is another set now: it plays on as it was, and edits to the one opened don't reach it (found
+  // Dec 23: the owner's Playing list showed the old set's songs, then the whole opened set after them)
+  if (state.ghost?.wish) state.ghost.detached = true;
   state.wish = { ...JSON.parse(JSON.stringify(e.set)), savedId: e.id };
   state.wishUndo = null;
   saveWish(true);
@@ -3260,6 +3263,7 @@ document.addEventListener('click', async (ev) => {
       storeWishes();
       return render();
     case 'wish-clear':
+      if (state.ghost?.wish) state.ghost.detached = true; // the set playing plays on; the new one is separate
       state.wish.items = [];
       state.wish.split = false;
       delete state.wish.savedId; // a new set gets its own copy in Saved

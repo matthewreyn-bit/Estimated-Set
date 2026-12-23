@@ -943,6 +943,10 @@ Done:
   `riseToWhite` from the screen's centre (was a quicker dawn from the button). coinwave.js keeps its own copy (the original).
 - **A Ticket Stub night rolls into On Tour** (owner, Dec 23) like an Estimated Setlist or a Miracle Set (`endOfShow`,
   `stubNight`; card "Your night is over.").
+- **Opening a saved Miracle Set while one plays** (owner's report, Dec 23: Playing showed Set 1, Set 2, then Set 1, Set 2,
+  Encore): `openSavedWish` loaded the new set into the page, and `liveWish` took that as an edit to the set playing (songs heard,
+  then the whole new set). Now the set playing is marked `detached` when another set is opened or the page is cleared; it plays
+  on as it was, and `liveWish` leaves it alone. Live edits to the set that's playing work as before.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
