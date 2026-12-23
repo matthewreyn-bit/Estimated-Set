@@ -208,7 +208,8 @@ export function playOpening() {
         // raised"), thrown away from the door and down, further the further out the title flies
         f.sh.forEach((s2) => {
           // out to the side away from the door and a little down, so a gap shows between title and shadow
-          const d = fs * 0.26, sg = +px >= OX ? 1 : -1;
+          // the gap widens toward the screen's edges (owner, Dec 23): 0.12 em by the door, 0.6 em far out
+          const d = fs * mix(0.12, 0.6, smooth(clamp((r - 80) / 620))), sg = +px >= OX ? 1 : -1;
           const sx = (+px + sg * d).toFixed(1);
           const sy = (+py + 0.6 * d).toFixed(1);
           s2.setAttribute('x', sx);
