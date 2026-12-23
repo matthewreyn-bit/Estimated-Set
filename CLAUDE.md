@@ -914,6 +914,13 @@ Done:
 - **Miracle Set set links** (owner's pick 5, Dec 23: "Set break and encore" wasn't clear): under Play two links side by side,
   "Place the breaks myself" (left; then "Hide the breaks", or "Take out the breaks" once sets exist) and "Line it up
   like the boys" (right; no arrows, owner: the type is tappable); no sheet in between (`shapeView` unused).
+- **"Order it like they played it"** (owner's pick 6, Dec 23; replaces "Line it up like the boys" on the Miracle Set link, the
+  unused sheet and the Undo line "Ordered like they played it · Undo"). Same action (`shape-boys`, `boysLineUp`).
+- **Quiet tails cut** (owner, Dec 23: crowd and tuning never too long): songs whose end wasn't found and whose last measured
+  150 s hold almost no band and are nearly all quiet (tuning, talk) lose that stretch (`find_tuning.py --quiet-tails`,
+  `quiet_tail`/`add_quiet_tails`: only adds cuts, never leaves a song under its usual length less 10 s; gap = the quiet
+  stretch, so the player takes cuts over 60 s). 43 tracks over 1972-79 (most cut 148 s). Other ends not found were checked:
+  mostly under 13 s of crowd after a soft ending, or the band to the very end of the file (nothing to cut).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

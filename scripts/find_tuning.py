@@ -266,6 +266,55 @@ def song_end(m, ref, P, free=False):
     return (round(cut, 1), round(gap, 1)) if cut >= 4 else None
 
 
+QUIET_BAND = 0.08  # a quiet tail: at most this share of half seconds sounding like the band...
+QUIET_SHARE = 0.85  # ...and at least this share well under the tape's level (NONE_DB)
+
+
+def quiet_tail(m, ref, P):
+    """Seconds of tuning and talk at the end of a song whose end wasn't found (owner, Dec 23: "make sure crowd noise and
+    tuning that is not too long is natural"): the longest stretch reaching the end of what was measured in which almost
+    nothing sounds like the band and nearly all is quiet. 30 s or more, else None."""
+    p = P(window_x(m, ref)) > 0.5
+    q = (bands(m)[0] - ref) < NONE_DB
+    n = len(p)
+    cb, cq = np.cumsum(p[::-1])[::-1], np.cumsum(q[::-1])[::-1]
+    k = next((k for k in range(n - 60) if cb[k] / (n - k) <= QUIET_BAND and cq[k] / (n - k) >= QUIET_SHARE), None)
+    return None if k is None else (n - k) * 0.5
+
+
+def add_quiet_tails(year, P, usual):
+    """Only adds cuts: a single-song track that ends a song (no segue, not Drums/Space/jams), has no cut yet and ends in a
+    quiet tail loses it, never leaving the song shorter than its usual length (`usual_lengths`, less USUAL_SLACK)."""
+    D = load(year)
+    lvl = tape_levels(D)
+    path = ROOT / f"public/data/trims-{year}.json"
+    out = json.loads(path.read_text()) if path.exists() else {}
+    e = json.loads((ROOT / f"public/data/era-{year}.json").read_text())
+    added = 0
+    for sh in e["shows"]:
+        r = sh.get("rec")
+        flat = [x for st in sh["sets"] for x in st["songs"]]
+        for t in (r or {}).get("tracks", []):
+            if len(t["pos"]) != 1 or t["pos"][0] >= len(flat) or flat[t["pos"][0]]["segue"]:
+                continue
+            name = flat[t["pos"][0]]["name"]
+            tid, f = t.get("id", r["id"]), t["f"][-1]
+            key = f"{tid}/{f}"
+            m = D.get(f"{tid}|{f}|tail")
+            if any(w in name.lower() for w in FREE_FORM) or "cut" in out.get(key, {}) or m is None or len(m) < 120 \
+                    or tid not in lvl or name not in usual[1]:
+                continue
+            tail = quiet_tail(m, lvl[tid], P)
+            if tail is None:
+                continue
+            cut = min(tail - RING, t["len"] - (usual[1][name] - USUAL_SLACK))
+            if cut >= 30:
+                out.setdefault(key, {}).update(cut=round(cut, 1), gap=round(tail, 1))
+                added += 1
+    path.write_text(json.dumps(out, separators=(",", ":")))
+    print(f"{year}: {added} quiet tails cut")
+
+
 def second_ids(year):
     """The second tapes of two-tape nights (owner, Dec 23)."""
     e = json.loads((ROOT / f"public/data/era-{year}.json").read_text())
@@ -324,9 +373,12 @@ def run_year(year, P, usual=({}, {}), only=None):
 
 if __name__ == "__main__":
     ALL = ["1972", "1973", "1974", "1975", "1976", "1977", "1978", "1979"]
-    years = [a for a in sys.argv[1:] if a != "--second-tapes"] or ALL
+    years = [a for a in sys.argv[1:] if not a.startswith("--")] or ALL
     # trained on every year we have fingerprints for, whichever years are rewritten
     P = train([y for y in ALL if (ROOT / f"features/features-{y}.npz").exists()])
     usual = usual_lengths(ALL)
     for y in years:
-        run_year(y, P, usual, second_ids(y) if "--second-tapes" in sys.argv else None)
+        if "--quiet-tails" in sys.argv:
+            add_quiet_tails(y, P, usual)
+        else:
+            run_year(y, P, usual, second_ids(y) if "--second-tapes" in sys.argv else None)
