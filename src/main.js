@@ -1,3 +1,4 @@
+import { riseToWhite } from './rise.js';
 import '@fontsource/josefin-sans/600.css'; // song titles; the only weight loaded, so titles show it
 import '@fontsource/limelight/400.css';
 import '@fontsource/poiret-one/latin-400.css'; // the reveal card's date and venue (owner's pick, Dec 21)
@@ -520,15 +521,17 @@ function endOfShow() {
   clearPosition();
   if (hidden()) reveal(true);
   // an Estimated Setlist or a Miracle Set that ends goes on the road (owner, Dec 21): On Tour starts at once, from memory
-  if (isWish() || !isOriginal()) {
-    const wasWish = isWish();
+  // a Ticket Stub night too (owner, Dec 23)
+  const stubNight = state.ghost?.song === 'Ticket Stub';
+  if (isWish() || stubNight || !isOriginal()) {
+    const wasWish = isWish() || stubNight;
     const ended = state.ghost;
     return startShuffle().then(() => {
       // an Estimated Setlist that has ended plays from the top if you go back to it
       if (state.mix?.ghost === ended) { state.mix.pos = null; state.mix.revealed = state.mix.revealed || state.revealed; }
       if (!state.ghost?.shuffle) return render();
       // the "On the road" card (owner's design, Dec 21): closes by itself, or Keep rolling / a tap outside
-      roadFrom = wasWish ? 'Your Miracle Set is over.' : "That's the show.";
+      roadFrom = stubNight ? 'Your night is over.' : wasWish ? 'Your Miracle Set is over.' : "That's the show.";
       overlay = 'road';
       render();
       clearTimeout(roadTimer);
@@ -3056,28 +3059,8 @@ function welcomeView() {
 }
 function welcomeGo() {
   localStorage.setItem(LS_WELCOMED, '1');
-  // a dawn rises from the button, as at the end of the opening: white with a peach and pink edge, growing until it covers
-  // the screen (the card is white, so a plain white fade showed nothing; owner, Dec 22), then Tonight shows and the white lifts
-  const btn = document.querySelector('.welcome-go')?.getBoundingClientRect();
-  const cx = btn ? btn.left + btn.width / 2 : innerWidth / 2, cy = btn ? btn.top + btn.height / 2 : innerHeight / 2;
-  const R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) * 1.25;
-  const w = document.createElement('div');
-  w.id = 'white-fade';
-  document.body.appendChild(w);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const RISE = reduce ? 1 : 1300, t0 = performance.now();
-  const frame = (now) => {
-    const p = Math.min(1, (now - t0) / RISE);
-    const r = R * (1 - Math.pow(1 - p, 2.2)) + 1;
-    w.style.background = `radial-gradient(circle ${r}px at ${cx}px ${cy}px, #fff 0, #fff ${r * 0.5}px, #ffeadf ${r * 0.68}px, rgba(255,194,180,.9) ${r * 0.82}px, rgba(240,138,160,.45) ${r * 0.92}px, rgba(240,138,160,0) ${r}px)`;
-    if (p < 1) return requestAnimationFrame(frame);
-    w.style.background = '#fff';
-    overlay = null;
-    render();
-    window.scrollTo(0, 0);
-    setTimeout(() => { w.classList.add('lift'); setTimeout(() => w.remove(), 1000); }, 250);
-  };
-  requestAnimationFrame(frame);
+  // the Miracle Set's light to white (owner, Dec 23: the same everywhere), then Tonight shows and the white lifts
+  riseToWhite(() => { overlay = null; render(); window.scrollTo(0, 0); });
 }
 
 function settingsView() {

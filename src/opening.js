@@ -1,3 +1,4 @@
+import { GLOW_STOPS, RISE, RISE_OPEN, RISE_LIFT, RISE_FADE, riseEase } from './rise.js';
 // The opening (owner's design, Dec 19): song titles fly out of the icon's door along its shafts of
 // light, at the same angles, then the door flares to white and the app fades in. About 4.5 s; a tap
 // skips it; with Reduce Motion on it is a short fade. The scene comes from scripts/make_icon.py.
@@ -22,7 +23,7 @@ const GAP = 1.6; // space between titles, in units of font size
 const FLIGHT = Math.log(R1 / R0) / GROW;
 
 // timeline, seconds
-const T_SCENE = 1.8, T_BEAMS = [0.2, 1.3], T_WHITE = [2.45, 4.05], T_HOLD = 4.25, T_APP = [4.25, 5.1]; // the dawn 1.6 s (was 1.1; owner, Dec 22: "slow down slightly")
+const T_SCENE = 1.8, T_BEAMS = [0.2, 1.3], T_WHITE = [2.45, 2.45 + RISE], T_HOLD = 2.45 + RISE_OPEN, T_APP = [2.45 + RISE_LIFT, 2.45 + RISE_LIFT + RISE_FADE]; // the Miracle Set's light to white (owner, Dec 23; was a dawn from the horizon)
 const TITLE_HOLD = 2.6; // seconds the title stays alone on black before the scene fades in (owner, Dec 19; + its 1.55 s fade-in, Dec 21)
 const VIEW_W = 640; // the least of the scene's 1024 width that shows (the fire spans 262-800)
 const HORIZON = 708; // just above the horizon line (make_icon.py: 716, the red line from 708)
@@ -71,13 +72,16 @@ export function playOpening() {
   // Framing (owner, Dec 21): the square scene filled the screen's height, so on a tall phone in full screen only
   // the middle 46% of its width showed and the fire was cut at the sides. Show at least VIEW_W of its width; the
   // scene goes on above and below the square (make_icon.py), so the rest of a tall screen is night sky.
+  let glowR = 1100; // scene units from the door to the farthest corner of what shows, for the glow
   let dawnTop = 0; // the top of the screen, in scene units: on a tall screen the dawn reaches past it, warm to the top
   const fit = () => {
     const a = innerHeight / Math.max(1, innerWidth);
-    if (a * VIEW_W <= 1024) { svg.setAttribute('viewBox', '0 0 1024 1024'); dawnTop = 0; return; }
+    if (a * VIEW_W <= 1024) { svg.setAttribute('viewBox', '0 0 1024 1024'); dawnTop = 0; glowR = Math.hypot(Math.max(OX, 1024 - OX), Math.max(OY, 1024 - OY)) + 40; return; }
     const vh = a * VIEW_W, y0 = 1024 - vh; // all the extra height goes to the sky (the sea's reflections end at 1024)
     svg.setAttribute('viewBox', `${((1024 - VIEW_W) / 2).toFixed(1)} ${y0.toFixed(1)} ${VIEW_W} ${vh.toFixed(1)}`);
     dawnTop = Math.min(0, y0);
+    const x0 = (1024 - VIEW_W) / 2;
+    glowR = Math.hypot(Math.max(OX - x0, x0 + VIEW_W - OX), Math.max(OY - y0, 1024 - OY)) + 40 * VIEW_W / innerWidth;
   };
   fit();
   addEventListener('resize', fit);
@@ -124,11 +128,14 @@ export function playOpening() {
     for (const at of ['clip-path', 'font-family', 'font-weight']) if (layer.getAttribute(at)) shade.setAttribute(at, layer.getAttribute(at));
     shade.setAttribute('stroke-linejoin', 'round');
     layer.parentNode.insertBefore(shade, layer);
+    // the light to white: the Miracle Set's glow, growing from the door over everything (owner, Dec 23)
+    const gdefs = document.createElementNS(NS, 'defs');
+    gdefs.innerHTML = `<radialGradient id="op-glow">${GLOW_STOPS}</radialGradient>`;
+    svg.appendChild(gdefs);
+    const glow = document.createElementNS(NS, 'circle');
+    glow.setAttribute('cx', OX); glow.setAttribute('cy', OY); glow.setAttribute('r', '0'); glow.setAttribute('fill', 'url(#op-glow)');
+    svg.appendChild(glow);
     const shafts = box.querySelector('#op-shafts');
-    const dawn = box.querySelector('#op-dawn');
-    const peach = box.querySelectorAll('.op-peach');
-    const pink = box.querySelectorAll('.op-pink');
-    const toWhite = (rgb, x) => `rgb(${rgb.map((c) => Math.round(mix(c, 255, x))).join(',')})`;
     // each shaft gets its own run of titles; measure them all at once (one layout), then send them off
     // back to back: the next leaves once the one before has flown its own length plus a gap clear
     const flights = [];
@@ -225,19 +232,11 @@ export function playOpening() {
           s2.setAttribute('transform', `rotate(${f.a >= 0 ? f.a - 90 : f.a + 90} ${sx} ${sy})`);
         });
       }
-      // a dawn of the icon's pinks and peaches rises from just above the horizon, brightening to white,
-      // then the app shows through
-      const w = clamp((t - T_WHITE[0]) / (T_WHITE[1] - T_WHITE[0]));
-      const H = mix(30, dawnTop < 0 ? (HORIZON - dawnTop) / 0.44 : 1150, smooth(w)); // how high it reaches (the band's horizon sits at 74% of it)
-      dawn.setAttribute('y', (HORIZON - 0.74 * H).toFixed(1));
-      dawn.setAttribute('height', (H * 1.0).toFixed(1));
-      dawn.setAttribute('opacity', clamp(w * 3).toFixed(3));
-      const hot = clamp((w - 0.3) / 0.6); // pinks and peaches turning white
-      for (const s of peach) s.setAttribute('stop-color', toWhite([255, 207, 158], hot));
-      for (const s of pink) s.setAttribute('stop-color', toWhite([255, 179, 168], hot));
+      // the Miracle Set's light to white grows from the door (owner, Dec 23), then the app shows through
+      glow.setAttribute('r', (glowR * 1.6 * riseEase(clamp((t - T_WHITE[0]) / RISE))).toFixed(1));
       if (t >= T_HOLD) atWhite();
       if (t < T_HOLD) {
-        white.style.opacity = smooth(clamp((w - 0.72) / 0.28));
+        white.style.opacity = 0;
       } else {
         svg.style.visibility = 'hidden';
         white.style.opacity = 1;

@@ -936,6 +936,13 @@ Done:
 - **Shafts grow out of the door** (owner, Dec 23: the rays "should grow out of the door as well, not be there from the
   start"): in the opening the shafts start at nothing and grow from the door (scale and light) over 0.2-1.3 s of the scene
   (`T_BEAMS`, `beams` in opening.js), while the scene fades in; their reflection follows. Titles still leave at 0.75 s.
+- **One light to white everywhere** (owner, Dec 23: "I like the miracle fade to white best"): `src/rise.js` holds the coin's
+  glow (white heart, peach and pink edge; `GLOW_STOPS`, grows 1.3 s with `riseEase`, page changes at 1.35 s, white lifts from
+  1.6 s over 0.8 s). The opening's end is now that glow growing from the door (replaces the horizon dawn: `T_WHITE`/`T_HOLD`/
+  `T_APP` follow the rise timings; `#op-dawn` stays in the scene unused) and Go to the show on the Welcome card uses
+  `riseToWhite` from the screen's centre (was a quicker dawn from the button). coinwave.js keeps its own copy (the original).
+- **A Ticket Stub night rolls into On Tour** (owner, Dec 23) like an Estimated Setlist or a Miracle Set (`endOfShow`,
+  `stubNight`; card "Your night is over.").
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
