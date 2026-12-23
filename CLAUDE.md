@@ -972,6 +972,14 @@ Done:
   Reduce Motion: still coins, no drift. The tape log glow and the title shadow stay.
   The big play/pause button turns to the light to white while it's on (owner's pick 2 of five, Dec 23: white centre to
   peach and pink edge, soft glow, dark red symbol; `body.trip .ctl.big`); red again after.
+  The gold bands (Miracle Set, original night, Same song) become the warm coin with their rays (owner's pick 2, Dec 23):
+  dark (deep red to orange, cream words, peach button) where coins sit behind, light (white to peach, dark red words, dark
+  red button) over the fans (`bandTone` in trip.js samples a 12x4 grid of the band against the coins' faces five times a
+  second, `.tb-light` under 15% covered, dark over 30%; the light layer fades over the dark one, never see-through). The
+  menu bar is the warm coin too, rays fanning down from its top edge, a peach line (owner's pick 1). Band and bar drift in
+  colour together: `--trip-hue` on <html>, a turn of hue every 40 s, set by trip.js (a CSS animation restarted with each
+  redraw). The setlist on Playing is pastel paper, peach, butter, mint and lavender drifting across it (40 s), navy words,
+  red set labels, a pink and mint frame (owner's pick 5; replaces the Dec 20 glowing border).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

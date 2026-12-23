@@ -70,7 +70,7 @@ function spawn(t0, life) {
   g.appendChild(u);
   g.style.opacity = 0;
   layer.appendChild(g);
-  return { g, rings, x, y, t0, life: life ?? 6 + Math.random() * 4, phase: Math.random(), speed: 0.28 + Math.random() * 0.14 };
+  return { g, rings, x, y, r: scale * 57.5, t0, life: life ?? 6 + Math.random() * 4, phase: Math.random(), speed: 0.28 + Math.random() * 0.14 };
 }
 
 function mount() {
@@ -92,6 +92,35 @@ function drawRings(c, a) {
   });
 }
 
+// The gold band (Miracle Set, original night, Same song) in this mode: the warm coin's colours, slowly changing (owner's
+// pick 2, Dec 23), dark where coins sit behind it and light over the fans, so it always stands apart. Five times a second:
+// the share of the band with a coin's face behind it (a grid of points), switching with some slack so it doesn't flicker.
+let lastBand = 0;
+let hueAt = 0;
+function bandTone(now) {
+  if (now - lastBand < 200) return;
+  lastBand = now;
+  // one colour clock for the band and the menu bar (a CSS animation would restart whenever the page redraws): a full
+  // turn of hue every 40 s
+  if (!hueAt) hueAt = now;
+  document.documentElement.style.setProperty('--trip-hue', `${(((now - hueAt) / 40000) * 360) | 0}deg`);
+  const band = document.querySelector('.orig-banner');
+  if (!band) return;
+  const r = band.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  const k = Math.max(innerWidth / W, innerHeight / H), ox = (innerWidth - W * k) / 2, oy = (innerHeight - H * k) / 2;
+  const faces = coins.filter((c) => c && +c.g.style.opacity > 0.4).map((c) => ({ x: ox + c.x * k, y: oy + c.y * k, r: c.r * k }));
+  let hit = 0, all = 0;
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 4; j++) {
+    const x = r.left + (r.width * (i + 0.5)) / 12, y = r.top + (r.height * (j + 0.5)) / 4;
+    all++;
+    if (faces.some((f) => Math.hypot(f.x - x, f.y - y) < f.r)) hit++;
+  }
+  const share = hit / all, light = band.classList.contains('tb-light');
+  if (light && share > 0.3) band.classList.remove('tb-light');
+  else if (!light && share < 0.15) band.classList.add('tb-light');
+}
+
 // about 30 frames a second is plenty
 let lastDraw = 0;
 function tick(now) {
@@ -105,6 +134,7 @@ function tick(now) {
     c.g.style.opacity = f2(Math.max(0, Math.min(1, a / 1.2, (c.life - a) / 1.2)));
     drawRings(c, a);
   });
+  bandTone(now);
 }
 
 // the beat: low-frequency energy jumping above its running average, from what reaches the speakers;
@@ -151,11 +181,12 @@ export function startTrip() {
   if (still()) {
     // Reduce Motion: a calm, still version (coins in place, ripples frozen, nothing moving)
     for (let i = 0; i < NC; i++) { const c = spawn(t, 1e9); c.g.style.opacity = 1; drawRings(c, 0); coins.push(c); }
+    lastBand = 0; bandTone(1e9);
     return;
   }
   // the first coins come in a little apart, then each one's own clock takes over
   for (let i = 0; i < NC; i++) { coins.push(null); coins[i] = spawn(t + i * 0.45 - 0.5); }
-  avg = 0;
+  avg = 0; hueAt = 0;
   raf = requestAnimationFrame(tick);
   timer = setInterval(listen, 40);
 }
