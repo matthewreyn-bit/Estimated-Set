@@ -1000,6 +1000,10 @@ Done:
   `wishDupOf`) opens "<song> is already in your Miracle Set" (`dupView`, overlay 'dup'): Swap in <date> / Keep the one you
   have. "Make a Miracle Set from my N songs" says "· N already in your set". Taking a song out of a set never takes it out of
   the saved songs (separate lists).
+- **Rose on a set already in Saved** (owner, Dec 23: the rose sat empty on their only set, which was in Saved, from before
+  saved sets kept themselves saved; tapping it updated that copy without a duplicate): `toggleWishSave` now says "Already in
+  Saved · updated with your changes" (its copy differed) or "Already in Saved" (an identical set already saved under another
+  copy: the page's set takes that copy, no duplicate), in the usual message box; "Saved your Miracle Set" only for a new one.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

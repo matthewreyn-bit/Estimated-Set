@@ -1669,9 +1669,12 @@ function toggleWishSave() {
     toast('Taken out of Saved');
   } else {
     const set = JSON.parse(wishCore(w));
-    if (e) Object.assign(e, { set, savedAt: Date.now() });
-    else { w.savedId = Date.now().toString(36); state.savedWishes.unshift({ id: w.savedId, set, savedAt: Date.now() }); }
-    toast('Saved your Miracle Set');
+    // already in Saved (owner, Dec 23: the rose sat empty on a set kept in Saved, from before saved sets kept themselves
+    // saved; tapping it updated that copy, no duplicate, but nothing said so): say so instead of "Saved"
+    const same = !e && state.savedWishes.find((x) => wishCore(x.set) === wishCore(w));
+    if (e) { Object.assign(e, { set, savedAt: Date.now() }); toast('Already in Saved · updated with your changes'); }
+    else if (same) { w.savedId = same.id; toast('Already in Saved'); }
+    else { w.savedId = Date.now().toString(36); state.savedWishes.unshift({ id: w.savedId, set, savedAt: Date.now() }); toast('Saved your Miracle Set'); }
   }
   storeWishes();
   localStorage.setItem(LS_WISH, JSON.stringify(w));
