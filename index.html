@@ -37,7 +37,8 @@
     <!-- black while launching (owner, Dec 20: a blue bar flashed at the bottom over the black title when opened from the
          icon); main.js sets the app's navy once the app shows -->
     <meta name="theme-color" content="#000000" id="theme" />
-    <!-- the app's own reloads (an update) skip the opening: the cover is then the white the opening ended on -->
+    <!-- the app's own reloads (an update) skip the opening: the cover is black like the launch (owner, Dec 23: it was white, and
+         read as a big white flash after every Update ready) -->
     <script>try { if (sessionStorage.getItem('estimated-setlist:skip-opening')) document.documentElement.className = 'skip'; } catch (e) {}</script>
     <!-- opened from the Home Screen, the title is centred on the screen itself, so it doesn't move while the phone settles
          the full-screen app's height at launch (owner, Dec 21: "the title still jumps on the black page") -->
@@ -54,7 +55,7 @@
       @keyframes pre-in { from { opacity: 0; } }
       .app .pre-title { position: fixed; left: 0; right: 0; top: var(--pre-mid); transform: translateY(-50%); }
       @keyframes pre-out { to { opacity: 0; visibility: hidden; } }
-      .skip #pre { background: #fff; } .skip .pre-title { display: none; }
+      .skip #pre { background: #000; } .skip .pre-title { display: none; }
       #pre.gone { transition: opacity 0.35s; opacity: 0; pointer-events: none; }
       /* the opening's own rules, here so it never waits for the stylesheet (opening.js) */
       html:not(.app-on) #app { visibility: hidden; }

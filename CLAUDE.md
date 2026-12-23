@@ -949,6 +949,10 @@ Done:
   on as it was, and `liveWish` leaves it alone. Live edits to the set that's playing work as before.
 - About, "In good company" (owner's pick 1, Dec 23): adds "Follow a song back to its original show, and that night is a tap
   away on Relisten and the Archive." (true: the complete night shows "Also on Relisten ↗ · Internet Archive ↗").
+- **Update ready reloads onto black** (owner, Dec 23: "the white flash at the beginning is really pronounced now"): the cover
+  for the app's own reloads (`html.skip #pre` in index.html; Update ready, the Enhanced switch) was white, the colour the
+  opening used to end on; it's black now, like the launch, and fades off once the app is styled. The iPhone's own launch
+  flash from the Home Screen icon (before any of the page) is unchanged and out of the app's reach (iOS 27.2.1, iPhone 16 Pro).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
