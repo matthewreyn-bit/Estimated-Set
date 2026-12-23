@@ -1196,6 +1196,10 @@ Not yet verified:
   with them: wrong songs, lock-screen playback, and whether Enhanced playback can work on iPhone
   (turn it on in About, press play, and if it fails ask for the copied playback log).
 
+**Owner's top priority (Dec 23): seamless transitions.** The owner will keep listening and send playback logs; use each
+to improve the joins between songs. **Reminder, not yet:** once transitions are as close to perfect as possible, add a
+sentence to the About page saying the transitions are seamless. Don't add it before the owner says so.
+
 Open ideas the owner asked about (Dec 21), not started; the owner decides:
 - **Transitions, still to refine** (Claude's list, most useful first): (1) the owner's real-phone listening with the
   playback log; (2) count tracks with no start/end analysis and spot-check the worst trims; (3) loudness measured per
