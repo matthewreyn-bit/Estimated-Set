@@ -1199,6 +1199,9 @@ Not yet verified:
 **Owner's top priority (Dec 23): seamless transitions.** The owner will keep listening and send playback logs; use each
 to improve the joins between songs. **Reminder, not yet:** once transitions are as close to perfect as possible, add a
 sentence to the About page saying the transitions are seamless. Don't add it before the owner says so.
+The playback log names every song as it starts ("▶ song 2: Mississippi Half Step · 10/14/77 Hofheinz Pavilion · soundboard ·
+<tape id>", `noteSong` in main.js) and keeps 1500 lines (was 80), so the owner can note a change by its songs ("Mexicali
+into Me and My Uncle had a jump") and it can be found in a long listen. Copy the log copies it all.
 
 Open ideas the owner asked about (Dec 21), not started; the owner decides:
 - **Transitions, still to refine** (Claude's list, most useful first): (1) the owner's real-phone listening with the

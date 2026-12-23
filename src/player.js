@@ -74,7 +74,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   const log = (() => { try { return JSON.parse(localStorage.getItem(LS_LOG)) || []; } catch { return []; } })();
   const note = (m) => {
     log.push(`${new Date().toISOString().slice(11, 19)} ${m}`);
-    while (log.length > 80) log.shift();
+    while (log.length > 1500) log.shift(); // a long listen (owner, Dec 23: several hours, songs named in the log)
     try { localStorage.setItem(LS_LOG, JSON.stringify(log)); } catch {}
   };
   // Did the last page close normally, or did the phone end it (memory, a crash)? pagehide marks a normal close.

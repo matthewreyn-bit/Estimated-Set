@@ -421,6 +421,7 @@ const player = createPlayer({
   enhanced: enhancedPref ?? true,
   onBlocked: () => toast('Tap play to start.'),
   onTrack(entry, file) {
+    if (entry !== state.cur) noteSong(entry);
     state.cur = entry;
     state.fileIdx = file;
     if (state.ghost?.shuffle) { setTimeout(() => extendShuffle(), 3000); rememberTour(); }
@@ -1326,6 +1327,21 @@ function versionsFor(s, i, fresh = false) {
 }
 /** Minutes of a night's run: each track counted once (one track can hold two songs). */
 /** What kind of tape song p of a night plays from (a two-tape night has a soundboard for part of it). */
+/** One line in the playback log per song: its place, name(s), night and tape, so the owner can name a change by its songs
+ * ("Mexicali into Me and My Uncle had a jump") and it can be found (owner, Dec 23). */
+function noteSong(entry) {
+  try {
+    const q = state.queue[entry], g = state.ghost;
+    if (!q || !g) return;
+    const its = q.items.map((k) => g.items[k]).filter(Boolean);
+    const it = its[0];
+    const date = it.date || g.template;
+    const sh = showByDate(date);
+    const where = sh ? `${fmtDate(date)} ${shortVenue(sh.venue)}` : fmtDate(date);
+    const kind = sh && it.srcPos != null ? tapeKind(sh, it.srcPos) : '';
+    player.note(`▶ song ${entry + 1}: ${its.map((x) => x.name).join(' > ')} · ${where}${kind ? ` · ${kind}` : ''}${q.id ? ` · ${q.id}` : ''}`);
+  } catch {}
+}
 function tapeKind(show, p) {
   const t = show.rec.tracks[show.trackAt[p]];
   const kind = t?.id ? t.kind : show.rec.kind;
