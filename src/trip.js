@@ -1,134 +1,117 @@
-// Psychedelic mode (owner's design, Dec 20; mockup 7): a secret triple tap on the song title on Now playing.
-// Mirrored Art Nouveau stems rise from the bottom, their tips unfurling and curling again each on its own clock,
-// soft rounded arches flow out of the door, the flame layer adds one outline per beat up to 11 and takes one away
-// per beat back down, and everything pulses to the music (Web Audio analyser when there is one, else 120 bpm while
-// playing). "✕ Come down" always turns it off. Never remembered: reopening the app gives the normal look.
-const W = 400, H = 860, CX = 200, DOOR = 640, U = 320, NF = 11;
-const P = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
-const bez = (p0, p1, p2, p3, t) => { const u = 1 - t; return [u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]; };
-/** A stem's outline: a tapered ribbon along a curve, ending in a whiplash curl. c: 0 unfurled .. 1 curled. */
-function stemPts(p0, p1, p2, p3, w0, dir, curl, c, mx, dy) {
-  const pts = [];
-  for (let i = 0; i <= 40; i++) pts.push(bez(p0, p1, p2, p3, i / 40));
-  if (dir) {
-    let [x, y] = pts[pts.length - 1];
-    const [px, py] = pts[pts.length - 2];
-    let ang = Math.atan2(y - py, x - px), r = 9 * curl * (0.55 + 0.45 * c);
-    for (let t = 0; t < 22; t++) { ang += dir * 0.44 * c; r *= 0.93; x += Math.cos(ang) * r; y += Math.sin(ang) * r; pts.push([x, y]); }
-  }
-  const L = [], R = [];
-  const X = (x) => (mx ? W - x : x);
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-    const dx = b[0] - a[0], dy2 = b[1] - a[1], m = Math.hypot(dx, dy2) || 1;
-    const w = w0 * Math.pow(1 - i / pts.length, 0.7) + 0.6;
-    L.push(P(X(pts[i][0] - dy2 / m * w), pts[i][1] + dx / m * w + dy)); R.push(P(X(pts[i][0] + dy2 / m * w), pts[i][1] - dx / m * w + dy));
-  }
-  return `${L.join(' ')} ${R.reverse().join(' ')}`;
-}
-const stem = (p0, p1, p2, p3, w0) => `<polygon points="${stemPts(p0, p1, p2, p3, w0, 0, 1, 0, false, 0)}"/>`;
-const leaf = (x, y, len, ang, fat = 0.42) => {
-  const tx = x + Math.cos(ang) * len, ty = y + Math.sin(ang) * len, px = -Math.sin(ang) * len * fat, py = Math.cos(ang) * len * fat;
-  return `<path d="M${P(x, y)} C${P(x + px * 1.2 + (tx - x) * 0.2, y + py * 1.2 + (ty - y) * 0.2)} ${P(tx + px * 0.5, ty + py * 0.5)} ${P(tx, ty)} C${P(tx - px * 0.3, ty - py * 0.3)} ${P(x - px * 0.6 + (tx - x) * 0.3, y - py * 0.6 + (ty - y) * 0.3)} ${P(x, y)}Z"/>`;
-};
-const bud = (x, y, s) => `<path d="M${P(x, y)} C${P(x - 7 * s, y - 6 * s)} ${P(x - 6 * s, y - 18 * s)} ${P(x, y - 26 * s)} C${P(x + 6 * s, y - 18 * s)} ${P(x + 7 * s, y - 6 * s)} ${P(x, y)}Z"/>`;
-// the stems that curl at their tips: each copy unfurls and curls again on its own clock
-const CURLED = [
-  [[197, U], [190, 230], [120, 150], [58, 70], 8, -1, 1.3],
-  [[197, U], [186, 240], [152, 150], [126, 44], 6.5, -1, 1],
-  [[198, U], [197, 240], [188, 150], [181, 26], 5, 1, 0.8],
-  [[196, U], [150, 300], [80, 262], [24, 196], 7, 1, 1.2],
-  [[200, 6], [150, -14], [50, 20], [14, 96], 7, -1, 1.1],
-];
+// Psychedelic mode (owner's design, Dec 23; replaces the Dec 20 Art Nouveau stems): a secret triple tap on the song
+// title on Now playing. Behind the page: the encore curtain's fan arcade drifting slowly up in blues and greens (the sky
+// green at the top to blue at the bottom; each row's lines blue at the top to pale mint at the bottom, the curtain's
+// pink-to-blue the other way round). Over it the Miracle Set coin without its lettering, in warm colours (dark red at the
+// centre to peach at the rim), several at once in different sizes, each fading in somewhere new, sending ripples out
+// from dark red to pale peach, and fading away again. Everything pulses to the music (Web Audio analyser when there is
+// one, else 120 bpm while playing). "Come down" (tappable words on Playing, centred under the controls: main.js `.come-down`) or the same taps turn it off. Never
+// remembered: reopening the app gives the normal look.
+import { arcade, FAN_W, FAN_H } from './curtain.js';
 
-/** The whole scene, built once on first use. */
+const W = 390, H = 844, NC = 6, NR = 8, NS = 'http://www.w3.org/2000/svg';
+const f2 = (v) => +v.toFixed(2);
+const flame = (x, y, w, h) => 'M' + [[-w, 0], [-w, -0.34], [-0.68 * w, -0.5], [-0.68 * w, -0.64], [-0.36 * w, -0.78], [-0.36 * w, -0.88], [0, -1],
+  [0.36 * w, -0.88], [0.36 * w, -0.78], [0.68 * w, -0.64], [0.68 * w, -0.5], [w, -0.34], [w, 0]]
+  .map(([a, k], i) => `${f2(x + a)} ${f2(y + (i === 0 || i === 12 ? 0 : k * h))}`).join('L') + 'Z';
+// the ripples, dark red near the coin to pale peach far out
+const RING = ['#5a0d12', '#8e1a18', '#c2361f', '#e2602d', '#f28a4e', '#f9b07a', '#ffd2b0'];
+
+/** The coin's art (coin.js) without MIRACLE / SET and the stars, centred on 0,0, radius 57.5. */
+function coinArt() {
+  let a = '';
+  for (let i = 0; i < 12; i++) a += `<path transform="rotate(${i * 30} 60 60)" d="${flame(60, 47.5, 4.4, 22)}"/>`;
+  a += `<path d="${flame(60, 66.5, 6.2, 16)}"/><circle cx="60" cy="60" r="11.5"/><circle cx="60" cy="60" r="38.5"/><circle cx="60" cy="60" r="57.5"/>`;
+  return `<g transform="translate(-60 -60)"><circle cx="60" cy="60" r="57.5" fill="url(#tp-face)"/>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <g stroke="#2a0508" stroke-width="2.4" transform="translate(.9 1.1)" opacity=".85">${a}</g>
+      <g stroke="#ffe6cf" stroke-width="1.4" transform="translate(-.7 -.8)" opacity=".9">${a}</g>
+      <g stroke="#ff8a4a" stroke-width="1.1">${a}</g></g></g>`;
+}
+
 function build() {
-  const half = stem([150, U], [142, 286], [114, 258], [104, 226], 2.6) + bud(104, 230, 1) +
-    leaf(150, U - 4, 64, Math.PI * 1.12) + leaf(118, U - 30, 46, Math.PI * 1.28, 0.36) + leaf(60, 214, 30, Math.PI * 1.55, 0.4);
-  const rows = Math.ceil(H / U) + 2;
-  let units = '';
-  const live = [];
-  let sd = 5; const rnd = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 2 ** 32);
-  for (let r = 0; r < rows; r++) {
-    const dy = (r - 1) * U;
-    units += `<g transform="translate(0 ${dy})">${half}</g><g transform="translate(${W} ${dy}) scale(-1 1)">${half}</g>`;
-    for (const mx of [false, true]) for (const d of CURLED) {
-      const id = `st${live.length}`;
-      live.push({ id, d, mx, dy, period: 2.6 + rnd() * 6, phase: rnd() * Math.PI * 2 });
-      units += `<polygon id="${id}" points="${stemPts(...d, 1, mx, dy)}"/>`;
-    }
-  }
-  // the rounded door and soft arches
-  const arch = (k) => { const w = 14 * k, h = 30 * k; return `<path d="M${P(CX - w, DOOR)} L${P(CX - w, DOOR - h + w)} A${w} ${w} 0 0 1 ${P(CX + w, DOOR - h + w)} L${P(CX + w, DOOR)}" fill="none" stroke-width="${(1.8 + k * 0.25).toFixed(1)}"/>`; };
-  const flamePoly = (k) => { const w = 30 * k, h = 70 * k;
-    const pts = [[-w, 0], [-w, -h * 0.38], [-w * 0.72, -h * 0.5], [-w * 0.72, -h * 0.66], [-w * 0.4, -h * 0.78], [-w * 0.4, -h * 0.9], [0, -h],
-      [w * 0.4, -h * 0.9], [w * 0.4, -h * 0.78], [w * 0.72, -h * 0.66], [w * 0.72, -h * 0.5], [w, -h * 0.38], [w, 0]];
-    return `<polyline points="${pts.map(([x, y]) => P(CX + x, DOOR + y)).join(' ')}" fill="none" stroke-width="5" stroke-linejoin="round"/>`; };
-  const flameDefs = Array.from({ length: NF }, (_, i) => `<g id="fl${i}">${flamePoly(0.75 * Math.pow(1.3, i))}</g>`).join('');
-  let water = '';
-  for (let i = 0, y = DOOR + 8; y < H + 40; i++) {
-    const h = 7 + i * 2.4; let top = '', bot = [];
-    for (let x = -20; x <= W + 20; x += 8) { top += `${top ? 'L' : 'M'}${x} ${(y + (2 + i) * Math.sin(x / (22 + i * 5) + i)).toFixed(1)}`; bot.unshift(`L${x} ${(y + h * 0.55 + (2 + i) * Math.sin(x / (22 + i * 5) + i + 0.6)).toFixed(1)}`); }
-    water += `<path d="${top} ${bot.join(' ')} Z"/>`; y += h;
-  }
-  // relief: every shape drawn three times: shadow (below right), lit edge (above left), and a tinted face
-  const relief = (id, extra = '') => `<use href="#${id}" x="2.2" y="2.2" fill="rgba(10,0,30,.55)" stroke="rgba(10,0,30,.55)" ${extra}/>` +
-    `<use href="#${id}" x="-1.4" y="-1.4" fill="rgba(255,255,255,.42)" stroke="rgba(255,255,255,.42)" ${extra}/>` +
-    `<use class="face" href="#${id}" fill="url(#tg)" stroke="url(#tg)" ${extra}/>`;
-  let flames = '';
-  for (let i = 0; i < NF; i++) flames += `<g class="fl" data-i="${i}">${relief('fl' + i)}</g>`;
-  let rings = '';
-  for (let i = 0; i < 6; i++) rings += `<g class="ring" style="animation-delay:${(-8 * i / 6).toFixed(2)}s;--s:${1.5 + i * 2.2}">${relief('arch')}</g>`;
-  const html = `<div class="sky"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
-      <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ad9" stop-opacity=".55"/><stop offset=".5" stop-color="#ffd06b" stop-opacity=".5"/><stop offset="1" stop-color="#3dd6ff" stop-opacity=".55"/></linearGradient>
-      <g id="arch">${arch(1)}</g>${flameDefs}<g id="units">${units}</g><g id="water">${water}</g>
-      <g id="door"><path d="M${P(CX - 13, DOOR)} L${P(CX - 13, DOOR - 18)} A13 13 0 0 1 ${P(CX + 13, DOOR - 18)} L${P(CX + 13, DOOR)}Z"/></g></defs>
-    <g class="beatbox">${flames}${rings}<g class="flow">${relief('units')}</g>${relief('water')}<use href="#door" fill="#fff6d0"/>${relief('door')}</g></svg>`;
-  return { html, live };
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+      <linearGradient id="tp-sky" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#0d4a44"/><stop offset=".35" stop-color="#11606a"/><stop offset=".7" stop-color="#1a3f8a"/><stop offset="1" stop-color="#0b1838"/></linearGradient>
+      <linearGradient id="tp-line" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${FAN_H / 2}" spreadMethod="reflect"><stop offset="0" stop-color="#7fa6e8"/><stop offset=".3" stop-color="#5fb8d6"/><stop offset=".65" stop-color="#66d6b4"/><stop offset="1" stop-color="#d8ffe9"/></linearGradient>
+      <pattern id="tp-fan" width="${FAN_W}" height="${FAN_H}" patternUnits="userSpaceOnUse" x="15"><path d="${arcade()}" fill="none" stroke="url(#tp-line)" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/></pattern>
+      <radialGradient id="tp-face"><stop offset="0" stop-color="#4a0a10"/><stop offset=".35" stop-color="#9e1f1c"/><stop offset=".65" stop-color="#e0552a"/><stop offset=".88" stop-color="#f7a066"/><stop offset="1" stop-color="#ffd7b8"/></radialGradient>
+      <radialGradient id="tp-vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+      <g id="tp-coin">${coinArt()}</g></defs>
+    <rect width="${W}" height="${H}" fill="url(#tp-sky)"/>
+    <g class="tp-drift"><rect y="${-FAN_H}" width="${W}" height="${H + 2 * FAN_H}" fill="url(#tp-fan)"/></g>
+    <rect width="${W}" height="${H}" fill="url(#tp-vig)"/>
+    <g class="beatbox tp-coins"></g></svg>`;
 }
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let box = null, btn = null, live = [], stems = [], raf = 0, timer = 0, on = false, leaving = 0;
+let box = null, layer = null, coins = [], raf = 0, timer = 0, on = false, leaving = 0;
 let getAnalyser = () => null, isPlaying = () => false;
+
+/** One coin: somewhere new, its own size, fading in, rippling, fading out. Placed apart from the others where it can be. */
+function spawn(t0, life) {
+  const g = document.createElementNS(NS, 'g');
+  const r = 0.2 + Math.random() * 0.8; // sizes from small to large: radius 25 to 95
+  const scale = (25 + r * 70) / 57.5;
+  let x = 0, y = 0, best = -1;
+  for (let k = 0; k < 8; k++) { // a few tries for the spot farthest from the coins showing
+    const cx = 20 + Math.random() * (W - 40), cy = 30 + Math.random() * (H - 60);
+    const d = Math.min(...coins.filter((c) => c && c.g !== g).map((c) => Math.hypot(c.x - cx, c.y - cy)), 1e9);
+    if (d > best) { best = d; x = cx; y = cy; }
+  }
+  g.setAttribute('transform', `translate(${f2(x)} ${f2(y)}) scale(${f2(scale)})`);
+  const rings = [];
+  for (let i = 0; i < NR; i++) {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('fill', 'none');
+    g.appendChild(c);
+    rings.push(c);
+  }
+  const u = document.createElementNS(NS, 'use');
+  u.setAttribute('href', '#tp-coin');
+  g.appendChild(u);
+  g.style.opacity = 0;
+  layer.appendChild(g);
+  return { g, rings, x, y, t0, life: life ?? 6 + Math.random() * 4, phase: Math.random(), speed: 0.28 + Math.random() * 0.14 };
+}
 
 function mount() {
   if (box) return;
-  const scene = build();
-  live = scene.live;
   box = document.createElement('div');
   box.id = 'trip';
-  box.innerHTML = scene.html;
+  box.innerHTML = build();
   document.body.appendChild(box);
-  stems = live.map((s) => box.querySelector('#' + s.id));
-  btn = document.createElement('button');
-  btn.id = 'come-down';
-  btn.type = 'button';
-  btn.textContent = '✕ Come down';
-  btn.addEventListener('click', stopTrip);
-  document.body.appendChild(btn);
+  layer = box.querySelector('.tp-coins');
 }
 
-// tendrils: each unfurls and curls again on its own clock (about 30 frames a second is plenty)
+function drawRings(c, a) {
+  c.rings.forEach((r, i) => {
+    const p = (a * c.speed + c.phase + i / NR) % 1;
+    r.setAttribute('r', f2(58 + p * 64));
+    r.setAttribute('stroke', RING[Math.min(RING.length - 1, Math.floor(p * RING.length))]);
+    r.setAttribute('stroke-width', f2(5 * (1 - p) + 1.2));
+    r.setAttribute('opacity', f2((1 - p) * 0.9));
+  });
+}
+
+// about 30 frames a second is plenty
 let lastDraw = 0;
 function tick(now) {
   raf = requestAnimationFrame(tick);
   if (now - lastDraw < 33) return;
   lastDraw = now;
   const t = now / 1000;
-  for (let i = 0; i < live.length; i++) {
-    const s = live[i];
-    const c = 0.08 + 0.92 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / s.period + s.phase));
-    stems[i].setAttribute('points', stemPts(...s.d, c, s.mx, s.dy));
-  }
+  coins.forEach((c, k) => {
+    const a = t - c.t0;
+    if (a > c.life) { c.g.remove(); coins[k] = spawn(t); return; }
+    c.g.style.opacity = f2(Math.max(0, Math.min(1, a / 1.2, (c.life - a) / 1.2)));
+    drawRings(c, a);
+  });
 }
 
 // the beat: low-frequency energy jumping above its running average, from what reaches the speakers;
 // with no analyser (or silence from it) a steady 120 bpm while music plays
-let level = 0, rising = true, n = 0, avg = 0, lastBeat = 0, bins = null;
+let n = 0, avg = 0, lastBeat = 0, bins = null;
 function beat(now) {
   lastBeat = now;
-  if (rising) { level++; if (level >= NF) rising = false; } else { level--; if (level <= 0) rising = true; }
-  box.querySelectorAll('.fl').forEach((g) => g.classList.toggle('on', +g.dataset.i < level));
   box.classList.add('beat');
   setTimeout(() => box && box.classList.remove('beat'), n++ % 4 ? 90 : 150);
 }
@@ -162,24 +145,30 @@ export function startTrip() {
   on = true;
   document.body.classList.remove('down');
   document.body.classList.add('trip');
+  coins.forEach((c) => c.g.remove());
+  coins = [];
+  const t = performance.now() / 1000;
   if (still()) {
-    // Reduce Motion: a calm, still version (half the flames lit, nothing moving)
-    box.querySelectorAll('.fl').forEach((g) => g.classList.toggle('on', +g.dataset.i < 6));
+    // Reduce Motion: a calm, still version (coins in place, ripples frozen, nothing moving)
+    for (let i = 0; i < NC; i++) { const c = spawn(t, 1e9); c.g.style.opacity = 1; drawRings(c, 0); coins.push(c); }
     return;
   }
-  level = 0; rising = true; avg = 0;
+  // the first coins come in a little apart, then each one's own clock takes over
+  for (let i = 0; i < NC; i++) { coins.push(null); coins[i] = spawn(t + i * 0.45 - 0.5); }
+  avg = 0;
   raf = requestAnimationFrame(tick);
   timer = setInterval(listen, 40);
 }
 
-export function stopTrip() {
+/** `now`: off at once, no closing circle (Come down's light to white covers the change). */
+export function stopTrip(now = false) {
   if (!on) return;
   on = false;
   cancelAnimationFrame(raf);
   clearInterval(timer);
   const done = () => { document.body.classList.remove('trip', 'down'); };
-  if (still()) return done();
-  // coming down: everything shrinks back into the door
+  if (still() || now) return done();
+  // coming down: everything closes back to the middle
   document.body.classList.add('down');
   leaving = setTimeout(done, 1650);
 }

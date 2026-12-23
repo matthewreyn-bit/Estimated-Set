@@ -16,7 +16,7 @@ import { playOpening, cssReady } from './opening.js';
 import { playCurtain, fanGreyUrl } from './curtain.js';
 import { warmOpenings, setTapeLevels } from './prefetch.js';
 import { psychUrl } from './psych.js';
-import { setupTrip, toggleTrip } from './trip.js';
+import { setupTrip, startTrip, stopTrip, tripOn } from './trip.js';
 import { coin } from './coin.js';
 import { playCoinWave } from './coinwave.js';
 
@@ -1212,6 +1212,7 @@ function playingView() {
     <button class="ctl big" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
     <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
   </div>
+  <button class="come-down" data-action="come-down">Come down</button>
   <section class="sheet label">
     <p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
     <div class="sheet-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${sourcesButton()}</div>
@@ -3113,12 +3114,23 @@ function settingsView() {
 // ------------------------------------------------------------------ events ---
 // psychedelic mode: the secret is three quick taps on the song title on Now playing (trip.js)
 setupTrip({ analyser: () => player.analyser, playing: () => player.playing });
-let titleTaps = [];
+// While it's on, one tap on the title comes down, like Come down (owner, Dec 23), after a second's grace so the end of the
+// triple tap doesn't switch it straight back off.
+let titleTaps = [], tripAt = 0;
+const comeDown = (el) => {
+  const r = el.getBoundingClientRect();
+  riseToWhite(() => stopTrip(true), { cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
+};
 document.addEventListener('click', (ev) => {
-  if (!ev.target.closest('.np-title')) return;
+  const title = ev.target.closest('.np-title');
+  if (!title) return;
   const now = performance.now();
+  if (tripOn()) {
+    if (now - tripAt > 1000) { titleTaps = []; comeDown(title); }
+    return;
+  }
   titleTaps = titleTaps.filter((t) => now - t < 700).concat(now);
-  if (titleTaps.length >= 3) { titleTaps = []; toggleTrip(); }
+  if (titleTaps.length >= 3) { titleTaps = []; tripAt = now; startTrip(); }
 });
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
@@ -3262,6 +3274,12 @@ document.addEventListener('click', async (ev) => {
       state.savedWishes.splice(+el.dataset.i, 1);
       storeWishes();
       return render();
+    case 'come-down': {
+      // psychedelic mode off (trip.js; the words show only while it's on) under the app's one light to white, rising
+      // from the words (owner, Dec 23: "the peach to white at the end when come down is tapped")
+      comeDown(el);
+      return;
+    }
     case 'wish-clear':
       if (state.ghost?.wish) state.ghost.detached = true; // the set playing plays on; the new one is separate
       state.wish.items = [];

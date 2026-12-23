@@ -58,8 +58,8 @@ const seg = (a, b, c, d) => `M${f2(a)} ${f2(b)}L${f2(c)} ${f2(d)}`;
 const linearFlame = (x, y, w, h) => 'M' + [[-w, 0], [-w, -0.34], [-0.68 * w, -0.5], [-0.68 * w, -0.64], [-0.36 * w, -0.78], [-0.36 * w, -0.88], [0, -1],
   [0.36 * w, -0.88], [0.36 * w, -0.78], [0.68 * w, -0.64], [0.68 * w, -0.5], [w, -0.34], [w, 0]]
   .map(([a, k], i) => `${f2(x + a)} ${f2(y + (i === 0 || i === 12 ? 0 : k * h))}`).join('L') + 'Z';
-const FAN_W = 60, FAN_H = 90; // one tile: a fan row and the half-shifted row below it
-function arcade() {
+export const FAN_W = 60, FAN_H = 90; // one tile: a fan row and the half-shifted row below it
+export function arcade() {
   let d = '';
   // each fan is also drawn one tile over in every direction, so shapes crossing the tile's edge continue
   for (const dx of [-FAN_W, 0, FAN_W]) for (const dy of [-FAN_H, 0, FAN_H]) for (const [x0, y0] of [[0, 0], [FAN_W / 2, FAN_H / 2]]) {

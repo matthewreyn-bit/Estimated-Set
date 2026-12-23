@@ -957,6 +957,19 @@ Done:
   first screen as an experiment).
 - About introduction (owner, Dec 23): "There's always another tape to find, another door to open: whether…" (tape first, as
   on the Welcome card; was door, then tape).
+- **Psychedelic mode redone** (owner's design, Dec 23; mockups of each piece approved, then combined; replaces the Art
+  Nouveau stems, flames, arches and water of Dec 20 below): `src/trip.js`. Behind the page the encore curtain's fan arcade
+  (`arcade`, `FAN_W`/`FAN_H` now exported from curtain.js) drifts up one row every 4 s, in blues and greens: sky green at the
+  top to blue at the bottom, each row's lines blue at the top to pale mint at the bottom (the curtain's pink-to-blue the other
+  way). Over it six of the Miracle Set coin without lettering or stars, in warm colours (dark red centre to peach rim), radius
+  25-95, each fading in at a spot away from the others, sending 8 ripples out dark red to pale peach, fading out after 6-10 s
+  and coming back elsewhere; they pulse with the beat as before. Opens as a circle from the screen's middle. **Come down** is
+  tappable words in Limelight (owner's pick over the typewriter and Poiret One), white with an orange glow, centred under the
+  Playing controls (`.come-down` in main.js's Playing view, shown by `body.trip`, fading in at 1.5 s; was the fixed
+  "✕ Come down" pill, which over the white setlist couldn't be read), and once it's on one tap on the song title does the same
+  (after 1 s, so the triple tap's end doesn't undo it; owner, Dec 23: keep Come down so anyone who wanders in can get out).
+  Both come down with the app's light to white rising from what was tapped (`riseToWhite`, `stopTrip(true)` under the white).
+  Reduce Motion: still coins, no drift. The tape log glow and the title shadow stay.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
