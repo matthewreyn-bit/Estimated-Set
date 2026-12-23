@@ -883,6 +883,9 @@ Done:
   row" (Winterland 1977 had a night off); the Tidbit too.
 - **Opening's dawn a little slower** (owner, Dec 22): the pinks and peaches rise to white over 1.6 s (was 1.1; `T_WHITE`,
   `T_HOLD`, `T_APP` in opening.js), the whole opening about 0.5 s longer. Same colours as the welcome card's dawn and the coin's.
+- **Where a song was played** (owner, Dec 23: Help on the Way and Bird Song weren't choices in 1978; right, neither was played
+  then): a Miracle Set search with no song in the years picked says "No Bird Song in 1978. Catch it in 1972 or 1973." (owner: informal)
+  (`elsewhereNote`, up to three songs, year-button words: 1975–76); a song in none of our years keeps "No song by that name".
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

@@ -1813,6 +1813,20 @@ function wishView() {
   </section>`;
 }
 
+// a song not played in the years picked says where it was (owner, Dec 23: Help on the Way and Bird Song "not a choice"
+// in 1978; neither was played then), in the year buttons' own words (1975 and 1976 share one)
+function elsewhereNote(f, exact) {
+  const label = (y) => (y === '1975' || y === '1976' ? '1975–76' : y);
+  const hits = [...songIndex.entries()].filter(([n, v]) => v.length && (exact ? n === exact : fold(n).includes(f)))
+    .sort(([a], [b]) => (fold(b).startsWith(f) - fold(a).startsWith(f)) || a.localeCompare(b)).slice(0, 3);
+  if (!hits.length) return `<p class="w-note">No song by that name on tape in ${yearsLabel()}.</p>`;
+  return hits.map(([n, v]) => {
+    const ys = [...new Set(v.map((x) => label(x.date.slice(0, 4))))].sort();
+    const or = ys.length === 1 ? ys[0] : `${ys.slice(0, -1).join(', ')} or ${ys.at(-1)}`;
+    return `<p class="w-note">No ${esc(n)} in ${yearsLabel()}. Catch it in ${or}.</p>`;
+  }).join('');
+}
+
 /** What the search finds: songs by that name, or one song's nights (narrowed by a date, venue or city after it). */
 function wishResults() {
   const q = state.wishQuery.trim();
@@ -1826,12 +1840,12 @@ function wishResults() {
     if (hits.length === 1) found = { name: hits[0][0], rest: [] };
     else {
       return `<div class="w-results">${hits.slice(0, 12).map(([n, v]) => `<button class="w-hit" data-action="wish-song" data-name="${esc(n)}"><b>${esc(n)}</b><small>${v.length} night${v.length === 1 ? '' : 's'}</small></button>`).join('')
-        || `<p class="w-note">No song by that name on tape in ${yearsLabel()}.</p>`}</div>`;
+        || elsewhereNote(f)}</div>`;
     }
   }
   const { name, rest } = found;
   const all = songIndex.get(name).filter(inYears);
-  if (!all.length) return `<div class="w-results"><p class="w-note">${esc(name)} isn't on tape in ${yearsLabel()}. Try other years.</p></div>`;
+  if (!all.length) return `<div class="w-results">${elsewhereNote(fold(name), name)}</div>`;
   const words = rest.map((r) => r.toLowerCase());
   const nights = words.length ? all.filter((v) => words.every((t) => nightText(v).includes(t))) : all;
   const fav = favourite(all);
