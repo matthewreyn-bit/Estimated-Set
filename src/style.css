@@ -1370,3 +1370,4 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .hearts-opt small { display: block; margin-top: 3px; font: 400 13px/1.35 var(--type); color: #5b6272; }
 .hearts-opt:active { background: #eef2fb; }
 .saved-sub .sub-dot { color: rgba(255, 255, 255, 0.5); margin: 0 8px; }
+.toast-undo { margin-left: 10px; background: none; border: 0; padding: 2px 4px; font: 700 13px var(--type); letter-spacing: .06em; text-transform: uppercase; color: var(--red); text-decoration: underline dotted; text-underline-offset: 4px; }

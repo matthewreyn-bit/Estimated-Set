@@ -991,6 +991,15 @@ Done:
 - **"Same song, 3 nights" is a text link** (owner's pick 2 of four, Dec 23: the white pill was too intrusive): on Saved it sits
   on the line under each song, after "+ Add to Miracle Set" and a dot (`.versions-link`, `.sub-dot`), and reads "Close 3
   nights" while the card is open. A song from a mystery night not yet revealed shows only that link.
+- **Saved songs into a Miracle Set, fixed** (owner, Dec 23): (1) "+ Add to Miracle Set" under one saved song opens the same
+  sheet (`state.heartsOne`: "<song> / Where should it go?"; Make a new Miracle Set starts a set with that song only). (2) A
+  saved Miracle Set keeps itself saved: `saveWish` copies every change to its entry in Saved (the rose stays filled; before,
+  the copy waited for the rose, so an added song "didn't actually save"). (3) Undo: `toast(msg, ms, undo)` shows an Undo
+  link for 6 s after any add (`wishAdd`, saved songs, a new set) or take-out (`wish-remove`); it puts back the whole set as
+  it was (`wishSnap`, action `toast-undo`). (5) A saved song already in the set (any night, or in a segue run there:
+  `wishDupOf`) opens "<song> is already in your Miracle Set" (`dupView`, overlay 'dup'): Swap in <date> / Keep the one you
+  have. "Make a Miracle Set from my N songs" says "· N already in your set". Taking a song out of a set never takes it out of
+  the saved songs (separate lists).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

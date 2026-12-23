@@ -217,9 +217,12 @@ function sourceLabel(it) {
 }
 
 let toastTimer;
-function toast(msg, ms = 3500) {
+let toastUndo = null; // the Miracle Set as it was before the last add or take-out (owner, Dec 23: no undo)
+function toast(msg, ms = 3500, undo = null) {
   const el = $('#toast');
-  el.textContent = msg;
+  toastUndo = undo;
+  el.innerHTML = esc(msg) + (undo ? ' <button class="toast-undo" data-action="toast-undo">Undo</button>' : '');
+  if (undo) ms = Math.max(ms, 6000);
   el.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (el.hidden = true), ms);
@@ -1482,6 +1485,10 @@ function saveWish(keepUndo = false) {
   if (!keepUndo) state.wishUndo = null; // Undo of "Line it up for me" lasts until the next edit
   if (!state.wish.items.length) state.wish.fresh = true; // the next songs make a new set: its first Play gets the coin
   localStorage.setItem(LS_WISH, JSON.stringify(state.wish));
+  // a saved set keeps itself saved: every change goes to its copy in Saved too (owner, Dec 23: an added song "didn't
+  // actually save" because the copy waited for the rose to be tapped again)
+  const saved = wishEntry();
+  if (saved && wishCore(saved.set) !== wishCore(state.wish)) { saved.set = JSON.parse(wishCore(state.wish)); storeWishes(); }
   // edits reach the Miracle Set that's playing (owner, Dec 21), once the editing settles
   clearTimeout(liveTimer);
   liveTimer = setTimeout(liveWish, 400);
@@ -1953,8 +1960,10 @@ function wishResults() {
   </div>`;
 }
 
+const wishSnap = () => JSON.stringify(state.wish);
 function wishAdd(name, date, srcPos) {
   const w = state.wish;
+  const snap = wishSnap();
   const item = { name, date: date || null, srcPos: date ? srcPos : null };
   if (date) { // the songs this one segued with that night come along; their own entries go
     const run = wishRun(date, srcPos).names.filter((n) => n !== name);
@@ -1966,7 +1975,7 @@ function wishAdd(name, date, srcPos) {
   else w.items.push(item);
   saveWish();
   state.wishQuery = '';
-  toast(i >= 0 ? `${name}: night changed` : `${date ? runTitle(item) : name} added`);
+  toast(i >= 0 ? `${name}: night changed` : `${date ? runTitle(item) : name} added to your Miracle Set`, 3500, snap);
   if (date) warm([[date, srcPos]]);
   render();
 }
@@ -1976,15 +1985,38 @@ function wishAdd(name, date, srcPos) {
 /** Is this hearted song (this night) already in the Miracle Set? */
 const inWish = (s) => state.wish.items.some((x) => x.date === s.date && x.srcPos === s.pos);
 /** "+ Add to Miracle Set" on a hearted song (owner, Dec 21: hearts and the Miracle Set linked both ways). */
-async function heartToWish(i) {
+async function heartToWish(i, swap = false) {
   const s = state.savedSongs[i];
   if (!s || s.mystery) return;
-  if (state.wish.items.length >= MAX_WISH) return toast('Your Miracle Set is full.');
   await Promise.all([loadSongIndex(), loadLoved()]);
-  state.wish.items.push({ name: s.name.split(' > ')[0], date: s.date, srcPos: s.pos });
-  saveWish();
-  render();
-  toast(`${s.name.split(' > ')[0]} added to your Miracle Set`);
+  const name = s.name.split(' > ')[0];
+  // already in the set (owner, Dec 23: no word of a duplicate): ask to swap in this night or keep the one there
+  const k = wishDupOf(s);
+  if (k >= 0 && !swap) { state.dup = { i, k }; overlay = 'dup'; return renderOverlay(); }
+  if (k < 0 && state.wish.items.length >= MAX_WISH) return toast('Your Miracle Set is full.');
+  wishAdd(name, s.date, s.pos);
+}
+/** The Miracle Set row that already has this saved song (any night) or a song of its segue run, else -1. */
+function wishDupOf(s) {
+  const name = s.name.split(' > ')[0];
+  const run = wishRun(s.date, s.pos).names;
+  return state.wish.items.findIndex((x) => x.name === name || run.includes(x.name) || (x.date && wishRun(x.date, x.srcPos).names.includes(name)));
+}
+/** "Loser is already in your Miracle Set": swap in the saved song's night, or keep the one there (owner, Dec 23). */
+function dupView() {
+  const { i, k } = state.dup || {};
+  const s = state.savedSongs[i], x = state.wish.items[k];
+  if (!s || !x) return '';
+  const name = s.name.split(' > ')[0];
+  const where = x.name === name ? (x.date ? `The one in your set is from ${fmtDate(x.date)}.` : 'In your set the app picks its night.') : `It comes with ${esc(x.name)} from ${fmtDate(x.date)} in your set.`;
+  const opt = (action, title, sub) => `<button class="hearts-opt" data-action="${action}"><b>${title}</b><small>${sub}</small></button>`;
+  return `<div class="lift-sheet hearts-sheet" role="dialog" aria-label="Already in your Miracle Set">
+    <h2>${esc(name)} is already in your Miracle Set</h2>
+    <span class="after-rule"></span>
+    <p>${where}</p>
+    ${opt('dup-swap', `Swap in ${fmtDate(s.date)}`, 'It takes the place of the one you have')}
+    ${opt('dup-keep', 'Keep the one you have', 'Nothing changes')}
+  </div>`;
 }
 
 /**
@@ -1995,20 +2027,23 @@ async function heartToWish(i) {
 function heartsView() {
   const w = state.wish;
   const playing = isWish() && !state.ghost.detached;
+  const one = state.savedSongs[state.heartsOne];
   const n = state.savedSongs.length;
   const ys = w.years.length ? w.years.join(', ') : 'all years';
   const opt = (action, title, sub) => `<button class="hearts-opt" data-action="${action}"><b>${title}</b><small>${sub}</small></button>`;
-  return `<div class="lift-sheet hearts-sheet" role="dialog" aria-label="Your ${n} saved songs">
-    <h2>Your ${n} saved songs</h2>
+  const head = one ? esc(one.name.split(' > ')[0]) : `Your ${n} saved songs`;
+  return `<div class="lift-sheet hearts-sheet" role="dialog" aria-label="${head}">
+    <h2>${head}</h2>
     <span class="after-rule"></span>
-    <p>Where should they go?</p>
+    <p>Where should ${one ? 'it' : 'they'} go?</p>
     ${opt('hearts-add', playing ? "Add to the set that's playing" : 'Add to my Miracle Set', `Miracle Set · ${ys} · ${w.items.length} song${w.items.length === 1 ? '' : 's'} · added at the end`)}
     ${opt('hearts-new', 'Make a new Miracle Set', 'Your other sets stay in Saved, just as they are')}
   </div>`;
 }
 /** A new Miracle Set from the saved songs: the set on the page goes into Saved first if it isn't there; one playing plays on. */
-function heartsNew() {
+function heartsNew(only = null) {
   const w = state.wish;
+  const snap = wishSnap();
   let kept = false;
   if (w.items.length && !wishSaved()) { toggleWishSave(); kept = true; }
   if (state.ghost?.wish) state.ghost.detached = true;
@@ -2017,17 +2052,17 @@ function heartsNew() {
   delete w.savedId;
   w.fresh = true; // its first Play gets the coin, like any new set
   state.wishUndo = null;
-  return wishFromHearts(kept ? ' · your other set is in Saved too' : '', true);
+  return wishFromHearts(kept ? ' · your other set is in Saved too' : '', true, only, snap);
 }
-async function wishFromHearts(more = '', fresh = false) {
+async function wishFromHearts(more = '', fresh = false, only = null, snap = wishSnap()) {
   await Promise.all([loadSongIndex(), loadLoved()]);
   const w = state.wish;
-  let added = 0, hiddenN = 0;
-  for (const s of state.savedSongs) {
+  let added = 0, hiddenN = 0, dupN = 0;
+  for (const s of only != null ? [state.savedSongs[only]].filter(Boolean) : state.savedSongs) {
     if (s.mystery) { hiddenN++; continue; }
     const name = s.name.split(' > ')[0];
     const run = wishRun(s.date, s.pos).names;
-    if (w.items.some((x) => x.name === name || (x.date && wishRun(x.date, x.srcPos).names.some((n) => run.includes(n))))) continue;
+    if (w.items.some((x) => x.name === name || (x.date && wishRun(x.date, x.srcPos).names.some((n) => run.includes(n))))) { dupN++; continue; }
     if (w.items.length >= MAX_WISH) break;
     w.items.push({ name, date: s.date, srcPos: s.pos });
     added++;
@@ -2035,7 +2070,7 @@ async function wishFromHearts(more = '', fresh = false) {
   saveWish();
   go('wish');
   window.scrollTo(0, 0);
-  toast(`${fresh ? `A new Miracle Set with ${added} saved song${added === 1 ? '' : 's'}` : `${added} saved song${added === 1 ? '' : 's'} added`}${more}${hiddenN ? ` · ${hiddenN} from a mystery night stay${hiddenN === 1 ? 's' : ''} out until it's revealed` : ''}`, 5000);
+  toast(`${fresh ? `A new Miracle Set with ${added} saved song${added === 1 ? '' : 's'}` : `${added} saved song${added === 1 ? '' : 's'} added`}${dupN ? ` · ${dupN} already in your set` : ''}${more}${hiddenN ? ` · ${hiddenN} from a mystery night stay${hiddenN === 1 ? 's' : ''} out until it's revealed` : ''}`, 5000, snap);
 }
 
 /** Play the Miracle Set: "Choose one for me" songs get a night now (best sound in the years picked, at random). */
@@ -2803,7 +2838,8 @@ function renderOverlay() {
   else if (overlay === 'road') el.innerHTML = roadView();
   else if (overlay === 'welcome') el.innerHTML = welcomeView();
   else if (overlay === 'hearts') el.innerHTML = heartsView();
-  el.className = (overlay === 'welcome' ? 'settings welcome' : overlay === 'hearts' ? 'lift' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
+  else if (overlay === 'dup') el.innerHTML = dupView();
+  el.className = (overlay === 'welcome' ? 'settings welcome' : (overlay === 'hearts' || overlay === 'dup') ? 'lift' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
   if (!el.dataset.watch) {
@@ -3185,7 +3221,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
-    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'hearts')) {
+    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'hearts' || overlay === 'dup')) {
       overlay = null;
       render();
     }
@@ -3213,7 +3249,21 @@ document.addEventListener('click', async (ev) => {
       return render();
     }
     case 'shuffle-start': return startShuffle();
-    case 'heart-to-wish': return heartToWish(+el.dataset.i);
+    case 'heart-to-wish':
+      if (!state.wish.items.length) return heartToWish(+el.dataset.i);
+      state.heartsOne = +el.dataset.i;
+      overlay = 'hearts';
+      return renderOverlay();
+    case 'dup-swap': { const { i } = state.dup; overlay = null; renderOverlay(); return heartToWish(i, true); }
+    case 'dup-keep': overlay = null; return renderOverlay();
+    case 'toast-undo': {
+      if (!toastUndo) return;
+      state.wish = JSON.parse(toastUndo);
+      toastUndo = null;
+      saveWish();
+      render();
+      return toast('Undone');
+    }
     case 'shuffle-change': state.shuffleSetup = true; if (state.view !== 'shuffle') return go('shuffle'); return render();
     case 'shuffle-keep': state.shuffleSetup = false; return render();
     case 'tour-all': state.tourAll = true; return render();
@@ -3314,10 +3364,13 @@ document.addEventListener('click', async (ev) => {
       }
       return playWish(k);
     }
-    case 'wish-remove':
-      state.wish.items.splice(+el.dataset.i, 1);
+    case 'wish-remove': {
+      const snap = wishSnap();
+      const [gone] = state.wish.items.splice(+el.dataset.i, 1);
       saveWish();
-      return render();
+      render();
+      return toast(`${gone?.name || 'Song'} taken out`, 3500, snap);
+    }
     case 'wish-save': toggleWishSave(); return render();
     case 'open-saved-wish': return openSavedWish(+el.dataset.i);
     case 'del-saved-wish':
@@ -3405,11 +3458,12 @@ document.addEventListener('click', async (ev) => {
       saveWish();
       return render();
     case 'wish-hearts':
+      state.heartsOne = null;
       if (!state.wish.items.length) return wishFromHearts();
       overlay = 'hearts';
       return renderOverlay();
-    case 'hearts-add': overlay = null; renderOverlay(); return wishFromHearts();
-    case 'hearts-new': overlay = null; renderOverlay(); return heartsNew();
+    case 'hearts-add': overlay = null; renderOverlay(); return state.heartsOne != null ? heartToWish(state.heartsOne) : wishFromHearts();
+    case 'hearts-new': overlay = null; renderOverlay(); return heartsNew(state.heartsOne);
     case 'new-versions': versionsFor(state.savedSongs[+el.dataset.i], +el.dataset.i, true); return render();
     case 'play-versions': return playVersions(+el.dataset.i, +el.dataset.k);
     case 'del-saved-song':
