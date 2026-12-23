@@ -921,6 +921,14 @@ Done:
   `quiet_tail`/`add_quiet_tails`: only adds cuts, never leaves a song under its usual length less 10 s; gap = the quiet
   stretch, so the player takes cuts over 60 s). 43 tracks over 1972-79 (most cut 148 s). Other ends not found were checked:
   mostly under 13 s of crowd after a soft ending, or the band to the very end of the file (nothing to cut).
+- **Save a Miracle Set with the rose** (owner, Dec 23: "make it like the red rose saves other places"): a red rose right of
+  the set's title (`wish-save`, `toggleWishSave`; `.w-rose`), filled when saved, toast "Saved your Miracle Set" / "Taken out
+  of Saved". `estimated-setlist:saved-wishes` [{ id, set: { years, items, split }, savedAt }]; the set on the page keeps its
+  copy's `savedId`, an edit shows the rose empty until tapped again (updates that copy); Clear starts a new copy. Saved has a
+  "Miracle Sets" list between Estimated Setlists and Ticket Stubs ("Miracle Set · 1977", N songs · set break and encore ·
+  saved date); a tap opens it on the Miracle Set page (`openSavedWish`), first keeping the set there in Saved if it isn't
+  ("Your other set is in Saved too"). The song count moved from the title to "Your set · 12 songs" so the title stays on one
+  line (owner). Toasts are centred (owner).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

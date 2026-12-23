@@ -86,6 +86,7 @@ const MAX_TRIM_IN = 85; // seconds of tuning skipped at most at the start of a t
 const MAX_TRIM_CUT = 60; // a longer cut is used only after a long break in the music (LONG_GAP_TRIM)
 const LONG_GAP_TRIM = 20; // seconds without music after the song: clearly over, not a soft passage
 const LS_WISH = 'estimated-setlist:wish';
+const LS_WISHES = 'estimated-setlist:saved-wishes'; // Miracle Sets kept with the rose (owner, Dec 23)
 // When the coin's animation plays (owner, Dec 21: "I don't want the animation to get overused"; then "first time opening
 // per day and then when a new miracle setlist is created and play is tapped"): the first time the Miracle Set tab is
 // opened each day, and on Play for a set made since its last play (`wish.fresh`: set when the set is empty, so the songs
@@ -114,6 +115,7 @@ const state = {
   saved: load(LS_SAVED, []),
   savedSongs: load(LS_SONGS, []),
   lastTour: ((t) => (t && Date.now() - t.at < LAST_TOUR_KEEP ? t : null))(load(LS_LAST_TOUR, null)),
+  savedWishes: load(LS_WISHES, []), // [{ id, set: { years, items, split }, savedAt }]
   savedTours: load(LS_TOURS, []), // [{ seed, meta, items: [{ name, date, srcPos, label, order }], savedAt }]
   showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
   bestSound: load(LS_BEST, true), // soundboard nights first; audience tapes only when needed
@@ -1265,10 +1267,15 @@ function savedView() {
     })
     .join('');
   return `
-  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Saved</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">The keepers. Setlists, tours, songs and stubs worth another spin.</p></div></header>
+  <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Saved</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">The keepers. Setlists, Miracle Sets, tours, songs and stubs worth another spin.</p></div></header>
   <div class="show-list">
     <p class="section-label saved-head">Estimated Setlists</p>
     ${rows || '<p class="empty">None yet. Tap Save show on Tonight to keep one.</p>'}
+    <p class="section-label saved-head">Miracle Sets</p>
+    ${state.savedWishes.map((m, i) => `<div class="saved-row">
+        <button class="sr-main" data-action="open-saved-wish" data-i="${i}"><b>Miracle Set · ${esc(m.set.years.length ? m.set.years.join(', ') : 'all years')}</b><small>${m.set.items.length} song${m.set.items.length === 1 ? '' : 's'}${m.set.split ? ' · set break and encore' : ''} · saved ${new Date(m.savedAt).toLocaleDateString()}</small></button>
+        <button class="round small-x" data-action="del-saved-wish" data-i="${i}" aria-label="Delete">${icon('x')}</button>
+      </div>`).join('') || '<p class="empty">None yet. Tap the rose beside your Miracle Set\'s title to keep it.</p>'}
     <p class="section-label saved-head">Ticket Stubs</p>
     ${state.stubs.map((t, i) => `<div class="saved-row">
         <button class="sr-main" data-action="open-stub" data-i="${i}"><b>${fmtDate(t.date.slice(0, 10))} ${esc(shortVenue(t.venue))}</b><small>${esc(place(t))} · ${t.songs} songs · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
@@ -1621,8 +1628,42 @@ function wishRun(date, srcPos) {
 }
 const runTitle = (x) => (x.date ? wishRun(x.date, x.srcPos).names.join(' > ') : x.name);
 const favourite = (nights) => nights.reduce((a, b) => (lovedScore(b) > lovedScore(a) ? b : a), nights[0]);
-const yearsLabel = () => {
-  const ys = state.wish.years;
+// Saving Miracle Sets (owner, Dec 23: "make it like the red rose saves other places"): the rose beside the set's title
+// keeps a copy in Saved; the copy follows the set (state.wish.savedId) until it's taken out; an edit shows the rose empty
+// again until it's tapped, which brings the copy up to date.
+const wishCore = (w) => JSON.stringify({ years: w.years, items: w.items, split: !!w.split });
+const wishEntry = () => state.savedWishes.find((x) => x.id === state.wish.savedId);
+const wishSaved = () => { const e = wishEntry(); return !!e && wishCore(e.set) === wishCore(state.wish); };
+function storeWishes() { localStorage.setItem(LS_WISHES, JSON.stringify(state.savedWishes)); }
+function toggleWishSave() {
+  const w = state.wish, e = wishEntry();
+  if (e && wishSaved()) {
+    state.savedWishes.splice(state.savedWishes.indexOf(e), 1);
+    toast('Taken out of Saved');
+  } else {
+    const set = JSON.parse(wishCore(w));
+    if (e) Object.assign(e, { set, savedAt: Date.now() });
+    else { w.savedId = Date.now().toString(36); state.savedWishes.unshift({ id: w.savedId, set, savedAt: Date.now() }); }
+    toast('Saved your Miracle Set');
+  }
+  storeWishes();
+  localStorage.setItem(LS_WISH, JSON.stringify(w));
+}
+/** Opens a saved Miracle Set on the Miracle Set page; the set there is kept in Saved first if it isn't (nothing lost). */
+function openSavedWish(i) {
+  const e = state.savedWishes[i];
+  if (!e) return;
+  const w = state.wish;
+  let kept = false;
+  if (w.items.length && !wishSaved() && e.id !== w.savedId) { toggleWishSave(); kept = true; }
+  state.wish = { ...JSON.parse(JSON.stringify(e.set)), savedId: e.id };
+  state.wishUndo = null;
+  saveWish(true);
+  go('wish');
+  window.scrollTo(0, 0);
+  toast(kept ? 'Your other set is in Saved too' : 'Your Miracle Set is back', 3000);
+}
+const yearsLabel = (ys = state.wish.years) => {
   if (!ys.length) return 'all years';
   return ys.length === 1 ? ys[0] : `${ys.slice(0, -1).join(', ')} and ${ys[ys.length - 1]}`;
 };
@@ -1814,11 +1855,11 @@ function wishView() {
   return `${head}
   <button class="tk-line" data-action="stub-open">${TICKET}<span><b>You were there. Go again</b><small>Your night, sent back in time.</small></span></button>
   <section class="card label paper wish">
-    <div class="w-head"><span class="wcoin">${coin('wish', { gold: true })}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title">My Night · ${w.items.length} song${w.items.length === 1 ? '' : 's'}</h2></div></div>
+    <div class="w-head"><span class="wcoin">${coin('wish', { gold: true })}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title">My Night</h2></div>${w.items.length ? `<button class="np-heart w-rose ${wishSaved() ? 'saved' : ''}" data-action="wish-save" aria-label="${wishSaved() ? 'Take this Miracle Set out of Saved' : 'Save this Miracle Set'}" aria-pressed="${wishSaved()}">${icon(wishSaved() ? 'roseFill' : 'rose')}</button>` : ''}</div>
     <p class="w-lab">Songs come from</p>
     <div class="w-chips">${chips}</div>
     <p class="w-hint">Tap as many years as you like</p>
-    <div class="sheet-head card-head w-set-head"><div class="set-label">Your set</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
+    <div class="sheet-head card-head w-set-head"><div class="set-label">Your set${w.items.length ? ` · ${w.items.length} song${w.items.length === 1 ? '' : 's'}` : ''}</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
     ${w.items.length ? '<p class="w-hint w-tap-hint">Tap ▶ to play a song now; the set carries on from there.</p>' : ''}
     ${rows || '<p class="w-note">Add a song below, like Morning Dew, to start your set.</p>'}
     <p class="w-lab w-add-lab">Add a song</p>
@@ -3222,9 +3263,16 @@ document.addEventListener('click', async (ev) => {
       state.wish.items.splice(+el.dataset.i, 1);
       saveWish();
       return render();
+    case 'wish-save': toggleWishSave(); return render();
+    case 'open-saved-wish': return openSavedWish(+el.dataset.i);
+    case 'del-saved-wish':
+      state.savedWishes.splice(+el.dataset.i, 1);
+      storeWishes();
+      return render();
     case 'wish-clear':
       state.wish.items = [];
       state.wish.split = false;
+      delete state.wish.savedId; // a new set gets its own copy in Saved
       saveWish();
       return render();
     case 'wish-play':

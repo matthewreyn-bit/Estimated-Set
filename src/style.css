@@ -269,7 +269,7 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + env(safe-a
 #toast {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + 80px); z-index: 30;
   background: #fff; color: var(--ink); padding: 12px 16px; border-radius: 10px; width: calc(100% - 40px); max-width: 440px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); font-size: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); font-size: 14px; text-align: center;
 }
 #toast[hidden] { display: none; }
 
@@ -1329,3 +1329,9 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .sets-links { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
 .sets-links .boys-link { margin: 0; text-align: left; }
 .sets-links .boys-link:last-child { text-align: right; }
+
+/* the rose that saves a Miracle Set (owner, Dec 23), red like On Tour's */
+.wish .w-head .w-rose, .wish .w-head .w-rose.saved { margin-left: auto; color: var(--red); }
+.wish .w-head > div { min-width: 0; }
+/* the set's title stays on one line beside the coin and the rose (owner, Dec 23) */
+.wish .w-head .show-title { white-space: nowrap; }
