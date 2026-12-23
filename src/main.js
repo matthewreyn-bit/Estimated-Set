@@ -1724,7 +1724,7 @@ function setsLink() {
   if (!state.wish.items.length) return '';
   // two links that each say what they do, no sheet in between (owner's pick 5, Dec 23; placing them yourself on the left)
   const mine = state.wish.split ? ['shape-off', 'Take out set break and encore']
-    : state.setsOpen ? ['shape-hide', 'Hide the breaks'] : ['shape-self', 'Place the breaks myself'];
+    : state.setsOpen ? ['shape-hide', 'Hide set break and encore'] : ['shape-self', 'Place set break and encore myself'];
   return `<div class="sets-links"><button class="boys-link" data-action="${mine[0]}">${mine[1]}</button><button class="boys-link" data-action="shape-boys">Set it up like a real show</button></div>`;
 }
 function shapeView() {
