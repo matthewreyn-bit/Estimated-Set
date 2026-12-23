@@ -955,6 +955,8 @@ Done:
   flash from the Home Screen icon (before any of the page) is unchanged and out of the app's reach (iOS 27.2.1, iPhone 16 Pro).
   A fresh Test icon flashed white too. Owner, Dec 23: "leave it" (offered and declined: skipping the service worker for the
   first screen as an experiment).
+- About introduction (owner, Dec 23): "There's always another tape to find, another door to open: whether…" (tape first, as
+  on the Welcome card; was door, then tape).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
