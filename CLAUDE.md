@@ -988,6 +988,9 @@ Done:
   just as they are" (`hearts-new` = `heartsNew`: the page's set goes into Saved first if it isn't, a playing set is
   detached and plays on, a fresh set with the saved songs, coin on its first Play). No Not now button (owner); a tap
   outside closes it. An empty set gets the songs at once.
+- **"Same song, 3 nights" is a text link** (owner's pick 2 of four, Dec 23: the white pill was too intrusive): on Saved it sits
+  on the line under each song, after "+ Add to Miracle Set" and a dot (`.versions-link`, `.sub-dot`), and reads "Close 3
+  nights" while the card is open. A song from a mystery night not yet revealed shows only that link.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

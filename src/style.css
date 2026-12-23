@@ -774,9 +774,6 @@ body.trip.down .come-down { opacity: 0; pointer-events: none; }
 body.music-on #update-ready { display: none; }
 
 /* "Same song, 3 nights" on a hearted song in the Saved tab (owner's pick, wording C, Dec 21) */
-.saved-row .versions-btn { height: auto; min-height: 34px; padding: 6px 12px; font-size: 12.5px; line-height: 1.2; margin-right: 6px;
-  max-width: 120px; white-space: normal; text-align: center; flex: none; }
-.saved-row .versions-btn.on { background: var(--deep); color: #fff; }
 .card.label.versions { margin: 4px 0 14px; padding: 14px 16px; }
 .card.label.versions .set-label { margin: 0 0 6px; text-align: center; }
 .card.label.versions .song-venue { display: block; }
@@ -1372,3 +1369,4 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .hearts-opt b { display: block; font: 700 14px/1.3 var(--type); letter-spacing: .08em; text-transform: uppercase; }
 .hearts-opt small { display: block; margin-top: 3px; font: 400 13px/1.35 var(--type); color: #5b6272; }
 .hearts-opt:active { background: #eef2fb; }
+.saved-sub .sub-dot { color: rgba(255, 255, 255, 0.5); margin: 0 8px; }
