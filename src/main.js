@@ -8,7 +8,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './style.css';
 import { roadIcon } from './road.js';
-import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder } from './engine.js';
+import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer } from './player.js';
 import { playOpening, cssReady } from './opening.js';
@@ -265,7 +265,7 @@ function withTuning(e, ghost) {
   const show = state.era?.byDate[e.date];
   const intro = show?.rec?.intro;
   const last = intro?.[intro.length - 1];
-  if (!last || show.trackAt?.[0] !== e.track || (e.trimIn ?? 0) >= 5 || !(last.len >= 5)) return e;
+  if (!last || show.trackAt?.[0] !== e.track || e.id !== show.rec.id || (e.trimIn ?? 0) >= 5 || !(last.len >= 5)) return e;
   return {
     ...e,
     files: [last.f, ...e.files],
@@ -297,10 +297,10 @@ function withLeadIn(e, prev) {
     const p = rec.tracks[e.track - 1];
     const end = t[`${e.id}/${p?.f[p.f.length - 1]}`];
     // one file, and its end measured as crowd (cut over gap: the next song already starts on it)
-    if (!p || p.f.length !== 1 || !(end?.gap > 0) || end.cut > end.gap) return e;
+    if (!p || (p.id || rec.id) !== e.id || p.f.length !== 1 || !(end?.gap > 0) || end.cut > end.gap) return e;
     [file, len, room] = [p.f[0], p.len, end.gap - 1];
   } else {
-    const last = rec.intro?.[rec.intro.length - 1]; // the tape's own tuning track
+    const last = e.id === rec.id && rec.intro?.[rec.intro.length - 1]; // the tape's own tuning track
     if (!last) return e;
     [file, len, room] = [last.f, last.len, last.len];
   }
@@ -1187,14 +1187,14 @@ function playingView() {
     </div>
   </header>
   ${g.versions ? `<div class="orig-banner"><p><b>${esc(vTitle(g))}</b><span>${esc(vSub(g))}</span></p>${backButton()}${g.wish ? `<div class="wait-band" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</div>` : ''}</div>`
-    : g.original ? `<div class="orig-banner"><p><b>The original night</b><span>one tape, start to finish</span></p>${backButton()}</div>` : ''}
+    : g.original ? `<div class="orig-banner"><p><b>The original night</b><span>${twoTapes(showByDate(g.template)) ? 'two tapes, start to finish' : 'one tape, start to finish'}</span></p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <div class="np-title-row"><h2 class="np-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
-  ${g.original ? `<p class="np-src orig-src">${g.versions ? `<button class="night-link" data-action="after-night" data-date="${src.date}" data-pos="${g.items.find((x) => x.date === src.date).srcPos}" aria-label="Hear the complete show of ${fmtDate(src.date)}">${linkText(`<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`)}</button>` : `<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>` : ''}
-  ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience'}</span>` : ''}</p>
+  ${g.original ? `<p class="np-src orig-src">${g.versions ? `<button class="night-link" data-action="after-night" data-date="${src.date}" data-pos="${g.items.find((x) => x.date === src.date).srcPos}" aria-label="Hear the complete show of ${fmtDate(src.date)}">${linkText(`<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`)}</button>` : `<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`}${src.rec ? ` <span class="rec-kind">${tapeKind(src, it.srcPos)}</span>` : ''}</p>` : ''}
+  ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${tapeKind(src, it.srcPos)}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
-  ${g.original ? `<p class="np-link">Also on <a href="${relistenUrl(src.date)}" target="_blank" rel="noopener">Relisten ↗</a> · <a href="https://archive.org/details/${encodeURIComponent(src.rec.id)}" target="_blank" rel="noopener">Internet Archive ↗</a></p>` : ''}
+  ${g.original ? `<p class="np-link">Also on <a href="${relistenUrl(src.date)}" target="_blank" rel="noopener">Relisten ↗</a> · <a href="https://archive.org/details/${encodeURIComponent(tapeOf(src, src.trackAt[it.srcPos]))}" target="_blank" rel="noopener">Internet Archive ↗</a></p>` : ''}
   <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
   <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
   <div class="controls">
@@ -1309,6 +1309,14 @@ function versionsFor(s, i, fresh = false) {
   return list;
 }
 /** Minutes of a night's run: each track counted once (one track can hold two songs). */
+/** What kind of tape song p of a night plays from (a two-tape night has a soundboard for part of it). */
+function tapeKind(show, p) {
+  const t = show.rec.tracks[show.trackAt[p]];
+  const kind = t?.id ? t.kind : show.rec.kind;
+  const sbd = t?.id ? t.grade === 'sbd' : show.rec.sbd;
+  return kind === 'mtx' ? 'matrix' : sbd ? 'soundboard' : 'audience';
+}
+const twoTapes = (show) => !!show?.rec?.tracks.some((t) => t.id);
 function runLength(sh, first, n) {
   const seen = new Set();
   let len = 0;
@@ -1324,14 +1332,14 @@ function runLength(sh, first, n) {
 function trackUrl(date, srcPos) {
   const sh = showByDate(date);
   const t = sh?.rec?.tracks[sh.trackAt[srcPos]];
-  return t ? `https://archive.org/download/${sh.rec.id}/${encodeURIComponent(t.f[0])}` : null;
+  return t ? `https://archive.org/download/${tapeOf(sh, sh.trackAt[srcPos])}/${encodeURIComponent(t.f[0])}` : null;
 }
 /** A song's opening as the player will start it as the first song: from 10 s before the first note when the trims
  * analysis found it (FIRST_PRE), so a first Play starts from memory (On Tour, the Miracle Set). */
 function firstOpening(date, srcPos) {
   const url = trackUrl(date, srcPos), sh = showByDate(date);
   if (!url) return null;
-  const tin = eras[date.slice(0, 4)]?.trims?.[`${sh.rec.id}/${sh.rec.tracks[sh.trackAt[srcPos]].f[0]}`]?.in;
+  const tin = eras[date.slice(0, 4)]?.trims?.[`${tapeOf(sh, sh.trackAt[srcPos])}/${sh.rec.tracks[sh.trackAt[srcPos]].f[0]}`]?.in;
   return { url, at: tin && tin <= MAX_TRIM_IN ? Math.max(0, tin - 10) : null };
 }
 const warm = (pairs) => setTimeout(() => warmOpenings(pairs.map(([d, p]) => trackUrl(d, p)).filter(Boolean)), 0);
@@ -2189,7 +2197,7 @@ async function prepShuffle() {
   const first = r.items[0];
   const url = trackUrl(first.date, first.srcPos);
   const sh = showByDate(first.date);
-  const tin = url && eras[first.date.slice(0, 4)]?.trims?.[`${sh.rec.id}/${sh.rec.tracks[sh.trackAt[first.srcPos]].f[0]}`]?.in;
+  const tin = url && eras[first.date.slice(0, 4)]?.trims?.[`${tapeOf(sh, sh.trackAt[first.srcPos])}/${sh.rec.tracks[sh.trackAt[first.srcPos]].f[0]}`]?.in;
   if (url) setTimeout(() => warmOpenings([{ url, at: tin && tin <= MAX_TRIM_IN ? Math.max(0, tin - 10) : null }]), 0);
   return shufflePlan;
 }
@@ -2513,7 +2521,7 @@ function shuffleCard(onPlaying = false) {
   const it = g.items[entry.items[0]];
   const src = showByDate(entry.date);
   const names = entry.items.map((k) => g.items[k].name).join(' > ');
-  const kind = src.rec ? (src.rec.kind === 'mtx' ? 'matrix' : src.rec.sbd ? 'soundboard' : 'audience') : '';
+  const kind = src.rec ? tapeKind(src, it.srcPos) : '';
   const wait = `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`;
   return `
   <section class="card label sh-card">

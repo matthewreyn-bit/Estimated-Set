@@ -80,8 +80,8 @@ def main(year):
         if not rec:
             continue
         for t in rec["tracks"]:
-            jobs.append((rec["id"], t["f"][0], "head"))
-            jobs.append((rec["id"], t["f"][-1], "tail"))
+            jobs.append((t.get("id", rec["id"]), t["f"][0], "head"))
+            jobs.append((t.get("id", rec["id"]), t["f"][-1], "tail"))
         for it in rec.get("intro") or []:
             jobs.append((rec["id"], it["f"], "intro"))
     jobs = list(dict.fromkeys(jobs))

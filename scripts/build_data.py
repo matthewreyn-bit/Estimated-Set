@@ -538,6 +538,53 @@ def match_recording(setlist, files, namer):
     return tracks, covered, notes, lead
 
 
+def second_tape(show, rec, sbd):
+    """Two-tape nights (owner, Dec 23): `rec`, the night's chosen recording, is an audience tape and `sbd` = (doc, tracks)
+    a soundboard holding part of the night. Each stretch the soundboard has whole takes its tracks (tagged with their own
+    id, kind and grade), the rest stays on the audience tape. A stretch is a segue run (never split between tapes: owner,
+    "never break segues"), widened so that no track of either tape crosses its edges. Returns the songs moved."""
+    sets = [sg["segue"] and i < len(st["songs"]) - 1 for st in show["sets"] for i, sg in enumerate(st["songs"])]
+    n = len(sets)
+    joined = list(sets)
+    doc, tracks = sbd
+    for t in rec["tracks"] + tracks:
+        for a, b in zip(sorted(t["pos"]), sorted(t["pos"])[1:]):
+            for q in range(a, b):
+                joined[q] = True
+    units, start = [], 0
+    for p in range(n):
+        if not joined[p]:
+            units.append((start, p))
+            start = p + 1
+    at = {p: t for t in tracks for p in t["pos"]}
+    kind = rec_kind(doc)
+    moved, keep, add = [], [], []
+    for a, b in units:
+        span = set(range(a, b + 1))
+        if not all(p in at and set(at[p]["pos"]) <= span for p in span):
+            continue
+        moved += sorted(span)
+        for t in {id(at[p]): at[p] for p in span}.values():
+            add.append({**t, "id": doc["identifier"], "kind": kind, "grade": "sbd"})
+    if not moved:
+        return []
+    rec["tracks"] = sorted([t for t in rec["tracks"] if not set(t["pos"]) & set(moved)] + add, key=lambda t: t["pos"][0])
+    return moved
+
+
+def best_soundboard(show, namer):
+    """The soundboard (or matrix) recording of a night that has audio for the most songs, as (doc, tracks), or None."""
+    setlist = flat_songs(show)
+    best = None
+    for doc in candidates(show["date"]):
+        if rec_kind(doc) not in ("sbd", "mtx"):
+            continue
+        tracks, covered, _, _ = match_recording(setlist, item_files(doc["identifier"]), namer)
+        if covered and (best is None or len(covered) > best[2]):
+            best = (doc, tracks, len(covered))
+    return best and best[:2]
+
+
 def build_year(year):
     shows = load_shows(year)
     canon = sorted({n for s in shows for n in flat_songs(s)})
@@ -577,6 +624,12 @@ def build_year(year):
             if best["intro"]:
                 show["rec"]["intro"] = best["intro"]
                 report.append("- opening before the first song: " + ", ".join(f"`{x['f']}` ({x['len']:.0f} s)" for x in best["intro"]))
+            if best["grade"] != "sbd":
+                sb = best_soundboard(show, namer)
+                moved = sb and second_tape(show, show["rec"], sb)
+                if moved:
+                    report.append(f"- soundboard `{sb[0]['identifier']}` for {len(moved)} songs: "
+                                  + ", ".join(setlist[p] for p in moved))
         report.append("")
         print(f"{show['date']}: {best['id'] if best else '-'} {best['coverage'] if best else 0:.0%}", file=sys.stderr)
     if namer.fuzzy_used:

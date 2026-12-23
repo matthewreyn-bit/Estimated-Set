@@ -50,7 +50,18 @@ export function cleanAudio(show, p, len) {
   for (let i = p; i <= last; i++) if (show.trackAt[i] == null) return false;
   const first = show.rec.tracks[show.trackAt[p]];
   const end = show.rec.tracks[show.trackAt[last]];
+  // a run plays as one stretch of one tape: on a two-tape night it never spans both
+  for (let i = p + 1; i <= last; i++) if (tapeOf(show, show.trackAt[i]) !== tapeOf(show, show.trackAt[p])) return false;
   return first.pos[0] === p && end.pos[end.pos.length - 1] === last;
+}
+
+/**
+ * Two-tape nights (owner, Dec 23): where a night's full recording is an audience tape and a soundboard holds part of it
+ * (usually one set), the soundboard's tracks sit in the same `rec.tracks` with their own `id` and `grade`; whole segue
+ * runs only (build_data.py `second_tape`). The tape a track is on, and the sound grade of song p.
+ */
+export function tapeOf(show, ti) {
+  return show.rec.tracks[ti]?.id || show.rec.id;
 }
 
 /** Is position p a repeat of a song played earlier that night (the second half of a sandwich)? */
@@ -71,9 +82,11 @@ function playsRunAt(show, p, names) {
 }
 
 /** Sound quality tier of a night's recording: 0 soundboard or matrix, 1 good audience tape, 2 rough. */
-export function soundGrade(show) {
+export function soundGrade(show, p) {
   const r = show.rec;
   if (!r) return 3;
+  const g = p != null && r.tracks[show.trackAt?.[p]]?.grade;
+  if (g) return { sbd: 0, aud: 1, rough: 2 }[g] ?? 1;
   if (r.grade) return { sbd: 0, aud: 1, rough: 2 }[r.grade] ?? 1;
   return r.sbd || r.kind === 'mtx' ? 0 : 1;
 }
@@ -90,8 +103,8 @@ function runCandidates(era, template, names, bestSound = false) {
     for (let p = 0; p < show.flat.length; p++) if (playsRunAt(show, p, names)) out.push({ show, p });
   }
   if (bestSound && out.length) {
-    const best = Math.min(...out.map((c) => soundGrade(c.show)));
-    out = out.filter((c) => soundGrade(c.show) === best);
+    const best = Math.min(...out.map((c) => soundGrade(c.show, c.p)));
+    out = out.filter((c) => soundGrade(c.show, c.p) === best);
   }
   // Prefer nights where the run was also played as a continuous segue, if there are any.
   const segued = out.filter(({ show, p }) =>
@@ -212,8 +225,8 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
     // into its own track, so the song's track starts right on the music (14 of 15 such shows checked)
     const lead = (c) => {
       const t = c.show.rec.tracks[c.show.trackAt[c.p]];
-      if ((era.trims?.[`${c.show.rec.id}/${t?.f[0]}`]?.in ?? 0) >= 5) return 2;
-      return (c.show.rec.intro || []).length ? 0 : 1;
+      if ((era.trims?.[`${tapeOf(c.show, c.show.trackAt[c.p])}/${t?.f[0]}`]?.in ?? 0) >= 5) return 2;
+      return (c.show.rec.intro || []).length && !t?.id ? 0 : 1;
     };
     const best = Math.max(...first.map(lead));
     return first.filter((c) => lead(c) === best);
@@ -357,18 +370,19 @@ export function playQueue(era, ghost) {
     // `run`: one stretch of tape. It goes on only when this song follows the last one on that night's setlist (songs
     // with no audio between don't break it); two songs of one night that weren't back to back (a Miracle Set arranged in
     // another order) are a change of night for the player: trimmed and blended, not joined (owner, Dec 21).
-    const follows = last && last.date === it.date && it.srcPos > last.lastPos &&
+    const id = tapeOf(show, ti);
+    const follows = last && last.date === it.date && last.id === id && it.srcPos > last.lastPos &&
       show.flat.slice(last.lastPos + 1, it.srcPos).every((_, k) => show.trackAt[last.lastPos + 1 + k] == null);
     q.push({
       date: it.date,
       track: ti,
       lastPos: it.srcPos,
-      run: follows ? last.run : `${show.rec.id}#${q.length}`,
+      run: follows ? last.run : `${id}#${q.length}`,
       items: [i],
       files: t.f,
       len: t.len,
-      id: show.rec.id,
-      urls: t.f.map((f) => `https://archive.org/download/${show.rec.id}/${encodeURIComponent(f)}`),
+      id,
+      urls: t.f.map((f) => `https://archive.org/download/${id}/${encodeURIComponent(f)}`),
     });
   });
   return q;
@@ -407,8 +421,8 @@ export function versionNights(era, names, keepDate, rng = makeRng(), n = 2, avoi
     if (p >= 0) cands.push({ show, p });
   }
   if (cands.length) {
-    const best = Math.min(...cands.map((c) => soundGrade(c.show)));
-    cands = cands.filter((c) => soundGrade(c.show) === best);
+    const best = Math.min(...cands.map((c) => soundGrade(c.show, c.p)));
+    cands = cands.filter((c) => soundGrade(c.show, c.p) === best);
   }
   cands.sort((a, b) => (a.show.date < b.show.date ? -1 : 1));
   // "New nights" (owner, Dec 21: it seemed not to work): nights not just shown come first, so a tap always changes them
@@ -481,7 +495,7 @@ export function songVersions(eraList) {
       show.flat.forEach((s, p) => {
         if (!cleanAudio(show, p, 1)) return;
         if (!out.has(s.name)) out.set(s.name, []);
-        out.get(s.name).push({ date: show.date, srcPos: p, len: show.rec.tracks[show.trackAt[p]].len || 0, grade: soundGrade(show) });
+        out.get(s.name).push({ date: show.date, srcPos: p, len: show.rec.tracks[show.trackAt[p]].len || 0, grade: soundGrade(show, p) });
       });
     }
   }
@@ -587,8 +601,8 @@ export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent
       const fresh = cands.filter((x) => !recent.has(`${x.show.date}:${x.q}`));
       if (fresh.length) cands = fresh;
       if (bestSound && cands.length) {
-        const best = Math.min(...cands.map((x) => soundGrade(x.show)));
-        cands = cands.filter((x) => soundGrade(x.show) === best);
+        const best = Math.min(...cands.map((x) => soundGrade(x.show, x.q)));
+        cands = cands.filter((x) => soundGrade(x.show, x.q) === best);
       }
       if (cands.length) { found = rng.pick(cands); break; }
     }

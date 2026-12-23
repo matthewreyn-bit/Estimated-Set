@@ -355,3 +355,25 @@ test('Shuffle: songs from nights near the clock, runs kept whole, no Drums/Space
   const back = shuffleOrder(nights, 38, 1, 1, makeRng(4));
   assert.equal(back.dir, -1); // reached the end: heading back
 });
+
+test('two-tape nights: a soundboard song wins over an audience one, a run never spans tapes, the queue names the tape', () => {
+  const tpl = show('1977-01-01', ['Deal', 'Scarlet>Fire']);
+  const aud = (s) => Object.assign(s.rec, { sbd: false, grade: 'aud' }) && s;
+  const two = aud(show('1977-01-02', ['Deal', 'Scarlet>Fire']));
+  two.rec.tracks[0] = { ...two.rec.tracks[0], id: 'sbd-tape', grade: 'sbd', kind: 'sbd' }; // Deal on the soundboard
+  const plain = aud(show('1977-01-03', ['Deal', 'Scarlet>Fire']));
+  const e = era(tpl, two, plain);
+  runs(20, (s) => {
+    const g = buildGhostShow(e, tpl, s);
+    assert.equal(g.items[0].date, '1977-01-02');
+    const q = playQueue(e, g);
+    assert.equal(q[0].id, 'sbd-tape');
+    assert.ok(q[0].urls[0].includes('/sbd-tape/'));
+  });
+  // Scarlet on one tape and Fire on the other: not a clean run
+  const split = aud(show('1977-01-04', ['Scarlet>Fire']));
+  split.rec.tracks[1] = { ...split.rec.tracks[1], id: 'other', grade: 'sbd' };
+  era(split);
+  assert.equal(cleanAudio(split, 0, 2), false);
+  assert.equal(cleanAudio(split, 1, 1), true);
+});

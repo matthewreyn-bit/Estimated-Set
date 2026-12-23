@@ -55,8 +55,8 @@ def era(year):
     for sh in e["shows"]:
         r = sh.get("rec")
         for t in (r or {}).get("tracks", []):
-            lens[(r["id"], t["f"][0])] = t["len"]
-            lens[(r["id"], t["f"][-1])] = t["len"]
+            lens[(t.get("id", r["id"]), t["f"][0])] = t["len"]
+            lens[(t.get("id", r["id"]), t["f"][-1])] = t["len"]
     return lens
 
 
@@ -79,7 +79,7 @@ def usual_lengths(years):
                 if len(t.get("pos", [])) != 1 or t["pos"][0] >= len(flat):
                     continue
                 name = flat[t["pos"][0]]
-                track[(r["id"], t["f"][-1])] = (name, t["len"])
+                track[(t.get("id", r["id"]), t["f"][-1])] = (name, t["len"])
                 by.setdefault(name, []).append(t["len"])
     return track, {n: float(np.percentile(v, 25)) for n, v in by.items() if len(v) >= 3}
 
@@ -98,7 +98,7 @@ def free_form(year):
             names = [flat[q] for q in t.get("pos", []) if q < len(flat)]
             if not names or any(w in n for n in names for w in FREE_FORM):
                 for f in t["f"]:
-                    out.add((r["id"], f))
+                    out.add((t.get("id", r["id"]), f))
     return out
 
 
@@ -266,7 +266,14 @@ def song_end(m, ref, P, free=False):
     return (round(cut, 1), round(gap, 1)) if cut >= 4 else None
 
 
-def run_year(year, P, usual=({}, {})):
+def second_ids(year):
+    """The second tapes of two-tape nights (owner, Dec 23)."""
+    e = json.loads((ROOT / f"public/data/era-{year}.json").read_text())
+    return {t["id"] for sh in e["shows"] for t in ((sh.get("rec") or {}).get("tracks") or []) if t.get("id")}
+
+
+def run_year(year, P, usual=({}, {}), only=None):
+    """only: rewrite just these tapes' values (the second tapes), leaving every other value as it is."""
     D = load(year)
     lvl = tape_levels(D)
     free = free_form(year)
@@ -276,7 +283,7 @@ def run_year(year, P, usual=({}, {})):
     n_in = n_cut = 0
     for k, m in D.items():
         rec, f, part = k.split("|")
-        if rec not in lvl or part == "intro":
+        if rec not in lvl or part == "intro" or (only is not None and rec not in only):
             continue
         key = f"{rec}/{f}"
         if part == "head":
@@ -317,9 +324,9 @@ def run_year(year, P, usual=({}, {})):
 
 if __name__ == "__main__":
     ALL = ["1972", "1973", "1974", "1975", "1976", "1977", "1978", "1979"]
-    years = sys.argv[1:] or ALL
+    years = [a for a in sys.argv[1:] if a != "--second-tapes"] or ALL
     # trained on every year we have fingerprints for, whichever years are rewritten
     P = train([y for y in ALL if (ROOT / f"features/features-{y}.npz").exists()])
     usual = usual_lengths(ALL)
     for y in years:
-        run_year(y, P, usual)
+        run_year(y, P, usual, second_ids(y) if "--second-tapes" in sys.argv else None)
