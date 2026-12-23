@@ -1371,3 +1371,5 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .hearts-opt:active { background: #eef2fb; }
 .saved-sub .sub-dot { color: rgba(255, 255, 255, 0.5); margin: 0 8px; }
 .toast-undo { margin-left: 10px; background: none; border: 0; padding: 2px 4px; font: 700 13px var(--type); letter-spacing: .06em; text-transform: uppercase; color: var(--red); text-decoration: underline dotted; text-underline-offset: 4px; }
+.saved-more { align-self: center; margin: 2px 0 10px; background: none; border: 0; padding: 4px 0; font: 700 12px var(--type); letter-spacing: 0.5px; text-transform: uppercase; color: #fff; text-decoration: underline dotted; text-underline-offset: 4px; }
+.saved-hint { margin: 18px 4px 0; font: 600 14px/1.5 'Josefin Sans', sans-serif; color: rgba(255, 255, 255, 0.8); text-align: center; }

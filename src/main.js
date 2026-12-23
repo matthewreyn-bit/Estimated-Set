@@ -116,6 +116,7 @@ const state = {
   saved: load(LS_SAVED, []),
   savedSongs: load(LS_SONGS, []),
   lastTour: ((t) => (t && Date.now() - t.at < LAST_TOUR_KEEP ? t : null))(load(LS_LAST_TOUR, null)),
+  savedAll: new Set(), // Saved sections shown in full ("Show all N")
   savedWishes: load(LS_WISHES, []), // [{ id, set: { years, items, split }, savedAt }]
   savedTours: load(LS_TOURS, []), // [{ seed, meta, items: [{ name, date, srcPos, label, order }], savedAt }]
   showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
@@ -1254,6 +1255,35 @@ function miniView() {
 /** The years the Shows tab lists: the ones turned on, else the year of the show you're on. */
 
 
+/**
+ * Saved's sections (owner's picks, Dec 23): an empty section isn't shown, one line at the bottom names what else can be
+ * kept here (2B); a section over FOLD_AT items shows the first ones and "Show all N <items>" (4).
+ * Each section: [key, heading, noun for "Show all", name in the bottom line, rows, extra before the rows].
+ */
+const FOLD_AT = 5;
+function savedSections(list) {
+  const shown = list.filter(([, , , , rows]) => rows.length);
+  const empty = list.filter(([, , , , rows]) => !rows.length).map(([, , , name]) => name);
+  const out = shown.map(([key, head, noun, , rows, extra = '']) => {
+    const all = state.savedAll.has(key) || rows.length <= FOLD_AT;
+    return `<p class="section-label saved-head">${head}</p>${extra}${(all ? rows : rows.slice(0, FOLD_AT)).join('')}${all ? '' : `<button class="saved-more" data-action="saved-all" data-key="${key}">Show all ${rows.length} ${noun}</button>`}`;
+  }).join('');
+  const names = empty.length > 1 ? `${empty.slice(0, -1).join(', ')} and ${empty[empty.length - 1]}` : empty[0];
+  if (!shown.length) return '<p class="empty">Nothing saved yet. Setlists, Miracle Sets, tours, songs and stubs you save will show up here.</p>';
+  return out + (empty.length ? `<p class="saved-hint">${names[0].toUpperCase() + names.slice(1)} you save will show up here too.</p>` : '');
+}
+/** Take saved item i out of a Saved list, with Undo (owner, Dec 23). */
+function delSaved(list, i, key, name) {
+  const before = JSON.stringify(list);
+  list.splice(i, 1);
+  localStorage.setItem(key, JSON.stringify(list));
+  render();
+  toast(`${name} taken out of Saved`, 3500, () => {
+    list.splice(0, list.length, ...JSON.parse(before));
+    localStorage.setItem(key, before);
+    render();
+  });
+}
 function savedView() {
   // only Estimated Setlists: a complete original night saved by an older version isn't listed (owner, Dec 22)
   const rows = state.saved
@@ -1268,7 +1298,7 @@ function savedView() {
         <button class="round small-x" data-action="del-saved" data-i="${i}" aria-label="Delete">${icon('x')}</button>
       </div>`;
     })
-    .join('');
+    .filter(Boolean);
   const songs = state.savedSongs
     .map((s, i) => {
       const where = s.mystery ? 'the mystery night · not yet revealed' : [fmtDate(s.date), s.venue && esc(s.venue) + (s.place ? `, ${esc(s.place)}` : '')].filter(Boolean).join(' ');
@@ -1279,31 +1309,27 @@ function savedView() {
       </div><div class="saved-sub">${s.mystery ? '' : `${inWish(s) ? '<span class="in-wish">In your Miracle Set ✓</span>' : `<button class="add-wish" data-action="heart-to-wish" data-i="${i}">+ Add to Miracle Set</button>`}<span class="sub-dot">·</span>`}<button class="add-wish versions-link" data-action="versions" data-i="${i}" aria-expanded="${open}">${open ? 'Close 3 nights' : 'Same song, 3 nights'}</button></div>${open ? versionsCard(s, i) : ''}`;
       // "Same song, 3 nights" is a text link beside "+ Add to Miracle Set" (owner's pick 2, Dec 23: the white pill was too intrusive)
     })
-    .join('');
+    .filter(Boolean);
   return `
   <header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Saved</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div><p class="tagline">The keepers. Setlists, Miracle Sets, tours, songs and stubs worth another spin.</p></div></header>
   <div class="show-list">
-    <p class="section-label saved-head">Estimated Setlists</p>
-    ${rows || '<p class="empty">None yet. Tap Save show on Tonight to keep one.</p>'}
-    <p class="section-label saved-head">Miracle Sets</p>
-    ${state.savedWishes.map((m, i) => `<div class="saved-row">
+    ${savedSections([
+      ['setlists', 'Estimated Setlists', 'setlists', 'Setlists', rows],
+      ['wishes', 'Miracle Sets', 'Miracle Sets', 'Miracle Sets', state.savedWishes.map((m, i) => `<div class="saved-row">
         <button class="sr-main" data-action="open-saved-wish" data-i="${i}"><b>Miracle Set · ${esc(m.set.years.length ? m.set.years.join(', ') : 'all years')}</b><small>${m.set.items.length} song${m.set.items.length === 1 ? '' : 's'}${m.set.split ? ' · set break and encore' : ''} · saved ${new Date(m.savedAt).toLocaleDateString()}</small></button>
         <button class="round small-x" data-action="del-saved-wish" data-i="${i}" aria-label="Delete">${icon('x')}</button>
-      </div>`).join('') || '<p class="empty">None yet. Tap the rose beside your Miracle Set\'s title to keep it.</p>'}
-    <p class="section-label saved-head">Tours</p>
-    ${state.savedTours.map((t, i) => `<div class="saved-row">
+      </div>`)],
+      ['tours', 'Tours', 'tours', 'tours', state.savedTours.map((t, i) => `<div class="saved-row">
         <button class="sr-main" data-action="open-saved-tour" data-i="${i}"><b>${esc(savedTourTitle(t))}</b><small>${t.items.length} song${t.items.length === 1 ? '' : 's'} from ${new Set(t.items.map((x) => x.date)).size} night${new Set(t.items.map((x) => x.date)).size === 1 ? '' : 's'} · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
         <button class="round small-x" data-action="del-saved-tour" data-i="${i}" aria-label="Delete">${icon('x')}</button>
-      </div>`).join('') || '<p class="empty">No tours yet. Tap Save this tour on Playing while On Tour.</p>'}
-    <p class="section-label saved-head">Songs</p>
-    ${state.savedSongs.length >= 2 ? `<button class="saved-hearts" data-action="wish-hearts">${icon('rose')}<span>Make a Miracle Set from my ${state.savedSongs.length} songs</span></button>` : ''}
-    ${songs || '<p class="empty">No songs yet. Tap the rose beside a song on the Now playing screen to keep that version.</p>'}
-    <!-- Ticket Stubs last: not fully working yet (owner, Dec 23) -->
-    <p class="section-label saved-head">Ticket Stubs</p>
-    ${state.stubs.map((t, i) => `<div class="saved-row">
+      </div>`)],
+      ['songs', 'Songs', 'songs', 'songs', songs, state.savedSongs.length >= 2 ? `<button class="saved-hearts" data-action="wish-hearts">${icon('rose')}<span>Make a Miracle Set from my ${state.savedSongs.length} songs</span></button>` : ''],
+      // Ticket Stubs last: not fully working yet (owner, Dec 23)
+      ['stubs', 'Ticket Stubs', 'stubs', 'stubs', state.stubs.map((t, i) => `<div class="saved-row">
         <button class="sr-main" data-action="open-stub" data-i="${i}"><b>${fmtDate(t.date.slice(0, 10))} ${esc(shortVenue(t.venue))}</b><small>${esc(place(t))} · ${t.songs} songs · saved ${new Date(t.savedAt).toLocaleDateString()}</small></button>
         <button class="round small-x" data-action="del-stub" data-i="${i}" aria-label="Delete">${icon('x')}</button>
-      </div>`).join('') || '<p class="empty">None yet. On Miracle Set, tap You were there.</p>'}
+      </div>`)],
+    ])}
   </div>`;
 }
 
@@ -3268,10 +3294,10 @@ document.addEventListener('click', async (ev) => {
     case 'dup-keep': overlay = null; return renderOverlay();
     case 'toast-undo': {
       if (!toastUndo) return;
-      state.wish = JSON.parse(toastUndo);
+      const u = toastUndo;
       toastUndo = null;
-      saveWish();
-      render();
+      if (typeof u === 'function') u(); // a Saved item put back
+      else { state.wish = JSON.parse(u); saveWish(); render(); } // the Miracle Set as it was
       return toast('Undone');
     }
     case 'shuffle-change': state.shuffleSetup = true; if (state.view !== 'shuffle') return go('shuffle'); return render();
@@ -3383,10 +3409,8 @@ document.addEventListener('click', async (ev) => {
     }
     case 'wish-save': toggleWishSave(); return render();
     case 'open-saved-wish': return openSavedWish(+el.dataset.i);
-    case 'del-saved-wish':
-      state.savedWishes.splice(+el.dataset.i, 1);
-      storeWishes();
-      return render();
+    case 'del-saved-wish': return delSaved(state.savedWishes, +el.dataset.i, LS_WISHES, 'Miracle Set');
+    case 'saved-all': state.savedAll.add(el.dataset.key); return render();
     case 'come-down': {
       // psychedelic mode off (trip.js; the words show only while it's on) under the app's one light to white, rising
       // from the words (owner, Dec 23: "the peach to white at the end when come down is tapped")
@@ -3444,10 +3468,7 @@ document.addEventListener('click', async (ev) => {
     case 'stub-save': toggleStub(); return render();
     case 'stub-play': return playStub();
     case 'open-stub': state.stubFinding = false; state.stub = state.stubs[+el.dataset.i].date; go('wish'); return window.scrollTo(0, 0);
-    case 'del-stub':
-      state.stubs.splice(+el.dataset.i, 1);
-      localStorage.setItem(LS_STUBS, JSON.stringify(state.stubs));
-      return render();
+    case 'del-stub': { const t = state.stubs[+el.dataset.i]; return delSaved(state.stubs, +el.dataset.i, LS_STUBS, t ? `Stub for ${fmtDate(t.date.slice(0, 10))}` : 'Stub'); }
     case 'shape-off': case 'shape-hide':
       overlay = null;
       renderOverlay();
@@ -3478,9 +3499,7 @@ document.addEventListener('click', async (ev) => {
     case 'play-versions': return playVersions(+el.dataset.i, +el.dataset.k);
     case 'del-saved-song':
       state.versionsOpen = null;
-      state.savedSongs.splice(+el.dataset.i, 1);
-      localStorage.setItem(LS_SONGS, JSON.stringify(state.savedSongs));
-      return render();
+      return delSaved(state.savedSongs, +el.dataset.i, LS_SONGS, state.savedSongs[+el.dataset.i]?.name.split(' > ')[0] || 'Song');
     case 'save-tour': return toggleTour();
     case 'last-tour-play': {
       const t = state.lastTour;
@@ -3488,14 +3507,8 @@ document.addEventListener('click', async (ev) => {
       return startVersions([], t.items, 0, { title: 'On Tour', sub: shuffleLabel(t.meta.shufMode) }, {}, shuffleMaker(t.items, t.meta), { startItem: t.items.length - 1, stay: true });
     }
     case 'open-saved-tour': return playSavedTour(+el.dataset.i);
-    case 'del-saved-tour':
-      state.savedTours.splice(+el.dataset.i, 1);
-      localStorage.setItem(LS_TOURS, JSON.stringify(state.savedTours));
-      return render();
-    case 'del-saved':
-      state.saved.splice(+el.dataset.i, 1);
-      localStorage.setItem(LS_SAVED, JSON.stringify(state.saved));
-      return render();
+    case 'del-saved-tour': return delSaved(state.savedTours, +el.dataset.i, LS_TOURS, 'Tour');
+    case 'del-saved': return delSaved(state.saved, +el.dataset.i, LS_SAVED, 'Setlist');
     case 'mystery-open': overlay = 'mystery'; return render();
     case 'settings': overlay = 'settings'; return render();
     case 'show-all': state.showAll = !state.showAll; return render();

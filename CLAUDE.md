@@ -1007,6 +1007,11 @@ Done:
   Also on opening the app, a saved set whose copy in Saved differs (changed before Dec 23's keep-itself-saved) catches the
   copy up (block after `state` in main.js), so the rose shows filled.
 - **Saved page order** (owner, Dec 23): Estimated Setlists, Miracle Sets, Tours, Songs, then Ticket Stubs last (not fully working yet).
+- **Saved page tidied** (owner's picks 1, 2B and 4, Dec 23; `savedSections`, `delSaved` in main.js): (1) every ✕ on Saved
+  takes the item out with "<name> taken out of Saved · Undo" (`toast(..., undo)` takes a function too); (2B) empty
+  sections aren't shown, and one line at the bottom names the rest ("Tours and stubs you save will show up here too.",
+  `.saved-hint`; nothing saved at all: "Nothing saved yet. …"); (4) a section over 5 items shows 5 and "Show all N songs"
+  (`.saved-more`, `state.savedAll`, for this visit).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
