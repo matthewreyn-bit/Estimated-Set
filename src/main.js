@@ -1718,14 +1718,14 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
 // One link under Play (owner, Dec 21: "too cluttered"), opening a small sheet (shapeView); after Line it up or Fill out,
 // one line with Undo
 function setsLink() {
-  if (state.wishUndo) return '<p class="boys-done">Ordered like they played it · <button class="arr-link" data-action="wish-undo">Undo</button></p>';
+  if (state.wishUndo) return '<p class="boys-done">Set up like a real show · <button class="arr-link" data-action="wish-undo">Undo</button></p>';
   // the sheet always opens from here (owner, Dec 22: once a set break was in, Line it up couldn't be found)
   // the Miracle Set is yours to pick: the app never fills it for you (owner, Dec 22: that's just Tonight without the mystery)
   if (!state.wish.items.length) return '';
   // two links that each say what they do, no sheet in between (owner's pick 5, Dec 23; placing them yourself on the left)
   const mine = state.wish.split ? ['shape-off', 'Take out the breaks']
     : state.setsOpen ? ['shape-hide', 'Hide the breaks'] : ['shape-self', 'Place the breaks myself'];
-  return `<div class="sets-links"><button class="boys-link" data-action="${mine[0]}">${mine[1]}</button><button class="boys-link" data-action="shape-boys">Order it like they played it</button></div>`;
+  return `<div class="sets-links"><button class="boys-link" data-action="${mine[0]}">${mine[1]}</button><button class="boys-link" data-action="shape-boys">Set it up like a real show</button></div>`;
 }
 function shapeView() {
   return `<div class="lift-sheet shape-sheet" role="dialog" aria-label="Set break and encore">
@@ -1733,7 +1733,7 @@ function shapeView() {
     <h2>Set break and encore</h2>
     <span class="after-rule"></span>
     <p>${esc(setTip())}</p>
-    <button class="btn-play" data-action="shape-boys"><span>Order it like they played it</span></button>
+    <button class="btn-play" data-action="shape-boys"><span>Set it up like a real show</span></button>
     ${state.wish.split ? '<button class="after-opt" data-action="shape-off">Take out the set break and encore</button>'
     : state.setsOpen ? '<button class="after-opt" data-action="shape-hide">Hide the set break and encore</button>'
     : '<button class="after-opt" data-action="shape-self">I\'ll place them myself</button>'}
