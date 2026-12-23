@@ -207,11 +207,12 @@ export function playOpening() {
         // one soft shadow floating clear of the letters (owner, Dec 23: "keep some space between letters and shadows, not as
         // raised"), thrown away from the door and down, further the further out the title flies
         f.sh.forEach((s2) => {
-          // out to the side away from the door and a little down, so a gap shows between title and shadow
-          // the gap widens toward the screen's edges (owner, Dec 23): 0.12 em by the door, 0.6 em far out
+                    // the gap widens toward the screen's edges (owner, Dec 23): 0.12 em by the door, 0.6 em far out
           const d = fs * mix(0.12, 0.6, smooth(clamp((r - 80) / 620))), sg = +px >= OX ? 1 : -1;
-          const sx = (+px + sg * d).toFixed(1);
-          const sy = (+py + 0.6 * d).toFixed(1);
+          // a parallel twin beside the title, across its shaft, on the side away from the middle (owner's pick A, Dec 23:
+          // "more mirror the moving titles")
+          const sx = (+px + sg * d * Math.abs(Math.cos(rad))).toFixed(1);
+          const sy = (+py + d * Math.abs(Math.sin(rad))).toFixed(1);
           s2.setAttribute('x', sx);
           s2.setAttribute('y', sy);
           s2.setAttribute('font-size', fs.toFixed(2));

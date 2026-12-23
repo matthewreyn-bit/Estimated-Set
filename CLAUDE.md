@@ -888,7 +888,7 @@ Done:
   (`elsewhereNote`, up to three songs, year-button words: 1975–76); a song in none of our years keeps "No song by that name".
 - **Shadows under the opening's song titles** (owner, Dec 23: "really flat... shadows that also radiate"; then "keep some
   space between letters and shadows, not as raised"; mockup 4 approved): each title has one dark copy behind it (`shade`
-  group before `#op-titles`, `f.sh`), offset out to the side away from the door (0.12 em by the door widening to 0.6 em far out: owner, "further apart toward the edges") and 0.6 of that down, at half the
+  group before `#op-titles`, `f.sh`), a parallel twin set across its shaft on the side away from the middle (owner's pick A, Dec 23, over an echo along the shaft), offset (0.12 em by the door widening to 0.6 em far out: owner, "further apart toward the edges") and 0.6 of that down, at half the
   title's opacity, so a gap shows and it grows with distance. A raised-letter version (side + cast) was declined.
 - **One waiting message everywhere** (owner, Dec 23: the Miracle Set doesn't need a special one): the Miracle Set's black band
   (`.wait-band`) is gone from Playing; it shows the red words at the top of the setlist like every other show. CSS kept, unused.
