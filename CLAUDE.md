@@ -929,6 +929,10 @@ Done:
   saved date); a tap opens it on the Miracle Set page (`openSavedWish`), first keeping the set there in Saved if it isn't
   ("Your other set is in Saved too"). The song count moved from the title to the set's label, "12 songs" ("No songs yet" when empty; owner took out "Your set") so the title stays on one
   line (owner). Toasts are centred (owner).
+- **Welcome card, shorter** (owner, Dec 23): its own text (`WELCOME`): the vision and the About introduction combined in three
+  paragraphs, ending "There's always another tape to find, another door to open: the way they actually played it, or the way
+  you imagined they did." No "Step through the door." on it (owner: kept for the About sheet, for more weight). The About
+  sheet is unchanged (`VISION`). Shown once more to everyone: `estimated-setlist:welcomed-4` (test scripts must set this key).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

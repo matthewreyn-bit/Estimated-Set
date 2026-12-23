@@ -3037,11 +3037,18 @@ const VISION = `<div class="vision">
 // The very first open (owner, Dec 22): the vision statement on the About sheet's paper, then Go to the show, a fade to
 // white and the Tonight page. Shown once per phone (LS_WELCOMED, set on Go to the show).
 // a new key shows the card once more to everyone, even those who saw it (owner, Dec 22: friends' feedback)
-const LS_WELCOMED = 'estimated-setlist:welcomed-3';
+const LS_WELCOMED = 'estimated-setlist:welcomed-4';
+// the Welcome card's own words (owner, Dec 23): the vision and what the app does in one, shorter; no "Step through the door."
+// here, so the About sheet's (VISION) keeps that line's weight
+const WELCOME = `<div class="vision">
+      <p>We all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Each one happened once and can't happen again.</p>
+      <p>But what if a whole year of nights folded into one? Estimated Setlist plays a real show in order, every song from a different night of that year. Somewhere between the songs, a door opens onto another night: a different stage, a different vibe, the same band carrying you through.</p>
+      <p>Follow any song home to its night, or build your dream setlist in the Miracle Set. There's always another tape to find, another door to open: the way they actually played it, or the way you imagined they did.</p>
+    </div>`;
 function welcomeView() {
   return `<div class="sheet-modal label welcome-card" role="dialog" aria-label="Welcome">
     <div class="sheet-head"><div class="strip" aria-hidden="true"></div><h3>Welcome</h3></div>
-    ${VISION}
+    ${WELCOME}
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <button class="btn-play wide welcome-go" data-action="welcome-go">Go to the show</button>
     <p class="welcome-more">More about the app any time under the gear ${icon('gear')}</p>
