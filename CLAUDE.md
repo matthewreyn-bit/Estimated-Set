@@ -1069,6 +1069,8 @@ Done:
   longest stretch without a break, run of nights, times at that hall, opener and closer) and `nightTidbit` picks one at
   random, skipping the kinds of the last four reveals (`estimated-setlist:tidbit-kinds`), kept on `helps.tidbit`. Fixed a
   false fact on the way: "Their first Estimated Prophet in over three years" (2/26/77) came from the source's 2/22/74 slip.
+- **Play this show above the setlist** (owner's pick A, Dec 26: with the setlist open the button was a few scrolls down):
+  on the Tonight card it sits under the show's line, before Set 1 (`.card-play`); New nights and Save show stay at the bottom.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

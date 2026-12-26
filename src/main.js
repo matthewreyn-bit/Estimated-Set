@@ -1202,9 +1202,9 @@ function tonightView() {
       : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2></div>
     <p class="show-sub">${sub}</p>
     ${state.cur >= 0 ? `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>` : ''}
+    ${state.cur >= 0 ? '' : `<div class="card-play"><button class="btn-play" data-action="play-show">${icon('play')}<span>${g.wish ? 'Play my Miracle Set' : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button></div>`}
     <div class="preview">${preview}<div class="more-row">${moreBtn}${lift}</div></div>
     <div class="card-actions" ${state.cur >= 0 && g.versions && !g.wish ? 'hidden' : ''}>
-      ${state.cur >= 0 ? '' : `<button class="btn-play" data-action="play-show">${icon('play')}<span>${g.wish ? 'Play my Miracle Set' : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button>`}
       ${g.wish ? `<button class="reshuffle-btn" data-action="go" data-view="wish"><span>Edit Miracle Set</span></button>${state.mix ? `<button class="reshuffle-btn" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : ''}` : g.versions ? '' : g.original
         ? `<button class="reshuffle-btn" data-action="rebuild-this" aria-label="Rebuild this setlist from other nights">${icon('refresh')}<span>Rebuild</span></button>`
         : `<button class="reshuffle-btn" data-action="reshuffle" aria-label="New nights: same setlist, every song from another night">${icon('refresh')}<span>New nights</span></button>`}
