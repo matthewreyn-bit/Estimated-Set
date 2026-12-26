@@ -1044,6 +1044,9 @@ Done:
   results (`wish-nevermind`).
 - Vision statement (owner, Dec 26): "...a different stage, a different vibe, and the band carries you through just like they
   always did." (was "and the same band carrying you through").
+- **About: one tape** (owner, Dec 26, option 2 + ending A; the seamless-transitions sentence once on the reminder list):
+  the introduction's second paragraph, "Between songs you hear the next night's own crowd and tuning, so it all feels like
+  one tape. We keep tuning up every change." ("exactly right" stays only in the waiting banter.)
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
@@ -1261,8 +1264,7 @@ Not yet verified:
   (turn it on in About, press play, and if it fails ask for the copied playback log).
 
 **Owner's top priority (Dec 23): seamless transitions.** The owner will keep listening and send playback logs; use each
-to improve the joins between songs. **Reminder, not yet:** once transitions are as close to perfect as possible, add a
-sentence to the About page saying the transitions are seamless. Don't add it before the owner says so.
+to improve the joins between songs. **Done Dec 26:** the About sentence on transitions is in (see "About: one tape").
 The playback log names every song as it starts ("▶ song 2: Mississippi Half Step · 10/14/77 Hofheinz Pavilion · soundboard ·
 <tape id>", `noteSong` in main.js) and keeps 1500 lines (was 80), so the owner can note a change by its songs ("Mexicali
 into Me and My Uncle had a jump") and it can be found in a long listen. Copy the log copies it all.
