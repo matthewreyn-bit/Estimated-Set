@@ -1024,8 +1024,8 @@ Done:
   triple tap also listens on the On Tour card's title (`.sh-title`); the card turns to the setlist's pastel paper in trip mode
   and has its own Come down under the controls, in dark red with a white glow (the white words wouldn't show on the paper).
 - **Ticket Stub: no choosing, random nights** (owner, Dec 26: the page's tagline "Your songs, from the nights you choose" was
-  wrong there): while finding a show or on a stub, the Miracle Set tagline reads "The show you saw, every song from another
-  night" (owner: like "your night shuffled", without that word). Each song's night is random among the best sound in our
+  wrong there): while finding a show or on a stub, the page is its own (still inside the Miracle Set tab, no new tab): title
+  "You were there", tagline "Your night, sent back in time." (owner, Dec 26; the same line under the ticket was taken off). Each song's night is random among the best sound in our
   years (was the most played night), dealt again each time the stub opens (`stubPickCache` cleared on stub-pick/open-stub;
   Play uses the same deal shown). Each song has "Original night ›" (`stub-whole`: that night complete, from that song).
   Its gold band still leads back to the Estimated Setlist, not the stub.

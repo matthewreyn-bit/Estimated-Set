@@ -1874,8 +1874,8 @@ function boysLineUp() {
 }
 
 function wishView() {
-  const head = `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Miracle Set</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div>
-    <p class="tagline">${state.stub || state.stubFinding ? 'The show you saw, every song from another night' : 'Your songs, from the nights you choose'}</p></div></header>`;
+  const head = `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">${state.stub || state.stubFinding ? 'You were there' : 'Miracle Set'}</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div>
+    <p class="tagline">${state.stub || state.stubFinding ? 'Your night, sent back in time.' : 'Your songs, from the nights you choose'}</p></div></header>`;
   if (!songIndex || !loved || loved instanceof Promise) {
     Promise.all([loadSongIndex(), loadLoved()]).then(() => state.view === 'wish' && render(), () => toast("Couldn't load the songs. Check your connection."));
     return `${head}<p class="empty">Loading the songs…</p>`;
@@ -2278,7 +2278,6 @@ function stubView() {
   return `<button class="stub-back" data-action="stub-close">‹ My Miracle Set</button>
   <section class="card label paper wish stub-card">
     ${stubTicket(sh, rows.length)}
-    <p class="stub-note">Your night, sent back in time.</p>
     ${ready ? `<button class="btn-play stub-play" data-action="stub-play">${icon('play')}<span>Play my night</span></button><div class="stub-keep-row">${keep}</div>`
     : `<div class="soon"><p class="soon-h">Sound check's running long</p><p>A few songs from your night aren't ready yet. We'll play it start to finish once they are.</p>${keep}</div>`}
     ${sets}
