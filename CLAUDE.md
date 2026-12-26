@@ -1058,7 +1058,7 @@ Done:
   (`saved-wish-name`). Saved rows read the name over "1977, 1978 · 12 songs · opens with Bertha" (`wishName`). The rose
   says "Saved as My Night N"; the set playing takes the name too.
 - **Clues and tidbits reworked** (owner, Dec 26): the clue cards are locked until a guess is made ("Make a guess first",
-  `.clue.locked`); hot-or-cold says only Warm ("you're in the right stretch of the year": same tour or within two months) or
+  `.clue.locked`; a tap says "Guess first, clues after. That's the deal." for 2.5 s, owner's pick D); hot-or-cold says only Warm ("you're in the right stretch of the year": same tour or within two months) or
   Cold, never days or weeks; the star clue is "What kind of night was it?": the room (`onCampus`/`outdoors`, from the venue's
   name, checked against every 1972-79 venue: "They played a college campus that night.", "An outdoor show, under the open
   sky.", "An indoor show.") or the season ("A spring show."); the run of nights is gone from the clues. A set break never

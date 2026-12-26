@@ -3148,7 +3148,7 @@ function hotCold(d, tpl, guessName) {
 function clueCard(key, mark, ask, text, n) {
   const open = state.ghost.helps?.open[key];
   const locked = !open && !state.guess; // a guess first, then the clues (owner, Dec 26)
-  return `<button class="clue ${open ? 'open' : ''}${locked ? ' locked' : ''}" data-action="clue" data-key="${key}" aria-expanded="${!!open}"${locked ? ' disabled' : ''}><span class="clue-ic" aria-hidden="true">${mark}</span>
+  return `<button class="clue ${open ? 'open' : ''}${locked ? ' locked' : ''}" data-action="clue" data-key="${key}" aria-expanded="${!!open}"${locked ? ' aria-disabled="true"' : ''}><span class="clue-ic" aria-hidden="true">${mark}</span>
     <span>${open ? esc(text) : ask}<small>${open ? `Clue ${n} of 2` : locked ? 'Make a guess first' : 'Tap for a clue'}</small></span></button>`;
 }
 // ---- clues anyone can use (owner, Dec 22: the rare-song and Archive-plays clues needed a savant). Each points at
@@ -3683,7 +3683,7 @@ document.addEventListener('click', async (ev) => {
       return render();
     }
     case 'clue': {
-      if (!state.guess) return;
+      if (!state.guess) return toast("Guess first, clues after. That's the deal.", 2500); // owner's pick D, Dec 26
       const h = (state.ghost.helps ||= { crossed: [], wrong1: null, open: {} });
       h.open[el.dataset.key] = true;
       const tpl = template();
