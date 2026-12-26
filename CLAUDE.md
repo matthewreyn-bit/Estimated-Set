@@ -1073,6 +1073,8 @@ Done:
   on the Tonight card it sits under the show's line, before Set 1 (`.card-play`); New nights and Save show stay at the bottom.
 - **No "Lift the curtain now?" after a guess** (owner, Dec 26): on the Mystery page, once a guess is made, Lift the curtain
   reveals at once (`reveal-now`); with no guess there, and on the Tonight card, the half sheet still asks first.
+- **Show sources on the Tonight card is a quiet text link** (owner's pick A, Dec 26: too bold beside the new Play): grey
+  typewriter, dotted underline, the eye, no box (end of style.css); the Playing setlist keeps its button.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

@@ -1401,3 +1401,7 @@ body.trip .sh-card.label { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D
 .clue.locked { opacity: .55; cursor: default; }
 .card.label .card-play { margin: 12px 0 4px; }
 .card.label .card-play .btn-play { width: 100%; justify-content: center; gap: 8px; white-space: nowrap; }
+/* Tonight card: Show sources as a quiet text link (owner's pick A, Dec 26) */
+.card.label .card-head .src-btn { border: 0; background: none; box-shadow: none; padding: 0; width: auto; min-width: 0; height: auto;
+  color: #6b7280; font-weight: 400; font-size: 12px; text-transform: none; letter-spacing: 0; }
+.card.label .card-head .src-btn span { text-decoration: underline dotted; text-underline-offset: 3px; }
