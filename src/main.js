@@ -3257,7 +3257,7 @@ function mysteryView() {
       ${clueCard('night', icon('star'), 'What kind of night was it?', clueText(tpl, 'night'), 1)}
       ${clueCard('road', icon('rose'), 'Where on the road?', clueText(tpl, 'road'), 2)}
     </div>
-    <button class="btn-play wide" data-action="reveal">${icon('eye')}<span>Lift the curtain</span></button>
+    <button class="btn-play wide" data-action="${state.guess ? 'reveal-now' : 'reveal'}">${icon('eye')}<span>Lift the curtain</span></button>
     <p class="fine">The curtain lifts by itself when the encore starts.</p>`}
     ${state.revealed ? '<button class="btn-outline" data-action="close-overlay">Back to the music</button>' : ''}
   </div>`;
