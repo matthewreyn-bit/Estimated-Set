@@ -1042,6 +1042,8 @@ Done:
 - **"Never mind" on Add a song** (owner's pick A of four, Dec 26: no way to close it): right of the "Add a song" label, in the
   Clear link's style, shown only while something is typed (`.w-nevermind`, toggled on input); empties the box and closes the
   results (`wish-nevermind`).
+- Vision statement (owner, Dec 26): "...a different stage, a different vibe, and the band carries you through just like they
+  always did." (was "and the same band carrying you through").
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

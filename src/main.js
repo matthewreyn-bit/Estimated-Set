@@ -3162,7 +3162,7 @@ function mysteryView() {
 
 const VISION = `<div class="vision">
       <p>Of course we all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights are magic and one of a kind, each one a piece of art that happened once and can't happen again.</p>
-      <p>But what if time folded, and a whole year of nights collapsed into one? Somewhere between the songs, a door opens onto another night: a different stage, a different vibe, and the same band carrying you through.</p>
+      <p>But what if time folded, and a whole year of nights collapsed into one? Somewhere between the songs, a door opens onto another night: a different stage, a different vibe, and the band carries you through just like they always did.</p>
       <p class="door">Step through the door.</p>
     </div>`;
 
