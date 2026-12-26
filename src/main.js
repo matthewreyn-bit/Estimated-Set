@@ -851,16 +851,42 @@ const NOT_A_SONG = /^(drums|space|jam|tuning|.* jam)$/i;
 const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
 const NUMWORD = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 let songHistory = null; // name -> sorted days it was played
+// Dec 26 (owner: the tidbits were too repetitive): every true fact for the night is gathered, of many kinds, and one is
+// picked at random, avoiding the kinds shown on the last few reveals (`estimated-setlist:tidbit-kinds`); the pick is kept
+// with the show (helps.tidbit) so the curtain card and the Mystery page say the same.
+const LS_TIDBIT = 'estimated-setlist:tidbit-kinds';
 function nightTidbit(tpl) {
+  const g = state.ghost;
+  const keep = g && g.template === tpl.date;
+  if (keep && g.helps?.tidbit?.d === tpl.date && g.helps.tidbit.set === setlistsReady()) return g.helps.tidbit.text;
+  const facts = tidbitFacts(tpl);
+  if (!facts.length) return '';
+  const recent = load(LS_TIDBIT, []);
+  const fresh = facts.filter((f) => !recent.includes(f.kind));
+  const pool = (fresh.length ? fresh : facts).flatMap((f) => (f.strong ? [f, f] : [f]));
+  const f = pool[Math.floor(Math.random() * pool.length)];
+  if (keep) {
+    (g.helps ||= { crossed: [], wrong1: null, open: {} }).tidbit = { d: tpl.date, set: setlistsReady(), text: f.text };
+    localStorage.setItem(LS_TIDBIT, JSON.stringify([f.kind, ...recent.filter((k) => k !== f.kind)].slice(0, 4)));
+    persist();
+  }
+  return f.text;
+}
+function tidbitFacts(tpl) {
   const year = tpl.date.slice(0, 4);
   const all = setlistsReady()
-    ? setlists.list.map((x) => ({ day: x.day, venue: x.venue, names: x.sets.flatMap((st) => st.songs.map((sg) => sg.name)) }))
-    : yearsOf(year).flatMap((y) => eras[y]?.shows || []).map((x) => ({ day: x.date, venue: x.venue, names: x.flat.map((f) => f.name) }));
-  const me = all.find((x) => x.day === tpl.date) || { day: tpl.date, venue: tpl.venue, names: tpl.flat.map((f) => f.name) };
+    ? setlists.list.map((x) => ({ day: x.day, venue: x.venue, sets: x.sets.filter((st) => !/encore/i.test(st.label)).length, names: x.sets.flatMap((st) => st.songs.map((sg) => sg.name)), segs: x.sets.flatMap((st) => st.songs.map((sg) => sg.segue)) }))
+    : yearsOf(year).flatMap((y) => eras[y]?.shows || []).map((x) => ({ day: x.date, venue: x.venue, names: x.flat.map((f) => f.name), segs: x.flat.map((f) => !!f.segue) }));
+  const me = all.find((x) => x.day === tpl.date) || { day: tpl.date, venue: tpl.venue, names: tpl.flat.map((f) => f.name), segs: tpl.flat.map((f) => !!f.segue) };
   const names = [...new Set(me.names)].filter((n) => !NOT_A_SONG.test(n));
-  if (!names.length) return '';
+  if (!names.length) return [];
+  const out = [];
+  const add = (kind, text, strong = false) => out.push({ kind, text, strong });
   const yr = all.filter((x) => x.day.startsWith(year));
   const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
+  const songsOf = (x) => x.names.filter((n) => !NOT_A_SONG.test(n));
+  const open = songsOf(me)[0];
+  const close = songsOf(me).at(-1);
   if (setlistsReady()) {
     if (!songHistory) {
       const raw = new Map();
@@ -868,7 +894,7 @@ function nightTidbit(tpl) {
       songHistory = raw;
     }
     const only = names.filter((n) => songHistory.get(n)?.length === 1 && songHistory.get(n)[0] === me.day);
-    if (only.length) return `The only time they ever played ${and(only)}.`;
+    if (only.length) add('only', `The only time they ever played ${and(only)}.`, true);
     const lone = (n) => { // that night's performance has no other within a year: maybe a slip in the source
       const ds = songHistory.get(n) || [], i = ds.indexOf(me.day);
       return !((i > 0 && dayNo(me.day) - dayNo(ds[i - 1]) <= 365) || (i < ds.length - 1 && dayNo(ds[i + 1]) - dayNo(me.day) <= 365));
@@ -876,39 +902,72 @@ function nightTidbit(tpl) {
     const firsts = names.filter((n) => songHistory.get(n)?.[0] === me.day && !lone(n));
     if (firsts.length) {
       const list = firsts.length > 4 ? [...firsts.slice(0, 3), `${NUMWORD[firsts.length - 3] || firsts.length - 3} more`] : firsts;
-      return `The first time they ever played ${and(list)}${firsts.length === 1 && me.names[0] === firsts[0] ? ', and they opened the show with it' : ''}.`;
+      add('first', `The first time they ever played ${and(list)}${firsts.length === 1 && open === firsts[0] ? ', and they opened the show with it' : ''}.`, true);
     }
+    const lasts = names.filter((n) => songHistory.get(n)?.at(-1) === me.day && songHistory.get(n).length > 1 && !lone(n));
+    if (lasts.length) add('last', `The last time they ever played ${and(lasts.slice(0, 3))}.`, true);
     let back = null;
     for (const n of names) {
       if (lone(n)) continue;
       const ds = songHistory.get(n) || [];
       const i = ds.indexOf(me.day);
-      if (i > 0) { const gap = dayNo(me.day) - dayNo(ds[i - 1]); if (gap >= 365 && (!back || gap > back.gap)) back = { n, gap }; }
+      // the one before must be real too: a lone listing (2/22/74's Estimated Prophet) is a slip, not a performance
+      const real = (j) => (j > 0 && dayNo(ds[j]) - dayNo(ds[j - 1]) <= 365) || (j < ds.length - 1 && dayNo(ds[j + 1]) - dayNo(ds[j]) <= 365 && ds[j + 1] !== me.day);
+      if (i > 0 && real(i - 1)) { const gap = dayNo(me.day) - dayNo(ds[i - 1]); if (gap >= 365 && (!back || gap > back.gap)) back = { n, gap }; }
     }
     if (back) {
       const yrs = Math.floor(back.gap / 365);
-      return `Their first ${back.n} in over ${yrs === 1 ? 'a year' : `${NUMWORD[yrs] || yrs} years`}.`;
+      add('back', `Their first ${back.n} in over ${yrs === 1 ? 'a year' : `${NUMWORD[yrs] || yrs} years`}.`, true);
     }
+    // an old friend: a song in their sets for years by then (its first listing with company within a year)
+    const since = names.map((n) => {
+      const ds = (songHistory.get(n) || []).filter((d, i, a) => (i > 0 && dayNo(d) - dayNo(a[i - 1]) <= 365) || (i < a.length - 1 && dayNo(a[i + 1]) - dayNo(d) <= 365));
+      return [n, ds[0]];
+    }).filter(([, d]) => d && +year - +d.slice(0, 4) >= 5).sort((a, b) => (a[1] < b[1] ? -1 : 1))[0];
+    if (since) add('since', `They first played ${since[0]} back in ${since[1].slice(0, 4)}.`);
+    if (me.sets >= 3) add('sets', `${me.sets === 3 ? 'Three' : me.sets} sets that night, not the usual two.`);
   }
   const count = (n) => yr.filter((x) => x.names.includes(n)).length;
-  const rare = names.map((n) => [n, count(n)]).sort((a, b) => a[1] - b[1])[0];
-  if (rare[1] === 1) return `They played ${rare[0]} only once in ${year}, and this was the night.`;
-  if (rare[1] <= 5) return `${rare[0]} was a rare treat in ${year}: they played it just ${NUMWORD[rare[1]]} times all year, and this was one.`;
-  const open = me.names.find((n) => !NOT_A_SONG.test(n));
-  if (open && yr.filter((x) => x.names.find((n) => !NOT_A_SONG.test(n)) === open).length === 1) return `The only show of ${year} to open with ${open}.`;
-  const close = [...me.names].reverse().find((n) => !NOT_A_SONG.test(n));
-  if (close && yr.filter((x) => [...x.names].reverse().find((n) => !NOT_A_SONG.test(n)) === close).length === 1) return `The only show of ${year} to end with ${close}.`;
-  // a run of nights at one hall (no more than two days apart)
+  const byCount = names.map((n) => [n, count(n)]).sort((a, b) => a[1] - b[1]);
+  const rare = byCount[0];
+  if (rare[1] === 1) add('rare', `They played ${rare[0]} only once in ${year}, and this was the night.`, true);
+  else if (rare[1] <= 5) add('rare', `${rare[0]} was a rare treat in ${year}: they played it just ${NUMWORD[rare[1]]} times all year, and this was one.`);
+  const top = byCount.at(-1);
+  if (top[1] >= 25 && yr.length >= 30) add('staple', `${top[0]} was a ${year} staple: they played it at ${top[1]} of ${yr.length} shows that year.`);
+  const opens = yr.map((x) => songsOf(x)[0]);
+  if (open && opens.filter((o) => o === open).length === 1) add('open', `The only show of ${year} to open with ${open}.`, true);
+  else if (open) {
+    const tally = {};
+    opens.forEach((o) => { tally[o] = (tally[o] || 0) + 1; });
+    const fav = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+    if (fav && fav[0] === open && fav[1] >= 5) add('opener', `${open} was their favorite way to open a show in ${year}: ${fav[1]} times, this night among them.`);
+  }
+  if (close && yr.filter((x) => songsOf(x).at(-1) === close).length === 1) add('close', `The only show of ${year} to end with ${close}.`, true);
+  // how long the night was
+  const len = songsOf(me).length;
+  const lens = yr.map((x) => songsOf(x).length).sort((a, b) => b - a);
+  if (yr.length >= 10 && len === lens[0]) add('long', `${len} songs: the longest setlist of ${year}.`, true);
+  else if (yr.length >= 10 && len >= lens[Math.floor(lens.length / 10)]) add('long', `${len} songs that night, one of the longest setlists of ${year}.`);
+  // the longest stretch without a break
+  let run = [], best = [];
+  me.names.forEach((n, i) => { run.push(n); if (!me.segs[i]) { if (run.length > best.length) best = run; run = []; } });
+  if (run.length > best.length) best = run;
+  const chain = best.filter((n) => !NOT_A_SONG.test(n));
+  if (chain.length >= 4) add('segue', `A ${NUMWORD[chain.length] || chain.length}-song stretch without a break that night, from ${chain[0]} to ${chain.at(-1)}.`);
+  // nights at one hall
   const sorted = all.filter((x) => x.venue === me.venue).sort((a, b) => (a.day < b.day ? -1 : 1));
-  let k = sorted.findIndex((x) => x.day === me.day);
+  const k = sorted.findIndex((x) => x.day === me.day);
   if (k >= 0) {
     let a = k, b = k;
     while (a > 0 && dayNo(sorted[a].day) - dayNo(sorted[a - 1].day) <= 2) a--;
     while (b < sorted.length - 1 && dayNo(sorted[b + 1].day) - dayNo(sorted[b].day) <= 2) b++;
     const n = b - a + 1;
-    if (n >= 2 && n <= 8) return `The ${k === b && n > 2 ? 'last' : ORDINAL[k - a]} night of a ${NUMWORD[n]}-night run at ${shortVenue(me.venue)}.`;
+    if (n >= 2 && n <= 8) add('run', `The ${k === b && n > 2 ? 'last' : ORDINAL[k - a]} night of a ${NUMWORD[n]}-night run at ${shortVenue(me.venue)}.`);
+    const there = yr.filter((x) => x.venue === me.venue).length;
+    if (there >= 4 && !(n >= 2 && n === there)) add('hall', `They played ${shortVenue(me.venue)} ${NUMWORD[there] || there} times in ${year}.`);
   }
-  return `They opened with ${open} and closed with ${close}.`;
+  if (open && close && open !== close) add('bookends', `They opened with ${open} and closed with ${close}.`);
+  return out;
 }
 
 // ------------------------------------------------------------------ saving ---
@@ -3026,7 +3085,15 @@ function stepHelps(tpl) {
     // never your current pick; a choice you already missed only last (crossing it tells you nothing new)
     const cands = state.guesses.map((d) => [rng(), d]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
     const pool = cands.filter((d) => d !== tpl.date && d !== state.guess && !h.crossed.includes(d)).sort((a, b) => (a === h.wrong1) - (b === h.wrong1));
-    while (h.crossed.length < need && pool.length) h.crossed.push(pool.shift());
+    // never cross off the last wrong choice that still fits the clues already open (owner, Dec 26: a clue then a set break
+    // left only the right show)
+    const fitsOpen = (d) => Object.entries(h.clues || {}).every(([k, t]) => t === GIVEAWAY || CLUE_KINDS[k].some((kind) => clueFacts(d)[kind].includes(t)));
+    const standing = () => state.guesses.filter((d) => d !== tpl.date && d !== h.wrong1 && !h.crossed.includes(d) && fitsOpen(d));
+    while (h.crossed.length < need && pool.length) {
+      const d = pool.shift();
+      if (fitsOpen(d) && standing().length <= 1) continue;
+      h.crossed.push(d);
+    }
     persist();
   }
   h.more = allLabels.length >= 3 && h.crossed.length < 2;
@@ -3072,17 +3139,17 @@ function verdictText(g, tpl, name) {
 }
 function hotCold(d, tpl, guessName) {
   const days = Math.abs(dayNo(d) - dayNo(tpl.date));
-  const [t, msg] = days <= 14 ? ['Close', "you're on the right tour, within two weeks"]
-    : tourOf(d) === tourOf(tpl.date) ? ['Warm', 'same tour, but more than two weeks away']
-    : days <= 60 ? ['Warm', 'within two months of it']
+  // never how many days or weeks (owner, Dec 26: "within two weeks" gave the night away): warm or cold only
+  const [t, msg] = tourOf(d) === tourOf(tpl.date) || days <= 60 ? ['Warm', "you're in the right stretch of the year"]
     : ['Cold', 'your night is months away from that one'];
   const stuck = state.guess === d;
   return `<div class="hc"><p class="hc-t">${t}</p><p>Not ${guessName(d)}: ${msg}.${stuck ? ' One more try.' : ''}</p></div>`;
 }
 function clueCard(key, mark, ask, text, n) {
   const open = state.ghost.helps?.open[key];
-  return `<button class="clue ${open ? 'open' : ''}" data-action="clue" data-key="${key}" aria-expanded="${!!open}"><span class="clue-ic" aria-hidden="true">${mark}</span>
-    <span>${open ? esc(text) : ask}<small>${open ? `Clue ${n} of 2` : 'Tap for a clue'}</small></span></button>`;
+  const locked = !open && !state.guess; // a guess first, then the clues (owner, Dec 26)
+  return `<button class="clue ${open ? 'open' : ''}${locked ? ' locked' : ''}" data-action="clue" data-key="${key}" aria-expanded="${!!open}"${locked ? ' disabled' : ''}><span class="clue-ic" aria-hidden="true">${mark}</span>
+    <span>${open ? esc(text) : ask}<small>${open ? `Clue ${n} of 2` : locked ? 'Make a guess first' : 'Tap for a clue'}</small></span></button>`;
 }
 // ---- clues anyone can use (owner, Dec 22: the rare-song and Archive-plays clues needed a savant). Each points at
 // something on the guess cards (date, city): clue 1, gentle: the run of nights at that hall (the day of the week was
@@ -3102,26 +3169,25 @@ const REGIONS = [
 function clueFacts(d) {
   const sh = showByDate(d);
   const shows = eras[d.slice(0, 4)]?.shows || [];
-  const same = shows.filter((x) => x.venue === sh.venue).map((x) => x.date).sort();
-  const k = same.indexOf(d);
-  let a = k, b = k;
-  while (a > 0 && dayNo(same[a]) - dayNo(same[a - 1]) <= 2) a--;
-  while (b < same.length - 1 && dayNo(same[b + 1]) - dayNo(same[b]) <= 2) b++;
-  const n = b - a + 1;
-  const run = n > 1 && n <= 8
-    ? [`The ${k === b && n > 2 ? 'last' : ORDINAL[k - a]} night of a ${NUMWORD[n]}-night run at the same hall.`,
-      `Part of a ${NUMWORD[n]}-night run at the same hall.`, 'Part of a run of nights at the same hall.']
-    : shows.filter((x) => x.city === sh.city).length === 1
-      ? ['A one-night stand: their only show in that town all year.', 'A single night at that hall, not part of a run.']
-      : ['A single night at that hall, not part of a run.'];
+  // what kind of room (owner, Dec 26: the run of nights didn't help): a college campus, under the sky, or indoors
+  const room = [];
+  if (onCampus(sh.venue)) room.push('They played a college campus that night.');
+  room.push(outdoors(sh.venue) ? 'An outdoor show, under the open sky.' : 'An indoor show.');
+  const m = +d.slice(5, 7);
+  const season = [`A ${m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'fall' : 'winter'} show.`];
   const t = tourOf(d);
   const tour = [`This one's from ${/^New Year/.test(t) ? t.replace(/^New/, 'the New') : `the ${t} tour`}.`];
   const reg = !sh.state ? (CANADA.test(sh.city || '') ? 'up in Canada' : 'overseas') : (REGIONS.find(([, re]) => re.test(sh.state))?.[0] || 'out West');
-  return { run, tour, region: [`A show ${reg}.`] };
+  return { room, season, tour, region: [`A show ${reg}.`] };
 }
-const CLUE_KINDS = { night: ['run'], road: ['tour', 'region'] };
+// from the venue's name; checked by hand against every 1972-79 venue (indoor stadiums, field houses, the Chicago
+// International Amphitheatre and the Oklahoma City Fairgrounds Arena are indoors)
+const onCampus = (v) => /universit|college|polytechnic|\bUC\b|UCLA|UC Santa|UIUC|Virginia Tech/i.test(v);
+const outdoors = (v) => !/indoor|arena|field ?house|International Amphitheatre/i.test(v)
+  && /stadium|\bbowl\b|\bpark\b|fairgrounds?|faire|speedway|raceway|racecourse|amphitheat|\bfield\b|meadow|lawn|festival|downs/i.test(v);
+const CLUE_KINDS = { night: ['room', 'season'], road: ['tour', 'region'] };
 // when every wording would leave only the answer, the clue says so instead of giving it away
-const GIVEAWAY = "You're down to the last two, and this clue would give it away. Trust your gut!";
+const GIVEAWAY = "You're down to the last few, and this clue would give it away. Trust your gut!";
 // a fact's wording at a given level fits a night when that night's own wordings include it
 const fits = (d, kind, text) => clueFacts(d)[kind].includes(text);
 function pickClue(tpl, key) {
@@ -3132,13 +3198,18 @@ function pickClue(tpl, key) {
   const mine = clueFacts(tpl.date);
   const options = CLUE_KINDS[key].flatMap((kind) => mine[kind].map((text) => ({ text, out: left.filter((d) => !fits(d, kind, text)).length })));
   // the gentlest help first: the wording that rules out the fewest (at least one), so the other clue still has work to do
+  // and at least one wrong choice still standing (a set break never crosses that one off later: stepHelps)
   const helps = options.filter((o) => o.out >= 1 && o.out < left.length);
   // on a tie the vaguer wording wins (owner, Dec 22: vague to exact); an exact one only when nothing vaguer helps
   const pick = helps.reduce((a, o) => (!a || o.out <= a.out ? o : a), null) || options.filter((o) => o.out === 0).at(-1);
   return pick ? pick.text : GIVEAWAY;
 }
 function clueText(tpl, key) {
-  return state.ghost.helps?.clues?.[key] || pickClue(tpl, key);
+  const h = state.ghost.helps;
+  const t = h?.clues?.[key];
+  // a clue opened before Dec 26's change (the run of nights) is worded afresh
+  if (t && t !== GIVEAWAY && !CLUE_KINDS[key].some((kind) => clueFacts(tpl.date)[kind].includes(t))) delete h.clues[key];
+  return h?.clues?.[key] || pickClue(tpl, key);
 }
 
 function mysteryView() {
@@ -3612,6 +3683,7 @@ document.addEventListener('click', async (ev) => {
       return render();
     }
     case 'clue': {
+      if (!state.guess) return;
       const h = (state.ghost.helps ||= { crossed: [], wrong1: null, open: {} });
       h.open[el.dataset.key] = true;
       const tpl = template();

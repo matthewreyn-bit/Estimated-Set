@@ -1057,6 +1057,18 @@ Done:
   Night N): beside the title on the Miracle Set page (`wish-name`; an unsaved set is saved first) and on each row in Saved
   (`saved-wish-name`). Saved rows read the name over "1977, 1978 · 12 songs · opens with Bertha" (`wishName`). The rose
   says "Saved as My Night N"; the set playing takes the name too.
+- **Clues and tidbits reworked** (owner, Dec 26): the clue cards are locked until a guess is made ("Make a guess first",
+  `.clue.locked`); hot-or-cold says only Warm ("you're in the right stretch of the year": same tour or within two months) or
+  Cold, never days or weeks; the star clue is "What kind of night was it?": the room (`onCampus`/`outdoors`, from the venue's
+  name, checked against every 1972-79 venue: "They played a college campus that night.", "An outdoor show, under the open
+  sky.", "An indoor show.") or the season ("A spring show."); the run of nights is gone from the clues. A set break never
+  crosses off the last wrong choice that still fits the open clues (a clue then a set break had left only the answer).
+  With 4 choices and a guess first, clues often have no room (about 1 in 5 games says "You're down to the last few…").
+  Tidbits: `tidbitFacts` gathers every true fact of many kinds (only/first/last time ever, back after years, first played
+  back in, three sets, rare that year, a year's staple, only show to open/close with, favorite opener, longest setlist,
+  longest stretch without a break, run of nights, times at that hall, opener and closer) and `nightTidbit` picks one at
+  random, skipping the kinds of the last four reveals (`estimated-setlist:tidbit-kinds`), kept on `helps.tidbit`. Fixed a
+  false fact on the way: "Their first Estimated Prophet in over three years" (2/26/77) came from the source's 2/22/74 slip.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
