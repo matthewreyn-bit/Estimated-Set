@@ -1389,3 +1389,12 @@ body.trip .sh-card.label { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D
 .stub-adm { margin: 0; padding: 8px 0 9px; text-align: center; font: 700 17px var(--type); letter-spacing: 4px; text-transform: uppercase; }
 .stub:has(.stub-ga) { -webkit-mask: radial-gradient(circle 10px at calc(100% - 64px) 0, #0000 98%, #000); mask: radial-gradient(circle 10px at calc(100% - 64px) 0, #0000 98%, #000); }
 @media (max-width: 359px) { .stub-adm { font-size: 14px; letter-spacing: 2px; } .stub-d { font-size: 34px; } }
+/* ✎ to name a Miracle Set (owner's pick C, Dec 26) */
+.w-pencil, .sr-pencil { background: none; border: 0; padding: 4px; margin-left: 4px; cursor: pointer; color: inherit; opacity: .7; vertical-align: middle; }
+.w-pencil svg { width: 18px; height: 18px; display: block; }
+.sr-pencil { color: #fff; align-self: center; }
+.sr-pencil svg { width: 18px; height: 18px; display: block; }
+/* a long name wraps beside the coin, clear of the rose */
+.wish .w-head .show-title.w-title { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+.wish .w-head > div { flex: 1; }
+.wish .w-head .w-rose { flex: none; }

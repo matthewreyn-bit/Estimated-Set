@@ -129,6 +129,13 @@ const state = {
   const e = state.savedWishes.find((x) => x.id === state.wish.savedId);
   if (e && core(e.set) !== core(state.wish)) { e.set = JSON.parse(core(state.wish)); localStorage.setItem(LS_WISHES, JSON.stringify(state.savedWishes)); }
 }
+// saved Miracle Sets have a number for their default name, "My Night 1, 2, 3…" (owner, Dec 26), kept when others go
+{
+  let top = Math.max(0, ...state.savedWishes.map((x) => x.n || 0));
+  const fresh = state.savedWishes.filter((x) => !x.n).sort((a, b) => a.savedAt - b.savedAt);
+  fresh.forEach((x) => { x.n = ++top; });
+  if (fresh.length) localStorage.setItem(LS_WISHES, JSON.stringify(state.savedWishes));
+}
 const eras = {};
 const $ = (sel) => document.querySelector(sel);
 
@@ -1318,7 +1325,8 @@ function savedView() {
     ${savedSections([
       ['setlists', 'Estimated Setlists', 'setlists', 'Setlists', rows],
       ['wishes', 'Miracle Sets', 'Miracle Sets', 'Miracle Sets', state.savedWishes.map((m, i) => `<div class="saved-row">
-        <button class="sr-main" data-action="open-saved-wish" data-i="${i}"><b>Miracle Set · ${esc(m.set.years.length ? m.set.years.join(', ') : 'all years')}</b><small>${m.set.items.length} song${m.set.items.length === 1 ? '' : 's'}${m.set.split ? ' · set break and encore' : ''} · saved ${new Date(m.savedAt).toLocaleDateString()}</small></button>
+        <button class="sr-main" data-action="open-saved-wish" data-i="${i}"><b>${esc(wishName(m))}</b><small>${esc(m.set.years.length ? m.set.years.join(', ') : 'All years')} · ${m.set.items.length} song${m.set.items.length === 1 ? '' : 's'}${m.set.items[0] ? ` · opens with ${esc(m.set.items[0].name)}` : ''}</small></button>
+        <button class="sr-pencil" data-action="saved-wish-name" data-i="${i}" aria-label="Name ${esc(wishName(m))}">${PENCIL}</button>
         <button class="round small-x" data-action="del-saved-wish" data-i="${i}" aria-label="Delete">${icon('x')}</button>
       </div>`)],
       ['tours', 'Tours', 'tours', 'tours', state.savedTours.map((t, i) => `<div class="saved-row">
@@ -1697,8 +1705,26 @@ const favourite = (nights) => nights.reduce((a, b) => (lovedScore(b) > lovedScor
 const wishCore = (w) => JSON.stringify({ years: w.years, items: w.items, split: !!w.split });
 const wishEntry = () => state.savedWishes.find((x) => x.id === state.wish.savedId);
 const wishSaved = () => { const e = wishEntry(); return !!e && wishCore(e.set) === wishCore(state.wish); };
+/** A saved Miracle Set's name: the listener's own (✎), else My Night and its number. */
+const wishName = (e) => (e ? e.name || `My Night ${e.n || ''}`.trim() : 'My Night');
+const PENCIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12H4v-2z M10 4l2 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+/** ✎: name a Miracle Set (an unsaved one on the page is saved first, under that name). */
+function nameWish(e) {
+  if (!e) {
+    if (!state.wish.items.length) return;
+    toggleWishSave(true);
+    e = wishEntry();
+    if (!e) return;
+  }
+  const v = window.prompt('Name this Miracle Set', e.name || '');
+  if (v == null) return render();
+  e.name = v.trim().slice(0, 40) || undefined; // left empty: back to My Night and its number
+  storeWishes();
+  toast(e.name ? `Named “${e.name}”` : `Back to ${wishName(e)}`);
+  render();
+}
 function storeWishes() { localStorage.setItem(LS_WISHES, JSON.stringify(state.savedWishes)); }
-function toggleWishSave() {
+function toggleWishSave(quiet = false) {
   const w = state.wish, e = wishEntry();
   if (e && wishSaved()) {
     state.savedWishes.splice(state.savedWishes.indexOf(e), 1);
@@ -1710,7 +1736,12 @@ function toggleWishSave() {
     const same = !e && state.savedWishes.find((x) => wishCore(x.set) === wishCore(w));
     if (e) { Object.assign(e, { set, savedAt: Date.now() }); toast('Already in Saved · updated with your changes'); }
     else if (same) { w.savedId = same.id; toast('Already in Saved'); }
-    else { w.savedId = Date.now().toString(36); state.savedWishes.unshift({ id: w.savedId, set, savedAt: Date.now() }); toast('Saved your Miracle Set'); }
+    else {
+      w.savedId = Date.now().toString(36);
+      const n = Math.max(0, ...state.savedWishes.map((x) => x.n || 0)) + 1;
+      state.savedWishes.unshift({ id: w.savedId, set, savedAt: Date.now(), n });
+      if (!quiet) toast(`Saved as My Night ${n}`);
+    }
   }
   storeWishes();
   localStorage.setItem(LS_WISH, JSON.stringify(w));
@@ -1922,7 +1953,7 @@ function wishView() {
   return `${head}
   <button class="tk-line" data-action="stub-open">${TICKET}<span><b>You were there. Go again</b><small>Your night, sent back in time.</small></span></button>
   <section class="card label paper wish">
-    <div class="w-head"><span class="wcoin">${coin('wish', { gold: true })}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title">My Night</h2></div>${w.items.length ? `<button class="np-heart w-rose ${wishSaved() ? 'saved' : ''}" data-action="wish-save" aria-label="${wishSaved() ? 'Take this Miracle Set out of Saved' : 'Save this Miracle Set'}" aria-pressed="${wishSaved()}">${icon(wishSaved() ? 'roseFill' : 'rose')}</button>` : ''}</div>
+    <div class="w-head"><span class="wcoin">${coin('wish', { gold: true })}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title w-title">${esc(wishName(wishEntry()))}${w.items.length ? `<button class="w-pencil" data-action="wish-name" aria-label="Name this Miracle Set">${PENCIL}</button>` : ''}</h2></div>${w.items.length ? `<button class="np-heart w-rose ${wishSaved() ? 'saved' : ''}" data-action="wish-save" aria-label="${wishSaved() ? 'Take this Miracle Set out of Saved' : 'Save this Miracle Set'}" aria-pressed="${wishSaved()}">${icon(wishSaved() ? 'roseFill' : 'rose')}</button>` : ''}</div>
     <p class="w-lab">Songs come from</p>
     <div class="w-chips">${chips}</div>
     <p class="w-hint">Tap as many years as you like</p>
@@ -2185,7 +2216,7 @@ function wishList(given = new Map()) {
 }
 function wishMaker(list) {
   return (era) => ({
-    era: era.era, template: list[0].date, seed: 0, original: true, versions: true, wish: true, song: 'My Night',
+    era: era.era, template: list[0].date, seed: 0, original: true, versions: true, wish: true, song: wishName(wishEntry()),
     items: list.map((x, k) => {
       const nx = list[k + 1];
       // two songs in a row from one night that segued there play as the tape does
@@ -3426,6 +3457,8 @@ document.addEventListener('click', async (ev) => {
     }
     case 'wish-save': toggleWishSave(); return render();
     case 'open-saved-wish': return openSavedWish(+el.dataset.i);
+    case 'saved-wish-name': return nameWish(state.savedWishes[+el.dataset.i]);
+    case 'wish-name': return nameWish(wishEntry());
     case 'del-saved-wish': return delSaved(state.savedWishes, +el.dataset.i, LS_WISHES, 'Miracle Set');
     case 'saved-all': state.savedAll.add(el.dataset.key); return render();
     case 'come-down': {

@@ -1051,6 +1051,12 @@ Done:
   pattern, logo or band name): across the bottom of the stub "SEC  ROW  SEAT" over "GENERAL ADMISSION" in red typewriter,
   on the card's own paper (`.stub-ga`, `.stub-srs`, `.stub-adm`); the stub end reads "Admit one" (was "My ticket stub"), the
   top line "You were there"; only the top notch is cut now.
+- **Naming Miracle Sets** (owner's pick C, Dec 26: two saved sets from 1977-78 couldn't be told apart): a saved set has
+  `n` (its default name "My Night 1, 2, 3…", numbered when saved, kept when others are taken out; old ones numbered by
+  save date on opening) and an optional `name`, set with ✎ (`nameWish`, the phone's own text box; left empty, back to My
+  Night N): beside the title on the Miracle Set page (`wish-name`; an unsaved set is saved first) and on each row in Saved
+  (`saved-wish-name`). Saved rows read the name over "1977, 1978 · 12 songs · opens with Bertha" (`wishName`). The rose
+  says "Saved as My Night N"; the set playing takes the name too.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
