@@ -1047,6 +1047,10 @@ Done:
 - **About: one tape** (owner, Dec 26, option 2 + ending A; the seamless-transitions sentence once on the reminder list):
   the introduction's second paragraph, "Between songs you hear the next night's own crowd and tuning, so it all feels like
   one tape. We're smoothing out the rough spots as we go." (owner's pick after "tuning" read twice; "exactly right" stays only in the waiting banter.)
+- **Ticket stub wording like the old tickets** (owner's pick C, Dec 26, after a photo of a 1972 ticket; text only, no
+  pattern, logo or band name): across the bottom of the stub "SEC  ROW  SEAT" over "GENERAL ADMISSION" in red typewriter,
+  on the card's own paper (`.stub-ga`, `.stub-srs`, `.stub-adm`); the stub end reads "Admit one" (was "My ticket stub"), the
+  top line "You were there"; only the top notch is cut now.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

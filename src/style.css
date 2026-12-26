@@ -1383,3 +1383,9 @@ body.trip .sh-card.label { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D
 /* a song's nights, open right under it on the Miracle Set (owner, Dec 26) */
 .w-change { margin: 0 0 10px; padding: 4px 10px 10px; border-left: 3px solid var(--red); background: rgba(255,255,255,.7); }
 .w-add-row { display: flex; justify-content: space-between; align-items: baseline; }
+/* the old tickets' wording across the bottom of the stub (owner's pick C, Dec 26: text only, in red, no new colours) */
+.stub-ga { grid-column: 1 / -1; border-top: 2px solid var(--red); }
+.stub-srs { display: flex; justify-content: space-around; margin: 0; padding: 6px 0; font: 700 12px var(--type); letter-spacing: 3px; text-transform: uppercase; border-bottom: 1px dotted var(--red); }
+.stub-adm { margin: 0; padding: 8px 0 9px; text-align: center; font: 700 17px var(--type); letter-spacing: 4px; text-transform: uppercase; }
+.stub:has(.stub-ga) { -webkit-mask: radial-gradient(circle 10px at calc(100% - 64px) 0, #0000 98%, #000); mask: radial-gradient(circle 10px at calc(100% - 64px) 0, #0000 98%, #000); }
+@media (max-width: 359px) { .stub-adm { font-size: 14px; letter-spacing: 2px; } .stub-d { font-size: 34px; } }

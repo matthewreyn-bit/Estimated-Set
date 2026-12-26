@@ -2253,10 +2253,11 @@ const nightDots = (iso) => { const [y, m, d] = iso.split('-'); return `${+m}·${
 function stubTicket(sh, n) {
   const labels = sh.sets.map((st) => st.label).join(' · ');
   return `<div class="stub" role="img" aria-label="Ticket stub: ${esc(fmtDate(sh.day))}, ${esc(sh.venue)}">
-    <div class="stub-main"><p class="stub-k">Admit one · You were there</p><p class="stub-d">${nightDots(sh.day)}</p>
+    <div class="stub-main"><p class="stub-k">You were there</p><p class="stub-d">${nightDots(sh.day)}</p>
     <p class="stub-v">${esc(sh.venue)}</p><p class="stub-c">${esc(place(sh))}</p>
     <div class="stub-row"><span>${labels}</span><span>${n} songs</span></div></div>
-    <div class="stub-side"><span>My ticket stub</span></div></div>`;
+    <div class="stub-side"><span>Admit one</span></div>
+    <div class="stub-ga"><p class="stub-srs"><span>Sec</span><span>Row</span><span>Seat</span></p><p class="stub-adm">General admission</p></div></div>`;
 }
 
 function stubView() {
