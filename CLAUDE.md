@@ -1029,6 +1029,12 @@ Done:
   years (was the most played night), dealt again each time the stub opens (`stubPickCache` cleared on stub-pick/open-stub;
   Play uses the same deal shown). Each song has "Original night ›" (`stub-whole`: that night complete, from that song).
   Its gold band still leads back to the Estimated Setlist, not the stub.
+- **Tap a song to play it, everywhere** (owner, Dec 26: "consistent throughout"): Miracle Set rows play on a tap
+  (`wish-play-at` on `.w-item-main`; the ▶ buttons and the "Tap ▶" hint are gone; changing a song's night moved to a
+  "Change night ›" link beside "Original night ›"); Ticket Stub songs play the stub from that song (`stub-play` with
+  `data-k`, `playStub(startItem)`); On Tour's Song by song rows jump to that song (`tour-jump`); the Mystery page's tape log
+  rows are tappable like Playing's (no more `compact` there); on Tonight while something else plays, a tap plays your
+  Estimated Setlist from that song (`mix-jump`, `backToMix({ at })`). Playing and the Tonight card already did.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

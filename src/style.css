@@ -1007,10 +1007,6 @@ html.app #overlay.after { padding-top: calc(env(safe-area-inset-top) + 30px); }
 .w-item.now { background: var(--pink); border-radius: 8px; border-bottom-color: transparent; }
 .now-tag { display: block; margin: 2px 0 1px; font: 700 10.5px var(--type); letter-spacing: 0.06em; text-transform: uppercase; color: var(--red); }
 .w-night-link { display: inline-block; margin-top: 3px; font: 700 11px var(--type); color: var(--blue); text-decoration: underline dotted; text-underline-offset: 3px; }
-.w-tri { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--deep); display: grid; place-items: center; color: var(--deep); background: #fff; padding: 0; cursor: pointer; }
-.w-tri svg { width: 12px; height: 12px; margin-left: 2px; }
-.w-item.now .w-tri { background: var(--red); border-color: var(--red); color: #fff; cursor: default; }
-.w-item.now .w-tri svg { margin-left: 0; }
 .w-tap-hint { margin: 6px 0 2px; }
 /* room under a search box while typing, so it can sit at the top of the screen (main.js liftSearch; owner, Dec 21) */
 body.typing #view { padding-bottom: 75vh; }
@@ -1382,3 +1378,5 @@ body.trip .sh-card.label { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D
 .sh-card .come-down { color: #8e1a18; text-shadow: 0 0 10px rgba(255,255,255,.95), 0 0 4px rgba(255,194,180,.9); }
 .sh-title { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) { body.trip .sh-card.label { animation: none; } }
+/* tap a song to play it, everywhere (owner, Dec 26): plain-text buttons */
+.tl-song, .stub-tap { all: unset; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }

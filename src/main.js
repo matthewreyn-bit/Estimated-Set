@@ -730,7 +730,7 @@ function startAtSame(was, target, fileIdx, t) {
   playEntry(Math.max(0, target), same ? fileIdx : 0, same ? Math.max(0, t - 1) : null);
 }
 
-async function backToMix({ play = false } = {}) {
+async function backToMix({ play = false, at = -1 } = {}) {
   const m = state.mix;
   if (!m) return;
   const name = backName();
@@ -760,6 +760,8 @@ async function backToMix({ play = false } = {}) {
   }
   persist();
   go('playing');
+  const qi = at >= 0 ? state.queue.findIndex((e) => e.items.includes(at)) : -1;
+  if (qi >= 0) { state.resume = null; playEntry(qi); return toast(`Back to ${name}.`); }
   if (play) {
     togglePlay();
     return toast(`Back to ${name}.`);
@@ -1789,8 +1791,6 @@ function setTip() {
   return `${size[0].toUpperCase()}${size.slice(1)} a set${when}, then the encore.`;
 }
 const GRIP = '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></g></svg>';
-const PLAY_TRI = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>';
-const NOW_BARS = '<svg viewBox="0 0 12 12" aria-hidden="true"><g fill="currentColor"><rect x="1" y="5" width="2" height="6"/><rect x="5" y="2" width="2" height="9"/><rect x="9" y="4" width="2" height="7"/></g></svg>';
 /** Is Miracle Set song x the one playing now? (its night, or for "Choose one for me", its name) */
 function wishNow(x) {
   const g = state.ghost;
@@ -1808,14 +1808,13 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
     ? `<span class="w-grip" aria-label="Drag to move ${esc(x.name)}" role="button">${GRIP}</span>` : '';
   const now = wishNow(x);
   const night = wishNight(x, i);
-  // the song's whole night (owner, Dec 21): its own link, apart from the song (nights) and ▶ (play), so a tap meant to
+  // a tap on the song plays it (owner, Dec 26: tap to play everywhere, no ▶); Change night and Original night are links. Was: (Dec 21) so a tap meant to
   // play a song never opens its night
   return `<div class="w-item ${grip ? 'drag' : ''} ${now ? 'now' : ''}" data-k="${i}"${set ? ` data-set="${set}"` : ''}>${grip}<span class="no">${no}.</span>
-      <span class="w-main-col"><button class="w-item-main" data-action="wish-song" data-name="${esc(x.name)}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
+      <span class="w-main-col"><button class="w-item-main" data-action="wish-play-at" data-i="${i}" aria-label="${now ? `${esc(x.name)} is playing` : `Play ${esc(x.name)}`}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
         ${now ? '<span class="now-tag">Now playing</span>' : ''}
         <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : night ? `Chosen for you · this time ${fmtDate(night.date)}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
-        ${night ? `<span class="w-links"><button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Original night ›</button></span>` : ''}</span>
-      <button class="w-tri" data-action="wish-play-at" data-i="${i}" aria-label="${now ? `${esc(x.name)} is playing` : `Play ${esc(x.name)} now`}">${now ? NOW_BARS : PLAY_TRI}</button>
+        <span class="w-links"><button class="w-night-link" data-action="wish-song" data-name="${esc(x.name)}">Change night ›</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Original night ›</button>` : ''}</span></span>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>`;
 }
 
@@ -1926,7 +1925,6 @@ function wishView() {
     <div class="w-chips">${chips}</div>
     <p class="w-hint">Tap as many years as you like</p>
     <div class="sheet-head card-head w-set-head"><div class="set-label">${w.items.length ? `${w.items.length} song${w.items.length === 1 ? '' : 's'}` : 'No songs yet'}</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
-    ${w.items.length ? '<p class="w-hint w-tap-hint">Tap ▶ to play a song now; the set carries on from there.</p>' : ''}
     ${rows || '<p class="w-note">Add a song below, like Morning Dew, to start your set.</p>'}
     <p class="w-lab w-add-lab">Add a song</p>
     <input class="search w-search" type="search" placeholder="Song, then a date or venue" value="${esc(state.wishQuery)}" data-action="wish-search" aria-label="Find a song, then a date or venue" autocomplete="off">
@@ -2272,7 +2270,7 @@ function stubView() {
       const v = r.pick && showByDate(r.pick.date);
       // played in our years but with no clean recording (a cut-off tape): said so, not "not in our years"
       const why = playedInOurYears(r.name) ? 'no clean recording yet' : 'not in our years yet';
-      return `<div class="stub-song"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b><small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : why}</small>${r.pick ? `<span class="w-links"><button class="w-night-link" data-action="stub-whole" data-k="${before + j}">Original night ›</button></span>` : ''}</div>`;
+      return `<div class="stub-song">${r.pick && ready ? `<button class="stub-tap" data-action="stub-play" data-k="${before + j}"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b></button>` : `<b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b>`}<small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : why}</small>${r.pick ? `<span class="w-links"><button class="w-night-link" data-action="stub-whole" data-k="${before + j}">Original night ›</button></span>` : ''}</div>`;
     }).join('')}`;
   }).join('');
   return `<button class="stub-back" data-action="stub-close">‹ My Miracle Set</button>
@@ -2329,14 +2327,14 @@ function stubResults() {
   return hits.map((s, i) => `<button class="stub-hit" data-action="stub-pick" data-date="${s.date}"><span class="dd">${fmtDate(s.day)}</span><span class="vv">${esc(s.venue)}, ${esc(place(s))}</span>${i < exact ? '<span class="pl">This one</span>' : ''}</button>`).join('');
 }
 
-async function playStub() {
+async function playStub(startItem = 0) {
   const sh = setlists.byDate.get(state.stub);
   const rows = sh && stubPicks(sh);
   if (!rows || !rows.every((r) => r.pick)) return;
   const list = rows.map((r) => ({ name: r.name, date: r.pick.date, srcPos: r.pick.srcPos, label: r.label }));
   const make = wishMaker(list);
   return startVersions([], list, 0, { title: 'Ticket Stub', sub: `${fmtDate(sh.day)} ${shortVenue(sh.venue)}, sent back in time` },
-    { stub: sh.date }, (era) => ({ ...make(era), wish: false, song: 'Ticket Stub' }));
+    { stub: sh.date }, (era) => ({ ...make(era), wish: false, song: 'Ticket Stub' }), { startItem });
 }
 function toggleStub() {
   const sh = setlists.byDate.get(state.stub);
@@ -2586,7 +2584,7 @@ function tonightAway() {
     return tonightView()
       .replace('</header>', `</header>${strip}`)
       .replace(/data-action="(play-show|reshuffle|save|surprise|era|reveal)"/g, (x, a) => `data-action="${swap[a]}"`)
-      .replace(/ data-action="jump" data-i="\d+"/g, '') // a song tapped here would jump in the show playing, not this one
+      .replace(/ data-action="jump" data-i="(\d+)"/g, ' data-action="mix-jump" data-i="$1"') // plays your Estimated Setlist from that song
       .replace(/(<p class="fine reshuffle-hint">)/, `<p class="fine play-hint">Play this show stops ${what} and plays your Estimated Setlist${at}.</p>$1`);
   });
 }
@@ -2736,7 +2734,7 @@ function tourSongs() {
   const row = (e, k, cls) => {
     const sh = showByDate(e.date);
     const link = cls !== 'past' ? '' : ` · <button class="tl-night" data-action="after-night" data-date="${e.date}" data-pos="${g.items[e.items[0]].srcPos}">Whole night ›</button>`;
-    return `<div class="tl-row ${cls}"><span class="n">${k + 1}</span><span class="t">${cls === 'now' ? '<span class="tag">Now playing</span>' : ''}<b>${esc(e.items.map((i) => g.items[i].name).join(' > '))}</b><small>${fmtDate(e.date)} · ${esc(shortVenue(sh.venue))}${link}</small></span></div>`;
+    return `<div class="tl-row ${cls}"><span class="n">${k + 1}</span><span class="t">${cls === 'now' ? '<span class="tag">Now playing</span>' : ''}<button class="tl-song" data-action="tour-jump" data-e="${k}"><b>${esc(e.items.map((i) => g.items[i].name).join(' > '))}</b></button><small>${fmtDate(e.date)} · ${esc(shortVenue(sh.venue))}${link}</small></span></div>`;
   };
   const from = state.tourAll ? 0 : Math.max(0, now - TOUR_SHOWN);
   let h = '<p class="tl-h">Song by song</p><div class="tl-rule"></div>';
@@ -3138,7 +3136,7 @@ function mysteryView() {
     <h2 class="myst-title">Estimated Setlist</h2>
     <p class="myst-sub">${eraLabel()}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
     ${result}
-    <section class="card myst-card label log"><div class="sheet-head card-head"><div class="set-label">${esc(state.ghost.items[0]?.setLabel || '')}</div></div>${setlistGroups((it, k) => songRow(it, k, { compact: true }), { skipFirstLabel: true })}</section>
+    <section class="card myst-card label log"><div class="sheet-head card-head"><div class="set-label">${esc(state.ghost.items[0]?.setLabel || '')}</div></div>${setlistGroups((it, k) => songRow(it, k), { skipFirstLabel: true })}</section>
     ${state.revealed ? '' : `
     <p class="section-label">Your guess</p>
     <div class="guesses">${state.guesses.map((d) => {
@@ -3469,7 +3467,9 @@ document.addEventListener('click', async (ev) => {
       return window.scrollTo(0, 0);
     case 'stub-close': state.stub = null; state.stubFinding = false; render(); return window.scrollTo(0, 0);
     case 'stub-save': toggleStub(); return render();
-    case 'stub-play': return playStub();
+    case 'stub-play': return playStub(+(el.dataset.k || 0));
+    case 'mix-jump': return backToMix({ at: +el.dataset.i });
+    case 'tour-jump': { const k = +el.dataset.e; if (k === state.cur) return go('playing'); playEntry(k); return render(); }
     case 'stub-whole': { // a stub song's own night, complete, from that song
       const sh = setlists.byDate.get(state.stub);
       const r = sh && stubPicks(sh)[+el.dataset.k];
