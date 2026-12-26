@@ -3198,7 +3198,7 @@ function settingsView() {
     ${VISION}
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="intro">Estimated Setlist takes an actual Grateful Dead show and plays it in order, with every song from a different night of the same year. Songs joined by segues stay together and come from one night.</p>
-    <p class="intro">Between songs you hear the next night's own crowd and tuning, so it all feels like one tape. We keep tuning up every change.</p>
+    <p class="intro">Between songs you hear the next night's own crowd and tuning, so it all feels like one tape. We're smoothing out the rough spots as we go.</p>
     <p class="intro">Think of it as a listening companion. Hear how a song changed from one night to the next, fall for a version you've never heard, and follow any song home to the night it was played: the whole concert, start to finish. Or build your dream setlist in the Miracle Set tab. There's always another tape to find, another door to open: whether it's the way they actually played it, or the way you imagined they did.</p>
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="about-more"><b>Foretell the night</b>The app opens on Tonight, with an Estimated Setlist already waiting: a real show's running order, each song taken from a different night. Which show it is stays a mystery: you know the year, but not the date. Consult the setlist, trust your visions, and pick your night from the guesses on the Mystery page. Call it right and the night is revealed in gold. Can't wait? Lift the curtain yourself. Otherwise the curtain rises at the encore. (Or turn off Mystery mode.)</p>

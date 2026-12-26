@@ -1046,7 +1046,7 @@ Done:
   always did." (was "and the same band carrying you through").
 - **About: one tape** (owner, Dec 26, option 2 + ending A; the seamless-transitions sentence once on the reminder list):
   the introduction's second paragraph, "Between songs you hear the next night's own crowd and tuning, so it all feels like
-  one tape. We keep tuning up every change." ("exactly right" stays only in the waiting banter.)
+  one tape. We're smoothing out the rough spots as we go." (owner's pick after "tuning" read twice; "exactly right" stays only in the waiting banter.)
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
