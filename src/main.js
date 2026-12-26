@@ -1875,7 +1875,7 @@ function boysLineUp() {
 
 function wishView() {
   const head = `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">Miracle Set</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div>
-    <p class="tagline">Your songs, from the nights you choose</p></div></header>`;
+    <p class="tagline">${state.stub || state.stubFinding ? 'The show you saw, every song from another night' : 'Your songs, from the nights you choose'}</p></div></header>`;
   if (!songIndex || !loved || loved instanceof Promise) {
     Promise.all([loadSongIndex(), loadLoved()]).then(() => state.view === 'wish' && render(), () => toast("Couldn't load the songs. Check your connection."));
     return `${head}<p class="empty">Loading the songs…</p>`;
@@ -2234,8 +2234,10 @@ function stubPicks(sh) {
     if (!pick && vs.length) {
       const fresh = vs.filter((v) => !used.has(v.date));
       const pool = fresh.length ? fresh : vs;
+      // best sound, then any night of it at random (owner, Dec 26: no choosing; a new deal each time the stub opens)
       const best = Math.min(...pool.map((v) => v.grade));
-      pick = pool.filter((v) => v.grade === best).reduce((a, b) => (lovedScore(b) > lovedScore(a) ? b : a));
+      const top = pool.filter((v) => v.grade === best);
+      pick = top[Math.floor(Math.random() * top.length)];
     }
     if (pick) used.add(pick.date);
     return (prev = { ...sg, pick: pick && { date: pick.date, srcPos: pick.srcPos } });
@@ -2266,11 +2268,11 @@ function stubView() {
   if (ready) setTimeout(() => warmOpenings([firstOpening(rows[0].pick.date, rows[0].pick.srcPos)].filter(Boolean)), 0);
   const sets = sh.sets.map((st, i) => {
     const before = sh.sets.slice(0, i).reduce((t, x) => t + x.songs.length, 0);
-    return `<p class="stub-set">${esc(st.label)}</p>${rows.slice(before, before + st.songs.length).map((r) => {
+    return `<p class="stub-set">${esc(st.label)}</p>${rows.slice(before, before + st.songs.length).map((r, j) => {
       const v = r.pick && showByDate(r.pick.date);
       // played in our years but with no clean recording (a cut-off tape): said so, not "not in our years"
       const why = playedInOurYears(r.name) ? 'no clean recording yet' : 'not in our years yet';
-      return `<div class="stub-song"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b><small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : why}</small></div>`;
+      return `<div class="stub-song"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b><small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : why}</small>${r.pick ? `<span class="w-links"><button class="w-night-link" data-action="stub-whole" data-k="${before + j}">Original night ›</button></span>` : ''}</div>`;
     }).join('')}`;
   }).join('');
   return `<button class="stub-back" data-action="stub-close">‹ My Miracle Set</button>
@@ -3463,12 +3465,18 @@ document.addEventListener('click', async (ev) => {
       $('.stub-search')?.blur();
       state.stubFinding = false;
       state.stub = el.dataset.date;
+      stubPickCache.delete(state.stub); // a new deal each time the stub opens
       render();
       return window.scrollTo(0, 0);
     case 'stub-close': state.stub = null; state.stubFinding = false; render(); return window.scrollTo(0, 0);
     case 'stub-save': toggleStub(); return render();
     case 'stub-play': return playStub();
-    case 'open-stub': state.stubFinding = false; state.stub = state.stubs[+el.dataset.i].date; go('wish'); return window.scrollTo(0, 0);
+    case 'stub-whole': { // a stub song's own night, complete, from that song
+      const sh = setlists.byDate.get(state.stub);
+      const r = sh && stubPicks(sh)[+el.dataset.k];
+      return r?.pick && playOriginal(r.pick.date, r.pick.date.slice(0, 4), r.pick.srcPos, r.pick.srcPos);
+    }
+    case 'open-stub': state.stubFinding = false; state.stub = state.stubs[+el.dataset.i].date; stubPickCache.delete(state.stub); go('wish'); return window.scrollTo(0, 0);
     case 'del-stub': { const t = state.stubs[+el.dataset.i]; return delSaved(state.stubs, +el.dataset.i, LS_STUBS, t ? `Stub for ${fmtDate(t.date.slice(0, 10))}` : 'Stub'); }
     case 'shape-off': case 'shape-hide':
       overlay = null;

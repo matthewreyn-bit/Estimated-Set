@@ -1023,6 +1023,12 @@ Done:
 - **Psychedelic mode from On Tour** (owner, Dec 23: three taps on the song on Playing did nothing while On Tour): the
   triple tap also listens on the On Tour card's title (`.sh-title`); the card turns to the setlist's pastel paper in trip mode
   and has its own Come down under the controls, in dark red with a white glow (the white words wouldn't show on the paper).
+- **Ticket Stub: no choosing, random nights** (owner, Dec 26: the page's tagline "Your songs, from the nights you choose" was
+  wrong there): while finding a show or on a stub, the Miracle Set tagline reads "The show you saw, every song from another
+  night" (owner: like "your night shuffled", without that word). Each song's night is random among the best sound in our
+  years (was the most played night), dealt again each time the stub opens (`stubPickCache` cleared on stub-pick/open-stub;
+  Play uses the same deal shown). Each song has "Original night ›" (`stub-whole`: that night complete, from that song).
+  Its gold band still leads back to the Estimated Setlist, not the stub.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
