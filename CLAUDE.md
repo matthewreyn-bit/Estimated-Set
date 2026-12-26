@@ -1035,6 +1035,10 @@ Done:
   `data-k`, `playStub(startItem)`); On Tour's Song by song rows jump to that song (`tour-jump`); the Mystery page's tape log
   rows are tappable like Playing's (no more `compact` there); on Tonight while something else plays, a tap plays your
   Estimated Setlist from that song (`mix-jump`, `backToMix({ at })`). Playing and the Tonight card already did.
+- **Change night opens under the song** (owner, Dec 26): "Change night ›" on a Miracle Set song opens that song's nights
+  right under it (`wish-change`, `state.wishChange`, `.w-change`, `wishResults(name)`), the link reading "Close ⌃"; picking a
+  night (or Choose one for me) swaps it, closes the list and shows the set again (`wishAdd`; any change to the set closes it,
+  `saveWish`). The search box at the bottom is only for adding songs now.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

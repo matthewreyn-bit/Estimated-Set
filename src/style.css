@@ -1380,3 +1380,5 @@ body.trip .sh-card.label { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D
 @media (prefers-reduced-motion: reduce) { body.trip .sh-card.label { animation: none; } }
 /* tap a song to play it, everywhere (owner, Dec 26): plain-text buttons */
 .tl-song, .stub-tap { all: unset; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* a song's nights, open right under it on the Miracle Set (owner, Dec 26) */
+.w-change { margin: 0 0 10px; padding: 4px 10px 10px; border-left: 3px solid var(--red); background: rgba(255,255,255,.7); }

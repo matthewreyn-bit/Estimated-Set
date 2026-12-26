@@ -1517,6 +1517,7 @@ const wishYears = () => (state.wish.years.length ? state.wish.years : readyYears
 const inYears = (v) => wishYears().includes(v.date.slice(0, 4));
 const MAX_WISH = 30;
 function saveWish(keepUndo = false) {
+  state.wishChange = null; // any change to the set closes a song's open nights (rows may have moved)
   if (!keepUndo) state.wishUndo = null; // Undo of "Line it up for me" lasts until the next edit
   if (!state.wish.items.length) state.wish.fresh = true; // the next songs make a new set: its first Play gets the coin
   localStorage.setItem(LS_WISH, JSON.stringify(state.wish));
@@ -1814,8 +1815,9 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
       <span class="w-main-col"><button class="w-item-main" data-action="wish-play-at" data-i="${i}" aria-label="${now ? `${esc(x.name)} is playing` : `Play ${esc(x.name)}`}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
         ${now ? '<span class="now-tag">Now playing</span>' : ''}
         <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : night ? `Chosen for you · this time ${fmtDate(night.date)}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
-        <span class="w-links"><button class="w-night-link" data-action="wish-song" data-name="${esc(x.name)}">Change night ›</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Original night ›</button>` : ''}</span></span>
-      <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>`;
+        <span class="w-links"><button class="w-night-link" data-action="wish-change" data-i="${i}" aria-expanded="${state.wishChange === i}">${state.wishChange === i ? 'Close ⌃' : 'Change night ›'}</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Original night ›</button>` : ''}</span></span>
+      <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>${state.wishChange === i
+        ? `<div class="w-change">${wishResults(x.name)}</div>` : ''}`; // its nights open right under the song (owner, Dec 26)
 }
 
 /** "How would the boys have played it?" (owner, Dec 21): hidden under Play until tapped; one line and one button, then a
@@ -1949,10 +1951,10 @@ function elsewhereNote(f, exact) {
 }
 
 /** What the search finds: songs by that name, or one song's nights (narrowed by a date, venue or city after it). */
-function wishResults() {
-  const q = state.wishQuery.trim();
+function wishResults(only) {
+  const q = (only || state.wishQuery).trim();
   if (!q) return '';
-  let found = wishParse(q);
+  let found = only ? { name: only, rest: [] } : wishParse(q);
   if (!found) {
     const f = fold(q);
     const hits = [...songIndex.entries()].map(([n, v]) => [n, v.filter(inYears)])
@@ -2007,6 +2009,7 @@ function wishAdd(name, date, srcPos) {
   if (i >= 0) w.items[i] = { ...item, part: w.items[i].part }; // marking another night swaps it (in the same set)
   else if (w.items.length >= MAX_WISH) return toast(`A Miracle Set holds up to ${MAX_WISH} songs.`);
   else w.items.push(item);
+  state.wishChange = null; // a night picked under the song: the list closes, the set shows again
   saveWish();
   state.wishQuery = '';
   toast(i >= 0 ? `${name}: night changed` : `${date ? runTitle(item) : name} added to your Miracle Set`, 3500, snap);
@@ -3303,7 +3306,15 @@ document.addEventListener('click', async (ev) => {
     case 'shuffle-change': state.shuffleSetup = true; if (state.view !== 'shuffle') return go('shuffle'); return render();
     case 'shuffle-keep': state.shuffleSetup = false; return render();
     case 'tour-all': state.tourAll = true; return render();
-    case 'wish-all-nights': state.wishAllNights = true; return refreshPart('.w-found');
+    case 'wish-all-nights': state.wishAllNights = true; return state.wishChange != null ? render() : refreshPart('.w-found');
+    case 'wish-change': {
+      const k = +el.dataset.i;
+      state.wishChange = state.wishChange === k ? null : k;
+      state.wishAllNights = false;
+      render();
+      if (state.wishChange == null) return;
+      return requestAnimationFrame(() => document.querySelector(`.w-item[data-k="${k}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+    }
     case 'play-show':
       if (state.cur < 0) playEntry(0);
       return go('playing');
