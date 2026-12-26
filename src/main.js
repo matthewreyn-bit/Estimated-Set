@@ -1928,7 +1928,7 @@ function wishView() {
     <p class="w-hint">Tap as many years as you like</p>
     <div class="sheet-head card-head w-set-head"><div class="set-label">${w.items.length ? `${w.items.length} song${w.items.length === 1 ? '' : 's'}` : 'No songs yet'}</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
     ${rows || '<p class="w-note">Add a song below, like Morning Dew, to start your set.</p>'}
-    <p class="w-lab w-add-lab">Add a song</p>
+    <div class="w-add-row"><p class="w-lab w-add-lab">Add a song</p><button class="more w-nevermind" data-action="wish-nevermind"${state.wishQuery.trim() ? '' : ' hidden'}>Never mind</button></div>
     <input class="search w-search" type="search" placeholder="Song, then a date or venue" value="${esc(state.wishQuery)}" data-action="wish-search" aria-label="Find a song, then a date or venue" autocomplete="off">
     <div class="w-found">${state.wishQuery.trim() ? wishResults() : '<p class="w-note">Type Morning Dew for all its nights in your years, or Morning Dew 5/8/77 for that one.</p>'}</div>
     ${w.items.length ? `<div class="card-actions w-play"><button class="btn-play" data-action="wish-play">${icon('play')}<span>Play my Miracle Set</span></button></div>` : ''}
@@ -3307,6 +3307,10 @@ document.addEventListener('click', async (ev) => {
     case 'shuffle-keep': state.shuffleSetup = false; return render();
     case 'tour-all': state.tourAll = true; return render();
     case 'wish-all-nights': state.wishAllNights = true; return state.wishChange != null ? render() : refreshPart('.w-found');
+    case 'wish-nevermind': // close Add a song (owner's pick A, Dec 26)
+      state.wishQuery = ''; state.wishAllNights = false;
+      $('.w-search')?.blur();
+      return render();
     case 'wish-change': {
       const k = +el.dataset.i;
       state.wishChange = state.wishChange === k ? null : k;
@@ -3639,6 +3643,8 @@ document.addEventListener('input', (ev) => {
     state.wishQuery = ev.target.value;
     state.wishAllNights = false;
     refreshPart('.w-found');
+    const nm = $('.w-nevermind');
+    if (nm) nm.hidden = !state.wishQuery.trim();
   }
 });
 
