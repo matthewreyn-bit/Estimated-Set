@@ -1075,6 +1075,15 @@ Done:
   reveals at once (`reveal-now`); with no guess there, and on the Tonight card, the half sheet still asks first.
 - **Show sources on the Tonight card is a quiet text link** (owner's pick A, Dec 26: too bold beside the new Play): grey
   typewriter, dotted underline, the eye, no box (end of style.css); the Playing setlist keeps its button.
+- **Every show's first song starts with crowd** (owner, Dec 26: a Miracle Set's first song started on the music; no log):
+  the first-song lead-ins were only for Estimated Setlists (`withTuning` skipped versions shows, `withLeadIn` skipped entry 0).
+  Now `firstSong` (main.js) for every kind of show: a song that opened its own night keeps its talk, banter and tuning up to
+  45 s before the first note (`OPENER_PRE`, `firstPre` on the segment, player.js `inFor(0)`; `firstPreFor` for the early
+  fetches); others 10 s as before; a track that starts on the music borrows ~10 s from the end of the track before it on the
+  tape (`withLeadIn(e, { first: true })`), else the tape's tuning track (`withTuning`), else the last 10 s of the night's own
+  tuning track. Measured over every 1977 song as a first song: none of those for 20% (was 26%), nearly all segue-ins (no crowd
+  on the tape; a Miracle Set brings the song before with them) on tapes with no tuning track. Hook: `estimatedSetlist.firstSong`.
+  Not checked by ear or with fake tapes this time; the tail pieces use the paths tested Dec 21.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

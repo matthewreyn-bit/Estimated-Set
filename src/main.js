@@ -284,9 +284,10 @@ async function loadEra(key) {
  * file (`tail`).
  */
 const TUNING_TAIL = 10;
-function withTuning(e, ghost) {
+function withTuning(e) {
   // only where the tuning runs into the song with no break (owner: seamless first; else a load pause between them)
-  if (ghost.versions || !player.joinsFiles) return e;
+  // every kind of show, a Miracle Set too (owner, Dec 26: its first song started with no crowd)
+  if (!player.joinsFiles) return e;
   const show = state.era?.byDate[e.date];
   const intro = show?.rec?.intro;
   const last = intro?.[intro.length - 1];
@@ -312,7 +313,7 @@ function withTuning(e, ghost) {
 const LEAD_IN = 8;
 const LEAD_DRY = 11;
 function withLeadIn(e, prev) {
-  if (!player.joinsFiles || e.introAt != null || (prev.run || prev.id) === (e.run || e.id)) return e;
+  if (!player.joinsFiles || e.introAt != null || (!prev.first && (prev.run || prev.id) === (e.run || e.id))) return e;
   const rec = state.era?.byDate[e.date]?.rec;
   const t = state.era?.trims || {};
   const lead = t[`${e.id}/${e.files[0]}`]?.lead;
@@ -331,7 +332,7 @@ function withLeadIn(e, prev) {
   }
   // the song before ends dry (no applause measured at its end: on some tapes it sits on a track of its own, which the app
   // doesn't have; owner, Dec 21: Loser 5/19/77 into Me And My Uncle 4/23/77): a little more of the new tape's crowd
-  const want = prev.trimGap > 0 ? LEAD_IN : LEAD_DRY;
+  const want = prev.first ? 10 : prev.trimGap > 0 ? LEAD_IN : LEAD_DRY;
   const take = Math.min(want - lead, room);
   if (!(take >= 3) || !(len > take + 1)) return e;
   return {
@@ -344,6 +345,37 @@ function withLeadIn(e, prev) {
     leadIn: take + lead,
   };
 }
+
+/**
+ * The show's first song always starts with crowd and tuning (owner, Dec 26: a Miracle Set's first song started on the
+ * music). A song that opened its own night keeps what came before it on the tape, talk and tuning included, up to
+ * OPENER_PRE s (`firstPre`, player.js inFor); else FIRST_PRE (10 s) before the first note. A track that starts on the music
+ * borrows the crowd from the track before it on its tape (`withLeadIn`), or the tape's tuning track (`withTuning`).
+ */
+const OPENER_PRE = 45;
+function isNightOpener(e) {
+  const sh = state.era?.byDate[e.date];
+  return !!sh?.trackAt && e.track != null && e.track === sh.trackAt.find((t) => t != null);
+}
+function firstSong(e) {
+  if (isNightOpener(e)) e = { ...e, firstPre: OPENER_PRE };
+  const t = withTuning(e);
+  if (t !== e) return t;
+  if (e.trimIn >= 5) return e;
+  const l = withLeadIn(e, { trimGap: 0, first: true });
+  if (l !== e || e.trimIn >= 3 || !player.joinsFiles) return l;
+  // still nothing before the first note (a segue in, or no crowd measured on the track before): the last seconds of the
+  // night's own tuning track, the same tape's crowd
+  const rec = state.era?.byDate[e.date]?.rec;
+  const last = e.id === rec?.id && rec.intro?.[rec.intro.length - 1];
+  if (!(last?.len >= 5)) return e;
+  return { ...e, files: [last.f, ...e.files], urls: [`https://archive.org/download/${e.id}/${encodeURIComponent(last.f)}`, ...e.urls],
+    trimIn: undefined, introAt: Math.max(0, last.len - TUNING_TAIL), introLen: last.len };
+}
+const firstPreFor = (date, srcPos) => {
+  const sh = showByDate(date);
+  return sh?.trackAt && sh.trackAt[srcPos] === sh.trackAt.find((t) => t != null) ? OPENER_PRE : 10;
+};
 
 function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
   const prevHelps = state.ghost?.helps && { ...state.ghost.helps, template: state.ghost.template };
@@ -376,7 +408,7 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
     const end = t[`${e.id}/${e.files[e.files.length - 1]}`] || {};
     const cutOk = end.cut <= MAX_TRIM_CUT || end.gap >= LONG_GAP_TRIM;
     const out = { ...e, trimIn: tin <= MAX_TRIM_IN ? tin : undefined, trimCut: cutOk ? end.cut : undefined, trimGap: cutOk ? end.gap : undefined };
-    return i === 0 ? withTuning(out, ghost) : out;
+    return i === 0 ? firstSong(out) : out;
   }).map((e, i, q) => (i === 0 ? e : withLeadIn(e, q[i - 1])));
   if (!keepPlayer) {
     player.setQueue(state.queue);
@@ -470,7 +502,7 @@ const player = createPlayer({
 });
 
 // for checking playback from the browser console: estimatedSetlist.player.seamless
-window.estimatedSetlist = { player, state, clues: () => ({ pickClue, clueFacts, CLUE_KINDS }), tidbitFor: async (d) => { await loadEra(d.slice(0, 4)); await loadSetlists(); return nightTidbit(showByDate(d)); }, setLoading: (v) => { state.loading = v; renderPlayButtons(); } }; // setLoading: for tests of the waiting message
+window.estimatedSetlist = { player, state, firstSong: (e) => firstSong(e), clues: () => ({ pickClue, clueFacts, CLUE_KINDS }), tidbitFor: async (d) => { await loadEra(d.slice(0, 4)); await loadSetlists(); return nightTidbit(showByDate(d)); }, setLoading: (v) => { state.loading = v; renderPlayButtons(); } }; // setLoading: for tests of the waiting message
 // fetch the reveal card's typeface ahead of time, so the night never shows in a stand-in font first
 setTimeout(() => document.fonts?.load("400 31px 'Poiret One'").catch(() => {}), 3000);
 // the sideways cover's pattern (index.html #turn, style.css)
@@ -1477,7 +1509,7 @@ function firstOpening(date, srcPos) {
   const url = trackUrl(date, srcPos), sh = showByDate(date);
   if (!url) return null;
   const tin = eras[date.slice(0, 4)]?.trims?.[`${tapeOf(sh, sh.trackAt[srcPos])}/${sh.rec.tracks[sh.trackAt[srcPos]].f[0]}`]?.in;
-  return { url, at: tin && tin <= MAX_TRIM_IN ? Math.max(0, tin - 10) : null };
+  return { url, at: tin && tin <= MAX_TRIM_IN ? Math.max(0, tin - firstPreFor(date, srcPos)) : null };
 }
 const warm = (pairs) => setTimeout(() => warmOpenings(pairs.map(([d, p]) => trackUrl(d, p)).filter(Boolean)), 0);
 const playAllLabel = (n) => (n === 2 ? 'Play both' : `Play all ${numWord(n)}`);
@@ -2467,7 +2499,7 @@ async function prepShuffle() {
   const url = trackUrl(first.date, first.srcPos);
   const sh = showByDate(first.date);
   const tin = url && eras[first.date.slice(0, 4)]?.trims?.[`${tapeOf(sh, sh.trackAt[first.srcPos])}/${sh.rec.tracks[sh.trackAt[first.srcPos]].f[0]}`]?.in;
-  if (url) setTimeout(() => warmOpenings([{ url, at: tin && tin <= MAX_TRIM_IN ? Math.max(0, tin - 10) : null }]), 0);
+  if (url) setTimeout(() => warmOpenings([{ url, at: tin && tin <= MAX_TRIM_IN ? Math.max(0, tin - firstPreFor(first.date, first.srcPos)) : null }]), 0);
   return shufflePlan;
 }
 

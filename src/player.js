@@ -360,7 +360,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     // the music where the analysis found it (owner, Dec 21: 90 s of opening was too much)
     // the last seconds of the tape's own tuning track, or of the track before the song on its tape, then the song
     if (s.tail && newNight(u)) return s.introAt;
-    if (u === 0) return s.trimIn ? Math.max(0, s.trimIn - FIRST_PRE) : 0;
+    if (u === 0) return s.trimIn ? Math.max(0, s.trimIn - (s.firstPre || FIRST_PRE)) : 0; // a night's own opener: its talk and tuning too (main.js)
     return newNight(u) && s.file === 0 && s.trimIn ? Math.max(0, s.trimIn - PRE) : 0;
   }
   /** Seconds of crowd before the first note when unit u starts from inFor(u) (0: unknown, assume music at once). */
@@ -721,6 +721,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return queue.flatMap((e, entry) => e.urls.map((url, file) => ({
       entry, file, url, rec: e.run || e.id, // one stretch of tape (engine playQueue): joins only inside it
       trimIn: file === 0 ? e.trimIn : undefined,
+      firstPre: file === 0 ? e.firstPre : undefined,
       // the tape's own tuning track, played from introAt (its last seconds) into the first song (main.js withTuning)
       // or the end of the track before the song on its tape, when the song's own track starts right on the music (withLeadIn)
       ...(file === 0 && e.introAt != null ? { tail: true, introAt: e.introAt, introLen: e.introLen, leadIn: e.leadIn } : {}),
