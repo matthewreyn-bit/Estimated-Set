@@ -1435,3 +1435,11 @@ body.trip #toast { background: #4a0a10; box-shadow: inset 0 0 0 1.5px #ffd7b8, 0
 body.trip .w-chip { background: rgba(255,255,255,.55); border-color: #f08aa0; color: #8e1a18; }
 body.trip .w-chip.on { background: linear-gradient(180deg, #e0552a, #9e1f1c); border-color: #9e1f1c; color: #fff3e8; }
 body.trip .mini-toggle { background: radial-gradient(circle, #fff 0, #fff 40%, #ffeadf 62%, #ffc2b4 80%, #f08aa0 100%); color: #8e1a18; }
+/* rays pressed into the solid red buttons, like the original night band (owner, Dec 27): long buttons fan up from below,
+   round play buttons from the centre; same red. Outline buttons, words, lines, small marks and the stub's ticket stay flat. */
+.btn-play, .pill-red, .after-opt.main {
+  background: repeating-conic-gradient(from -90deg at 50% 135%, rgba(70,0,0,.22) 0 .35deg, rgba(255,225,215,.30) .35deg .7deg, transparent .7deg 2.6deg),
+    linear-gradient(180deg, #e3342f, #c62a24); }
+.ctl.big, .mini-toggle, .sh-now .ctl, .np-strip .ctl {
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(70,0,0,.22) 0 1.5deg, rgba(255,225,215,.28) 1.5deg 3deg, transparent 3deg 9deg),
+    radial-gradient(circle, #e3342f 0, #c62a24 100%); }

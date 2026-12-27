@@ -1089,6 +1089,11 @@ Done:
   lift sheet), their navy strips the warm coin (drifting hue), red buttons (Play, the Mystery pill, the mini player's button)
   the light to white, outline buttons and year buttons peach-on-white with dark red words, chosen ones warm dark red, the mini
   player the warm coin like the tab bar, the Mystery mode panel and toasts warm dark red (end of style.css).
+- **Rays pressed into the red buttons** (owner, Dec 27, after a mockup; Claude's split, approved): every solid red button
+  (`.btn-play`, `.pill-red`, `.after-opt.main`: Play this show, Play my Miracle Set, Go on tour, Lift the curtain (now), Go to
+  the show, Keep rolling, Back to your show, the Mystery mode pill) has the original night band's rays fanning up from below;
+  round play buttons (`.ctl.big`, `.mini-toggle`, `.sh-now .ctl`, `.np-strip .ctl`) rays from the centre (from below looked
+  blotchy). Same red. Flat: outline buttons, red words, switches, lines, small icons, "Not this one", the stub's ticket.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
