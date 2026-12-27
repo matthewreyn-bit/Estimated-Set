@@ -3736,7 +3736,7 @@ document.addEventListener('click', async (ev) => {
       return render();
     }
     case 'clue': {
-      if (!state.guess) return toast("Guess first, clues after. That's the deal.", 2500); // owner's pick D, Dec 26
+      if (!state.guess) return toast('Easy now, throw out a guess first.', 2500); // owner's pick D, Dec 27
       const h = (state.ghost.helps ||= { crossed: [], wrong1: null, open: {} });
       h.open[el.dataset.key] = true;
       const tpl = template();
