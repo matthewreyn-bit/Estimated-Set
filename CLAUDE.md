@@ -1096,6 +1096,17 @@ Done:
   blotchy). Same red. Flat: outline buttons, red words, switches, lines, small icons, "Not this one", the stub's ticket.
   In psychedelic mode they take the menu bar's warm coin with its rays (owner, Dec 27; replaces the light to white of Dec 23/26),
   cream words, drifting in hue with the bar (end of style.css).
+- **Moving the progress bar** (owner's log, Dec 27: dragging to the end of Dire Wolf skipped to Mexicali Blues, then on to
+  Mama Tried and Peggy-O, songs 4 and 5 of that setlist, not Loser or Deal; and a drag "often starts the song over first"). Causes: the
+  bar spanned the whole file, the leftover tape cut at its end included, so a drag near the end landed past the music and the
+  song counted as over; and every step of a drag reloaded the song plainly from the Archive. Now the bar ends where the music
+  ends (`time().d` = file length less `cutFor`), a seek never lands later than 6 s before that, the bar only shows the spot
+  while the finger is on it and the song moves once on release (`scrubbing`, the `change` event in main.js), and while a
+  song plays from memory a seek fetches that part of the file (`seekFromMemory`, `fetchPart` split out of `prepareBridge`,
+  `startBridge(..., part)` with `from`) and blends to it in 0.25 s while the music carries on (log "moved to N s: blend,
+  from memory"); it loads plainly only where that can't work (no header in memory, a lead-in piece, no answer in 6 s).
+  Tested with fake tapes: iPhone path, drags to 2:00, back to 0:30 and to the end, all from memory, no silence, the next
+  song blended in as usual; desktop path the same.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

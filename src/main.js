@@ -598,9 +598,12 @@ function endOfShow() {
   render();
 }
 
+// While a finger is on the progress bar it shows where it is; the song moves once, when it's let go (owner's log, Dec 27:
+// every step of a drag reloaded the song, which often started it over first)
+let scrubbing = false;
 function updateProgress() {
   const bar = $('#progress');
-  if (!bar) return;
+  if (!bar || scrubbing) return;
   const r = state.resume ? { t: state.resume.t, d: NaN } : player.time();
   const t = r.t;
   // until the player knows the length, use the track's length from the data
@@ -3773,7 +3776,11 @@ function refreshPart(sel) {
 document.addEventListener('input', (ev) => {
   const a = ev.target.dataset.action;
   if (ev.target.id === 'progress') {
-    player.seek(+ev.target.value);
+    scrubbing = true;
+    const bar = ev.target;
+    const d = +bar.max;
+    bar.style.setProperty('--pct', `${d ? (+bar.value / d) * 100 : 0}%`);
+    $('#t-now').textContent = fmtTime(+bar.value);
   } else if (a === 'stub-search') {
     state.stubQuery = ev.target.value;
     const f = $('.stub-found');
@@ -3786,6 +3793,17 @@ document.addEventListener('input', (ev) => {
     if (nm) nm.hidden = !state.wishQuery.trim();
   }
 });
+
+document.addEventListener('change', (ev) => {
+  if (ev.target.id !== 'progress') return;
+  scrubbing = false;
+  player.seek(+ev.target.value);
+  updateProgress();
+});
+for (const end of ['pointerup', 'pointercancel', 'touchend', 'touchcancel']) {
+  // a tap that doesn't move the bar sends no change: let the bar follow the song again
+  document.addEventListener(end, (ev) => { if (ev.target.id === 'progress') setTimeout(() => { scrubbing = false; }, 300); }, true);
+}
 
 // -------------------------------------------------------------------- boot ---
 /**

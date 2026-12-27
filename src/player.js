@@ -861,14 +861,32 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
 
   /** Fetch and decode the opening of unit u (from where it will start), ready to play from memory. */
   async function prepareBridge(u) {
-    const s = segs[units[u].segs[0]];
     const at = inFor(u);
     const tries = prep?.u === u ? (prep.tries || 0) + 1 : 0;
     const p = (prep = { u, status: 'loading', tries, at: performance.now() });
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), 12000);
-    const src = tries ? fresh(s.url) : resolved.get(s.url) || s.url; // a retry asks the Archive afresh
     try {
+      const ready = await fetchPart(u, at, ac, tries, () => prep === p);
+      if (!ready || prep !== p) return;
+      Object.assign(p, ready, { status: 'ready' });
+      note(`next song's opening ready in memory (${ready.buf.duration.toFixed(0)} s)`);
+    } catch (e) {
+      if (prep === p) {
+        p.status = 'failed';
+        p.at = performance.now();
+        note(`next song's opening not loaded: ${ac.signal.aborted ? 'no answer in 12 s' : e?.message || e}${tries < 3 ? ' (will ask again)' : ''}`);
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** Fetch and decode unit u's file from `at` s on (the next song's opening, or the spot a seek moved to). */
+  async function fetchPart(u, at, ac, tries, still) {
+    const s = segs[units[u].segs[0]];
+    const src = tries ? fresh(s.url) : resolved.get(s.url) || s.url; // a retry asks the Archive afresh
+    {
       let bytes, complete, place = null;
       // a song that starts well into its file (after the tape's tuning): fetch from there, not the whole way in
       const op = openings.get(s.url);
@@ -914,19 +932,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         bytes = await readUpTo(res, limit);
         complete = bytes.length < limit;
       }
-      if (prep !== p) return;
-      const ready = await decodeOpening(bytes, at, s.tail ? 2 : op && bytes === op.bytes ? 4 : 8, BRIDGE_SECS + 2, complete, place);
-      if (prep !== p) return;
-      Object.assign(p, ready, { status: 'ready' });
-      note(`next song's opening ready in memory (${ready.buf.duration.toFixed(0)} s)`);
-    } catch (e) {
-      if (prep === p) {
-        p.status = 'failed';
-        p.at = performance.now();
-        note(`next song's opening not loaded: ${ac.signal.aborted ? 'no answer in 12 s' : e?.message || e}${tries < 3 ? ' (will ask again)' : ''}`);
-      }
-    } finally {
-      clearTimeout(timer);
+      if (!still()) return null;
+      return await decodeOpening(bytes, at, s.tail ? 2 : op && bytes === op.bytes ? 4 : 8, BRIDGE_SECS + 2, complete, place);
     }
   }
 
@@ -946,14 +953,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   const XF = 0.01; // seconds of blend at a join between pieces
 
   /** Play the next song's opening from memory: blended over the old song, or joined right at its end. */
-  function startBridge(kind, left, dur = CROSSFADE, why = 'next song', din = dur) {
-    const p = prep;
+  function startBridge(kind, left, dur = CROSSFADE, why = 'next song', din = dur, part = null) {
+    const p = part || prep;
     const u = p.u;
+    const from = part ? part.from : inFor(u); // a seek starts where the bar was moved to
     const now = ctx.currentTime;
     // same tape: the MP3 silence at the end of this track and the start of the next isn't on the tape (owner, Dec 21:
     // "sometimes gaps even though they come from the same source"), so the join skips both
     const tail = kind === 'join' && br?.eof && br.last?.buf ? quietEdge(br.last.buf, true) : 0;
-    const head = kind === 'join' && inFor(u) === 0 && p.off === 0 ? quietEdge(p.buf, false) : 0;
+    const head = kind === 'join' && from === 0 && p.off === 0 ? quietEdge(p.buf, false) : 0;
     if (tail + head > 0.002) note(`same-tape join: ${Math.round((tail + head) * 1000)} ms of MP3 silence skipped`);
     const when = kind === 'join' ? now + Math.max(0, left - tail) : now;
     const g = ctx.createGain();
@@ -978,7 +986,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       old.linearRampToValueAtTime(0, when);
     }
     if (ob) retire(ob, when + (kind === 'blend' ? dur : 0.01) + 0.1);
-    const off = Math.max(0, inFor(u) - p.off) + head;
+    const off = Math.max(0, from - p.off) + head;
     const src = ctx.createBufferSource();
     src.buffer = p.buf;
     const pg = ctx.createGain();
@@ -992,7 +1000,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       url: resolved.get(s.url) || s.url, orig: s.url, next: p.next, eof: !!p.eof, len: p.len, started: performance.now(),
       joined: 0, failed: null };
     src.onended = () => dropPiece(br, piece);
-    prep = null;
+    if (!part) prep = null;
+    seekTo = null;
     note(`${why}: ${kind}, from memory`);
     pump(br);
   }
@@ -1283,9 +1292,40 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   }
 
   /** Play seg k from its start (at = null: where the music starts) or `at` seconds in. */
+  // Moving the progress bar while a song plays from memory (owner's log, Dec 27: a drag reloaded the song plainly, which
+  // could start it over before it jumped): the part of the file from that second is fetched and decoded, the music
+  // carries on meanwhile, and it blends to the new spot in 0.25 s. Falls back to a plain load where that can't work.
+  let seekTo = null; // { t, k }: a seek waiting for its part of the file (the bar shows it meanwhile)
+  let seekN = 0;
+  async function seekFromMemory(t) {
+    const b = br;
+    const u = b.u;
+    const k = units[u].segs[0];
+    const s = segs[k];
+    const plain = () => { if (seekTo?.n === n) playSeg(cur, t); };
+    const n = ++seekN;
+    seekTo = { t, k, n };
+    onTime?.();
+    if (s.tail || cur !== k || (t >= 8 && !midStart(parseMp3Head(openings.get(s.url)?.bytes || new Uint8Array(0)), t))) return plain();
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 6000);
+    try {
+      const ready = await fetchPart(u, t, ac, 0, () => seekTo?.n === n);
+      if (!ready || seekTo?.n !== n) return;
+      if (br !== b || cur !== k) return plain(); // the memory ran out meanwhile
+      startBridge('blend', 0, 0.25, `moved to ${t.toFixed(0)} s`, 0.25, { ...ready, u, from: t });
+    } catch (e) {
+      note(`moving in the song from memory didn't work (${ac.signal.aborted ? 'no answer in 6 s' : e?.message || e}): loading it`);
+      plain();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function playSeg(k, at = null) {
     const s = segs[k];
     if (!s) return;
+    seekTo = null;
     cancelBridge();
     if (at == null) at = s.tail ? s.introAt : s.entry === 0 && s.file === 0 ? inFor(0) : s.j === 0 && s.file === 0 ? s.trimIn || 0 : 0;
     finishFade();
@@ -1433,7 +1473,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     /** Seek within the current song. */
     seek(t) {
       if (cur < 0) return;
-      if (br) return playSeg(cur, t);
+      // never past the music's end: what's left of the tape there is cut, so the song would count as over (owner's log,
+      // Dec 27: dragging to the end of Dire Wolf skipped to the next song, and again, two songs on)
+      const end = this.time().d;
+      if (Number.isFinite(end)) t = Math.min(t, Math.max(0, end - 6));
+      t = Math.max(0, t);
+      if (br) {
+        if (br.curSet && br.phase === 'memory' && ctx) return seekFromMemory(t);
+        return playSeg(cur, t);
+      }
       finishFade();
       const b = bound(active, segs[cur].j);
       if (!active.stream) {
@@ -1449,12 +1497,16 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       playSeg(cur, t); // not buffered: restart the stream from there
       if (!wasPlaying) this.toggle();
     },
+    /** Where the song is, and how long it plays: the file's length less the leftover tape cut at its end. */
     time() {
       if (cur < 0) return { t: 0, d: NaN };
-      if (br?.curSet) return { t: bridgePos(), d: br.len ?? NaN };
+      const unit = units[segs[cur].unit];
+      const cut = unit && unit.segs[unit.segs.length - 1] === cur ? cutFor(segs[cur].unit) : 0;
+      const end = (len) => (len != null && Number.isFinite(len) ? Math.max(1, len - cut) : NaN);
+      if (br?.curSet) return { t: seekTo?.k === cur ? seekTo.t : bridgePos(), d: end(br.len) };
       const b = bound(active, segs[cur].j);
       const t = active.el.currentTime - (b ? b.start : 0);
-      return { t: Math.max(0, t), d: b && b.len != null ? b.len : NaN };
+      return { t: Math.max(0, t), d: end(b?.len) };
     },
     get playing() { return playing; },
     /** What's playing, for visuals (null when the sound doesn't pass through Web Audio). */
