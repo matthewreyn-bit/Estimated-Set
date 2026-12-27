@@ -1474,3 +1474,7 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .sh-card .tester-head, .sh-card .tester-mark, .sh-card .tester-share { color: #1d2b52; }
 .sh-card .tester-mark { background: #fff; border-color: #aab1be; }
 .tester-mark:last-child { grid-column: 1 / -1; }
+
+/* the song's name closes its open nights list (owner, Dec 27) */
+.nm-close { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.nm-up { color: var(--red); font-size: .8em; margin-left: 4px; }

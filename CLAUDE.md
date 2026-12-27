@@ -1148,6 +1148,10 @@ Done:
   venue are on the line above. Ticket Stub songs "Full show ›" to match. Fits one line at 375 and 402 px (`.w-links` still
   wraps on a tinier screen). Mocked and declined: "Versions › Ithaca show ›" (venue if short, else city), "Swap › Full show
   5/8/77 ›", "Pick a different night ›". Elsewhere the links stay "Complete show ›" / "Complete show <date> ›".
+- **Closing Other versions** (owner, Dec 27: once scrolled there was no way out, and a tap on another song played it; picks 1
+  and 2, no new button): a tap anywhere off the open list only closes it (capture-phase click listener before the actions one;
+  the tabs, mini player and toast still act, and close it too); the song's name at the top of the list is a button with a red
+  ⌃ (`.nm-close`, `wishResults(name, closeK)`). "Close ⌃" under the song stays. Picking a night still swaps and closes.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

@@ -1981,7 +1981,7 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
         <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : night ? `Chosen for you · this time ${fmtDate(night.date)}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
         <span class="w-links"><button class="w-night-link" data-action="wish-change" data-i="${i}" aria-expanded="${state.wishChange === i}">${state.wishChange === i ? 'Close ⌃' : 'Other versions ›'}</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Full show ›</button>` : ''}</span></span>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>${state.wishChange === i
-        ? `<div class="w-change">${wishResults(x.name)}</div>` : ''}`; // its nights open right under the song (owner, Dec 26)
+        ? `<div class="w-change">${wishResults(x.name, i)}</div>` : ''}`; // its nights open right under the song (owner, Dec 26)
 }
 
 /** "How would the boys have played it?" (owner, Dec 21): hidden under Play until tapped; one line and one button, then a
@@ -2115,7 +2115,7 @@ function elsewhereNote(f, exact) {
 }
 
 /** What the search finds: songs by that name, or one song's nights (narrowed by a date, venue or city after it). */
-function wishResults(only) {
+function wishResults(only, closeK = null) {
   const q = (only || state.wishQuery).trim();
   if (!q) return '';
   let found = only ? { name: only, rest: [] } : wishParse(q);
@@ -2150,7 +2150,7 @@ function wishResults(only) {
   const fsh = showByDate(fav.date);
   const anyOn = inSet && !inSet.date;
   return `<div class="w-results w-song">
-    <div class="nm">${esc(name)} <small>${all.length} night${all.length === 1 ? '' : 's'} · ${yearsLabel()}</small></div>
+    <div class="nm">${closeK == null ? esc(name) : `<button class="nm-close" data-action="wish-change" data-i="${closeK}" aria-label="Close the nights of ${esc(name)}">${esc(name)}&nbsp;<span class="nm-up">⌃</span></button>`} <small>${all.length} night${all.length === 1 ? '' : 's'} · ${yearsLabel()}</small></div>
     ${words.length ? '' : `<div class="w-quick">
       <button class="w-q" data-action="wish-add" data-name="${esc(name)}" data-date="${fav.date}" data-pos="${fav.srcPos}"><i>★</i><span><b>The most played night</b><small>${fmtDate(fav.date)} · ${esc(shortVenue(fsh.venue))}</small></span></button>
       <button class="w-q alt ${anyOn ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date=""><i>?</i><span><b>Choose one for me</b><small>${anyOn ? 'in your set · ' : ''}a different night each play</small></span></button></div>`}
@@ -3458,6 +3458,18 @@ document.addEventListener('click', (ev) => {
   titleTaps = titleTaps.filter((t) => now - t < 700).concat(now);
   if (titleTaps.length >= 3) { titleTaps = []; tripAt = now; startTrip(); }
 });
+// An open "Other versions" list closes with a tap anywhere off it (owner, Dec 27: no easy way out once scrolled, and a tap
+// on another song played it): that tap only closes the list. The tabs and the mini player still work (and close it too).
+document.addEventListener('click', (ev) => {
+  if (state.view !== 'wish' || state.wishChange == null || overlay) return;
+  const t = ev.target;
+  if (t.closest('.w-change') || t.closest(`.w-item[data-k="${state.wishChange}"] .w-links`)) return;
+  state.wishChange = null;
+  if (t.closest('#tabs, #mini, #toast')) return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  render();
+}, true);
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
