@@ -588,7 +588,7 @@ body.trip:not(.down)::after { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { #trip .tp-drift { animation: none; } }
 /* the setlist in this mode (owner's pick 5, Dec 23): pastel paper, peach, butter, mint and lavender drifting slowly across
    it (40 s), navy words, a pink and mint frame */
-body.trip .sheet.label {
+body.trip .sheet.label, body.trip .card.label, body.trip .sheet-modal.label, body.trip .after-card, body.trip .lift-sheet {
   background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2712%27%20height%3D%2716%27%20viewBox%3D%270%200%2012%2016%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27rgba%2815%2C29%2C61%2C.12%29%27%20stroke-width%3D%270.6%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M6%200%20C6%204%200%204%200%208%20C0%2012%206%2012%206%2016%20M6%200%20C6%204%2012%204%2012%208%20C12%2012%206%2012%206%2016%27/%3E%3Ccircle%20cx%3D%276%27%20cy%3D%278%27%20r%3D%270.9%27/%3E%3C/g%3E%3C/svg%3E") 0 0 / 12px 16px,
     linear-gradient(135deg, #ffe2d6 0, #fff3d6 20%, #dcf7ea 40%, #e2e6ff 60%, #ffe2d6 80%, #fff3d6 100%) 0 0 / 300% 300%;
   animation: trip-paper 40s ease-in-out infinite alternate;
@@ -1405,3 +1405,33 @@ body.trip .sh-card.label { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D
 .card.label .card-head .src-btn { border: 0; background: none; box-shadow: none; padding: 0; width: auto; min-width: 0; height: auto;
   color: #6b7280; font-weight: 400; font-size: 12px; text-transform: none; letter-spacing: 0; }
 .card.label .card-head .src-btn span { text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* psychedelic mode on every card, button and bar (owner, Dec 26: "all cards should display the colors assigned"): the
+   setlist's pastel paper on every white card (rule above), the warm coin for navy strips, the light to white for red
+   buttons, peach outlines, warm dark red for chosen buttons, the mini player like the tab bar */
+body.trip .card.label::before, body.trip .after-card::before { filter: hue-rotate(var(--trip-hue, 0deg)); transition: filter .25s linear;
+  background: repeating-conic-gradient(from -90deg at 50% 320%, rgba(60,5,10,.35) 0 .3deg, rgba(255,215,184,.35) .3deg .6deg, transparent .6deg 1.9deg),
+    linear-gradient(90deg, #9e1f1c, #e0552a 50%, #9e1f1c); }
+body.trip .card.label .show-title { border-bottom-color: #f08aa0; }
+body.trip .card.label .song, body.trip .card.label .preview .song { border-color: #b7c0d6; }
+body.trip .btn-play, body.trip .pill-red, body.trip .hearts-opt.main {
+  background: radial-gradient(ellipse at 50% 50%, #fff 0, #fff 35%, #ffeadf 60%, #ffc2b4 82%, #f08aa0 100%); color: #8e1a18;
+  border-color: #f08aa0; box-shadow: 0 0 16px 4px rgba(255,194,180,.55); transition: background .6s, color .6s, box-shadow .6s; }
+body.trip .btn-play svg, body.trip .pill-red svg { color: #8e1a18; fill: currentColor; }
+body.trip .reshuffle-btn, body.trip .lift-btn, body.trip .src-btn:not(.card-head .src-btn), body.trip .label .chip, body.trip .sh-seg button {
+  background: rgba(255,255,255,.55); border-color: #f08aa0; color: #8e1a18; }
+body.trip .chip.on, body.trip .label .chip.on, body.trip .sh-seg button.on, body.trip .save-show.on {
+  background: linear-gradient(180deg, #e0552a, #9e1f1c); border-color: #9e1f1c; color: #fff3e8; }
+body.trip .sh-seg { border-color: #9e1f1c; }
+body.trip .chip { border-color: #ffd7b8; color: #fff3e8; }
+body.trip #mini { background: none; isolation: isolate; box-shadow: inset 0 0 0 1.5px #ffd7b8, 0 6px 20px rgba(0,0,0,.4); }
+body.trip #mini::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; filter: hue-rotate(var(--trip-hue, 0deg));
+  transition: filter .25s linear;
+  background: repeating-conic-gradient(from -90deg at 50% 0%, rgba(60,5,10,.3) 0 .35deg, rgba(255,215,184,.3) .35deg .7deg, transparent .7deg 2.6deg),
+    linear-gradient(100deg, #e0552a 0, #9e1f1c 55%, #4a0a10 100%); }
+body.trip .panel { background: rgba(74,10,16,.55); box-shadow: inset 0 0 0 1.5px #ffd7b8; }
+body.trip #toast { background: #4a0a10; box-shadow: inset 0 0 0 1.5px #ffd7b8, 0 6px 20px rgba(0,0,0,.4); }
+@media (prefers-reduced-motion: reduce) { body.trip .card.label, body.trip .sheet-modal.label, body.trip .after-card, body.trip .lift-sheet { animation: none; } }
+body.trip .w-chip { background: rgba(255,255,255,.55); border-color: #f08aa0; color: #8e1a18; }
+body.trip .w-chip.on { background: linear-gradient(180deg, #e0552a, #9e1f1c); border-color: #9e1f1c; color: #fff3e8; }
+body.trip .mini-toggle { background: radial-gradient(circle, #fff 0, #fff 40%, #ffeadf 62%, #ffc2b4 80%, #f08aa0 100%); color: #8e1a18; }

@@ -1084,6 +1084,11 @@ Done:
   tuning track. Measured over every 1977 song as a first song: none of those for 20% (was 26%), nearly all segue-ins (no crowd
   on the tape; a Miracle Set brings the song before with them) on tapes with no tuning track. Hook: `estimatedSetlist.firstSong`.
   Not checked by ear or with fake tapes this time; the tail pieces use the paths tested Dec 21.
+- **Psychedelic mode on every card** (owner, Dec 26: "all cards should display the colors assigned, banners, buttons and
+  bottom navigation bar"): the setlist's pastel paper on every white card (Tonight, Miracle Set, On Tour, About, after-comparing,
+  lift sheet), their navy strips the warm coin (drifting hue), red buttons (Play, the Mystery pill, the mini player's button)
+  the light to white, outline buttons and year buttons peach-on-white with dark red words, chosen ones warm dark red, the mini
+  player the warm coin like the tab bar, the Mystery mode panel and toasts warm dark red (end of style.css).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
