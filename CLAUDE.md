@@ -1139,7 +1139,10 @@ Done:
   Several at once (owner, Dec 27: "too abrupt and too loud"): taps light up (white) and are saved together 5 s after the last
   one (`TESTER_WAIT`, `tPick`, `testerCommit`) as one line, "★ TESTER Cut off / abrupt change + Too loud / volume jump · …",
   with the song and second of the first tap; a second tap on a lit one takes it out; Share log saves any waiting first.
-  "Something else…" joins the same mark (its words added), so taps and a typed note go in one line.
+  "Something else…" joins the same mark (its words added), so taps and a typed note go in one line. Owner, Dec 27: the
+  phone's prompt() stopped the music (play had to be tapped again), so the words go in a box inside the panel
+  (`.tester-note`, 16 px so the iPhone doesn't zoom): nothing saves while it has focus; Done/Enter or tapping away saves the
+  mark 1.2 s later (`testerNoteDone`). Added "Not enough crowd/tuning" (`few`, after Too much).
 - **"Complete show" everywhere** (owner, Dec 27: "Original night ›" on Miracle Set songs was confusing; pick 1): every link to a
   song's full night reads "Complete show ›" (Miracle Set and Ticket Stub songs; On Tour card, was "Hear this whole night ›";
   On Tour's Song by song, was "Whole night ›"), the setlist links "Complete show <date> ›" (no "of" anywhere now), and where

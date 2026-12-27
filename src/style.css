@@ -1473,7 +1473,6 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .sh-card .tester { background: #f1f3f7; border-color: #aab1be; }
 .sh-card .tester-head, .sh-card .tester-mark, .sh-card .tester-share { color: #1d2b52; }
 .sh-card .tester-mark { background: #fff; border-color: #aab1be; }
-.tester-mark:last-child { grid-column: 1 / -1; }
 
 /* the song's name closes its open nights list (owner, Dec 27) */
 .nm-close { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
@@ -1487,3 +1486,6 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .tester-mark.lit { background: #fff; color: #1d2b52; border-color: #fff; font-weight: 700; }
 .tester-mark.great.lit { background: #fff; box-shadow: 0 0 0 3px #f6d98b; }
 .sh-card .tester-mark.lit { background: #1d2b52; color: #fff; border-color: #1d2b52; }
+
+.tester-note { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px; border-radius: 8px; border: 1px solid #fff; font: 16px var(--type); }
+.tester-note[hidden] { display: none; }

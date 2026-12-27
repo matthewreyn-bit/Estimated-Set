@@ -1343,6 +1343,7 @@ const TESTER_MARKS = [
   ['great', 'Sounded great'],
   ['first', 'No crowd/tuning on first song'],
   ['long', 'Too much crowd/tuning'],
+  ['few', 'Not enough crowd/tuning'],
   ['quiet', 'Crowd/tuning too quiet'],
   ['jump', 'Too loud / volume jump'],
   ['abrupt', 'Cut off / abrupt change'],
@@ -1353,6 +1354,7 @@ function testerPanel() {
   if (!state.tester) return '';
   return `<div class="tester"><p class="tester-head">${tPick ? 'Tap any others · saving in a moment' : 'Tester mode · tap what you just heard'}</p>
     <div class="tester-marks">${TESTER_MARKS.map(([k, t]) => `<button class="tester-mark${k === 'great' ? ' great' : ''}${tPick?.keys.has(k) ? ' lit' : ''}" data-action="tester-mark" data-k="${k}">${t}</button>`).join('')}</div>
+    <input class="tester-note" type="text" enterkeyhint="done" placeholder="What did you hear? A few words" aria-label="What did you hear?" hidden>
     <button class="tester-share" data-action="tester-share">Share log</button></div>`;
 }
 // Several at once (owner, Dec 27: "too abrupt and too loud"): taps within 3 s of each other light up together and go in the
@@ -1361,11 +1363,8 @@ const TESTER_WAIT = 5000;
 let tPick = null; // { keys: Map(k -> label), song, change, timer }
 function testerMark(k) {
   let label = TESTER_MARKS.find((x) => x[0] === k)?.[1] || k;
-  if (k === 'other') {
-    const what = prompt('What did you hear? (a few words)');
-    if (what == null) return;
-    label = `Something else: ${what.trim() || '(no words)'}`;
-  }
+  // Something else: a box in the panel, not the phone's prompt (owner, Dec 27: the prompt stopped the music)
+  if (k === 'other' && !tPick?.keys.has('other')) label = 'Something else: (no words)';
   if (!tPick) {
     const e = curEntry();
     const at = fmtTime(player.time().t);
@@ -1373,12 +1372,28 @@ function testerMark(k) {
       song: e ? `song ${state.cur + 1} ${e.items.map((x) => state.ghost.items[x]?.name).join(' > ')} at ${at}` : 'nothing playing',
       change: [...player.log].reverse().find((l) => /next song|first song|join|blend|from memory|loading|moved to|tapped/i.test(l) && !/TESTER/.test(l)) };
   }
-  if (tPick.keys.has(k) && k !== 'other') tPick.keys.delete(k); else tPick.keys.set(k, label);
+  if (tPick.keys.has(k)) tPick.keys.delete(k); else tPick.keys.set(k, label);
   clearTimeout(tPick.timer);
   testerLights();
   if (!tPick.keys.size) { tPick = null; return testerLights(); }
+  const box = $('.tester-note');
+  if (k === 'other' && tPick.keys.has('other') && box) { tPick.timer = null; box.hidden = false; box.value = ''; box.focus(); return; } // saved once typed
+  if (box && !box.hidden && document.activeElement === box) return;
   tPick.timer = setTimeout(testerCommit, TESTER_WAIT);
 }
+function testerNoteDone(box = $('.tester-note')) {
+  if (!box || (box.hidden && !box.value)) { if (tPick && !tPick.timer) tPick.timer = setTimeout(testerCommit, TESTER_WAIT); return; }
+  const words = box.value.trim();
+  box.hidden = true;
+  box.value = '';
+  if (!tPick) return;
+  if (tPick.keys.has('other')) tPick.keys.set('other', `Something else: ${words || '(no words)'}`);
+  clearTimeout(tPick.timer);
+  tPick.timer = setTimeout(testerCommit, words ? 1200 : TESTER_WAIT);
+}
+// (a redraw while typing replaces the box: the words go in from the old one)
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.classList?.contains('tester-note')) { ev.preventDefault(); ev.target.blur(); } });
+document.addEventListener('focusout', (ev) => { if (ev.target.classList?.contains('tester-note')) testerNoteDone(ev.target); });
 function testerLights() {
   document.querySelectorAll('.tester-mark').forEach((b) => b.classList.toggle('lit', !!tPick?.keys.has(b.dataset.k)));
   document.querySelectorAll('.tester-head').forEach((h) => { h.textContent = tPick ? 'Tap any others · saving in a moment' : 'Tester mode · tap what you just heard'; });
@@ -1392,6 +1407,7 @@ function testerCommit() {
   toast(`Marked: ${labels.map((l) => l.replace(/…$/, '')).join(' + ')}`, 2200);
 }
 async function testerShare() {
+  testerNoteDone();
   testerCommit(); // taps still waiting go in first
   const log = player.log;
   const marks = log.filter((l) => l.includes('★ TESTER'));
