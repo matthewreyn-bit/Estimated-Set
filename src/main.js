@@ -82,6 +82,7 @@ const LS_SONGS = 'ghost-setlist:saved-songs'; // songs hearted on Now playing (o
 const LS_SOURCES = 'estimated-setlist:show-sources';
 const LS_BEST = 'estimated-setlist:best-sound';
 const LS_KEEP = 'estimated-setlist:keep-segues';
+const LS_TESTER = 'estimated-setlist:tester';
 const LS_POS = 'estimated-setlist:position'; // the song and time last played, to pick up there
 const MAX_TRIM_IN = 85; // seconds of tuning skipped at most at the start of a track (the first 90 s are analysed)
 const MAX_TRIM_CUT = 60; // a longer cut is used only after a long break in the music (LONG_GAP_TRIM)
@@ -121,6 +122,7 @@ const state = {
   savedTours: load(LS_TOURS, []), // [{ seed, meta, items: [{ name, date, srcPos, label, order }], savedAt }]
   showSources: load(LS_SOURCES, false), // off by default, so the show plays as one night
   bestSound: load(LS_BEST, true), // soundboard nights first; audience tapes only when needed
+  tester: load(LS_TESTER, false), // the owner's listening test: tap what you hear, it marks the log (Dec 27)
   keepSegues: load(LS_KEEP, true), // a segue no other night played comes whole from the original night
 };
 // a saved Miracle Set changed before saved sets kept themselves saved (Dec 23) catches its copy in Saved up when the app opens
@@ -1322,11 +1324,54 @@ function playingView() {
     <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
   </div>
   <button class="come-down" data-action="come-down">Come down</button>
+  ${testerPanel()}
   <section class="sheet label">
     <div class="sheet-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${sourcesButton()}</div>
     ${setlistGroups((it2, k) => songRow(it2, k), { skipFirstLabel: true })}
     <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>
   </section>`;
+}
+
+// ---------------------------------------------------------- tester mode ---
+// The owner's listening test (Dec 27): tap what you hear; each tap marks the playback log with the song, the second and
+// the last change of song, so a report needs no journal. "Share log" sends the marks first, then the whole log.
+const TESTER_MARKS = [
+  ['great', 'Sounded great'],
+  ['first', 'No crowd/tuning on first song'],
+  ['long', 'Too much crowd/tuning'],
+  ['quiet', 'Crowd/tuning too quiet'],
+  ['jump', 'Too loud / volume jump'],
+  ['abrupt', 'Cut off / abrupt change'],
+  ['gap', 'Gap or silence'],
+  ['other', 'Something else…'],
+];
+function testerPanel() {
+  if (!state.tester) return '';
+  return `<div class="tester"><p class="tester-head">Tester mode · tap what you just heard</p>
+    <div class="tester-marks">${TESTER_MARKS.map(([k, t]) => `<button class="tester-mark${k === 'great' ? ' great' : ''}" data-action="tester-mark" data-k="${k}">${t}</button>`).join('')}</div>
+    <button class="tester-share" data-action="tester-share">Share log</button></div>`;
+}
+function testerMark(k) {
+  let label = TESTER_MARKS.find((x) => x[0] === k)?.[1] || k;
+  if (k === 'other') {
+    const what = prompt('What did you hear? (a few words)');
+    if (what == null) return;
+    label = `Something else: ${what.trim() || '(no words)'}`;
+  }
+  const e = curEntry();
+  const at = fmtTime(player.time().t);
+  const song = e ? `song ${state.cur + 1} ${e.items.map((x) => state.ghost.items[x]?.name).join(' > ')} at ${at}` : 'nothing playing';
+  const change = [...player.log].reverse().find((l) => /next song|first song|join|blend|from memory|loading|moved to|tapped/i.test(l) && !/TESTER/.test(l));
+  player.note(`★ TESTER ${label} · ${song}${change ? ` · last change: ${change}` : ''}`);
+  toast(`Marked: ${label.replace(/…$/, '')}`, 1800);
+}
+async function testerShare() {
+  const log = player.log;
+  const marks = log.filter((l) => l.includes('★ TESTER'));
+  const text = `Tester marks (${marks.length}):\n${marks.join('\n') || 'none'}\n\nFull log:\n${log.join('\n')}\n${navigator.userAgent}`;
+  try { if (navigator.share) return await navigator.share({ title: 'Estimated Setlist log', text }); } catch (err) { if (err?.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into a message to Claude.'); }
+  catch { toast('Couldn\'t share: use Copy the log under the gear.'); }
 }
 
 function miniSub() {
@@ -2858,6 +2903,7 @@ function shuffleCard(onPlaying = false) {
       <button class="ctl" data-action="next" aria-label="Next song">${icon('next')}</button>
     </div>
     <button class="come-down" data-action="come-down">Come down</button>
+    ${testerPanel()}
     ${tourSongs()}
   </section>`;
 }
@@ -3372,6 +3418,10 @@ function settingsView() {
       <div><b>Enhanced playback</b><small>Crossfades between nights, even volume between tapes and faster skips. Still being tested on iPhone: if songs don't start, turn it off. Turning it on or off reloads the page.</small></div>
       <label class="switch"><input type="checkbox" data-action="enhanced" ${player.enhanced ? 'checked' : ''} aria-label="Enhanced playback"><span></span></label>
     </div>
+    <div class="setting">
+      <div><b>Tester mode</b><small>Buttons under the controls on Playing to mark what you hear in a transition, and Share log to send it.</small></div>
+      <label class="switch"><input type="checkbox" data-action="tester" ${state.tester ? 'checked' : ''} aria-label="Tester mode"><span></span></label>
+    </div>
     <p class="fine playback-mode">Version of ${typeof __BUILD__ === 'undefined' ? 'today (test copy)' : new Date(parseInt(__BUILD__, 36)).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.</p>
     <p class="fine playback-mode">Playback on this device: ${player.seamless ? 'seamless segues' : 'standard (segues may have a tiny gap)'}${player.canCrossfade ? ', with crossfades between nights' : ''}${player.levelMatching ? ', and tapes evened out in volume' : ''}.</p>
     <p><b>Recordings</b> stream from the Internet Archive's Live Music Archive. Soundboards come first (Charlie Miller's transfers when there is one, then the most played), then matrix mixes, then the best-rated audience tape. Nothing is saved to your device.</p>
@@ -3688,6 +3738,8 @@ document.addEventListener('click', async (ev) => {
     case 'mystery-open': overlay = 'mystery'; return render();
     case 'settings': overlay = 'settings'; return render();
     case 'show-all': state.showAll = !state.showAll; return render();
+    case 'tester-mark': return testerMark(el.dataset.k);
+    case 'tester-share': return testerShare();
     case 'copy-log': {
       const text = player.log.join('\n') + '\n' + navigator.userAgent;
       try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into a message to Claude.'); }
@@ -3758,6 +3810,11 @@ document.addEventListener('change', (ev) => {
   if (ev.target.dataset.action === 'keep-segues') {
     state.keepSegues = ev.target.checked;
     try { localStorage.setItem(LS_KEEP, JSON.stringify(state.keepSegues)); } catch {}
+    return;
+  }
+  if (ev.target.dataset.action === 'tester') {
+    state.tester = ev.target.checked;
+    try { localStorage.setItem(LS_TESTER, JSON.stringify(state.tester)); } catch {}
     return;
   }
   if (ev.target.dataset.action === 'best-sound') {

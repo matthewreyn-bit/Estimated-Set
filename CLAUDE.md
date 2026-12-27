@@ -1129,6 +1129,13 @@ Done:
   fun." (was "as a social thing"). Kept in case the owner revises: as a way to dig in / as a deep dive (Claude's pick) / as a
   way to explore / as a trip through the tapes / as a way to get to know the music / as a listening adventure. Versions of "trip through the tapes" offered, also kept: a long, strange trip through the tapes / a trip through
   the vault / the archives / a ramble through the tapes / a way to wander the tapes / a road trip through the tapes.
+- **Tester mode** (owner, Dec 27: a journal of transition problems was tedious): a switch in About (`estimated-setlist:tester`,
+  off by default) shows a panel under the controls on Playing and the On Tour card (`testerPanel`): Sounded great (gold, so
+  fixes don't break what works), No crowd/tuning on first song, Too much crowd/tuning, Crowd/tuning too quiet, Too loud /
+  volume jump, Cut off / abrupt change, Gap or silence, Something else… (asks for a few words). Each tap writes a
+  "★ TESTER <mark> · song N <name> at m:ss · last change: <the last change line>" line in the playback log (`testerMark`).
+  Share log (`testerShare`) opens the iPhone share sheet with the marks first, then the whole log (copies it if sharing fails).
+  No server: the owner pastes it into the chat. Reading a report: find the ★ lines, then the lines before them.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

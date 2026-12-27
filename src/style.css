@@ -1461,3 +1461,16 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .loading-note.np-wait { text-align: center; align-items: center; margin: 2px 0 12px; gap: 5px; }
 .loading-note.np-wait b { font: 700 22px/1.2 var(--display); color: #f6d98b; text-shadow: 0 1px 3px rgba(0,0,0,.45); text-wrap: balance; }
 .loading-note.np-wait small { font: 12px var(--type); letter-spacing: .06em; text-transform: uppercase; color: #e9b95c; opacity: 1; }
+
+/* Tester mode (owner, Dec 27): tap what you hear */
+.tester { margin: 10px 0 14px; padding: 10px; border-radius: 12px; background: rgba(8, 20, 48, .55); border: 1px solid rgba(255,255,255,.25); }
+.tester-head { margin: 0 0 8px; font: 11px var(--type); letter-spacing: .08em; text-transform: uppercase; color: #fff; text-align: center; }
+.tester-marks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tester-mark { font: 12px/1.2 var(--type); color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.4); border-radius: 8px; padding: 8px 6px; min-height: 40px; }
+.tester-mark:active { background: rgba(255,255,255,.35); }
+.tester-mark.great { grid-column: 1 / -1; background: #f6d98b; color: #1d2b52; border-color: #f6d98b; font-weight: 700; }
+.tester-share { display: block; margin: 8px auto 0; font: 12px var(--type); color: #fff; background: none; border: 0; text-decoration: underline dotted; padding: 6px; }
+.sh-card .tester { background: #f1f3f7; border-color: #aab1be; }
+.sh-card .tester-head, .sh-card .tester-mark, .sh-card .tester-share { color: #1d2b52; }
+.sh-card .tester-mark { background: #fff; border-color: #aab1be; }
+.tester-mark:last-child { grid-column: 1 / -1; }
