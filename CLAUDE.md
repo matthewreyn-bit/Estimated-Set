@@ -1125,6 +1125,9 @@ Done:
   holds the name: Stanford was played at two halls), "Their first/last show of 1977.", "Their first show in five weeks." /
   "Their last show for three months." (gaps of 21+ days; not tour names, whose month bounds are approximate), Europe '72/'74
   and Egypt. Sunshine Daydream, reprises, jams, Drums and Space never count as rare or staple songs.
+- About, "Why Estimated?" (owner's pick 4, Dec 27): "As a historical record it's lunacy, but as a rabbit hole, it's pretty
+  fun." (was "as a social thing"). Kept in case the owner revises: as a way to dig in / as a deep dive (Claude's pick) / as a
+  way to explore / as a trip through the tapes / as a way to get to know the music / as a listening adventure.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
