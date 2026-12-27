@@ -1,7 +1,7 @@
 {
   "name": "Estimated Setlist",
   "short_name": "Estimated Setlist",
-  "description": "Same show. Different nights.",
+  "description": "One real setlist, rebuilt from shows across the same year.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

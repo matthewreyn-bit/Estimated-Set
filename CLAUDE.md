@@ -1182,6 +1182,9 @@ Done:
   by song").
 - **Song notes on Playing** (owner's pick B, Dec 27: the white "Segue kept" pill looked like a button): the note's name
   (Segue kept, One track, Reprise, Drums, Own version) is a small gold letter-spaced label above its sentence (`.note-pill`).
+- **Tonight tagline** (owner's pick, Dec 27: "Same show. Different nights." left "same as what?"): "One real setlist, rebuilt
+  from shows across the same year." (true even for kept segues and songs from the setlist's own show; avoid "every song from a
+  different show" and "other shows").
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

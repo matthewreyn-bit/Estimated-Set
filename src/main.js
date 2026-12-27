@@ -1235,7 +1235,7 @@ function tonightView() {
   <header class="top">
     <div>
       <h1 class="brand">Estimated Setlist</h1>
-      <p class="tagline">Same show. Different nights.</p>
+      <p class="tagline">One real setlist, rebuilt from shows across the same year.</p>
     </div>
     <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
   </header>
@@ -2810,7 +2810,7 @@ function tonightAway() {
     ${g.shuffle ? roadIcon(40) : ''}<span><small>${esc(label)}</small><b>${esc(e.items.map((k) => g.items[k].name).join(' > '))}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}</em></span></button>
     <button class="ctl" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button></div>`;
   const m = tonightShow();
-  if (!m) return `<header class="top"><div><h1 class="brand">Estimated Setlist</h1><p class="tagline">Same show. Different nights.</p></div><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></header>${strip}`;
+  if (!m) return `<header class="top"><div><h1 class="brand">Estimated Setlist</h1><p class="tagline">One real setlist, rebuilt from shows across the same year.</p></div><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></header>${strip}`;
   // the whole Tonight page for your Estimated Setlist, as when nothing plays (owner, Dec 21: the year buttons, Mystery
   // mode, New nights and Save show had gone), its buttons acting on it without stopping what plays
   return onMix(() => {
