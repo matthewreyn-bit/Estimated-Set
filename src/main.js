@@ -2091,7 +2091,7 @@ function boysLineUp() {
 
 function wishView() {
   const head = `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">${state.stub || state.stubFinding ? 'You were there' : 'Miracle Set'}</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div>
-    <p class="tagline">${state.stub || state.stubFinding ? 'Your night, sent back in time.' : 'Your songs, from the nights you choose'}</p></div></header>`;
+    <p class="tagline">${state.stub || state.stubFinding ? 'Your night, rebuilt song by song.' : 'Your songs, from the nights you choose'}</p></div></header>`;
   if (!songIndex || !loved || loved instanceof Promise) {
     Promise.all([loadSongIndex(), loadLoved()]).then(() => state.view === 'wish' && render(), () => toast("Couldn't load the songs. Check your connection."));
     return `${head}<p class="empty">Loading the songs…</p>`;
@@ -2135,7 +2135,7 @@ function wishView() {
     if (showBars && !o.some((r) => r.set === 3)) rows += enc();
   }
   return `${head}
-  <button class="tk-line" data-action="stub-open">${TICKET}<span><b>You were there. Go again</b><small>Your night, sent back in time.</small></span></button>
+  <button class="tk-line" data-action="stub-open">${TICKET}<span><b>You were there. Go again</b><small>Your night, rebuilt song by song.</small></span></button>
   <section class="card label paper wish">
     <div class="w-head"><span class="wcoin">${coin('wish', { gold: true })}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title w-title">${esc(wishName(wishEntry()))}${w.items.length ? `<button class="w-pencil" data-action="wish-name" aria-label="Name this Miracle Set">${PENCIL}</button>` : ''}</h2></div>${w.items.length ? `<button class="np-heart w-rose ${wishSaved() ? 'saved' : ''}" data-action="wish-save" aria-label="${wishSaved() ? 'Take this Miracle Set out of Saved' : 'Save this Miracle Set'}" aria-pressed="${wishSaved()}">${icon(wishSaved() ? 'roseFill' : 'rose')}</button>` : ''}</div>
     <p class="w-lab">Songs come from</p>
@@ -2573,7 +2573,7 @@ async function playStub(startItem = 0) {
   if (!rows || !rows.every((r) => r.pick)) return;
   const list = rows.map((r) => ({ name: r.name, date: r.pick.date, srcPos: r.pick.srcPos, label: r.label }));
   const make = wishMaker(list);
-  return startVersions([], list, 0, { title: 'Ticket Stub', sub: `${fmtDate(sh.day)} ${shortVenue(sh.venue)}, sent back in time` },
+  return startVersions([], list, 0, { title: 'Ticket Stub', sub: `${fmtDate(sh.day)} ${shortVenue(sh.venue)}, rebuilt song by song` },
     { stub: sh.date }, (era) => ({ ...make(era), wish: false, song: 'Ticket Stub' }), { startItem });
 }
 function toggleStub() {

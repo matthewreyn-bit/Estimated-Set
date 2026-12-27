@@ -1177,6 +1177,9 @@ Done:
 - **Waiting lines** (owner, Dec 27): the first of each day is the owner's original "We're trying to get everything exactly
   perfect…" again (it fits in two lines like the "exactly right" version), the second of each day "This is what they call dead
   air…" (`LS_BANTER_DAY2`), which then joins the others drawn at random.
+- **Ticket Stub tagline** (owner, Dec 27: "sent back in time" isn't true for a 1970s stub): "Your night, rebuilt song by
+  song." on the stub page, the "You were there. Go again" link, and the playing show's subtitle ("<date> <venue>, rebuilt song
+  by song").
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
