@@ -598,6 +598,7 @@ function endOfShow() {
   if (isVersions()) {
     overlay = 'after';
     state.afterMode = 'end';
+    afterAuto();
     return render();
   }
   toast(`That's the complete show.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000);
@@ -3123,6 +3124,21 @@ function renderOverlay() {
  */
 let roadFrom = '';
 let roadTimer = null;
+// at the end of a comparison, the What next card goes back to your show by itself after 10 s of nothing tapped
+let afterTimer = null;
+function afterAuto() {
+  clearTimeout(afterTimer);
+  afterTimer = setTimeout(() => {
+    if (overlay === 'after' && state.afterMode === 'end') afterOutside();
+  }, AFTER_WAIT);
+}
+const AFTER_WAIT = 10000;
+function afterOutside() {
+  clearTimeout(afterTimer);
+  overlay = null;
+  if (state.afterMode === 'end' && state.mix) return backToMix({ play: true });
+  render();
+}
 /** A show has ended and the tour has started: the moving road, the song on now, and the way back to your show. */
 function roadView() {
   const g = state.ghost;
@@ -3533,9 +3549,12 @@ document.addEventListener('click', async (ev) => {
       overlay = null;
       render();
     }
+    // What next card (owner, Dec 27): a tap outside at the end goes back to your show; mid-comparison it just closes
+    if (ev.target.id === 'overlay' && overlay === 'after') afterOutside();
     return;
   }
   const a = el.dataset.action;
+  clearTimeout(afterTimer);
   switch (a) {
     case 'go':
       if (el.dataset.view === 'wish' && (el.classList.contains('wcoin') || el.classList.contains('tab')) && state.view !== 'wish' && coinWaveDue() && coinOk()) {
