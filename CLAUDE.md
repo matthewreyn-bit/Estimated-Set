@@ -1165,6 +1165,10 @@ Done:
   The stub's Play reads "Play my night, rebuilt" (was "Play my night", which now could mean either). A complete show opened
   from a stub (the ticket or a song's Full show) has "Back to your stub" on its gold band (`state.stubBack`, `stub-back-to`;
   was back to the Estimated Setlist). Kept as a quiet side door so the stub stays the point, not Relisten's lane.
+- About (owner's pick 3, Dec 27): the "lunacy" line left "Why Estimated?" (which now ends "...That's where it all began.")
+  and opens the introduction's third paragraph: "It's not how the tapes were meant to be heard, we know. But as a rabbit hole,
+  it's pretty fun. Think of it as a listening companion..." (a nod to the purist way of listening, right before the way back to
+  the whole concert). Not on the Welcome card.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
