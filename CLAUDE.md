@@ -1066,7 +1066,7 @@ Done:
   With 4 choices and a guess first, clues often have no room (about 1 in 5 games says "You're down to the last few…").
   Tidbits: `tidbitFacts` gathers every true fact of many kinds (only/first/last time ever, back after years, first played
   back in, three sets, rare that year, a year's staple, only show to open/close with, favorite opener, longest setlist,
-  longest stretch without a break, run of nights, times at that hall, opener and closer) and `nightTidbit` picks one at
+  longest stretch without a break, run of nights, times at that hall; reworked Dec 27, see below) and `nightTidbit` picks one at
   random, skipping the kinds of the last four reveals (`estimated-setlist:tidbit-kinds`), kept on `helps.tidbit`. Fixed a
   false fact on the way: "Their first Estimated Prophet in over three years" (2/26/77) came from the source's 2/22/74 slip.
 - **Play this show above the setlist** (owner's pick A, Dec 26: with the setlist open the button was a few scrolls down):
@@ -1117,6 +1117,14 @@ Done:
   the setlist): `.np-wait` right after `.np-title-row`, gold (#f6d98b, the gold bands' colour) Josefin 22 px, the small line in
   darker gold typewriter capitals; same rule for when it shows (`waiting()`). The setlist sheet no longer has its own; the
   Tonight and On Tour cards keep the red words on their paper.
+- **Tidbits never restate the setlist** (owner, Dec 27: "never the first and last song... info about the song, venue, tour,
+  or era... always short"): `tidbitFacts` dropped opener and closer, the only show to open/close with, favorite opener, three
+  sets, longest setlist and longest stretch without a break. Shorter wordings ("Their only He's Gone of 1976.", "They played
+  Morning Dew just five times in 1977.", "Estimated Prophet was a 1977 staple: 51 of 60 shows.", staple only at half the
+  year's shows or more). New, all counted from setlists.json: "The only time they ever played <venue>." (no other show's venue
+  holds the name: Stanford was played at two halls), "Their first/last show of 1977.", "Their first show in five weeks." /
+  "Their last show for three months." (gaps of 21+ days; not tour names, whose month bounds are approximate), Europe '72/'74
+  and Egypt. Sunshine Daydream, reprises, jams, Drums and Space never count as rare or staple songs.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

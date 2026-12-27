@@ -919,9 +919,6 @@ function tidbitFacts(tpl) {
   const add = (kind, text, strong = false) => out.push({ kind, text, strong });
   const yr = all.filter((x) => x.day.startsWith(year));
   const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
-  const songsOf = (x) => x.names.filter((n) => !NOT_A_SONG.test(n));
-  const open = songsOf(me)[0];
-  const close = songsOf(me).at(-1);
   if (setlistsReady()) {
     if (!songHistory) {
       const raw = new Map();
@@ -937,7 +934,7 @@ function tidbitFacts(tpl) {
     const firsts = names.filter((n) => songHistory.get(n)?.[0] === me.day && !lone(n));
     if (firsts.length) {
       const list = firsts.length > 4 ? [...firsts.slice(0, 3), `${NUMWORD[firsts.length - 3] || firsts.length - 3} more`] : firsts;
-      add('first', `The first time they ever played ${and(list)}${firsts.length === 1 && open === firsts[0] ? ', and they opened the show with it' : ''}.`, true);
+      add('first', `The first time they ever played ${and(list)}.`, true);
     }
     const lasts = names.filter((n) => songHistory.get(n)?.at(-1) === me.day && songHistory.get(n).length > 1 && !lone(n));
     if (lasts.length) add('last', `The last time they ever played ${and(lasts.slice(0, 3))}.`, true);
@@ -960,35 +957,14 @@ function tidbitFacts(tpl) {
       return [n, ds[0]];
     }).filter(([, d]) => d && +year - +d.slice(0, 4) >= 5).sort((a, b) => (a[1] < b[1] ? -1 : 1))[0];
     if (since) add('since', `They first played ${since[0]} back in ${since[1].slice(0, 4)}.`);
-    if (me.sets >= 3) add('sets', `${me.sets === 3 ? 'Three' : me.sets} sets that night, not the usual two.`);
   }
   const count = (n) => yr.filter((x) => x.names.includes(n)).length;
-  const byCount = names.map((n) => [n, count(n)]).sort((a, b) => a[1] - b[1]);
-  const rare = byCount[0];
-  if (rare[1] === 1) add('rare', `They played ${rare[0]} only once in ${year}, and this was the night.`, true);
-  else if (rare[1] <= 5) add('rare', `${rare[0]} was a rare treat in ${year}: they played it just ${NUMWORD[rare[1]]} times all year, and this was one.`);
-  const top = byCount.at(-1);
-  if (top[1] >= 25 && yr.length >= 30) add('staple', `${top[0]} was a ${year} staple: they played it at ${top[1]} of ${yr.length} shows that year.`);
-  const opens = yr.map((x) => songsOf(x)[0]);
-  if (open && opens.filter((o) => o === open).length === 1) add('open', `The only show of ${year} to open with ${open}.`, true);
-  else if (open) {
-    const tally = {};
-    opens.forEach((o) => { tally[o] = (tally[o] || 0) + 1; });
-    const fav = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
-    if (fav && fav[0] === open && fav[1] >= 5) add('opener', `${open} was their favorite way to open a show in ${year}: ${fav[1]} times, this night among them.`);
-  }
-  if (close && yr.filter((x) => songsOf(x).at(-1) === close).length === 1) add('close', `The only show of ${year} to end with ${close}.`, true);
-  // how long the night was
-  const len = songsOf(me).length;
-  const lens = yr.map((x) => songsOf(x).length).sort((a, b) => b - a);
-  if (yr.length >= 10 && len === lens[0]) add('long', `${len} songs: the longest setlist of ${year}.`, true);
-  else if (yr.length >= 10 && len >= lens[Math.floor(lens.length / 10)]) add('long', `${len} songs that night, one of the longest setlists of ${year}.`);
-  // the longest stretch without a break
-  let run = [], best = [];
-  me.names.forEach((n, i) => { run.push(n); if (!me.segs[i]) { if (run.length > best.length) best = run; run = []; } });
-  if (run.length > best.length) best = run;
-  const chain = best.filter((n) => !NOT_A_SONG.test(n));
-  if (chain.length >= 4) add('segue', `A ${NUMWORD[chain.length] || chain.length}-song stretch without a break that night, from ${chain[0]} to ${chain.at(-1)}.`);
+  const byCount = names.filter((n) => !/Sunshine Daydream|Reprise|Jam\b|Drums|Space/i.test(n)).map((n) => [n, count(n)]).sort((a, b) => a[1] - b[1]);
+  const rare = byCount[0] || ['', 99];
+  if (rare[1] === 1) add('rare', `Their only ${rare[0]} of ${year}.`, true);
+  else if (rare[1] <= 5) add('rare', `They played ${rare[0]} just ${NUMWORD[rare[1]]} times in ${year}.`);
+  const top = byCount.at(-1) || ['', 0];
+  if (top[1] >= yr.length / 2 && top[1] >= 25 && yr.length >= 30) add('staple', `${top[0]} was a ${year} staple: ${top[1]} of ${yr.length} shows.`);
   // nights at one hall
   const sorted = all.filter((x) => x.venue === me.venue).sort((a, b) => (a.day < b.day ? -1 : 1));
   const k = sorted.findIndex((x) => x.day === me.day);
@@ -1001,7 +977,25 @@ function tidbitFacts(tpl) {
     const there = yr.filter((x) => x.venue === me.venue).length;
     if (there >= 4 && !(n >= 2 && n === there)) add('hall', `They played ${shortVenue(me.venue)} ${NUMWORD[there] || there} times in ${year}.`);
   }
-  if (open && close && open !== close) add('bookends', `They opened with ${open} and closed with ${close}.`);
+  // the venue, the tour, the year (owner, Dec 27: song, venue, tour or era trivia, never what the setlist already shows)
+  const sv = shortVenue(me.venue);
+  if (setlistsReady() && sorted.length === 1 && all.every((x) => x === me || !x.venue.includes(sv))) add('venue', `The only time they ever played ${shortVenue(me.venue)}.`, true);
+  const days = yr.map((x) => x.day).sort();
+  if (yr.length >= 10 && days[0] === me.day) add('year', `Their first show of ${year}.`);
+  if (yr.length >= 10 && days.at(-1) === me.day) add('year', `Their last show of ${year}.`);
+  // time off the road, from the gaps between shows (exact, unlike the month-based tour names)
+  const span = (d) => (d >= 56 ? `${NUMWORD[Math.round(d / 30)] || Math.round(d / 30)} months` : `${NUMWORD[Math.floor(d / 7)]} weeks`);
+  const di = days.indexOf(me.day);
+  if (setlistsReady() && di >= 0) {
+    const allDays = [...new Set(all.map((x) => x.day))].sort();
+    const j = allDays.indexOf(me.day);
+    const before = j > 0 ? dayNo(me.day) - dayNo(allDays[j - 1]) : 0;
+    const after = j < allDays.length - 1 ? dayNo(allDays[j + 1]) - dayNo(me.day) : 0;
+    if (before >= 21) add('road', `Their first show in ${span(before)}.`);
+    else if (after >= 21) add('road', `Their last show for ${span(after)}.`);
+  }
+  const tour = tourOf(me.day);
+  if (/^(Europe|Egypt)/.test(tour)) add('tour', /^Egypt/.test(tour) ? 'One of three nights by the pyramids in Egypt.' : `From the ${tourName(tour)}.`);
   return out;
 }
 
