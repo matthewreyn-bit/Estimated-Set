@@ -1357,7 +1357,7 @@ function testerPanel() {
 }
 // Several at once (owner, Dec 27: "too abrupt and too loud"): taps within 3 s of each other light up together and go in the
 // log as one mark, with the song and second of the first tap; a second tap on a lit one takes it back out.
-const TESTER_WAIT = 3000;
+const TESTER_WAIT = 5000;
 let tPick = null; // { keys: Map(k -> label), song, change, timer }
 function testerMark(k) {
   let label = TESTER_MARKS.find((x) => x[0] === k)?.[1] || k;
