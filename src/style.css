@@ -1443,3 +1443,15 @@ body.trip .mini-toggle { background: radial-gradient(circle, #fff 0, #fff 40%, #
 .ctl.big, .mini-toggle, .sh-now .ctl, .np-strip .ctl {
   background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(70,0,0,.22) 0 1.5deg, rgba(255,225,215,.28) 1.5deg 3deg, transparent 3deg 9deg),
     radial-gradient(circle, #e3342f 0, #c62a24 100%); }
+/* psychedelic mode: the red buttons take the menu bar's warm coin and its rays (owner, Dec 27), drifting with it */
+body.trip .btn-play, body.trip .pill-red, body.trip .after-opt.main {
+  background: repeating-conic-gradient(from -90deg at 50% 135%, rgba(60,5,10,.3) 0 .35deg, rgba(255,215,184,.3) .35deg .7deg, transparent .7deg 2.6deg),
+    linear-gradient(180deg, #e0552a 0, #9e1f1c 55%, #4a0a10 100%);
+  color: #fff3e8; border-color: #ffd7b8; box-shadow: inset 0 0 0 1.5px #ffd7b8, 0 4px 14px rgba(40,5,10,.4);
+  filter: hue-rotate(var(--trip-hue, 0deg)); transition: filter .25s linear; }
+body.trip .btn-play svg, body.trip .pill-red svg { color: #fff3e8; }
+body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .np-strip .ctl {
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(60,5,10,.3) 0 1.5deg, rgba(255,215,184,.3) 1.5deg 3deg, transparent 3deg 9deg),
+    radial-gradient(circle, #e0552a 0, #9e1f1c 60%, #4a0a10 100%);
+  color: #fff3e8; box-shadow: inset 0 0 0 1.5px #ffd7b8, 0 0 18px 4px rgba(224,85,42,.45);
+  filter: hue-rotate(var(--trip-hue, 0deg)); transition: filter .25s linear; }

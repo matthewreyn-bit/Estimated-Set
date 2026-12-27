@@ -1094,6 +1094,8 @@ Done:
   the show, Keep rolling, Back to your show, the Mystery mode pill) has the original night band's rays fanning up from below;
   round play buttons (`.ctl.big`, `.mini-toggle`, `.sh-now .ctl`, `.np-strip .ctl`) rays from the centre (from below looked
   blotchy). Same red. Flat: outline buttons, red words, switches, lines, small icons, "Not this one", the stub's ticket.
+  In psychedelic mode they take the menu bar's warm coin with its rays (owner, Dec 27; replaces the light to white of Dec 23/26),
+  cream words, drifting in hue with the bar (end of style.css).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
