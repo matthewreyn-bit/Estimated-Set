@@ -1096,7 +1096,7 @@ body.typing #view { padding-bottom: 75vh; }
 /* Miracle Set page: "Change night" and "Whole night" are links of their own under the song (owner, Dec 21), well apart
    from the song and its play button, so a tap meant to play never opens a night */
 .w-main-col { display: flex; flex-direction: column; min-width: 0; }
-.w-links { display: flex; gap: 22px; margin: 2px 0 4px; }
+.w-links { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 0; margin: 2px 0 4px; min-width: 0; }
 button.w-night-link { background: none; border: 0; padding: 6px 0; cursor: pointer; white-space: nowrap; }
 
 /* the set break and encore as two thin red lines with their names (owner, Dec 21: "too cluttered") */
@@ -1474,3 +1474,4 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .sh-card .tester-head, .sh-card .tester-mark, .sh-card .tester-share { color: #1d2b52; }
 .sh-card .tester-mark { background: #fff; border-color: #aab1be; }
 .tester-mark:last-child { grid-column: 1 / -1; }
+.w-links:has(.w-whole) button.w-night-link { padding: 4px 0; } /* two links stack on most phones once the date is in (Dec 27) */
