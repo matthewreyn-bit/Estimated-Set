@@ -1623,7 +1623,7 @@ function versionsCard(s, i) {
     ? list.length < 4 ? `<p class="fine">${list.length === 1 ? 'No other year has' : `Only ${numWord(list.length - 1)} other year${list.length === 2 ? ' has' : 's have'}`} ${esc(song)} on tape here.</p>` : ''
     : list.length < 3 ? `<p class="fine">Only ${list.length === 1 ? 'this night has' : `${list.length} nights have`} ${esc(song)} on tape in ${s.date.slice(0, 4)}.</p>` : '';
   return `<div class="card label log versions">${seg}
-    <p class="set-label">${esc(song)}${span === 'years' ? `, ${when}` : ` across ${when}`}</p>
+    <p class="set-label"><button class="v-close" data-action="versions" data-i="${i}" aria-label="Close the 3 nights">${esc(song)}${span === 'years' ? `, ${when}` : ` across ${when}`}&nbsp;<span class="nm-up">⌃</span></button></p>
     <div class="setlist">${rows}</div>${few}
     <div class="versions-actions">
       <button class="btn-play" data-action="play-versions" data-i="${i}" data-k="0">${icon('play')}<span>${playAllLabel(list.length)}</span></button>
@@ -3507,6 +3507,16 @@ document.addEventListener('click', (ev) => {
 // An open "Other versions" list closes with a tap anywhere off it (owner, Dec 27: no easy way out once scrolled, and a tap
 // on another song played it): that tap only closes the list. The tabs and the mini player still work (and close it too).
 document.addEventListener('click', (ev) => {
+  // Same song, 3 nights on Saved closes the same way (owner, Dec 27)
+  if (state.view === 'saved' && state.versionsOpen != null && !overlay) {
+    const t = ev.target;
+    if (t.closest('.versions') || t.closest(`.versions-link[data-i="${state.versionsOpen}"]`)) return;
+    state.versionsOpen = null;
+    if (t.closest('#tabs, #mini, #toast')) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    return render();
+  }
   if (state.view !== 'wish' || state.wishChange == null || overlay) return;
   const t = ev.target;
   if (t.closest('.w-change') || t.closest(`.w-item[data-k="${state.wishChange}"] .w-links`)) return;

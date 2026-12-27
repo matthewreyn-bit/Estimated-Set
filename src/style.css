@@ -1489,3 +1489,4 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 
 .tester-note { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px; border-radius: 8px; border: 1px solid #fff; font: 16px var(--type); }
 .tester-note[hidden] { display: none; }
+.v-close { background: none; border: 0; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; text-align: inherit; }

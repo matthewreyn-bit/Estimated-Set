@@ -1159,6 +1159,8 @@ Done:
   and 2, no new button): a tap anywhere off the open list only closes it (capture-phase click listener before the actions one;
   the tabs, mini player and toast still act, and close it too); the song's name at the top of the list is a button with a red
   ⌃ (`.nm-close`, `wishResults(name, closeK)`). "Close ⌃" under the song stays. Picking a night still swaps and closes.
+  The Saved page's "Same song, 3 nights" card closes the same way (owner, Dec 27): a tap off the card only closes it, and
+  its title ("Scarlet Begonias across 1977 ⌃", `.v-close`) closes it; "Close 3 nights" stays.
 - **The ticket plays the real show** (owner, Dec 27, hint A, wording pick 1): tapping the Ticket Stub's ticket (`stub-real`,
   role=button) plays that night complete in the app when we have it (`stubOurs`: a year on the site with a recording), else
   opens it on Relisten. Grey hint under the ticket, clear of Play: "Tap the ticket to hear the real show" (+ " on Relisten ↗").
