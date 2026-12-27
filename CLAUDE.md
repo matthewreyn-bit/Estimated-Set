@@ -1107,6 +1107,11 @@ Done:
   from memory"); it loads plainly only where that can't work (no header in memory, a lead-in piece, no answer in 6 s).
   Tested with fake tapes: iPhone path, drags to 2:00, back to 0:30 and to the end, all from memory, no silence, the next
   song blended in as usual; desktop path the same.
+- **Ticket Stub date search while typing** (owner, Dec 27: typing "7" listed January shows, and dates only came once the
+  date was whole): `stubFind` reads a date as it's typed: "7" or "7/" lists July shows of every year (first 80); "7/7" shows
+  within 3 days either side of July 7 in every year (`GRACE`); "7/7/8" only the 1980s; "7/7/89" that night first ("This one")
+  and the others within 3 days (nearest 3 if none). "7/89" (a number over 31 after the month) is still the whole month of
+  that year, and "77" a year. Checked on the real setlists, keystroke by keystroke.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

@@ -2432,7 +2432,7 @@ const dayNo = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.sli
 /** Shows for what was typed, and whether the first is the exact date. */
 function stubFind(q) {
   const L = setlists.list;
-  let m = q.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/) || q.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  let m = q.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); // m/d/yy: below, with a few days' grace
   if (m) {
     const iso = m[1].length === 4 ? `${m[1]}-${pad2(m[2])}-${pad2(m[3])}` : `${fullYear(m[3])}-${pad2(m[1])}-${pad2(m[2])}`;
     const exact = L.filter((s) => s.day === iso);
@@ -2441,7 +2441,25 @@ function stubFind(q) {
     return { hits: [...exact, ...near], exact: exact.length };
   }
   m = q.match(/^(\d{1,2})[/.-](\d{2}|\d{4})$/);
-  if (m) { const pre = `${fullYear(m[2])}-${pad2(m[1])}`; return { hits: L.filter((s) => s.date.startsWith(pre)) }; }
+  if (m && +m[2] > 31) { const pre = `${fullYear(m[2])}-${pad2(m[1])}`; return { hits: L.filter((s) => s.date.startsWith(pre)) }; }
+  // a date still being typed (owner, Dec 27: "7" listed January): the month first, then a few days either side of the day,
+  // then only the years that fit what's typed of the year
+  m = q.match(/^(\d{1,2})(?:[/.-](\d{1,2})?(?:[/.-](\d{1,4})?)?)?$/);
+  if (m && +m[1] >= 1 && +m[1] <= 12 && !(m[2] == null && /^\d{2}$/.test(m[1]) && q.length === 2 && +m[1] > 12)) {
+    const mo = +m[1], day = m[2] ? +m[2] : null, yr = m[3] || '';
+    const yearOk = (y) => !yr || (yr.length === 1 ? yr === '1' || y[2] === yr : yr.length === 2 && yr !== '19' ? y === `19${yr}` : y.startsWith(yr.length === 2 ? '19' : yr));
+    const inYears = L.filter((s) => yearOk(s.day.slice(0, 4)));
+    if (day == null || day < 1) return { hits: inYears.filter((s) => +s.day.slice(5, 7) === mo).slice(0, 80) };
+    const off = (s) => Math.abs(dayNo(s.day) - dayNo(`${s.day.slice(0, 4)}-${pad2(mo)}-${pad2(day)}`));
+    const GRACE = 3;
+    const near = inYears.filter((s) => off(s) <= GRACE);
+    const full = yr.length === 4 || (yr.length === 2 && yr !== '19');
+    const exact = full ? near.filter((s) => off(s) === 0) : [];
+    let rest = near.filter((s) => !exact.includes(s));
+    if (full && !near.length) rest = inYears.map((s) => [off(s), s]).sort((x, y) => x[0] - y[0]).slice(0, 3).map((x) => x[1]);
+    rest.sort((x, y) => (x.date < y.date ? -1 : 1));
+    return { hits: [...exact, ...rest].slice(0, 80), exact: exact.length };
+  }
   m = q.match(/^(19)?(\d{2})$/);
   if (m) return { hits: L.filter((s) => s.date.startsWith(`19${m[2]}`)).slice(0, 120) };
   const words = fold(q).split(/\s+/).filter(Boolean);
