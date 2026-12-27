@@ -1136,6 +1136,13 @@ Done:
   "★ TESTER <mark> · song N <name> at m:ss · last change: <the last change line>" line in the playback log (`testerMark`).
   Share log (`testerShare`) opens the iPhone share sheet with the marks first, then the whole log (copies it if sharing fails).
   No server: the owner pastes it into the chat. Reading a report: find the ★ lines, then the lines before them.
+- **"Complete show" everywhere** (owner, Dec 27: "Original night ›" on Miracle Set songs was confusing; pick 1): every link to a
+  song's full night reads "Complete show ›" (Miracle Set and Ticket Stub songs; On Tour card, was "Hear this whole night ›";
+  On Tour's Song by song, was "Whole night ›"), the setlist links "Complete show <date> ›" (no "of" anywhere now), and where
+  it lands says the same: gold band "The complete show", Tonight eyebrow, mini player, Tonight strip, "Playing the complete
+  show · …", "Play the complete show", toasts. "Original night" stays only where it means the setlist's own night (Segue
+  kept note, Keep segues together). The opening's reflected titles were mocked (A/B, then stronger A2/B2) and left out
+  (owner, Dec 27: "leave it as is for now"); the prototype diff is not in the repo.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

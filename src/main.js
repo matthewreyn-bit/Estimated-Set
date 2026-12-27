@@ -596,7 +596,7 @@ function endOfShow() {
     state.afterMode = 'end';
     return render();
   }
-  toast(`That's the whole night.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000);
+  toast(`That's the complete show.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000);
   render();
 }
 
@@ -750,7 +750,7 @@ async function playOriginal(date, eraKey = state.eraKey, startPos = null, tagPos
   persist();
   startAtSame(was, startPos == null ? 0 : state.queue.findIndex((e) => e.items.includes(startPos)), fileIdx, t);
   go('playing');
-  toast(`The whole night: ${showName(show)}`);
+  toast(`The complete show: ${showName(show)}`);
 }
 
 /**
@@ -1186,7 +1186,7 @@ function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
     // the Miracle Set too (owner, Dec 21), each song's night opening at that song
     if (isVersions() && it.date && (!nx || nx.date !== it.date || (isWish() && nx.wishK !== it.wishK))) {
       const first = isWish() ? state.ghost.items.find((x) => x.wishK === it.wishK && x.date === it.date) : state.ghost.items.find((x) => x.date === it.date);
-      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}"${isWish() ? ` data-start="${first.srcPos}"` : ''}>Complete show ${isWish() ? '' : 'of '}${fmtDate(it.date)}<span class="chev">&nbsp;›</span></button>`);
+      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}"${isWish() ? ` data-start="${first.srcPos}"` : ''}>Complete show ${fmtDate(it.date)}<span class="chev">&nbsp;›</span></button>`);
     }
   });
   if (key && !keyed) out.push(key);
@@ -1218,7 +1218,7 @@ function tonightView() {
     ? `${eraLabel()} · ${n} songs${rebuilt(g)}`
     : g.wish ? `${n} songs from ${vNights(g)} night${vNights(g) === 1 ? '' : 's'}, ${vSpan(g)}`
     : g.versions ? `${vNights(g)} nights${vSpan(g).length === 4 ? ` of ${vSpan(g)}` : `, ${vSpan(g)},`} back to back`
-    : `${esc(place(tpl))} · ${n} songs${g.original ? ' · the whole night, as played' : rebuilt(g)}`;
+    : `${esc(place(tpl))} · ${n} songs${g.original ? ' · the complete show, as played' : rebuilt(g)}`;
   return `
   <header class="top">
     <div>
@@ -1228,12 +1228,12 @@ function tonightView() {
     <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
   </header>
   <section class="card label">
-    <p class="eyebrow">${g.versions ? esc(vTitle(g)) : g.original ? 'The original night' : hidden() ? 'Mystery mode' : "Tonight's show"}</p>
+    <p class="eyebrow">${g.versions ? esc(vTitle(g)) : g.original ? 'The complete show' : hidden() ? 'Mystery mode' : "Tonight's show"}</p>
     <div class="title-row"><h2 class="show-title">${hidden() || g.original ? title
-      : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2></div>
+      : `<button class="night-link" data-action="whole-night" data-date="${tpl.date}" data-pos="${state.cur >= 0 ? curItemIndex() : ''}" aria-label="Hear the complete show of ${fmtDate(tpl.date)}">${linkText(title)}</button>`}</h2></div>
     <p class="show-sub">${sub}</p>
     ${state.cur >= 0 ? `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>` : ''}
-    ${state.cur >= 0 ? '' : `<div class="card-play"><button class="btn-play" data-action="play-show">${icon('play')}<span>${g.wish ? 'Play my Miracle Set' : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the whole night' : 'Play this show'}</span></button></div>`}
+    ${state.cur >= 0 ? '' : `<div class="card-play"><button class="btn-play" data-action="play-show">${icon('play')}<span>${g.wish ? 'Play my Miracle Set' : g.versions ? (vNights(g) === 2 ? 'Play both' : `Play all ${numWord(vNights(g))}`) : g.original ? 'Play the complete show' : 'Play this show'}</span></button></div>`}
     <div class="preview">${preview}<div class="more-row">${moreBtn}${lift}</div></div>
     <div class="card-actions" ${state.cur >= 0 && g.versions && !g.wish ? 'hidden' : ''}>
       ${g.wish ? `<button class="reshuffle-btn" data-action="go" data-view="wish"><span>Edit Miracle Set</span></button>${state.mix ? `<button class="reshuffle-btn" data-action="back-mix">${icon('prev')}<span>Back to ${backName()}</span></button>` : ''}` : g.versions ? '' : g.original
@@ -1299,21 +1299,21 @@ function playingView() {
       ${hidden() ? `<span class="tick always"><span class="tick-in">Playing an Estimated Setlist · <b>${eraLabel()} · can you name it?</b></span></span>`
         : g.wish ? `<span class="tick always"><span class="tick-in">Playing your Miracle Set · <b>${g.items.length} songs</b> · ${vNights(g)} night${vNights(g) === 1 ? '' : 's'}, ${vSpan(g)}</span></span>`
         : g.versions ? `<span class="tick always"><span class="tick-in">${esc(vTitle(g))} · <b>${esc(g.song)}</b> · ${vNights(g)} nights, ${vSpan(g)}</span></span>`
-        : g.original ? `<span class="tick always"><span class="tick-in">Playing the whole night · <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</b></span></span>`
-        : `<button class="night-link tick always" data-action="whole-night" data-date="${tpl.date}" data-pos="${i}" aria-label="Hear the whole night of ${fmtDate(tpl.date)}, at this song"><span class="tick-in">Playing the setlist of <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}<span class="chev">&nbsp;›</span></b></span></button>`}
+        : g.original ? `<span class="tick always"><span class="tick-in">Playing the complete show · <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}</b></span></span>`
+        : `<button class="night-link tick always" data-action="whole-night" data-date="${tpl.date}" data-pos="${i}" aria-label="Hear the complete show of ${fmtDate(tpl.date)}, at this song"><span class="tick-in">Playing the setlist of <b>${fmtDate(tpl.date)} ${esc(shortVenue(tpl.venue))}<span class="chev">&nbsp;›</span></b></span></button>`}
     </div>
     <div class="np-actions">
       <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
     </div>
   </header>
   ${g.versions ? `<div class="orig-banner"><p><b>${esc(vTitle(g))}</b><span>${esc(vSub(g))}</span></p>${backButton()}</div>`
-    : g.original ? `<div class="orig-banner"><p><b>The original night</b><span>${twoTapes(showByDate(g.template)) ? 'two tapes, start to finish' : 'one tape, start to finish'}</span></p>${backButton()}</div>` : ''}
+    : g.original ? `<div class="orig-banner"><p><b>The complete show</b><span>${twoTapes(showByDate(g.template)) ? 'two tapes, start to finish' : 'one tape, start to finish'}</span></p>${backButton()}</div>` : ''}
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <div class="np-title-row"><h2 class="np-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
   <p class="loading-note wait-note np-wait" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
   ${g.original ? `<p class="np-src orig-src">${g.versions ? `<button class="night-link" data-action="after-night" data-date="${src.date}" data-pos="${g.items.find((x) => x.date === src.date).srcPos}" aria-label="Hear the complete show of ${fmtDate(src.date)}">${linkText(`<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`)}</button>` : `<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`}${src.rec ? ` <span class="rec-kind">${tapeKind(src, it.srcPos)}</span>` : ''}</p>` : ''}
-  ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${tapeKind(src, it.srcPos)}</span>` : ''}</p>
+  ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the complete show this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${tapeKind(src, it.srcPos)}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
   ${g.original ? `<p class="np-link">Also on <a href="${relistenUrl(src.date)}" target="_blank" rel="noopener">Relisten ↗</a> · <a href="https://archive.org/details/${encodeURIComponent(tapeOf(src, src.trackAt[it.srcPos]))}" target="_blank" rel="noopener">Internet Archive ↗</a></p>` : ''}
   <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
@@ -1379,7 +1379,7 @@ function miniSub() {
   if (!e) return '';
   const it = state.ghost.items[e.items[0]];
   if (isVersions()) return `${vTitle(state.ghost)} · ${showName(showByDate(e.date))}`;
-  if (isOriginal()) return `The original night · ${showName(template())}`;
+  if (isOriginal()) return `The complete show · ${showName(template())}`;
   // the setlist's lone '?' has its key next to it; on its own here it confused (owner, Dec 19)
   if (state.showSources && it.kind === 'own' && hidden()) return '??/??/?? · the mystery night';
   return state.showSources ? sourceLabel(it) : hidden() ? 'Estimated Setlist' : showName(template());
@@ -1979,7 +1979,7 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
       <span class="w-main-col"><button class="w-item-main" data-action="wish-play-at" data-i="${i}" aria-label="${now ? `${esc(x.name)} is playing` : `Play ${esc(x.name)}`}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
         ${now ? '<span class="now-tag">Now playing</span>' : ''}
         <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : night ? `Chosen for you · this time ${fmtDate(night.date)}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
-        <span class="w-links"><button class="w-night-link" data-action="wish-change" data-i="${i}" aria-expanded="${state.wishChange === i}">${state.wishChange === i ? 'Close ⌃' : 'Change night ›'}</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Original night ›</button>` : ''}</span></span>
+        <span class="w-links"><button class="w-night-link" data-action="wish-change" data-i="${i}" aria-expanded="${state.wishChange === i}">${state.wishChange === i ? 'Close ⌃' : 'Change night ›'}</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Complete show ›</button>` : ''}</span></span>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>${state.wishChange === i
         ? `<div class="w-change">${wishResults(x.name)}</div>` : ''}`; // its nights open right under the song (owner, Dec 26)
 }
@@ -2438,7 +2438,7 @@ function stubView() {
       const v = r.pick && showByDate(r.pick.date);
       // played in our years but with no clean recording (a cut-off tape): said so, not "not in our years"
       const why = playedInOurYears(r.name) ? 'no clean recording yet' : 'not in our years yet';
-      return `<div class="stub-song">${r.pick && ready ? `<button class="stub-tap" data-action="stub-play" data-k="${before + j}"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b></button>` : `<b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b>`}<small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : why}</small>${r.pick ? `<span class="w-links"><button class="w-night-link" data-action="stub-whole" data-k="${before + j}">Original night ›</button></span>` : ''}</div>`;
+      return `<div class="stub-song">${r.pick && ready ? `<button class="stub-tap" data-action="stub-play" data-k="${before + j}"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b></button>` : `<b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b>`}<small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : why}</small>${r.pick ? `<span class="w-links"><button class="w-night-link" data-action="stub-whole" data-k="${before + j}">Complete show ›</button></span>` : ''}</div>`;
     }).join('')}`;
   }).join('');
   return `<button class="stub-back" data-action="stub-close">‹ My Miracle Set</button>
@@ -2750,8 +2750,8 @@ function tonightAway() {
   const g = state.ghost;
   const e = curEntry() || state.queue[0];
   const src = showByDate(e.date);
-  const label = g.shuffle ? 'On Tour' : g.wish ? 'Your Miracle Set' : g.versions ? vTitle(g) : 'The original night';
-  const what = g.shuffle ? 'the tour' : g.wish ? 'your Miracle Set' : g.versions ? 'the comparing' : 'the original night';
+  const label = g.shuffle ? 'On Tour' : g.wish ? 'Your Miracle Set' : g.versions ? vTitle(g) : 'The complete show';
+  const what = g.shuffle ? 'the tour' : g.wish ? 'your Miracle Set' : g.versions ? 'the comparing' : 'the complete show';
   const strip = `<div class="np-strip"><button class="np-strip-main" data-action="go" data-view="playing" aria-label="Open Playing">
     ${g.shuffle ? roadIcon(40) : ''}<span><small>${esc(label)}</small><b>${esc(e.items.map((k) => g.items[k].name).join(' > '))}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}</em></span></button>
     <button class="ctl" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button></div>`;
@@ -2893,7 +2893,7 @@ function shuffleCard(onPlaying = false) {
     <p class="sh-date">${fmtDate(src.date)}</p>
     <p class="sh-venue">${esc(src.venue)}</p>
     <p class="sh-city">${esc(place(src))}${kind ? ` <span class="sh-kind">${kind}</span>` : ''}</p>
-    <button class="sh-link" data-action="after-night" data-date="${src.date}" data-pos="${it.srcPos}">Hear this whole night ›</button>
+    <button class="sh-link" data-action="after-night" data-date="${src.date}" data-pos="${it.srcPos}">Complete show ›</button>
     ${wait}
     <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
     <div class="times"><span id="t-now">0:00</span><span id="t-total">${fmtTime(entry.len)}</span></div>
@@ -2920,7 +2920,7 @@ function tourSongs() {
   const now = state.cur >= 0 ? state.cur : state.resume?.entry ?? 0;
   const row = (e, k, cls) => {
     const sh = showByDate(e.date);
-    const link = cls !== 'past' ? '' : ` · <button class="tl-night" data-action="after-night" data-date="${e.date}" data-pos="${g.items[e.items[0]].srcPos}">Whole night ›</button>`;
+    const link = cls !== 'past' ? '' : ` · <button class="tl-night" data-action="after-night" data-date="${e.date}" data-pos="${g.items[e.items[0]].srcPos}">Complete show ›</button>`;
     return `<div class="tl-row ${cls}"><span class="n">${k + 1}</span><span class="t">${cls === 'now' ? '<span class="tag">Now playing</span>' : ''}<button class="tl-song" data-action="tour-jump" data-e="${k}"><b>${esc(e.items.map((i) => g.items[i].name).join(' > '))}</b></button><small>${fmtDate(e.date)} · ${esc(shortVenue(sh.venue))}${link}</small></span></div>`;
   };
   const from = state.tourAll ? 0 : Math.max(0, now - TOUR_SHOWN);
