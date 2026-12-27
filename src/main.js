@@ -1351,10 +1351,14 @@ const TESTER_MARKS = [
 ];
 function testerPanel() {
   if (!state.tester) return '';
-  return `<div class="tester"><p class="tester-head">Tester mode · tap what you just heard</p>
-    <div class="tester-marks">${TESTER_MARKS.map(([k, t]) => `<button class="tester-mark${k === 'great' ? ' great' : ''}" data-action="tester-mark" data-k="${k}">${t}</button>`).join('')}</div>
+  return `<div class="tester"><p class="tester-head">${tPick ? 'Tap any others · saving in a moment' : 'Tester mode · tap what you just heard'}</p>
+    <div class="tester-marks">${TESTER_MARKS.map(([k, t]) => `<button class="tester-mark${k === 'great' ? ' great' : ''}${tPick?.keys.has(k) ? ' lit' : ''}" data-action="tester-mark" data-k="${k}">${t}</button>`).join('')}</div>
     <button class="tester-share" data-action="tester-share">Share log</button></div>`;
 }
+// Several at once (owner, Dec 27: "too abrupt and too loud"): taps within 3 s of each other light up together and go in the
+// log as one mark, with the song and second of the first tap; a second tap on a lit one takes it back out.
+const TESTER_WAIT = 3000;
+let tPick = null; // { keys: Map(k -> label), song, change, timer }
 function testerMark(k) {
   let label = TESTER_MARKS.find((x) => x[0] === k)?.[1] || k;
   if (k === 'other') {
@@ -1362,14 +1366,33 @@ function testerMark(k) {
     if (what == null) return;
     label = `Something else: ${what.trim() || '(no words)'}`;
   }
-  const e = curEntry();
-  const at = fmtTime(player.time().t);
-  const song = e ? `song ${state.cur + 1} ${e.items.map((x) => state.ghost.items[x]?.name).join(' > ')} at ${at}` : 'nothing playing';
-  const change = [...player.log].reverse().find((l) => /next song|first song|join|blend|from memory|loading|moved to|tapped/i.test(l) && !/TESTER/.test(l));
-  player.note(`★ TESTER ${label} · ${song}${change ? ` · last change: ${change}` : ''}`);
-  toast(`Marked: ${label.replace(/…$/, '')}`, 1800);
+  if (!tPick) {
+    const e = curEntry();
+    const at = fmtTime(player.time().t);
+    tPick = { keys: new Map(),
+      song: e ? `song ${state.cur + 1} ${e.items.map((x) => state.ghost.items[x]?.name).join(' > ')} at ${at}` : 'nothing playing',
+      change: [...player.log].reverse().find((l) => /next song|first song|join|blend|from memory|loading|moved to|tapped/i.test(l) && !/TESTER/.test(l)) };
+  }
+  if (tPick.keys.has(k) && k !== 'other') tPick.keys.delete(k); else tPick.keys.set(k, label);
+  clearTimeout(tPick.timer);
+  testerLights();
+  if (!tPick.keys.size) { tPick = null; return testerLights(); }
+  tPick.timer = setTimeout(testerCommit, TESTER_WAIT);
+}
+function testerLights() {
+  document.querySelectorAll('.tester-mark').forEach((b) => b.classList.toggle('lit', !!tPick?.keys.has(b.dataset.k)));
+  document.querySelectorAll('.tester-head').forEach((h) => { h.textContent = tPick ? 'Tap any others · saving in a moment' : 'Tester mode · tap what you just heard'; });
+}
+function testerCommit() {
+  if (!tPick) return;
+  const labels = [...tPick.keys.values()];
+  player.note(`★ TESTER ${labels.join(' + ')} · ${tPick.song}${tPick.change ? ` · last change: ${tPick.change}` : ''}`);
+  tPick = null;
+  testerLights();
+  toast(`Marked: ${labels.map((l) => l.replace(/…$/, '')).join(' + ')}`, 2200);
 }
 async function testerShare() {
+  testerCommit(); // taps still waiting go in first
   const log = player.log;
   const marks = log.filter((l) => l.includes('★ TESTER'));
   const text = `Tester marks (${marks.length}):\n${marks.join('\n') || 'none'}\n\nFull log:\n${log.join('\n')}\n${navigator.userAgent}`;
