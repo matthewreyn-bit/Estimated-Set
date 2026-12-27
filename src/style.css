@@ -1455,3 +1455,9 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
     radial-gradient(circle, #e0552a 0, #9e1f1c 60%, #4a0a10 100%);
   color: #fff3e8; box-shadow: inset 0 0 0 1.5px #ffd7b8, 0 0 18px 4px rgba(224,85,42,.45);
   filter: hue-rotate(var(--trip-hue, 0deg)); transition: filter .25s linear; }
+
+/* the waiting message on Playing: gold on the blue, under the song title, always on screen (owner's pick, Dec 27: at the top of
+   the setlist it could sit under the tab bar at the start of a show) */
+.loading-note.np-wait { text-align: center; align-items: center; margin: 2px 0 12px; gap: 5px; }
+.loading-note.np-wait b { font: 700 22px/1.2 var(--display); color: #f6d98b; text-shadow: 0 1px 3px rgba(0,0,0,.45); text-wrap: balance; }
+.loading-note.np-wait small { font: 12px var(--type); letter-spacing: .06em; text-transform: uppercase; color: #e9b95c; opacity: 1; }

@@ -1315,6 +1315,7 @@ function playingView() {
   ${state.mystery && !g.original ? `<button class="pill-red" data-action="mystery-open">${hidden() ? 'Mystery mode on · make a guess' : 'Mystery solved · see the answer'}</button>` : ''}
   <p class="np-pos">${esc(it.setLabel)} · song ${i + 1} of ${g.items.length}</p>
   <div class="np-title-row"><h2 class="np-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
+  <p class="loading-note wait-note np-wait" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
   ${g.original ? `<p class="np-src orig-src">${g.versions ? `<button class="night-link" data-action="after-night" data-date="${src.date}" data-pos="${g.items.find((x) => x.date === src.date).srcPos}" aria-label="Hear the complete show of ${fmtDate(src.date)}">${linkText(`<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`)}</button>` : `<b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`}${src.rec ? ` <span class="rec-kind">${tapeKind(src, it.srcPos)}</span>` : ''}</p>` : ''}
   ${state.showSources && !g.original ? `<p class="np-src">${it.kind === 'own' && hidden() ? srcLine : `<button class="night-link" data-action="whole-night" data-date="${src.date}" data-pos="${it.srcPos}" data-tag="1" aria-label="Hear the whole night this version is from">${linkText(srcLine)}</button>`}${src.rec ? ` <span class="rec-kind">${tapeKind(src, it.srcPos)}</span>` : ''}</p>
   ${note ? `<p class="np-note"><span class="note-pill">${note[0]}</span>${note[1]}</p>` : '<p class="np-note"></p>'}` : '<div class="np-gap"></div>'}
@@ -1328,7 +1329,6 @@ function playingView() {
   </div>
   <button class="come-down" data-action="come-down">Come down</button>
   <section class="sheet label">
-    <p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
     <div class="sheet-head"><div class="set-label">${esc(g.items[0]?.setLabel || '')}</div>${sourcesButton()}</div>
     ${setlistGroups((it2, k) => songRow(it2, k), { skipFirstLabel: true })}
     <p class="credit">Recordings stream from the Internet Archive's Live Music Archive.</p>

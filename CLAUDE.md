@@ -1112,6 +1112,11 @@ Done:
   within 3 days either side of July 7 in every year (`GRACE`); "7/7/8" only the 1980s; "7/7/89" that night first ("This one")
   and the others within 3 days (nearest 3 if none). "7/89" (a number over 31 after the month) is still the whole month of
   that year, and "77" a year. Checked on the real setlists, keystroke by keystroke.
+- **Waiting message on Playing in gold under the title** (owner's pick, Dec 27, after mockups: at the top of the setlist it
+  could sit under the tab bar at the start of a show; a floating card above the tabs was declined, as it could still cover
+  the setlist): `.np-wait` right after `.np-title-row`, gold (#f6d98b, the gold bands' colour) Josefin 22 px, the small line in
+  darker gold typewriter capitals; same rule for when it shows (`waiting()`). The setlist sheet no longer has its own; the
+  Tonight and On Tour cards keep the red words on their paper.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
