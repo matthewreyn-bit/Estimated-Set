@@ -641,7 +641,8 @@ const playLabel = () => (busy() ? 'Loading — tap to pause' : state.playing ? '
 // something is happening and that the wait is the Archive's. Written for the app in the spirit of
 // the band's banter (the first is the owner's favourite); not attributed quotes.
 const BANTER = [
-  "We're trying to get it exactly right…", // the owner's line: first each day
+  "We're trying to get everything exactly perfect…", // the owner's line: first each day
+  "This is what they call dead air…", // the owner's, Dec 27: second each day, then in the mix with the rest
   "Hang on, folks, the Archive's still sending the tape…",
   "Bear with us, somebody down at the Archive is threading the next reel…",
   "We'll be right with you, the tape's coming down the line from the Archive…",
@@ -652,17 +653,23 @@ const BANTER = [
 ];
 const BANTER_EVERY = 15000; // ms between lines (owner: slower)
 const LS_BANTER_DAY = 'estimated-setlist:banter-day';
+const LS_BANTER_DAY2 = 'estimated-setlist:banter-day-2'; // the second line of the day has been seen
 let banterIdx = 0;
 let banterTimer = null;
 let banterSeen = null;
 /** The owner's favourite opens each day (and the very first wait); after that, any of the others. */
 function pickBanter() {
-  let first = false;
-  try { first = localStorage.getItem(LS_BANTER_DAY) !== new Date().toDateString(); } catch {}
-  banterIdx = first ? 0 : 1 + Math.floor(Math.random() * (BANTER.length - 1));
+  const today = new Date().toDateString();
+  let first = false, second = false;
+  try {
+    first = localStorage.getItem(LS_BANTER_DAY) !== today;
+    second = !first && localStorage.getItem(LS_BANTER_DAY2) !== today;
+  } catch {}
+  banterIdx = first ? 0 : second ? 1 : 1 + Math.floor(Math.random() * (BANTER.length - 1));
   // only counts as seen once it has been on screen (quick loads never show it)
   clearTimeout(banterSeen);
-  if (first) banterSeen = setTimeout(() => { if (waiting()) try { localStorage.setItem(LS_BANTER_DAY, new Date().toDateString()); } catch {} }, 1500);
+  const key = first ? LS_BANTER_DAY : second ? LS_BANTER_DAY2 : null;
+  if (key) banterSeen = setTimeout(() => { if (waiting()) try { localStorage.setItem(key, today); } catch {} }, 1500);
 }
 // the line as big as the song title, "Waiting on the Internet Archive" under it (owner, Dec 21)
 const banterHtml = () =>

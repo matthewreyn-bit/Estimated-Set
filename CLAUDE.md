@@ -1174,6 +1174,9 @@ Done:
 - **What next card closes like the others** (owner, Dec 27): at the end of a comparison the card still shows, and a tap
   outside it or 10 s with no tap (`afterTimer`, `AFTER_WAIT`, `afterOutside`) picks your show up where you left off, as
   the red Back to <your show> does; while comparing ("Done comparing?"), a tap outside just closes it and the music plays on.
+- **Waiting lines** (owner, Dec 27): the first of each day is the owner's original "We're trying to get everything exactly
+  perfect…" again (it fits in two lines like the "exactly right" version), the second of each day "This is what they call dead
+  air…" (`LS_BANTER_DAY2`), which then joins the others drawn at random.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
