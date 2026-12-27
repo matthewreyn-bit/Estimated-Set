@@ -1152,6 +1152,12 @@ Done:
   and 2, no new button): a tap anywhere off the open list only closes it (capture-phase click listener before the actions one;
   the tabs, mini player and toast still act, and close it too); the song's name at the top of the list is a button with a red
   ⌃ (`.nm-close`, `wishResults(name, closeK)`). "Close ⌃" under the song stays. Picking a night still swaps and closes.
+- **The ticket plays the real show** (owner, Dec 27, hint A, wording pick 1): tapping the Ticket Stub's ticket (`stub-real`,
+  role=button) plays that night complete in the app when we have it (`stubOurs`: a year on the site with a recording), else
+  opens it on Relisten. Grey hint under the ticket, clear of Play: "Tap the ticket to hear the real show" (+ " on Relisten ↗").
+  The stub's Play reads "Play my night, rebuilt" (was "Play my night", which now could mean either). A complete show opened
+  from a stub (the ticket or a song's Full show) has "Back to your stub" on its gold band (`state.stubBack`, `stub-back-to`;
+  was back to the Estimated Setlist). Kept as a quiet side door so the stub stays the point, not Relisten's lane.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

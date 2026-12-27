@@ -209,6 +209,9 @@ const backButton = () => (state.ghost?.shuffle ? backToShowButton() : isWish()
   // comparing versions: stop any time and choose what's next (owner, Dec 21)
   ? '<button class="back-mix" data-action="done-comparing">Done comparing</button>'
   // a Miracle Set song's whole night (owner, Dec 21): back to the Miracle Set, at that song
+  : isOriginal() && state.stubBack
+  // a Ticket Stub's real show (owner, Dec 27): back to the stub
+  ? `<button class="back-mix" data-action="stub-back-to">${icon('prev')}<span>Back to your stub</span></button>`
   : isOriginal() && state.wishBack
   ? `<button class="back-mix" data-action="wish-back">${icon('prev')}<span>Back to your Miracle Set</span></button>`
   : isOriginal() && state.mix
@@ -385,7 +388,8 @@ function setGhost(ghost, { keepMystery = false, keepPlayer = false } = {}) {
   // leaving the whole-night mode any other way than the "Back to…" button lets the show you came from go
   if (!ghost.original && ghost !== state.mix?.ghost) state.mix = null;
   if (!ghost.original) state.fromPos = null;
-  if (ghost.wish || ghost.versions || !ghost.original) state.wishBack = null; // the Miracle Set's way back ends with any other show
+  if (ghost.wish || ghost.versions || !ghost.original) state.wishBack = null;
+  if (ghost.versions || !ghost.original) state.stubBack = null; // the Miracle Set's (and the stub's) way back ends with any other show
   // a song that had no recording when this show was built may have one now (a data fix: owner, Dec 21, 12/31/78's
   // And We Bid You Good Night stayed struck out in a show built before the fix): take it from the original night's
   // own track, when that track holds this song alone
@@ -2416,7 +2420,7 @@ const playedInOurYears = (name) => (ourSongs ||= new Set(readyYears().flatMap((y
 const nightDots = (iso) => { const [y, m, d] = iso.split('-'); return `${+m}·${+d}·${y.slice(2)}`; };
 function stubTicket(sh, n) {
   const labels = sh.sets.map((st) => st.label).join(' · ');
-  return `<div class="stub" role="img" aria-label="Ticket stub: ${esc(fmtDate(sh.day))}, ${esc(sh.venue)}">
+  return `<div class="stub stub-real" role="button" tabindex="0" data-action="stub-real" aria-label="Ticket stub: ${esc(fmtDate(sh.day))}, ${esc(sh.venue)}. Tap to hear the real show">
     <div class="stub-main"><p class="stub-k">You were there</p><p class="stub-d">${nightDots(sh.day)}</p>
     <p class="stub-v">${esc(sh.venue)}</p><p class="stub-c">${esc(place(sh))}</p>
     <div class="stub-row"><span>${labels}</span><span>${n} songs</span></div></div>
@@ -2424,6 +2428,8 @@ function stubTicket(sh, n) {
     <div class="stub-ga"><p class="stub-srs"><span>Sec</span><span>Row</span><span>Seat</span></p><p class="stub-adm">General admission</p></div></div>`;
 }
 
+/** The ticket's own night, when we have its recording (1972-78, the years on the site): it plays here, else on Relisten. */
+const stubOurs = (sh) => readyYears().includes(sh.day.slice(0, 4)) && !!showByDate(sh.day)?.rec;
 function stubView() {
   const sh = setlists.byDate.get(state.stub);
   if (!sh) { state.stub = null; return null; }
@@ -2444,7 +2450,8 @@ function stubView() {
   return `<button class="stub-back" data-action="stub-close">‹ My Miracle Set</button>
   <section class="card label paper wish stub-card">
     ${stubTicket(sh, rows.length)}
-    ${ready ? `<button class="btn-play stub-play" data-action="stub-play">${icon('play')}<span>Play my night</span></button><div class="stub-keep-row">${keep}</div>`
+    <p class="stub-hint">${stubOurs(sh) ? 'Tap the ticket to hear the real show' : 'Tap the ticket to hear the real show on Relisten ↗'}</p>
+    ${ready ? `<button class="btn-play stub-play" data-action="stub-play">${icon('play')}<span>Play my night, rebuilt</span></button><div class="stub-keep-row">${keep}</div>`
     : `<div class="soon"><p class="soon-h">Sound check's running long</p><p>A few songs from your night aren't ready yet. We'll play it start to finish once they are.</p>${keep}</div>`}
     ${sets}
   </section>`;
@@ -3703,7 +3710,25 @@ document.addEventListener('click', async (ev) => {
     case 'stub-whole': { // a stub song's own night, complete, from that song
       const sh = setlists.byDate.get(state.stub);
       const r = sh && stubPicks(sh)[+el.dataset.k];
-      return r?.pick && playOriginal(r.pick.date, r.pick.date.slice(0, 4), r.pick.srcPos, r.pick.srcPos);
+      if (!r?.pick) return;
+      await playOriginal(r.pick.date, r.pick.date.slice(0, 4), r.pick.srcPos, r.pick.srcPos);
+      state.stubBack = sh.date;
+      return render();
+    }
+    case 'stub-real': { // the ticket: the real show (owner, Dec 27), here when we have it, else on Relisten
+      const sh = setlists.byDate.get(state.stub);
+      if (!sh) return;
+      if (!stubOurs(sh)) return window.open(relistenUrl(sh.day), '_blank', 'noopener');
+      await playOriginal(sh.day, sh.day.slice(0, 4), 0);
+      state.stubBack = sh.date;
+      return render();
+    }
+    case 'stub-back-to': {
+      state.stubFinding = false;
+      state.stub = state.stubBack;
+      state.stubBack = null;
+      go('wish');
+      return window.scrollTo(0, 0);
     }
     case 'open-stub': state.stubFinding = false; state.stub = state.stubs[+el.dataset.i].date; stubPickCache.delete(state.stub); go('wish'); return window.scrollTo(0, 0);
     case 'del-stub': { const t = state.stubs[+el.dataset.i]; return delSaved(state.stubs, +el.dataset.i, LS_STUBS, t ? `Stub for ${fmtDate(t.date.slice(0, 10))}` : 'Stub'); }

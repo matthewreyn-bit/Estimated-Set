@@ -1478,3 +1478,8 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 /* the song's name closes its open nights list (owner, Dec 27) */
 .nm-close { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .nm-up { color: var(--red); font-size: .8em; margin-left: 4px; }
+
+/* the ticket plays the real show (owner, Dec 27); the hint under it, with room above Play */
+.stub-real { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.stub-real:active { transform: scale(.985); }
+.stub-hint { margin: 10px 0 22px; text-align: center; font: 12px var(--type); letter-spacing: .04em; color: #6b7386; }
