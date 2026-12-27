@@ -1979,7 +1979,7 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
       <span class="w-main-col"><button class="w-item-main" data-action="wish-play-at" data-i="${i}" aria-label="${now ? `${esc(x.name)} is playing` : `Play ${esc(x.name)}`}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
         ${now ? '<span class="now-tag">Now playing</span>' : ''}
         <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : night ? `Chosen for you · this time ${fmtDate(night.date)}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
-        <span class="w-links"><button class="w-night-link" data-action="wish-change" data-i="${i}" aria-expanded="${state.wishChange === i}">${state.wishChange === i ? 'Close ⌃' : 'Change night ›'}</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Complete show ${fmtDate(night.date)} ›</button>` : ''}</span></span>
+        <span class="w-links"><button class="w-night-link" data-action="wish-change" data-i="${i}" aria-expanded="${state.wishChange === i}">${state.wishChange === i ? 'Close ⌃' : 'Other versions ›'}</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Full show ›</button>` : ''}</span></span>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>${state.wishChange === i
         ? `<div class="w-change">${wishResults(x.name)}</div>` : ''}`; // its nights open right under the song (owner, Dec 26)
 }
@@ -2438,7 +2438,7 @@ function stubView() {
       const v = r.pick && showByDate(r.pick.date);
       // played in our years but with no clean recording (a cut-off tape): said so, not "not in our years"
       const why = playedInOurYears(r.name) ? 'no clean recording yet' : 'not in our years yet';
-      return `<div class="stub-song">${r.pick && ready ? `<button class="stub-tap" data-action="stub-play" data-k="${before + j}"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b></button>` : `<b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b>`}<small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : why}</small>${r.pick ? `<span class="w-links"><button class="w-night-link" data-action="stub-whole" data-k="${before + j}">Complete show ${fmtDate(r.pick.date)} ›</button></span>` : ''}</div>`;
+      return `<div class="stub-song">${r.pick && ready ? `<button class="stub-tap" data-action="stub-play" data-k="${before + j}"><b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b></button>` : `<b>${esc(r.name)}${r.segue ? ' &gt;' : ''}</b>`}<small class="${r.pick ? '' : 'late'}">${r.pick ? `from ${fmtDate(r.pick.date)} · ${esc(v ? shortVenue(v.venue) : '')}` : why}</small>${r.pick ? `<span class="w-links"><button class="w-night-link" data-action="stub-whole" data-k="${before + j}">Full show ›</button></span>` : ''}</div>`;
     }).join('')}`;
   }).join('');
   return `<button class="stub-back" data-action="stub-close">‹ My Miracle Set</button>

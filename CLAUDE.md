@@ -1143,8 +1143,11 @@ Done:
   show · …", "Play the complete show", toasts. "Original night" stays only where it means the setlist's own night (Segue
   kept note, Keep segues together). The opening's reflected titles were mocked (A/B, then stronger A2/B2) and left out
   (owner, Dec 27: "leave it as is for now"); the prototype diff is not in the repo.
-  Then (owner, Dec 27) the date on the Miracle Set's and Ticket Stub's link: "Complete show 5/8/77 ›" (no venue: the line above
-  has it). With the date the two links no longer fit one line at 375-402 px, so `.w-links` wraps and they stack (4 px padding).
+  Then (owner's pick A, Dec 27, wanting one line; a date made the links stack, briefly live): each Miracle Set song reads
+  "Other versions ›   Full show ›" (was "Change night ›   Original night ›": "what night are we changing?"); the date and
+  venue are on the line above. Ticket Stub songs "Full show ›" to match. Fits one line at 375 and 402 px (`.w-links` still
+  wraps on a tinier screen). Mocked and declined: "Versions › Ithaca show ›" (venue if short, else city), "Swap › Full show
+  5/8/77 ›", "Pick a different night ›". Elsewhere the links stay "Complete show ›" / "Complete show <date> ›".
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
