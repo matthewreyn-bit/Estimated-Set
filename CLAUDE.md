@@ -1232,6 +1232,11 @@ Done:
   (mid-song = the tape, within ~30 s of a change = the change).
 - Welcome card (owner, Dec 28, to match the Tonight tagline): "...Estimated Setlist plays a real show in order, rebuilt from
   shows across that year." (was "every song from a different night of that year"). Not re-shown (key unchanged).
+- "Close your eyes and it's one show: the crowd, the tuning, the next song kicking in." (owner's pick 6, Dec 28): on the Welcome
+  card after "rebuilt from shows across that year", and on the About introduction in place of "Between songs you hear the next
+  night's own crowd and tuning, so it all feels like one tape." (still followed by "We're smoothing out the rough spots as we go.").
+  Offered, not yet approved: a trimmed Welcome card with a mystery line ("Which show is it? You know the year, not the date. Make
+  a guess.").
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
