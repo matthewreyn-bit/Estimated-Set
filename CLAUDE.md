@@ -1230,6 +1230,8 @@ Done:
 - **Tester: "Great sound" and "Smooth change"** (owner, Dec 28): "Sounded great" is split into two gold half-width buttons
   (`tape`, `smooth`), so a mark says whether the tape or the transition was good. Older logs' "Sounded great": read by timing
   (mid-song = the tape, within ~30 s of a change = the change).
+- Welcome card (owner, Dec 28, to match the Tonight tagline): "...Estimated Setlist plays a real show in order, rebuilt from
+  shows across that year." (was "every song from a different night of that year"). Not re-shown (key unchanged).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
