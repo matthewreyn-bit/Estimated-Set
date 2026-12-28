@@ -1216,6 +1216,17 @@ Done:
   in a row as one listener hears them: soundboard unchanged; crowd 81-87% of changes; the famous quarter 25% of songs (was
   27-30%); spring '77 49% of 1977 songs (was 56%; 55% of the nights); nights repeated from the show before 2.0 / 2.4 / 1.1 per
   show for 1977 / 1972 / 1978 (was 2.6 / 4.5 / 1.6); 5/8/77 about an average night (1.0x); no night over ~2x average.
+- **Tiers of great shows** (owner, Dec 28: Barton-like nights exist in every year; keep the mix but include the other great
+  shows; replaces `FAMOUS_W` above): `nightTier` in engine.js, by year: the 3 most played nights on the Archive (8/27/72
+  Veneta, 6/10/73 RFK, 2/15/73 Madison, 6/23/74 Miami, 5/8/77 Barton Hall, 1/22/78 Eugene...) x0.7 (`OVERPLAYED_W`); the rest
+  of the most played quarter x1.2 (`GREAT_W`); hidden gems, other nights rated in the year's top quarter by listeners with 5+
+  reviews (1977: 5/11, 5/18, 5/19, 5/21, 6/8) x1.2 (`GEM_W`). `scripts/fetch_loved.py` now also writes
+  `public/data/rated.json` ({date: [stars, reviews]}, weighted over a night's tapes) and was run for 1972-79 (1975, 1976
+  and 1979 had no play counts before). main.js `loadRated`, `era.rated`. Over 300 shows in a row: soundboard unchanged,
+  crowd 79-86%, the overplayed three 2-10% of songs, great 25-30%, gems 10-17%, 5/8/77 0.8x an average night, no night over
+  ~2x. Tests: night tiers, picks weigh (engine.test.js). Rerun fetch_loved.py now and then (counts grow).
+- **Tester tip** (owner, Dec 28): checking sound and then moving the bar to ~30 s before a song's end to hear more changes is
+  a good way to test; Next skips with a 0.3 s blend and doesn't test the real change.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

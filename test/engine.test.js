@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildGhostShow, prepareEra, playQueue, cleanAudio, songSpots, usualSpot, bestNights, arrangeSets, shuffleOrder, makeRng } from '../src/engine.js';
+import { buildGhostShow, prepareEra, playQueue, cleanAudio, songSpots, usualSpot, bestNights, arrangeSets, shuffleOrder, makeRng, nightTier } from '../src/engine.js';
 
 // ---- tiny fixture helpers -------------------------------------------------
 // show('1977-01-01', ['A>B', 'C'], ['D']) : sets of songs, '>' marks a segue.
@@ -403,4 +403,18 @@ test('picks weigh crowd, fame, rest and tours, never over better sound (owner, D
   c = count();
   assert.ok(c['1977-01-03'] < before, `a night heard lately rests: ${JSON.stringify(c)}`);
   assert.ok(!c['1977-01-04']);
+});
+
+test('night tiers: 3 most played overplayed, rest of the top quarter great, well rated others gems (owner, Dec 28)', () => {
+  const loved = {}, rated = {};
+  for (let k = 1; k <= 20; k++) { const d = `1977-03-${String(k).padStart(2, '0')}`; loved[d] = 1000 * (21 - k); rated[d] = [4.0 + k / 100, 10]; }
+  rated['1977-03-20'] = [4.9, 12]; // least played, best rated: a hidden gem
+  rated['1977-03-19'] = [4.95, 2]; // too few reviews
+  assert.equal(nightTier('1977-03-01', loved, rated), 'overplayed');
+  assert.equal(nightTier('1977-03-03', loved, rated), 'overplayed');
+  assert.equal(nightTier('1977-03-04', loved, rated), 'great');
+  assert.equal(nightTier('1977-03-05', loved, rated), 'great');
+  assert.equal(nightTier('1977-03-06', loved, rated), null);
+  assert.equal(nightTier('1977-03-20', loved, rated), 'gem');
+  assert.equal(nightTier('1977-03-19', loved, rated), null);
 });

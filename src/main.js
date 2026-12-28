@@ -200,7 +200,7 @@ async function loadAll() {
   if (!mixed) {
     const ys = readyYears().map((y) => eras[y]);
     mixed = { era: 'mix', shows: ys.flatMap((e) => e.shows), byDate: Object.assign({}, ...ys.map((e) => e.byDate)),
-      trims: Object.assign({}, ...ys.map((e) => e.trims || {})), loved: ys.find((e) => e.loved)?.loved || null,
+      trims: Object.assign({}, ...ys.map((e) => e.trims || {})), loved: ys.find((e) => e.loved)?.loved || null, rated: ys.find((e) => e.rated)?.rated || null,
       recent: heardNights, tourW: new Map(ys.flatMap((e) => [...(e.tourW || [])])) };
   }
   return mixed;
@@ -291,8 +291,9 @@ async function loadEra(key) {
     eras[key].recent = heardNights;
     eras[key].tourW = tourWeights(eras[key].shows);
   }
-  // how much each night is played on the Archive: the most played quarter weighs a little less (engine.js pickWeight); optional
+  // how much each night is played on the Archive, and how listeners rate it: tiers in the picks (engine.js nightTier); optional
   if (!eras[key].loved) { try { eras[key].loved = (await loadLoved()) || null; } catch { eras[key].loved = null; } }
+  if (!eras[key].rated) { try { eras[key].rated = (await loadRated()) || null; } catch { eras[key].rated = null; } }
   await tapeLevelsLoad;
   return eras[key];
 }
@@ -1729,6 +1730,10 @@ let loved = null;
 const loadLoved = () => loved || (loved = fetch(`data/loved.json${typeof __BUILD__ === 'undefined' ? '' : `?v=${__BUILD__}`}`)
   .then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (loved = j)));
 const GRADE_W = [1, 0.6, 0.3]; // a soundboard night first, unless an audience tape is far more played
+// listener ratings per night ([stars, reviews], scripts/fetch_loved.py): hidden gems in the picks
+let rated = null;
+const loadRated = () => rated || (rated = fetch(`data/rated.json${typeof __BUILD__ === 'undefined' ? '' : `?v=${__BUILD__}`}`)
+  .then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (rated = j)));
 const lovedScore = (v) => ((loved && loved[v.date]) || 0) * (GRADE_W[v.grade] ?? 0.3);
 const wishYears = () => (state.wish.years.length ? state.wish.years : readyYears());
 const inYears = (v) => wishYears().includes(v.date.slice(0, 4));
@@ -2465,7 +2470,7 @@ const stubPickCache = new Map();
 function weighNights(vs, rng = makeRng(Math.floor(Math.random() * 1e9))) {
   const lv = loved instanceof Promise ? null : loved;
   return rng.weighted(vs, (v) => { const sh = showByDate(v.date); const e = eras[v.date.slice(0, 4)];
-    return sh ? pickWeight(sh, v.srcPos, e?.trims, { loved: lv, recent: heardNights, tourW: e?.tourW }) : 1; });
+    return sh ? pickWeight(sh, v.srcPos, e?.trims, { loved: lv, rated: e?.rated, recent: heardNights, tourW: e?.tourW }) : 1; });
 }
 function stubPicks(sh) {
   if (stubPickCache.has(sh.date)) return stubPickCache.get(sh.date);

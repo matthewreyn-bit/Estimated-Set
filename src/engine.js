@@ -130,35 +130,50 @@ export function hasCrowd(show, p, trims) {
  * Owner's weighting (Dec 28). Best sound is never weighed: it filters first, so everything here only reorders chances among
  * tapes of the same sound grade. A night's chance is multiplied by:
  * - crowd before the song: x3 (`CROWD_W`, hasCrowd), so changes sound like a live tape;
- * - discovery (owner: fans know the famous nights by heart): the most played quarter of a year's nights on the Archive
- *   (loved.json) x0.7 (`FAMOUS_W`), so they stay in rotation but lesser-known nights come up more;
+ * - discovery, in tiers (owner: fans know the famous nights by heart, but the other great shows should be in the mix):
+ *   the year's 3 most played nights on the Archive (loved.json; Barton Hall, Veneta, RFK...) x0.7 (`OVERPLAYED_W`); the rest
+ *   of the most played quarter x1.2 (`GREAT_W`); hidden gems, nights outside it rated in the year's top quarter by listeners
+ *   (rated.json, 5+ reviews) x1.2 (`GEM_W`), so they stay in rotation and lesser-known nights still come up;
  * - rest: a night heard in your last few shows on this phone x0.3 (`REST_W`, `era.recent`, a Set kept by main.js);
  * - tours: each tour of the year a fairer share, sqrt(average tour size / its tour's size), at most x1.3 (`era.tourW`, main.js), so the
  *   busiest tour (spring '77: 33 of 60 nights) doesn't win by numbers alone.
  */
 export const CROWD_W = 3;
-export const FAMOUS_W = 0.7;
+export const OVERPLAYED_W = 0.7;
+export const GREAT_W = 1.2;
+export const GEM_W = 1.2;
 export const REST_W = 0.3;
-const lovedRanks = new WeakMap();
-export function lovedRank(date, loved) {
+const tierCache = new WeakMap();
+/** 'overplayed' | 'great' | 'gem' | null for a night, by its year's Archive plays (loved) and listener ratings (rated). */
+export function nightTier(date, loved, rated) {
   if (!loved || !date) return null;
-  let ranks = lovedRanks.get(loved);
-  if (!ranks) {
-    ranks = new Map();
+  let byRated = tierCache.get(loved);
+  if (!byRated) tierCache.set(loved, (byRated = new WeakMap()));
+  const key = rated || loved;
+  let tiers = byRated.get(key);
+  if (!tiers) {
+    tiers = new Map();
     const byYear = {};
     for (const [d, n] of Object.entries(loved)) (byYear[d.slice(0, 4)] ||= []).push([d, n]);
-    for (const list of Object.values(byYear)) {
-      list.sort((a, b) => a[1] - b[1]);
-      list.forEach(([d], k) => ranks.set(d, list.length > 1 ? k / (list.length - 1) : 0.5));
+    for (const [y, list] of Object.entries(byYear)) {
+      list.sort((a, b) => b[1] - a[1]);
+      const quarter = Math.max(1, Math.round(list.length / 4));
+      list.forEach(([d], k) => { if (k < 3) tiers.set(d, 'overplayed'); else if (k < quarter) tiers.set(d, 'great'); });
+      if (rated) {
+        const stars = list.map(([d]) => rated[d]).filter((v) => v && v[1] >= 5).map((v) => v[0]).sort((a, b) => a - b);
+        const bar = stars.length >= 4 ? stars[Math.floor(stars.length * 0.75)] : Infinity;
+        for (const [d] of list) if (!tiers.has(d) && rated[d]?.[1] >= 5 && rated[d][0] >= bar) tiers.set(d, 'gem');
+      }
+      void y;
     }
-    lovedRanks.set(loved, ranks);
+    byRated.set(key, tiers);
   }
-  return ranks.get(date.slice(0, 10)) ?? null;
+  return tiers.get(date.slice(0, 10)) || null;
 }
+const TIER_W = { overplayed: OVERPLAYED_W, great: GREAT_W, gem: GEM_W };
 export function pickWeight(show, p, trims, era = {}) {
   let w = trims ? (hasCrowd(show, p, trims) ? CROWD_W : 1) : 1;
-  const r = lovedRank(show.date, era.loved);
-  if (r != null && r >= 0.75) w *= FAMOUS_W;
+  w *= TIER_W[nightTier(show.date, era.loved, era.rated)] ?? 1;
   if (era.recent?.has(show.date)) w *= REST_W;
   w *= era.tourW?.get(show.date) ?? 1;
   return w;
