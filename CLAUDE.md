@@ -932,7 +932,7 @@ Done:
 - **Welcome card, shorter** (owner, Dec 23): its own text (`WELCOME`): the vision and the About introduction combined in three
   paragraphs (no "Somewhere between the songs…" sentence, owner, Dec 23), ending "There's always another tape to find, another door to open: the way they actually played it, or the way
   you imagined they did." No "Step through the door." on it (owner: kept for the About sheet, for more weight). The About
-  sheet is unchanged (`VISION`). Shown once more to everyone: `estimated-setlist:welcomed-5` (bumped again Dec 23 so the owner sees the trimmed card; test scripts must set this key).
+  sheet is unchanged (`VISION`). Shown once more to everyone: `estimated-setlist:welcomed-6` (bumped again Dec 23 so the owner sees the trimmed card; test scripts must set this key).
 - **Shafts grow out of the door** (owner, Dec 23: the rays "should grow out of the door as well, not be there from the
   start"): in the opening the shafts start at nothing and grow from the door (scale and light) over 0.2-1.3 s of the scene
   (`T_BEAMS`, `beams` in opening.js), while the scene fades in; their reflection follows. Titles still leave at 0.75 s.
@@ -1237,6 +1237,7 @@ Done:
   night's own crowd and tuning, so it all feels like one tape." (still followed by "We're smoothing out the rough spots as we go.").
   Offered, not yet approved: a trimmed Welcome card with a mystery line ("Which show is it? You know the year, not the date. Make
   a guess.").
+- Welcome card key now `welcomed-6` (owner, Dec 28: show the new wording once more on every phone). Test init scripts set welcomed-6.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
