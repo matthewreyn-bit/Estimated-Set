@@ -83,6 +83,7 @@ const LS_SOURCES = 'estimated-setlist:show-sources';
 const LS_BEST = 'estimated-setlist:best-sound';
 const LS_KEEP = 'estimated-setlist:keep-segues';
 const LS_TESTER = 'estimated-setlist:tester';
+let renderingNow = false; // render() is redrawing: a tester note box losing focus then isn't the listener leaving it
 // nights heard lately on this phone (owner, Dec 28: rest them so the same favourites don't come back show after show)
 const LS_HEARD = 'estimated-setlist:heard-nights';
 const HEARD_KEEP = 40; // distinct nights, about the last three shows
@@ -1119,8 +1120,13 @@ function render() {
   if (!state.era || !state.ghost) return;
   const v = state.view;
   document.body.dataset.view = v;
+  // a redraw while typing a tester note keeps the box, its words and the keyboard (owner, Dec 28)
+  const typingNote = document.activeElement?.classList?.contains('tester-note');
+  renderingNow = true;
   $('#view').innerHTML =
     v === 'tonight' ? tonightView() : v === 'playing' ? playingView() : v === 'shuffle' ? shuffleView() : v === 'wish' ? wishView() : savedView();
+  renderingNow = false;
+  if (typingNote) $('.tester-note:not([hidden])')?.focus();
   $('#tabs').innerHTML = tabsView();
   const mini = $('#mini');
   // the Shuffle card has its own controls: no player bar under it
@@ -1379,9 +1385,9 @@ const TESTER_MARKS = [
 ];
 function testerPanel() {
   if (!state.tester) return '';
-  return `<div class="tester"><p class="tester-head">${tPick ? 'Tap any others · saving in a moment' : 'Tester mode · tap what you just heard'}</p>
+  return `<div class="tester"><p class="tester-head">${testerHead()}</p>
     <div class="tester-marks">${TESTER_MARKS.map(([k, t]) => `<button class="tester-mark${k === 'tape' || k === 'smooth' ? ' great' : ''}${tPick?.keys.has(k) ? ' lit' : ''}" data-action="tester-mark" data-k="${k}">${t}</button>`).join('')}</div>
-    <input class="tester-note" type="text" enterkeyhint="done" placeholder="What did you hear? A few words" aria-label="What did you hear?" hidden>
+    <input class="tester-note" type="text" enterkeyhint="done" placeholder="What did you hear? A few words" aria-label="What did you hear?" value="${esc(tPick?.words || '')}"${tPick?.keys.has('other') ? '' : ' hidden'}>
     <button class="tester-share" data-action="tester-share">Share log</button></div>`;
 }
 // Several at once (owner, Dec 27: "too abrupt and too loud"): taps within 3 s of each other light up together and go in the
@@ -1412,29 +1418,41 @@ function testerMark(k) {
   testerLights();
   if (!tPick.keys.size) { tPick = null; return testerLights(); }
   const box = $('.tester-note');
-  if (k === 'other' && tPick.keys.has('other') && box) { tPick.timer = null; box.hidden = false; box.value = ''; box.focus(); return; } // saved once typed
+  // Something else waits for the words, however long typing takes to start (owner, Dec 28: it was sent before typing began)
+  if (tPick.keys.has('other')) { tPick.timer = setTimeout(testerCommit, NOTE_GIVE_UP); if (k === 'other' && box) { box.hidden = false; box.value = tPick.words || ''; box.focus(); } return; }
+  if (box) { box.hidden = true; box.value = ''; }
   if (box && !box.hidden && document.activeElement === box) return;
   tPick.timer = setTimeout(testerCommit, TESTER_WAIT);
 }
-function testerNoteDone(box = $('.tester-note')) {
-  if (!box || (box.hidden && !box.value)) { if (tPick && !tPick.timer) tPick.timer = setTimeout(testerCommit, TESTER_WAIT); return; }
-  const words = box.value.trim();
-  box.hidden = true;
-  box.value = '';
-  if (!tPick) return;
-  if (tPick.keys.has('other')) tPick.keys.set('other', `Something else: ${words || '(no words)'}`);
+const NOTE_GIVE_UP = 180000; // a Something else left with no words is saved as it is after 3 minutes
+const NOTE_AFTER = 2500; // words typed and the box left: saved this long after, unless typing goes on
+/** The box was left (Done, Enter, a tap elsewhere): with words, save soon; with none, keep waiting for them. */
+function testerNoteDone(box = $('.tester-note'), now = false) {
+  if (!tPick || !tPick.keys.has('other')) return;
+  const words = (box?.value ?? tPick.words ?? '').trim();
+  tPick.words = words;
+  if (!words && !now) return; // not typed yet: wait (owner, Dec 28)
+  tPick.keys.set('other', `Something else: ${words || '(no words)'}`);
   clearTimeout(tPick.timer);
-  tPick.timer = setTimeout(testerCommit, words ? 1200 : TESTER_WAIT);
+  if (now) return testerCommit();
+  tPick.timer = setTimeout(testerCommit, NOTE_AFTER);
 }
+const testerHead = () => (!tPick ? 'Tester mode · tap what you just heard'
+  : tPick.keys.has('other') ? 'Type a few words, then Done' : 'Tap any others · saving in a moment');
 // (a redraw while typing replaces the box: the words go in from the old one)
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.classList?.contains('tester-note')) { ev.preventDefault(); ev.target.blur(); } });
-document.addEventListener('focusout', (ev) => { if (ev.target.classList?.contains('tester-note')) testerNoteDone(ev.target); });
+document.addEventListener('focusout', (ev) => { if (!renderingNow && ev.target.classList?.contains('tester-note')) testerNoteDone(ev.target); });
+// typing again after leaving the box: don't save mid-thought
+document.addEventListener('focusin', (ev) => { if (ev.target.classList?.contains('tester-note') && tPick?.keys.has('other')) { clearTimeout(tPick.timer); tPick.timer = setTimeout(testerCommit, NOTE_GIVE_UP); } });
+document.addEventListener('input', (ev) => { if (ev.target.classList?.contains('tester-note') && tPick) tPick.words = ev.target.value; });
 function testerLights() {
   document.querySelectorAll('.tester-mark').forEach((b) => b.classList.toggle('lit', !!tPick?.keys.has(b.dataset.k)));
-  document.querySelectorAll('.tester-head').forEach((h) => { h.textContent = tPick ? 'Tap any others · saving in a moment' : 'Tester mode · tap what you just heard'; });
+  document.querySelectorAll('.tester-head').forEach((h) => { h.textContent = testerHead(); });
 }
 function testerCommit() {
   if (!tPick) return;
+  if (tPick.keys.has('other')) tPick.keys.set('other', `Something else: ${(tPick.words || '').trim() || '(no words)'}`);
+  document.querySelectorAll('.tester-note').forEach((b) => { b.hidden = true; b.value = ''; });
   const labels = [...tPick.keys.values()];
   player.note(`★ TESTER ${labels.join(' + ')} · ${tPick.song}${tPick.change ? ` · last change: ${tPick.change}` : ''}`);
   tPick = null;
@@ -1442,7 +1460,7 @@ function testerCommit() {
   toast(`Marked: ${labels.map((l) => l.replace(/…$/, '')).join(' + ')}`, 2200);
 }
 async function testerShare() {
-  testerNoteDone();
+  testerNoteDone(undefined, true);
   testerCommit(); // taps still waiting go in first
   const log = player.log;
   const marks = log.filter((l) => l.includes('★ TESTER'));
@@ -4080,15 +4098,53 @@ document.addEventListener('input', (ev) => {
 });
 
 document.addEventListener('change', (ev) => {
-  if (ev.target.id !== 'progress') return;
+  if (ev.target.id !== 'progress' || barDrag) return; // a finger on the bar seeks on lifting (below)
   scrubbing = false;
   player.seek(+ev.target.value);
   updateProgress();
 });
-for (const end of ['pointerup', 'pointercancel', 'touchend', 'touchcancel']) {
-  // a tap that doesn't move the bar sends no change: let the bar follow the song again
-  document.addEventListener(end, (ev) => { if (ev.target.id === 'progress') setTimeout(() => { scrubbing = false; }, 300); }, true);
+// The bar under a finger (owner, Dec 28: moving it "doesn't work reliably"): an iPhone slider moves only when its 14 px dot
+// is grabbed exactly, and a touch on the line beside it did nothing. Now a touch anywhere on the bar's 32 px tall strip
+// puts the spot there, a drag follows the finger, and the song moves once, when the finger lifts.
+let barDrag = null;
+const barValue = (bar, x) => {
+  const r = bar.getBoundingClientRect();
+  return Math.max(0, Math.min(1, (x - r.left) / Math.max(1, r.width))) * +bar.max;
+};
+const barShow = (bar, v) => {
+  bar.value = v;
+  const d = +bar.max;
+  bar.style.setProperty('--pct', `${d ? (v / d) * 100 : 0}%`);
+  const tn = $('#t-now');
+  if (tn) tn.textContent = fmtTime(v);
+};
+document.addEventListener('pointerdown', (ev) => {
+  const bar = ev.target;
+  if (bar.id !== 'progress' || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+  ev.preventDefault();
+  try { bar.setPointerCapture(ev.pointerId); } catch {}
+  barDrag = { id: ev.pointerId, bar };
+  scrubbing = true;
+  barShow(bar, barValue(bar, ev.clientX));
+}, true);
+document.addEventListener('pointermove', (ev) => {
+  if (!barDrag || ev.pointerId !== barDrag.id) return;
+  ev.preventDefault();
+  barShow(barDrag.bar, barValue(barDrag.bar, ev.clientX));
+}, true);
+for (const end of ['pointerup', 'pointercancel']) {
+  document.addEventListener(end, (ev) => {
+    if (!barDrag || ev.pointerId !== barDrag.id) return;
+    const { bar } = barDrag;
+    const v = end === 'pointerup' ? barValue(bar, ev.clientX) : null;
+    barDrag = null;
+    scrubbing = false;
+    if (v != null && bar.isConnected) player.seek(v);
+    updateProgress();
+  }, true);
 }
+// the phone's own slider handling stays out of it (it would scroll the page or move the dot its own way)
+document.addEventListener('touchstart', (ev) => { if (ev.target.id === 'progress') ev.preventDefault(); }, { capture: true, passive: false });
 
 // -------------------------------------------------------------------- boot ---
 /**

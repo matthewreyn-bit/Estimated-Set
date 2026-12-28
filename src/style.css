@@ -206,8 +206,8 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + env(safe-a
 .np-note { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 13px; min-height: 26px; margin: 0 0 16px; }
 .note-pill { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #f6d98b; white-space: nowrap; }
 .progress {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; margin: 0;
-  background: linear-gradient(to right, #fff var(--pct, 0%), rgba(255, 255, 255, 0.3) var(--pct, 0%));
+  -webkit-appearance: none; appearance: none; width: 100%; height: 32px; border-radius: 3px; margin: -13px 0; touch-action: none;
+  background: linear-gradient(to right, #fff var(--pct, 0%), rgba(255, 255, 255, 0.3) var(--pct, 0%)) center / 100% 6px no-repeat;
 }
 .progress::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
 .progress::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
@@ -1032,8 +1032,8 @@ body.typing #view { padding-bottom: 75vh; }
 .sh-link, .sh-change { display: inline-block; margin-top: 14px; padding: 4px 0; background: none; border: 0; font: 700 13px var(--type); color: var(--red);
   text-decoration: underline dotted; text-underline-offset: 4px; letter-spacing: 0.5px; text-transform: uppercase; text-align: left; }
 .sh-change { color: var(--deep); }
-.sh-card .progress { margin-top: 18px; }
-.sh-card .progress { background: linear-gradient(to right, var(--red) var(--pct, 0%), #d6dae2 var(--pct, 0%)); } /* white card: red bar, grey track (owner, Dec 21) */
+.sh-card .progress { margin-top: 5px; } /* 18 px above the 6 px line; the touch strip reaches 13 px past it */
+.sh-card .progress { background: linear-gradient(to right, var(--red) var(--pct, 0%), #d6dae2 var(--pct, 0%)) center / 100% 6px no-repeat; } /* white card: red bar, grey track (owner, Dec 21) */
 .sh-card .progress::-webkit-slider-thumb { background: var(--red); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
 .sh-card .progress::-moz-range-thumb { background: var(--red); }
 .sh-card .times { color: var(--muted); }

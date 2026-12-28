@@ -921,13 +921,25 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         [bytes, complete] = [op.bytes, op.complete];
       } else if (plan) {
         const limit = bytesFor(BRIDGE_SECS + 4);
-        const res = await fetch(src, { signal: ac.signal, headers: { Range: `bytes=${plan.offset}-${plan.offset + limit - 1}` } });
+        const range = { signal: ac.signal, headers: { Range: `bytes=${plan.offset}-${plan.offset + limit - 1}` } };
+        let res = await fetch(src, range);
+        // the Archive's own address often answers with the whole file (owner, Dec 28: moving the bar after ~30 s then
+        // downloaded everything up to that point, ran out of time and loaded plainly): ask the storage server it sent us to
+        if (res.status === 200 && res.url && res.url !== src) {
+          res.body?.cancel().catch(() => {});
+          resolved.set(s.url, res.url);
+          res = await fetch(res.url, range);
+        }
         if (res.status === 206) {
           if (res.url) resolved.set(s.url, res.url);
           bytes = await readUpTo(res, limit);
           complete = bytes.length < limit;
           place = { start: plan.offset, base: plan.base, fileLen: plan.len };
-        } else res.body?.cancel().catch(() => {});
+        } else {
+          res.body?.cancel().catch(() => {});
+          // far into a song, never download the whole file up to there: ask again, afresh
+          if (at >= 30) throw new Error(`no part answer (${res.status})`);
+        }
       }
       if (!place && !bytes) {
         const res = await fetch(src, { signal: ac.signal });
@@ -1307,23 +1319,31 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const u = b.u;
     const k = units[u].segs[0];
     const s = segs[k];
-    const plain = () => { if (seekTo?.n === n) playSeg(cur, t); };
+    const plain = (why) => { if (seekTo?.n === n) { if (why) note(`moving to ${t.toFixed(0)} s: ${why}, loading it`); playSeg(cur, t); } };
     const n = ++seekN;
     seekTo = { t, k, n };
     onTime?.();
-    if (s.tail || cur !== k || (t >= 8 && !midStart(parseMp3Head(openings.get(s.url)?.bytes || new Uint8Array(0)), t))) return plain();
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 6000);
-    try {
-      const ready = await fetchPart(u, t, ac, 0, () => seekTo?.n === n);
-      if (!ready || seekTo?.n !== n) return;
-      if (br !== b || cur !== k) return plain(); // the memory ran out meanwhile
-      startBridge('blend', 0, 0.25, `moved to ${t.toFixed(0)} s`, 0.25, { ...ready, u, from: t });
-    } catch (e) {
-      note(`moving in the song from memory didn't work (${ac.signal.aborted ? 'no answer in 6 s' : e?.message || e}): loading it`);
-      plain();
-    } finally {
-      clearTimeout(timer);
+    if (s.tail) return plain('a borrowed lead-in');
+    if (cur !== k) return plain('not the song in memory');
+    if (t >= 8 && !midStart(parseMp3Head(openings.get(s.url)?.bytes || new Uint8Array(0)), t)) return plain('no header in memory');
+    // two tries, the second asking the Archive afresh (its first answer is often slow or the whole file), before a plain load
+    for (let tries = 0; tries < 2; tries++) {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 6000);
+      try {
+        const ready = await fetchPart(u, t, ac, tries, () => seekTo?.n === n);
+        if (!ready || seekTo?.n !== n) return;
+        if (br !== b || cur !== k) return plain('the music in memory moved on'); // the memory ran out meanwhile
+        startBridge('blend', 0, 0.25, `moved to ${t.toFixed(0)} s`, 0.25, { ...ready, u, from: t });
+        return;
+      } catch (e) {
+        if (seekTo?.n !== n) return;
+        const why = ac.signal.aborted ? 'no answer in 6 s' : e?.message || e;
+        if (tries) return plain(`didn't come from memory (${why})`);
+        note(`moving to ${t.toFixed(0)} s: ${why}, asking the Archive again`);
+      } finally {
+        clearTimeout(timer);
+      }
     }
   }
 

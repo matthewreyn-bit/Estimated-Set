@@ -1142,7 +1142,7 @@ Done:
   "Something else…" joins the same mark (its words added), so taps and a typed note go in one line. Owner, Dec 27: the
   phone's prompt() stopped the music (play had to be tapped again), so the words go in a box inside the panel
   (`.tester-note`, 16 px so the iPhone doesn't zoom): nothing saves while it has focus; Done/Enter or tapping away saves the
-  mark 1.2 s later (`testerNoteDone`). Added "Not enough crowd/tuning" (`few`, after Too much).
+  mark 2.5 s later (`testerNoteDone`; see Dec 28 below). Added "Not enough crowd/tuning" (`few`, after Too much).
 - **"Complete show" everywhere** (owner, Dec 27: "Original night ›" on Miracle Set songs was confusing; pick 1): every link to a
   song's full night reads "Complete show ›" (Miracle Set and Ticket Stub songs; On Tour card, was "Hear this whole night ›";
   On Tour's Song by song, was "Whole night ›"), the setlist links "Complete show <date> ›" (no "of" anywhere now), and where
@@ -1254,6 +1254,20 @@ Done:
   never past the analysed gap less 3 s. Fake-tape test (lead.cjs MODE=wish): crowd between the songs 12 > 16 s, no silence.
   The same log's Dire Wolf 11/21/78 and Jack Straw 11/18/78 marks were from before Dec 28's crowd changes (tracks with no
   crowd on the tape); the newer part had one mark, "Great sound" on 5/7/77.
+- **Tester "Something else…" waits for words** (owner, Dec 28: it saved before typing began): with Something else lit the
+  box opens focused and nothing saves until words are typed and Done/Enter is tapped (or the box is left with words in it):
+  then 2.5 s (`NOTE_AFTER`); with no words it waits up to 3 minutes (`NOTE_GIVE_UP`), then saves "(no words)". The panel says
+  "Type a few words, then Done". Words survive a redraw of the page (`tPick.words`, `typingNote`/`renderingNow` in render()).
+  Share log saves at once. Tested: 10 s without typing saved nothing; typed + Enter saved 2.5 s later.
+- **Progress bar under a finger** (owner, Dec 28: moving it after ~30 s "doesn't work reliably"): an iPhone slider moves only
+  when its 14 px dot is grabbed, and a touch on the 6 px line beside it did nothing. The bar is now a 32 px tall touch strip
+  (the line drawn 6 px in its middle, `margin: -13px 0` so nothing moved), handled by pointer events in main.js (`barDrag`,
+  `barValue`): a touch anywhere puts the spot there, a drag follows the finger, the song moves once on lifting; the phone's
+  own slider and page scroll are kept out (`touchstart` preventDefault, `touch-action: none`). In the player, a seek from
+  memory (`seekFromMemory`) now asks twice (the second afresh) before loading plainly, never downloads a whole file up to a
+  far spot (a whole-file answer is re-asked of the storage server it redirected to), and logs why it loaded plainly
+  ("moving to N s: …, loading it"). Tested (fake tapes, iPhone touch): a tap at 50% and a drag to 20% at 35 s in, both blended
+  from memory, no silence, page didn't scroll. Not reproduced here: the owner's exact failure (no log line for it).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
