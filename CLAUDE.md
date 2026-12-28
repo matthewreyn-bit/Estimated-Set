@@ -1298,6 +1298,12 @@ Done:
   He's Gone, The Other One start in May). `wishResults` now shows two groups when a song has both, "With its segues" (each
   different pairing first, then by date) and "On its own", 4 each with a count, then Show all. A run only counts when its
   audio is clean (`wishRun`/`cleanAudio`): 1977's one China Cat (12/29/77) has no clean China Cat > Rider, so it shows alone.
+- **2/22/74's soundcheck is not its Set 1** (owner, Dec 28: an Estimated Prophet in 1974, two years before its debut, was
+  offered on the Miracle Set): gdshowsdb lists that afternoon's soundcheck (Let It Grow, They Love Each Other, U.S. Blues,
+  Attics, Roses, "Estimated Prophet") as Set 1; the tape's `ckh` tracks are that soundcheck. Taken out of era-1974.json (6
+  songs and their tracks; the show's sets renumbered, Set 1 now opens with U.S. Blues) and setlists.json, and both scripts drop
+  it on a rebuild (`SOUNDCHECK_FIRST` in build_data.py and build_setlists.py). Anything saved from 2/22/74 before this points
+  6 songs off (rare; it skips or plays a neighbour, never crashes).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

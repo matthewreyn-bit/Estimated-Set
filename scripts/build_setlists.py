@@ -10,6 +10,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache" / "gdshowsdb"
 URL = "https://raw.githubusercontent.com/jefmsmit/gdshowsdb/master/data/gdshowsdb/{}.yaml"
 
+# Nights whose first set in gdshowsdb is the afternoon soundcheck, not the show (owner, Dec 28: 2/22/74's
+# "Estimated Prophet", two years before its debut, came from it)
+SOUNDCHECK_FIRST = {"1974/02/22"}
+
 def year_data(y):
     f = CACHE / f"{y}.yaml"
     if not f.exists():
@@ -21,6 +25,8 @@ songs, idx, shows = [], {}, []
 for y in range(1965, 1996):
     for date, s in year_data(y).items():
         sets = [x for x in (s.get(":sets") or []) if x.get(":songs")]
+        if str(date) in SOUNDCHECK_FIRST:  # gdshowsdb lists that night's soundcheck as its Set 1
+            sets = sets[1:]
         if not sets:
             continue
         out = []

@@ -36,6 +36,10 @@ for ca in (os.environ.get("SSL_CERT_FILE"), "/root/.ccr/ca-bundle.crt"):
         break
 
 
+# Nights whose first set in gdshowsdb is the afternoon soundcheck, not the show (owner, Dec 28: 2/22/74's
+# "Estimated Prophet", two years before its debut, came from it)
+SOUNDCHECK_FIRST = {"1974/02/22"}
+
 def fetch_json(url, cache_name):
     path = CACHE / cache_name
     if path.exists():
@@ -322,6 +326,8 @@ def load_shows(year):
     shows = []
     for date, s in data.items():
         sets = [x for x in s[":sets"] if x.get(":songs")]
+        if str(date) in SOUNDCHECK_FIRST:  # gdshowsdb lists that night's soundcheck as its Set 1
+            sets = sets[1:]
         out_sets = []
         for i, st in enumerate(sets):
             is_encore = len(sets) >= 2 and i == len(sets) - 1 and len(st[":songs"]) <= 3
