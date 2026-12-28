@@ -83,6 +83,17 @@ const LS_SOURCES = 'estimated-setlist:show-sources';
 const LS_BEST = 'estimated-setlist:best-sound';
 const LS_KEEP = 'estimated-setlist:keep-segues';
 const LS_TESTER = 'estimated-setlist:tester';
+// nights heard lately on this phone (owner, Dec 28: rest them so the same favourites don't come back show after show)
+const LS_HEARD = 'estimated-setlist:heard-nights';
+const HEARD_KEEP = 40; // distinct nights, about the last three shows
+const heardNights = new Set((() => { try { return JSON.parse(localStorage.getItem(LS_HEARD)) || []; } catch { return []; } })());
+function noteHeard(dates) {
+  let changed = false;
+  for (const d of dates) { if (!d) continue; heardNights.delete(d); heardNights.add(d); changed = true; }
+  if (!changed) return;
+  while (heardNights.size > HEARD_KEEP) heardNights.delete(heardNights.values().next().value);
+  try { localStorage.setItem(LS_HEARD, JSON.stringify([...heardNights])); } catch {}
+}
 const LS_POS = 'estimated-setlist:position'; // the song and time last played, to pick up there
 const MAX_TRIM_IN = 85; // seconds of tuning skipped at most at the start of a track (the first 90 s are analysed)
 const MAX_TRIM_CUT = 60; // a longer cut is used only after a long break in the music (LONG_GAP_TRIM)
@@ -189,7 +200,8 @@ async function loadAll() {
   if (!mixed) {
     const ys = readyYears().map((y) => eras[y]);
     mixed = { era: 'mix', shows: ys.flatMap((e) => e.shows), byDate: Object.assign({}, ...ys.map((e) => e.byDate)),
-      trims: Object.assign({}, ...ys.map((e) => e.trims || {})), loved: ys.find((e) => e.loved)?.loved || null };
+      trims: Object.assign({}, ...ys.map((e) => e.trims || {})), loved: ys.find((e) => e.loved)?.loved || null,
+      recent: heardNights, tourW: new Map(ys.flatMap((e) => [...(e.tourW || [])])) };
   }
   return mixed;
 }
@@ -276,8 +288,10 @@ async function loadEra(key) {
     eras[key] = prepareEra(await res.json());
     // where the music starts and ends in each track (optional: playback works without it)
     eras[key].trims = await fetch(`data/trims-${key}.json${v}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    eras[key].recent = heardNights;
+    eras[key].tourW = tourWeights(eras[key].shows);
   }
-  // how much each night is played on the Archive: a gentle weight in the picks (engine.js lovedWeight); optional
+  // how much each night is played on the Archive: the most played quarter weighs a little less (engine.js pickWeight); optional
   if (!eras[key].loved) { try { eras[key].loved = (await loadLoved()) || null; } catch { eras[key].loved = null; } }
   await tapeLevelsLoad;
   return eras[key];
@@ -478,7 +492,7 @@ const player = createPlayer({
   enhanced: enhancedPref ?? true,
   onBlocked: () => toast('Tap play to start.'),
   onTrack(entry, file) {
-    if (entry !== state.cur) noteSong(entry);
+    if (entry !== state.cur) { noteSong(entry); noteHeard((state.queue[entry]?.items || []).map((x) => state.ghost?.items[x]?.date)); }
     state.cur = entry;
     state.fileIdx = file;
     if (state.ghost?.shuffle) { setTimeout(() => extendShuffle(), 3000); rememberTour(); }
@@ -2450,7 +2464,8 @@ const stubPickCache = new Map();
 /** One of these nights (all the same sound), weighed like the engine's picks: crowd before the song, how loved (pickWeight). */
 function weighNights(vs, rng = makeRng(Math.floor(Math.random() * 1e9))) {
   const lv = loved instanceof Promise ? null : loved;
-  return rng.weighted(vs, (v) => { const sh = showByDate(v.date); return sh ? pickWeight(sh, v.srcPos, eras[v.date.slice(0, 4)]?.trims, lv) : 1; });
+  return rng.weighted(vs, (v) => { const sh = showByDate(v.date); const e = eras[v.date.slice(0, 4)];
+    return sh ? pickWeight(sh, v.srcPos, e?.trims, { loved: lv, recent: heardNights, tourW: e?.tourW }) : 1; });
 }
 function stubPicks(sh) {
   if (stubPickCache.has(sh.date)) return stubPickCache.get(sh.date);
@@ -2645,8 +2660,18 @@ const shuffleKey = (x) => `${x.date}:${x.srcPos}`;
  * Europe '72 / '74 and Egypt '78 (Canada rides with the season's tour). A tour needs 3 recorded nights.
  */
 const CANADA = /^(Vancouver|Toronto|Montreal|Ottawa|Edmonton|Calgary|Winnipeg)$/;
-function tourOf(date) {
-  const sh = showByDate(date);
+/** A fairer share per tour of a year (owner, Dec 28): sqrt(average tour size / this tour's size) per night, at most x1.3 (engine pickWeight). */
+const TOUR_W_MAX = 1.3;
+function tourWeights(shows) {
+  const size = new Map();
+  const tourOfShow = (sh) => tourOfIn(sh, sh.date);
+  for (const sh of shows) if (sh.rec) size.set(tourOfShow(sh), (size.get(tourOfShow(sh)) || 0) + 1);
+  const mean = [...size.values()].reduce((a, b) => a + b, 0) / Math.max(1, size.size);
+  // capped: tiny tours (a New Year's run, one winter show) lifted 2-3x just made new favourites (measured Dec 28)
+  return new Map(shows.filter((sh) => sh.rec).map((sh) => [sh.date, Math.min(TOUR_W_MAX, Math.sqrt(mean / size.get(tourOfShow(sh))))]));
+}
+function tourOf(date) { return tourOfIn(showByDate(date), date); }
+function tourOfIn(sh, date) {
   const y = date.slice(0, 4);
   const m = +date.slice(5, 7);
   const d = +date.slice(8, 10);
@@ -2680,7 +2705,7 @@ function nextShuffleOrder(g) {
   const travel = g.shufMode === 'up' || g.shufMode === 'down';
   const i = Math.min(tours.length - 1, Math.max(0, Math.round(g.shufClock) || 0));
   const recent = new Set(g.items.slice(-400).map(shuffleKey));
-  const r = shuffleOrder(tours[i].nights, 0, 0, 0, makeRng(), { recent, bestSound: state.bestSound, trims: state.era?.trims, loved: state.era?.loved || (loved instanceof Promise ? null : loved) });
+  const r = shuffleOrder(tours[i].nights, 0, 0, 0, makeRng(), { recent, bestSound: state.bestSound, trims: state.era?.trims, weigh: { ...state.era, loved: state.era?.loved || (loved instanceof Promise ? null : loved) } });
   let dir = travel ? (g.shufDir || 1) : 1;
   let clock = i + dir;
   if (travel && (clock < 0 || clock > tours.length - 1)) { dir = -dir; clock = i + dir; }

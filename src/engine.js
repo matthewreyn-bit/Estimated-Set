@@ -127,16 +127,21 @@ export function hasCrowd(show, p, trims) {
   return tape === r.id && !!(r.intro || []).length;
 }
 /**
- * Owner's weighting (Dec 28): among nights of the same sound grade (Best sound is never weighed: it filters first), a night's
- * chance is raised by crowd before the song (x3: `CROWD_W`, hasCrowd) and, gently, by how much it's played on the Archive
- * (`loved.json`): x1 for the least played night of its year up to x`1 + LOVED_BOOST` for the most played, by rank within the
- * year. Kept gentle on purpose (owner: part of the idea is hearing nights you haven't; 5/8/77 shouldn't take over).
+ * Owner's weighting (Dec 28). Best sound is never weighed: it filters first, so everything here only reorders chances among
+ * tapes of the same sound grade. A night's chance is multiplied by:
+ * - crowd before the song: x3 (`CROWD_W`, hasCrowd), so changes sound like a live tape;
+ * - discovery (owner: fans know the famous nights by heart): the most played quarter of a year's nights on the Archive
+ *   (loved.json) x0.7 (`FAMOUS_W`), so they stay in rotation but lesser-known nights come up more;
+ * - rest: a night heard in your last few shows on this phone x0.3 (`REST_W`, `era.recent`, a Set kept by main.js);
+ * - tours: each tour of the year a fairer share, sqrt(average tour size / its tour's size), at most x1.3 (`era.tourW`, main.js), so the
+ *   busiest tour (spring '77: 33 of 60 nights) doesn't win by numbers alone.
  */
 export const CROWD_W = 3;
-export const LOVED_BOOST = 0.5;
+export const FAMOUS_W = 0.7;
+export const REST_W = 0.3;
 const lovedRanks = new WeakMap();
-export function lovedWeight(date, loved) {
-  if (!loved || !date) return 1;
+export function lovedRank(date, loved) {
+  if (!loved || !date) return null;
   let ranks = lovedRanks.get(loved);
   if (!ranks) {
     ranks = new Map();
@@ -148,11 +153,15 @@ export function lovedWeight(date, loved) {
     }
     lovedRanks.set(loved, ranks);
   }
-  const r = ranks.get(date.slice(0, 10));
-  return 1 + LOVED_BOOST * (r ?? 0.5);
+  return ranks.get(date.slice(0, 10)) ?? null;
 }
-export function pickWeight(show, p, trims, loved) {
-  return (trims ? (hasCrowd(show, p, trims) ? CROWD_W : 1) : 1) * lovedWeight(show.date, loved);
+export function pickWeight(show, p, trims, era = {}) {
+  let w = trims ? (hasCrowd(show, p, trims) ? CROWD_W : 1) : 1;
+  const r = lovedRank(show.date, era.loved);
+  if (r != null && r >= 0.75) w *= FAMOUS_W;
+  if (era.recent?.has(show.date)) w *= REST_W;
+  w *= era.tourW?.get(show.date) ?? 1;
+  return w;
 }
 
 /**
@@ -304,7 +313,7 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
       const same = cands.filter((c) => c.show.date === pd);
       if (same.length) pool = same;
     }
-    const { show, p } = rng.weighted(pool, (c) => pickWeight(c.show, c.p, a === 0 ? null : era.trims, era.loved));
+    const { show, p } = rng.weighted(pool, (c) => pickWeight(c.show, c.p, a === 0 ? null : era.trims, era));
     const runId = ++runCounter;
     for (let k = 0; k < len; k++) {
       assign(a + k, show, p + k, 'run', { runId, runIndex: k, runLen: len });
@@ -336,7 +345,7 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
     cands = openers(i, cands);
     if (cands.length) {
       // each night once (its best spot counts), weighed by crowd before the song and how loved it is
-      const w = (c) => pickWeight(c.show, c.p, i === 0 ? null : era.trims, era.loved);
+      const w = (c) => pickWeight(c.show, c.p, i === 0 ? null : era.trims, era);
       const nights = [...new Set(cands.map((c) => c.show.date))];
       const night = rng.weighted(nights, (d) => Math.max(...cands.filter((x) => x.show.date === d).map(w)));
       const c = rng.weighted(cands.filter((x) => x.show.date === night), w);
@@ -634,7 +643,7 @@ const SHUFFLE_SKIP = /^(drums|space|rhythm devils|tuning)$/i; // nights either s
  * `step`: nights the clock moves per song. `recent`: "date:pos" keys heard lately, avoided while others exist.
  * Returns { tpl, items: [{ name, date, srcPos, label }], clock, dir }.
  */
-export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent = new Set(), bestSound = true, trims = null, loved = null } = {}) {
+export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent = new Set(), bestSound = true, trims = null, weigh = null } = {}) {
   for (const s of nights) if (!s.flat) prepareEra({ shows: [s] });
   const n = nights.length;
   const near = (c, w) => (dir === 0 ? nights : nights.slice(Math.max(0, Math.round(c) - w), Math.min(n, Math.round(c) + w + 1)));
@@ -671,7 +680,7 @@ export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent
         cands = cands.filter((x) => soundGrade(x.show, x.q) === best);
       }
       // after the sound grade, never instead of it: weighed by crowd before the song and how loved the night is
-      if (cands.length) { found = rng.weighted(cands, (c) => pickWeight(c.show, c.q, trims, loved)); break; }
+      if (cands.length) { found = rng.weighted(cands, (c) => pickWeight(c.show, c.q, trims, weigh || {})); break; }
     }
     if (!found) continue; // no night close enough played it on its own track (next chunk)
     names.forEach((name, k) => items.push({ name, date: found.show.date, srcPos: found.q + k, label }));

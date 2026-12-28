@@ -378,7 +378,7 @@ test('two-tape nights: a soundboard song wins over an audience one, a run never 
   assert.equal(cleanAudio(split, 1, 1), true);
 });
 
-test('picks weigh crowd before a song and how loved a night is, never over better sound (owner, Dec 28)', () => {
+test('picks weigh crowd, fame, rest and tours, never over better sound (owner, Dec 28)', () => {
   const tpl = show('1977-01-01', ['Bertha', 'Deal']);
   const other = show('1977-01-05', ['Bertha']);
   const dry = show('1977-01-02', ['Deal']); // Deal starts on the music, nothing to borrow
@@ -395,6 +395,12 @@ test('picks weigh crowd before a song and how loved a night is, never over bette
   // the most played night gets a gentle boost only: the dry night most played, the wet one least -> crowd still leads
   e.loved = { '1977-01-02': 900000, '1977-01-03': 1000, '1977-01-04': 5000 };
   c = count();
-  assert.ok(c['1977-01-03'] > c['1977-01-02'], `loved boost is gentle: ${JSON.stringify(c)}`);
+  assert.ok(c['1977-01-03'] > c['1977-01-02'], `famous nights weigh a little less: ${JSON.stringify(c)}`);
+  assert.ok(!c['1977-01-04']);
+  // a night heard lately rests: the crowd night comes up less, the audience tape still never
+  const before = c['1977-01-03'];
+  e.recent = new Set(['1977-01-03']);
+  c = count();
+  assert.ok(c['1977-01-03'] < before, `a night heard lately rests: ${JSON.stringify(c)}`);
   assert.ok(!c['1977-01-04']);
 });

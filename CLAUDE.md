@@ -1207,6 +1207,15 @@ Done:
   with no weighting); the most-played quarter of nights 27-35% of songs (26-34% before); 1977: 5/8/77 ~22 songs per pass,
   average night 13, most used 5/11/77 27. Audience-only favourites (12/16/78, 6/17/72) still rarely play: Best sound.
   Test in engine.test.js (`picks weigh crowd… never over better sound`).
+- **More variety** (owner, Dec 28: fans know Barton Hall and spring '77 by heart; picks 1, 2 and 3; replaces the loved boost
+  above): `pickWeight` in engine.js, after Best sound as before: crowd x3; the most played quarter of a year's nights x0.7
+  (`FAMOUS_W`, `lovedRank`); a night heard in the last ~3 shows x0.3 (`REST_W`; main.js `heardNights`, `noteHeard` in
+  onTrack, LS `estimated-setlist:heard-nights`, last 40 distinct nights, shared by every era as `era.recent`); each tour a
+  fairer share, sqrt(average tour size / its size) capped at x1.3 (`tourWeights`, `TOUR_W_MAX`, `era.tourW`; uncapped, tiny
+  tours like a New Year's run rose to 2-3x an average night). `shuffleOrder` takes `weigh` (the era). Measured over 300 shows
+  in a row as one listener hears them: soundboard unchanged; crowd 81-87% of changes; the famous quarter 25% of songs (was
+  27-30%); spring '77 49% of 1977 songs (was 56%; 55% of the nights); nights repeated from the show before 2.0 / 2.4 / 1.1 per
+  show for 1977 / 1972 / 1978 (was 2.6 / 4.5 / 1.6); 5/8/77 about an average night (1.0x); no night over ~2x average.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
