@@ -1304,6 +1304,17 @@ Done:
   songs and their tracks; the show's sets renumbered, Set 1 now opens with U.S. Blues) and setlists.json, and both scripts drop
   it on a rebuild (`SOUNDCHECK_FIRST` in build_data.py and build_setlists.py). Anything saved from 2/22/74 before this points
   6 songs off (rare; it skips or plays a neighbour, never crashes).
+- **Set-length offers, every time** (owner, Dec 28: with 5 songs in Set 1 a song added to Set 2 brought no offer; the first
+  version asked only on Set 2's first song and once per set; Claude's wording picks 1A, 2A, 3A approved). Replaces `fillPlan`
+  etc. with `offerAfterAdd`, `offerAfterLineUp`, `fillAsk`, `showSetAsk`, `fillView`, `setAskYes`/`setAskNo` (overlay 'fill',
+  actions `set-ask-yes`/`set-ask-no`; a tap outside = no). Year picked and sets on only. (1) Adding to Set 2 or the encore
+  while the set before is 2+ short: "Set 1 is a little light (5 of about 10). Want me to round it out?" Round it out / I'm good.
+  (2) Adding to Set 1 when it already has its typical size: "Set 1 looks good at 10. Move Promised Land to Set 2?" Move it to
+  Set 2 (it opens Set 2; sets turn on if they were one list) / Keep it in Set 1. (3) After Set it up like a real show: Set 1 2+
+  long, "Lined up like a real show. Set 1's a long one (13 of about 10). Move the last few to Set 2?" Move 3 to Set 2 (they open
+  Set 2) / Keep it long; else Set 1, then Set 2, 2+ short: "Lined up like a real show. Set 1's a little light, though (6 of
+  about 10). Want me to round it out?". A no holds for that set until it loses songs (`state.setDeclined`, cleared by Clear).
+  Each yes has one Undo. Tested in Chromium (iPhone size): all three, I'm good holding, the moves and fills in the right sets.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

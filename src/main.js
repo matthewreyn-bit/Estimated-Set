@@ -2216,6 +2216,7 @@ function boysLineUp() {
   }
   saveWish(true);
   render();
+  setTimeout(offerAfterLineUp, 700);
 }
 
 function wishView() {
@@ -2384,7 +2385,7 @@ function wishAdd(name, date, srcPos) {
   state.wishQuery = '';
   const setOf = !w.split ? 1 : item.part === 1 ? 1 : item.part === 3 ? 3 : 2;
   toast(i >= 0 ? `${name}: night changed` : setProgress(date ? runTitle(item) : name, setOf), 6000, snap);
-  if (i < 0) setTimeout(() => offerFill(setOf), 700);
+  if (i < 0) setTimeout(() => offerAfterAdd(setOf, item), 700);
   if (date) warm([[date, srcPos]]);
   render();
 }
@@ -2413,58 +2414,124 @@ function wishDupOf(s) {
 }
 /** "Loser is already in your Miracle Set": swap in the saved song's night, or keep the one there (owner, Dec 23). */
 /**
- * Owner, Dec 28 (wording A): starting Set 2 (or the encore) while the set before is short, a half sheet asks once "Set 1
- * is a little light (6 of about 10). Want me to round it out?". Only on a yes does the app add songs: the set's own
- * suggestions (`setSuggestions`), each "Choose one for me", up to the typical size; one Undo. No year picked: never.
+ * Set-length offers on the Miracle Set (owner, Dec 28; Claude's picks 1A, 2A, 3A approved). With a year picked and sets on:
+ * adding to Set 2 or the encore while the set before is 2+ songs short asks "Set 1 is a little light (5 of about 10). Want me
+ * to round it out?"; adding to a full Set 1 asks "Set 1 looks good at 10. Move <song> to Set 2?"; after "Set it up like a real
+ * show", a Set 1 2+ long asks to move the last few to Set 2, else a short Set 1 or Set 2 is offered a round out. Only on a yes
+ * does anything change (rounding out adds that set's suggestions as Choose one for me songs); one Undo. "I'm good" / "Keep"
+ * holds for that set until it loses songs (`state.setDeclined`); Clear forgets it.
  */
-function fillPlan(set) {
+function setOfferCtx() {
   const w = state.wish;
-  if (!w.years.length || w.noSets || !w.split || set < 2) return null;
-  const prev = set - 1;
-  if ((state.fillAsked ||= new Set()).has(prev)) return null;
+  if (!w.years.length || w.noSets) return null;
   const t = typicalSets();
-  if (!t) return null;
-  const c = wishSetCounts();
-  const sizeNow = myOrder().filter((o) => o.set === set).length;
-  if (sizeNow !== 1 || c[prev] > t[prev] - 2) return null; // only on the first song of the new set, and 2+ songs short
-  const names = setSuggestions(prev).slice(0, t[prev] - c[prev]);
-  if (!names.length) return null;
-  return { prev, have: c[prev], typ: t[prev], names };
+  return t ? { t, c: wishSetCounts() } : null;
 }
-function offerFill(set) {
-  const plan = fillPlan(set);
-  if (!plan || overlay) return;
-  state.fillAsked.add(plan.prev);
-  state.fill = plan;
+const declined = (kind, set, count) => { const d = state.setDeclined?.[kind + set]; return d != null && count >= d; };
+const rowSongs = (x) => (x.date ? wishRun(x.date, x.srcPos).names : [x.name]).filter((nm) => !NOT_SUGGESTED.test(nm)).length;
+function fillAsk(set, lineup = false) {
+  const g = setOfferCtx();
+  if (!g || set > 2 || g.c[set] > g.t[set] - 2 || declined('fill', set, g.c[set])) return null;
+  const names = setSuggestions(set).slice(0, g.t[set] - g.c[set]);
+  return names.length ? { kind: 'fill', set, have: g.c[set], typ: g.t[set], names, lineup } : null;
+}
+/** After a song is added: the offer that fits, if any. */
+function offerAfterAdd(setOf, item) {
+  if (overlay) return;
+  let ask = null;
+  if (setOf >= 2) ask = fillAsk(setOf - 1);
+  else {
+    const g = setOfferCtx();
+    const k = state.wish.items.indexOf(item);
+    const before = g && k >= 0 ? g.c[1] - rowSongs(item) : 0;
+    if (g && k >= 0 && before >= g.t[1] && !declined('move', 1, g.c[1])) ask = { kind: 'move', set: 1, have: before, typ: g.t[1], ks: [k], name: runTitle(item) };
+  }
+  if (ask) showSetAsk(ask);
+}
+/** After "Set it up like a real show". */
+function offerAfterLineUp() {
+  if (overlay) return;
+  const g = setOfferCtx();
+  if (!g || !state.wish.split) return;
+  let ask = null;
+  if (g.c[1] >= g.t[1] + 2 && !declined('move', 1, g.c[1])) {
+    const rows = myOrder().filter((o) => o.set === 1);
+    const ks = [];
+    let left = g.c[1];
+    for (let r = rows.length - 1; r > 0 && left > g.t[1]; r--) { ks.unshift(rows[r].k); left -= rowSongs(rows[r].x); }
+    if (ks.length) ask = { kind: 'move', set: 1, have: g.c[1], typ: g.t[1], ks, songs: g.c[1] - left, lineup: true };
+  }
+  ask ||= fillAsk(1, true) || fillAsk(2, true);
+  if (ask) showSetAsk(ask);
+}
+function showSetAsk(ask) {
+  state.setAsk = ask;
   overlay = 'fill';
   renderOverlay();
 }
 function fillView() {
-  const f = state.fill;
-  if (!f) return '';
-  const nm = f.prev === 1 ? 'Set 1' : 'Set 2';
+  const a = state.setAsk;
+  if (!a) return '';
+  const nm = `Set ${a.set}`;
   const opt = (action, title, sub) => `<button class="hearts-opt" data-action="${action}"><b>${title}</b><small>${sub}</small></button>`;
-  return `<div class="lift-sheet hearts-sheet" role="dialog" aria-label="Round out ${nm}">
-    <h2>${nm} is a little light (${f.have} of about ${f.typ}). Want me to round it out?</h2>
+  let head, yes, no;
+  if (a.kind === 'fill') {
+    head = a.lineup ? `Lined up like a real show. ${nm}'s a little light, though (${a.have} of about ${a.typ}). Want me to round it out?`
+      : `${nm} is a little light (${a.have} of about ${a.typ}). Want me to round it out?`;
+    yes = opt('set-ask-yes', 'Round it out', `${a.names.length} song${a.names.length === 1 ? '' : 's'} they often played in ${nm} in ${esc(yearsLabel())}, nights picked for you`);
+    no = opt('set-ask-no', "I'm good", 'Leave it as it is');
+  } else if (a.lineup) {
+    head = `Lined up like a real show. ${nm}'s a long one (${a.have} of about ${a.typ}). Move the last few to Set 2?`;
+    yes = opt('set-ask-yes', `Move ${a.songs} to Set 2`, 'They open Set 2');
+    no = opt('set-ask-no', 'Keep it long', 'Leave it as it is');
+  } else {
+    head = `${nm} looks good at ${a.have}. Move ${esc(a.name)} to Set 2?`;
+    yes = opt('set-ask-yes', 'Move it to Set 2', 'It opens Set 2');
+    no = opt('set-ask-no', 'Keep it in Set 1', 'Leave it as it is');
+  }
+  return `<div class="lift-sheet hearts-sheet" role="dialog" aria-label="${esc(nm)}">
+    <h2>${head}</h2>
     <span class="after-rule"></span>
-    ${opt('fill-yes', 'Round it out', `${f.names.length} song${f.names.length === 1 ? '' : 's'} they often played in ${nm} in ${esc(yearsLabel())}, nights picked for you`)}
-    ${opt('fill-no', "I'm good", 'Leave it as it is')}
+    ${yes}
+    ${no}
   </div>`;
 }
-function fillSet() {
-  const f = state.fill;
+function setAskNo() {
+  const a = state.setAsk;
+  state.setAsk = null;
   overlay = null;
-  if (!f) return renderOverlay();
+  renderOverlay();
+  if (!a) return;
+  const g = setOfferCtx();
+  (state.setDeclined ||= {})[a.kind + a.set] = g ? g.c[a.set] : 0;
+}
+function setAskYes() {
+  const a = state.setAsk;
+  state.setAsk = null;
+  overlay = null;
+  renderOverlay();
+  if (!a) return;
   const w = state.wish;
   const snap = wishSnap();
-  const room = Math.max(0, MAX_WISH - w.items.length);
-  const add = f.names.slice(0, room);
-  for (const name of add) w.items.push({ name, date: null, srcPos: null, part: f.prev });
-  state.fill = null;
+  if (a.kind === 'fill') {
+    const add = a.names.slice(0, Math.max(0, MAX_WISH - w.items.length));
+    if (!w.split) { w.items.forEach((x) => { x.part = 1; }); w.split = true; }
+    for (const name of add) w.items.push({ name, date: null, srcPos: null, part: a.set });
+    saveWish();
+    render();
+    return toast(`Added ${add.length} song${add.length === 1 ? '' : 's'} to Set ${a.set}`, 6000, snap);
+  }
+  // move: those rows open Set 2, in their order
+  if (!w.split) { w.items.forEach((x) => { x.part = 1; }); w.split = true; }
+  const moving = a.ks.map((k) => w.items[k]).filter(Boolean);
+  for (const x of moving) x.part = 2;
+  const order = myOrder().map((o) => o.x).filter((x) => !moving.includes(x));
+  const at = order.findIndex((x) => x.part !== 1);
+  order.splice(at < 0 ? order.length : at, 0, ...moving);
+  w.items = order;
   saveWish();
-  renderOverlay();
   render();
-  toast(`Added ${add.length} song${add.length === 1 ? '' : 's'} to ${f.prev === 1 ? 'Set 1' : 'Set 2'}`, 6000, snap);
+  toast(moving.length === 1 && a.name ? `${a.name} opens Set 2` : `Moved ${a.songs || moving.length} songs to Set 2`, 6000, snap);
 }
 function dupView() {
   const { i, k } = state.dup || {};
@@ -3796,6 +3863,7 @@ document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
     if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'hearts' || overlay === 'dup' || overlay === 'fill')) {
+      if (overlay === 'fill') return setAskNo(); // a tap outside: "I'm good"
       overlay = null;
       render();
     }
@@ -3833,8 +3901,8 @@ document.addEventListener('click', async (ev) => {
       return renderOverlay();
     case 'dup-swap': { const { i } = state.dup; overlay = null; renderOverlay(); return heartToWish(i, true); }
     case 'dup-keep': overlay = null; return renderOverlay();
-    case 'fill-yes': return fillSet();
-    case 'fill-no': state.fill = null; overlay = null; return renderOverlay();
+    case 'set-ask-yes': return setAskYes();
+    case 'set-ask-no': return setAskNo();
     case 'toast-undo': {
       if (!toastUndo) return;
       const u = toastUndo;
@@ -3978,7 +4046,7 @@ document.addEventListener('click', async (ev) => {
       if (state.ghost?.wish) state.ghost.detached = true; // the set playing plays on; the new one is separate
       state.wish.items = [];
       state.wish.split = false;
-      state.fillAsked = null; // a new set can be offered a fill again
+      state.setDeclined = null; // a new set can be offered again
       delete state.wish.savedId; // a new set gets its own copy in Saved
       saveWish();
       return render();
