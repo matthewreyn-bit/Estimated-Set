@@ -24,6 +24,15 @@ export function makeRng(seed = Date.now()) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
   rng.pick = (arr) => arr[Math.floor(rng() * arr.length)];
+  /** A pick where each item's chance follows weight(item) (all zero or none given: an even pick). */
+  rng.weighted = (arr, weight) => {
+    const ws = arr.map((x) => Math.max(0, weight(x) || 0));
+    const sum = ws.reduce((a, b) => a + b, 0);
+    if (!(sum > 0)) return rng.pick(arr);
+    let u = rng() * sum;
+    for (let k = 0; k < arr.length; k++) if ((u -= ws[k]) < 0) return arr[k];
+    return arr[arr.length - 1];
+  };
   return rng;
 }
 
@@ -117,11 +126,33 @@ export function hasCrowd(show, p, trims) {
   }
   return tape === r.id && !!(r.intro || []).length;
 }
-/** Keep the candidates whose track has crowd before it, when any does (else all, as before). */
-export function preferCrowd(cands, trims, posOf = (c) => c.p) {
-  if (!trims || cands.length < 2) return cands;
-  const ok = cands.filter((c) => hasCrowd(c.show, posOf(c), trims));
-  return ok.length ? ok : cands;
+/**
+ * Owner's weighting (Dec 28): among nights of the same sound grade (Best sound is never weighed: it filters first), a night's
+ * chance is raised by crowd before the song (x3: `CROWD_W`, hasCrowd) and, gently, by how much it's played on the Archive
+ * (`loved.json`): x1 for the least played night of its year up to x`1 + LOVED_BOOST` for the most played, by rank within the
+ * year. Kept gentle on purpose (owner: part of the idea is hearing nights you haven't; 5/8/77 shouldn't take over).
+ */
+export const CROWD_W = 3;
+export const LOVED_BOOST = 0.5;
+const lovedRanks = new WeakMap();
+export function lovedWeight(date, loved) {
+  if (!loved || !date) return 1;
+  let ranks = lovedRanks.get(loved);
+  if (!ranks) {
+    ranks = new Map();
+    const byYear = {};
+    for (const [d, n] of Object.entries(loved)) (byYear[d.slice(0, 4)] ||= []).push([d, n]);
+    for (const list of Object.values(byYear)) {
+      list.sort((a, b) => a[1] - b[1]);
+      list.forEach(([d], k) => ranks.set(d, list.length > 1 ? k / (list.length - 1) : 0.5));
+    }
+    lovedRanks.set(loved, ranks);
+  }
+  const r = ranks.get(date.slice(0, 10));
+  return 1 + LOVED_BOOST * (r ?? 0.5);
+}
+export function pickWeight(show, p, trims, loved) {
+  return (trims ? (hasCrowd(show, p, trims) ? CROWD_W : 1) : 1) * lovedWeight(show.date, loved);
 }
 
 /**
@@ -267,13 +298,13 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
 
   function takeRun(a, len, cands) {
     // rule 6 inside a run: a run starting with Drums prefers the previous song's night
-    let pool = a === 0 ? openers(a, cands) : preferCrowd(cands, era.trims);
+    let pool = openers(a, cands);
     if (T[a].name === 'Drums') {
       const pd = prevDate(a);
       const same = cands.filter((c) => c.show.date === pd);
       if (same.length) pool = same;
     }
-    const { show, p } = rng.pick(pool);
+    const { show, p } = rng.weighted(pool, (c) => pickWeight(c.show, c.p, a === 0 ? null : era.trims, era.loved));
     const runId = ++runCounter;
     for (let k = 0; k < len; k++) {
       assign(a + k, show, p + k, 'run', { runId, runIndex: k, runLen: len });
@@ -302,11 +333,13 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
     const pd = prevDate(i);
     const notPrev = cands.filter((c) => c.show.date !== pd);
     if (notPrev.length) cands = notPrev;
-    cands = i === 0 ? openers(i, cands) : preferCrowd(cands, era.trims);
+    cands = openers(i, cands);
     if (cands.length) {
+      // each night once (its best spot counts), weighed by crowd before the song and how loved it is
+      const w = (c) => pickWeight(c.show, c.p, i === 0 ? null : era.trims, era.loved);
       const nights = [...new Set(cands.map((c) => c.show.date))];
-      const night = rng.pick(nights);
-      const c = rng.pick(cands.filter((x) => x.show.date === night));
+      const night = rng.weighted(nights, (d) => Math.max(...cands.filter((x) => x.show.date === d).map(w)));
+      const c = rng.weighted(cands.filter((x) => x.show.date === night), w);
       return assign(i, c.show, c.p, 'single');
     }
     // rule 8: the template's own version
@@ -601,7 +634,7 @@ const SHUFFLE_SKIP = /^(drums|space|rhythm devils|tuning)$/i; // nights either s
  * `step`: nights the clock moves per song. `recent`: "date:pos" keys heard lately, avoided while others exist.
  * Returns { tpl, items: [{ name, date, srcPos, label }], clock, dir }.
  */
-export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent = new Set(), bestSound = true, trims = null } = {}) {
+export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent = new Set(), bestSound = true, trims = null, loved = null } = {}) {
   for (const s of nights) if (!s.flat) prepareEra({ shows: [s] });
   const n = nights.length;
   const near = (c, w) => (dir === 0 ? nights : nights.slice(Math.max(0, Math.round(c) - w), Math.min(n, Math.round(c) + w + 1)));
@@ -637,8 +670,8 @@ export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent
         const best = Math.min(...cands.map((x) => soundGrade(x.show, x.q)));
         cands = cands.filter((x) => soundGrade(x.show, x.q) === best);
       }
-      cands = preferCrowd(cands, trims, (c) => c.q); // after the sound grade, never instead of it
-      if (cands.length) { found = rng.pick(cands); break; }
+      // after the sound grade, never instead of it: weighed by crowd before the song and how loved the night is
+      if (cands.length) { found = rng.weighted(cands, (c) => pickWeight(c.show, c.q, trims, loved)); break; }
     }
     if (!found) continue; // no night close enough played it on its own track (next chunk)
     names.forEach((name, k) => items.push({ name, date: found.show.date, srcPos: found.q + k, label }));

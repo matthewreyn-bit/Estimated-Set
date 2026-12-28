@@ -1197,6 +1197,16 @@ Done:
   3 seeds of every show: soundboard share unchanged in every year (e.g. 1977 98.9% before and after); song changes with crowd
   before the song 61-76% > 89-96%. Test in engine.test.js. Tester mode got "Poor sound quality" (`sound`), and every mark now
   names the tape ("· tape: 11/6/77 soundboard <id>", `testerTape`); "Something else…" sits full width.
+- **Weighted picks** (owner, Dec 28; replaces the hard crowd filter of the same morning, which cut 5/8/77 from ~23 to ~7 songs
+  per pass of the 1977 setlists): Best sound still filters first (never weighed). Among nights of that grade a night's chance
+  is x3 with crowd before the song (`CROWD_W`, `hasCrowd`) and x1 to x1.5 by its rank in its year's Archive plays (`LOVED_BOOST`
+  0.5, `lovedWeight`, loved.json; owner: "part of the idea is to expose listeners to new shows", so Barton Hall must not be
+  too heavily played). `pickWeight`, `rng.weighted` in engine.js (single songs, runs, On Tour's `shuffleOrder` with `loved`);
+  main.js `weighNights` (Miracle Set "Choose one for me", Ticket Stub); `era.loved` set in loadEra and the mixed era. Measured
+  (3 seeds of every show): soundboard share unchanged in every year; crowd before the song 79-88% of night changes (61-76%
+  with no weighting); the most-played quarter of nights 27-35% of songs (26-34% before); 1977: 5/8/77 ~22 songs per pass,
+  average night 13, most used 5/11/77 27. Audience-only favourites (12/16/78, 6/17/72) still rarely play: Best sound.
+  Test in engine.test.js (`picks weigh crowd… never over better sound`).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

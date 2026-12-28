@@ -378,7 +378,7 @@ test('two-tape nights: a soundboard song wins over an audience one, a run never 
   assert.equal(cleanAudio(split, 1, 1), true);
 });
 
-test('crowd before a song is preferred, but never over better sound (owner, Dec 28)', () => {
+test('picks weigh crowd before a song and how loved a night is, never over better sound (owner, Dec 28)', () => {
   const tpl = show('1977-01-01', ['Bertha', 'Deal']);
   const other = show('1977-01-05', ['Bertha']);
   const dry = show('1977-01-02', ['Deal']); // Deal starts on the music, nothing to borrow
@@ -387,8 +387,14 @@ test('crowd before a song is preferred, but never over better sound (owner, Dec 
   aud.rec.sbd = false; aud.rec.grade = 'aud';
   const e = era(tpl, other, dry, wet, aud);
   e.trims = { [`gd1977-01-02/t0.mp3`]: { lead: 0 }, [`gd1977-01-03/t0.mp3`]: { in: 10 }, [`gd1977-01-04/t0.mp3`]: { in: 12 } };
-  runs(20, (seed) => assert.equal(buildGhostShow(e, tpl, seed).items[1].date, '1977-01-03'));
-  // with no soundboard night that has crowd, the soundboard night still wins over the audience tape
-  e.trims[`gd1977-01-03/t0.mp3`] = { lead: 0 };
-  runs(20, (seed) => assert.notEqual(buildGhostShow(e, tpl, seed).items[1].date, '1977-01-04'));
+  const count = () => { const c = {}; runs(400, (seed) => { const d = buildGhostShow(e, tpl, seed).items[1].date; c[d] = (c[d] || 0) + 1; }); return c; };
+  let c = count();
+  assert.ok(!c['1977-01-04'], 'never the audience tape while a soundboard has the song');
+  assert.ok(c['1977-01-03'] > 2 * (c['1977-01-02'] || 0), `crowd weighs ~3x: ${JSON.stringify(c)}`);
+  assert.ok(c['1977-01-02'] > 0, 'a night without crowd still comes up');
+  // the most played night gets a gentle boost only: the dry night most played, the wet one least -> crowd still leads
+  e.loved = { '1977-01-02': 900000, '1977-01-03': 1000, '1977-01-04': 5000 };
+  c = count();
+  assert.ok(c['1977-01-03'] > c['1977-01-02'], `loved boost is gentle: ${JSON.stringify(c)}`);
+  assert.ok(!c['1977-01-04']);
 });

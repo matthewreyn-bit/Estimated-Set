@@ -9,7 +9,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './style.css';
 import { roadIcon } from './road.js';
-import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder, hasCrowd } from './engine.js';
+import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder, pickWeight } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer } from './player.js';
 import { playOpening, cssReady } from './opening.js';
@@ -189,7 +189,7 @@ async function loadAll() {
   if (!mixed) {
     const ys = readyYears().map((y) => eras[y]);
     mixed = { era: 'mix', shows: ys.flatMap((e) => e.shows), byDate: Object.assign({}, ...ys.map((e) => e.byDate)),
-      trims: Object.assign({}, ...ys.map((e) => e.trims || {})) };
+      trims: Object.assign({}, ...ys.map((e) => e.trims || {})), loved: ys.find((e) => e.loved)?.loved || null };
   }
   return mixed;
 }
@@ -277,6 +277,8 @@ async function loadEra(key) {
     // where the music starts and ends in each track (optional: playback works without it)
     eras[key].trims = await fetch(`data/trims-${key}.json${v}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   }
+  // how much each night is played on the Archive: a gentle weight in the picks (engine.js lovedWeight); optional
+  if (!eras[key].loved) { try { eras[key].loved = (await loadLoved()) || null; } catch { eras[key].loved = null; } }
   await tapeLevelsLoad;
   return eras[key];
 }
@@ -2390,7 +2392,7 @@ function wishList(given = new Map()) {
       const fresh = vs.filter((u) => wishRun(u.date, u.srcPos).names.every((n) => fold(n) === me || !heard.has(fold(n))));
       const pool = clean.length ? clean : fresh.length ? fresh : vs;
       const best = Math.min(...pool.map((v) => v.grade));
-      const v = rng.pick(withCrowd(pool.filter((u) => u.grade === best)));
+      const v = weighNights(pool.filter((u) => u.grade === best), rng);
       out = { name: x.name, date: v.date, srcPos: v.srcPos, wishK, label };
     }
     for (const n of wishRun(out.date, out.srcPos).names) heard.add(fold(n));
@@ -2445,10 +2447,10 @@ const TICKET = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stro
 
 const stubPickCache = new Map();
 /** The stub's songs in order, each { name, segue, label, pick: { date, srcPos } or null when not in our years yet }. */
-/** Among nights of the same sound, those whose track has the tape's own crowd before it, when any does (engine.js hasCrowd). */
-function withCrowd(vs) {
-  const ok = vs.filter((v) => { const sh = showByDate(v.date); return sh && hasCrowd(sh, v.srcPos, eras[v.date.slice(0, 4)]?.trims); });
-  return ok.length ? ok : vs;
+/** One of these nights (all the same sound), weighed like the engine's picks: crowd before the song, how loved (pickWeight). */
+function weighNights(vs, rng = makeRng(Math.floor(Math.random() * 1e9))) {
+  const lv = loved instanceof Promise ? null : loved;
+  return rng.weighted(vs, (v) => { const sh = showByDate(v.date); return sh ? pickWeight(sh, v.srcPos, eras[v.date.slice(0, 4)]?.trims, lv) : 1; });
 }
 function stubPicks(sh) {
   if (stubPickCache.has(sh.date)) return stubPickCache.get(sh.date);
@@ -2466,8 +2468,7 @@ function stubPicks(sh) {
       const pool = fresh.length ? fresh : vs;
       // best sound, then any night of it at random (owner, Dec 26: no choosing; a new deal each time the stub opens)
       const best = Math.min(...pool.map((v) => v.grade));
-      const top = withCrowd(pool.filter((v) => v.grade === best));
-      pick = top[Math.floor(Math.random() * top.length)];
+      pick = weighNights(pool.filter((v) => v.grade === best));
     }
     if (pick) used.add(pick.date);
     return (prev = { ...sg, pick: pick && { date: pick.date, srcPos: pick.srcPos } });
@@ -2679,7 +2680,7 @@ function nextShuffleOrder(g) {
   const travel = g.shufMode === 'up' || g.shufMode === 'down';
   const i = Math.min(tours.length - 1, Math.max(0, Math.round(g.shufClock) || 0));
   const recent = new Set(g.items.slice(-400).map(shuffleKey));
-  const r = shuffleOrder(tours[i].nights, 0, 0, 0, makeRng(), { recent, bestSound: state.bestSound, trims: state.era?.trims });
+  const r = shuffleOrder(tours[i].nights, 0, 0, 0, makeRng(), { recent, bestSound: state.bestSound, trims: state.era?.trims, loved: state.era?.loved || (loved instanceof Promise ? null : loved) });
   let dir = travel ? (g.shufDir || 1) : 1;
   let clock = i + dir;
   if (travel && (clock < 0 || clock > tours.length - 1)) { dir = -dir; clock = i + dir; }
