@@ -1315,6 +1315,13 @@ Done:
   Set 2) / Keep it long; else Set 1, then Set 2, 2+ short: "Lined up like a real show. Set 1's a little light, though (6 of
   about 10). Want me to round it out?". A no holds for that set until it loses songs (`state.setDeclined`, cleared by Clear).
   Each yes has one Undo. Tested in Chromium (iPhone size): all three, I'm good holding, the moves and fills in the right sets.
+- **Set offers come on tapping Set 2 or Encore** (owner, Dec 28: they should come "immediately when you hit set 2 or encore",
+  not after the next song; tapping Encore with 1 song in Set 2 brought nothing). `offerOnSetTap(n)` on `wish-sug` (when its
+  suggestions open): for Set 2, a long Set 1 first ("Set 1's a long one (13 of about 10). Move the last few to Set 2?",
+  `spillAsk`), else the nearest earlier set 2+ short ("Set 2 is a little light (1 of about 9). Want me to round it out?";
+  Encore checks Set 2, then Set 1). Shown at once; the set's suggestions stay open under it. After adding a song only the
+  full-Set-1 "Move it to Set 2?" asks, at once (no delay that could land mid-typing); adding to Set 2 no longer asks.
+  Tested: tap Set 2 with 5 in Set 1 (round out, suggestions still open), tap Encore with 1 in Set 2, a tap outside holds.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

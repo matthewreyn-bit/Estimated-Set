@@ -2385,7 +2385,7 @@ function wishAdd(name, date, srcPos) {
   state.wishQuery = '';
   const setOf = !w.split ? 1 : item.part === 1 ? 1 : item.part === 3 ? 3 : 2;
   toast(i >= 0 ? `${name}: night changed` : setProgress(date ? runTitle(item) : name, setOf), 6000, snap);
-  if (i < 0) setTimeout(() => offerAfterAdd(setOf, item), 700);
+  if (i < 0) offerAfterAdd(setOf, item);
   if (date) warm([[date, srcPos]]);
   render();
 }
@@ -2435,12 +2435,29 @@ function fillAsk(set, lineup = false) {
   const names = setSuggestions(set).slice(0, g.t[set] - g.c[set]);
   return names.length ? { kind: 'fill', set, have: g.c[set], typ: g.t[set], names, lineup } : null;
 }
-/** After a song is added: the offer that fits, if any. */
+/** A long Set 1: move its last few songs to open Set 2. */
+function spillAsk(lineup) {
+  const g = setOfferCtx();
+  if (!g || g.c[1] < g.t[1] + 2 || declined('move', 1, g.c[1])) return null;
+  const rows = myOrder().filter((o) => o.set === 1);
+  const ks = [];
+  let left = g.c[1];
+  for (let r = rows.length - 1; r > 0 && left > g.t[1]; r--) { ks.unshift(rows[r].k); left -= rowSongs(rows[r].x); }
+  return ks.length ? { kind: 'move', set: 1, have: g.c[1], typ: g.t[1], ks, songs: g.c[1] - left, lineup, spill: true } : null;
+}
+/** Tapping Set 2 or the encore (owner, Dec 28: the offer comes right then, not after the next song): a long Set 1 (for Set 2),
+ * else the nearest set before it that's short. */
+function offerOnSetTap(n) {
+  if (overlay || n < 2) return;
+  let ask = n === 2 ? spillAsk(false) : null;
+  for (let k = n - 1; !ask && k >= 1; k--) ask = fillAsk(k);
+  if (ask) showSetAsk(ask);
+}
+/** After a song is added to Set 1 that was already full: move it to Set 2? (Set 2 and the encore ask when their name is tapped.) */
 function offerAfterAdd(setOf, item) {
   if (overlay) return;
   let ask = null;
-  if (setOf >= 2) ask = fillAsk(setOf - 1);
-  else {
+  if (setOf === 1) {
     const g = setOfferCtx();
     const k = state.wish.items.indexOf(item);
     const before = g && k >= 0 ? g.c[1] - rowSongs(item) : 0;
@@ -2453,15 +2470,7 @@ function offerAfterLineUp() {
   if (overlay) return;
   const g = setOfferCtx();
   if (!g || !state.wish.split) return;
-  let ask = null;
-  if (g.c[1] >= g.t[1] + 2 && !declined('move', 1, g.c[1])) {
-    const rows = myOrder().filter((o) => o.set === 1);
-    const ks = [];
-    let left = g.c[1];
-    for (let r = rows.length - 1; r > 0 && left > g.t[1]; r--) { ks.unshift(rows[r].k); left -= rowSongs(rows[r].x); }
-    if (ks.length) ask = { kind: 'move', set: 1, have: g.c[1], typ: g.t[1], ks, songs: g.c[1] - left, lineup: true };
-  }
-  ask ||= fillAsk(1, true) || fillAsk(2, true);
+  const ask = spillAsk(true) || fillAsk(1, true) || fillAsk(2, true);
   if (ask) showSetAsk(ask);
 }
 function showSetAsk(ask) {
@@ -2480,8 +2489,8 @@ function fillView() {
       : `${nm} is a little light (${a.have} of about ${a.typ}). Want me to round it out?`;
     yes = opt('set-ask-yes', 'Round it out', `${a.names.length} song${a.names.length === 1 ? '' : 's'} they often played in ${nm} in ${esc(yearsLabel())}, nights picked for you`);
     no = opt('set-ask-no', "I'm good", 'Leave it as it is');
-  } else if (a.lineup) {
-    head = `Lined up like a real show. ${nm}'s a long one (${a.have} of about ${a.typ}). Move the last few to Set 2?`;
+  } else if (a.spill) {
+    head = `${a.lineup ? 'Lined up like a real show. ' : ''}${nm}'s a long one (${a.have} of about ${a.typ}). Move the last few to Set 2?`;
     yes = opt('set-ask-yes', `Move ${a.songs} to Set 2`, 'They open Set 2');
     no = opt('set-ask-no', 'Keep it long', 'Leave it as it is');
   } else {
@@ -4133,7 +4142,9 @@ document.addEventListener('click', async (ev) => {
       state.wishSug = state.wishSug === n ? null : n;
       state.wishSugSong = null;
       state.wishAllNights = false;
-      return render();
+      render();
+      if (state.wishSug === n) offerOnSetTap(n);
+      return;
     }
     case 'wish-sug-song': state.wishSugSong = state.wishSugSong === el.dataset.name ? null : el.dataset.name; state.wishAllNights = false; return render();
     case 'shape-close': overlay = null; return renderOverlay();
