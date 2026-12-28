@@ -2330,6 +2330,21 @@ function wishResults(only, closeK = null) {
   };
   const cap = state.wishAllNights || words.length ? 60 : 7;
   const shown = nights.slice(0, cap);
+  // both kinds always offered (owner, Dec 28: Estimated Prophet in 1977 showed only nights it stood alone, its first 7 by
+  // date; the segues into Eyes came later in the year): the nights it came with its segues, then the nights on its own
+  const isRun = (v) => wishRun(v.date, v.srcPos).names.length > 1;
+  // each different pairing first (Estimated > Eyes, Estimated > He's Gone…), then the rest by date
+  const seen = new Set();
+  const runs0 = nights.filter(isRun);
+  const firsts = runs0.filter((v) => { const k = wishRun(v.date, v.srcPos).names.join('>'); return !seen.has(k) && seen.add(k); });
+  const runs = [...firsts, ...runs0.filter((v) => !firsts.includes(v))], singles = nights.filter((v) => !isRun(v));
+  const both = !words.length && runs.length && singles.length;
+  const each = state.wishAllNights ? 60 : 4;
+  const list = both
+    ? `<p class="w-lab w-or">With its segues <small>${runs.length}</small></p>${runs.slice(0, each).map(row).join('')}
+       <p class="w-lab w-or">On its own <small>${singles.length}</small></p>${singles.slice(0, each).map(row).join('')}
+       ${!state.wishAllNights && (runs.length > each || singles.length > each) ? `<button class="w-all" data-action="wish-all-nights">Show all ${nights.length} nights</button>` : ''}`
+    : null;
   const fsh = showByDate(fav.date);
   const anyOn = inSet && !inSet.date;
   return `<div class="w-results w-song">
@@ -2338,8 +2353,8 @@ function wishResults(only, closeK = null) {
       <button class="w-q" data-action="wish-add" data-name="${esc(name)}" data-date="${fav.date}" data-pos="${fav.srcPos}"><i>★</i><span><b>The most played night</b><small>${fmtDate(fav.date)} · ${esc(shortVenue(fsh.venue))}</small></span></button>
       <button class="w-q alt ${anyOn ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date=""><i>?</i><span><b>Choose one for me</b><small>${anyOn ? 'in your set · ' : ''}a different night each play</small></span></button></div>`}
     ${words.length ? '' : '<p class="w-lab w-or">Or pick the night</p>'}
-    ${shown.map(row).join('') || `<p class="w-note">No ${esc(name)} matches "${esc(rest.join(' '))}" in ${yearsLabel()}.</p>`}
-    ${nights.length > shown.length ? (cap === 7 ? `<button class="w-all" data-action="wish-all-nights">Show all ${nights.length} nights</button>` : `<p class="w-note">${nights.length - shown.length} more: type a date, venue or city after the song to find one.</p>`) : ''}
+    ${list ?? (shown.map(row).join('') || `<p class="w-note">No ${esc(name)} matches "${esc(rest.join(' '))}" in ${yearsLabel()}.</p>`)}
+    ${list != null ? '' : nights.length > shown.length ? (cap === 7 ? `<button class="w-all" data-action="wish-all-nights">Show all ${nights.length} nights</button>` : `<p class="w-note">${nights.length - shown.length} more: type a date, venue or city after the song to find one.</p>`) : ''}
   </div>`;
 }
 
@@ -2369,6 +2384,7 @@ function wishAdd(name, date, srcPos) {
   state.wishQuery = '';
   const setOf = !w.split ? 1 : item.part === 1 ? 1 : item.part === 3 ? 3 : 2;
   toast(i >= 0 ? `${name}: night changed` : setProgress(date ? runTitle(item) : name, setOf), 6000, snap);
+  if (i < 0) setTimeout(() => offerFill(setOf), 700);
   if (date) warm([[date, srcPos]]);
   render();
 }
@@ -2396,6 +2412,60 @@ function wishDupOf(s) {
   return state.wish.items.findIndex((x) => x.name === name || run.includes(x.name) || (x.date && wishRun(x.date, x.srcPos).names.includes(name)));
 }
 /** "Loser is already in your Miracle Set": swap in the saved song's night, or keep the one there (owner, Dec 23). */
+/**
+ * Owner, Dec 28 (wording A): starting Set 2 (or the encore) while the set before is short, a half sheet asks once "Set 1
+ * is a little light (6 of about 10). Want me to round it out?". Only on a yes does the app add songs: the set's own
+ * suggestions (`setSuggestions`), each "Choose one for me", up to the typical size; one Undo. No year picked: never.
+ */
+function fillPlan(set) {
+  const w = state.wish;
+  if (!w.years.length || w.noSets || !w.split || set < 2) return null;
+  const prev = set - 1;
+  if ((state.fillAsked ||= new Set()).has(prev)) return null;
+  const t = typicalSets();
+  if (!t) return null;
+  const c = wishSetCounts();
+  const sizeNow = myOrder().filter((o) => o.set === set).length;
+  if (sizeNow !== 1 || c[prev] > t[prev] - 2) return null; // only on the first song of the new set, and 2+ songs short
+  const names = setSuggestions(prev).slice(0, t[prev] - c[prev]);
+  if (!names.length) return null;
+  return { prev, have: c[prev], typ: t[prev], names };
+}
+function offerFill(set) {
+  const plan = fillPlan(set);
+  if (!plan || overlay) return;
+  state.fillAsked.add(plan.prev);
+  state.fill = plan;
+  overlay = 'fill';
+  renderOverlay();
+}
+function fillView() {
+  const f = state.fill;
+  if (!f) return '';
+  const nm = f.prev === 1 ? 'Set 1' : 'Set 2';
+  const opt = (action, title, sub) => `<button class="hearts-opt" data-action="${action}"><b>${title}</b><small>${sub}</small></button>`;
+  return `<div class="lift-sheet hearts-sheet" role="dialog" aria-label="Round out ${nm}">
+    <h2>${nm} is a little light (${f.have} of about ${f.typ}). Want me to round it out?</h2>
+    <span class="after-rule"></span>
+    ${opt('fill-yes', 'Round it out', `${f.names.length} song${f.names.length === 1 ? '' : 's'} they often played in ${nm} in ${esc(yearsLabel())}, nights picked for you`)}
+    ${opt('fill-no', "I'm good", 'Leave it as it is')}
+  </div>`;
+}
+function fillSet() {
+  const f = state.fill;
+  overlay = null;
+  if (!f) return renderOverlay();
+  const w = state.wish;
+  const snap = wishSnap();
+  const room = Math.max(0, MAX_WISH - w.items.length);
+  const add = f.names.slice(0, room);
+  for (const name of add) w.items.push({ name, date: null, srcPos: null, part: f.prev });
+  state.fill = null;
+  saveWish();
+  renderOverlay();
+  render();
+  toast(`Added ${add.length} song${add.length === 1 ? '' : 's'} to ${f.prev === 1 ? 'Set 1' : 'Set 2'}`, 6000, snap);
+}
 function dupView() {
   const { i, k } = state.dup || {};
   const s = state.savedSongs[i], x = state.wish.items[k];
@@ -3279,7 +3349,8 @@ function renderOverlay() {
   else if (overlay === 'welcome') el.innerHTML = welcomeView();
   else if (overlay === 'hearts') el.innerHTML = heartsView();
   else if (overlay === 'dup') el.innerHTML = dupView();
-  el.className = (overlay === 'welcome' ? 'settings welcome' : (overlay === 'hearts' || overlay === 'dup') ? 'lift' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
+  else if (overlay === 'fill') el.innerHTML = fillView();
+  el.className = (overlay === 'welcome' ? 'settings welcome' : (overlay === 'hearts' || overlay === 'dup' || overlay === 'fill') ? 'lift' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
   if (!el.dataset.watch) {
@@ -3724,7 +3795,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
-    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'hearts' || overlay === 'dup')) {
+    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'hearts' || overlay === 'dup' || overlay === 'fill')) {
       overlay = null;
       render();
     }
@@ -3762,6 +3833,8 @@ document.addEventListener('click', async (ev) => {
       return renderOverlay();
     case 'dup-swap': { const { i } = state.dup; overlay = null; renderOverlay(); return heartToWish(i, true); }
     case 'dup-keep': overlay = null; return renderOverlay();
+    case 'fill-yes': return fillSet();
+    case 'fill-no': state.fill = null; overlay = null; return renderOverlay();
     case 'toast-undo': {
       if (!toastUndo) return;
       const u = toastUndo;
@@ -3905,6 +3978,7 @@ document.addEventListener('click', async (ev) => {
       if (state.ghost?.wish) state.ghost.detached = true; // the set playing plays on; the new one is separate
       state.wish.items = [];
       state.wish.split = false;
+      state.fillAsked = null; // a new set can be offered a fill again
       delete state.wish.savedId; // a new set gets its own copy in Saved
       saveWish();
       return render();

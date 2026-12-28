@@ -1506,3 +1506,5 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .w-sug-row i { font: 400 12px var(--type); font-style: normal; color: var(--red); letter-spacing: .06em; white-space: nowrap; }
 .w-sug .w-change { margin: 0 0 6px; }
 .w-sug-close { all: unset; cursor: pointer; display: block; margin: 4px auto 2px; padding: 6px; font: 400 12px var(--type); color: #7b8394; }
+/* the count beside "With its segues" / "On its own" on a song's nights (owner, Dec 28) */
+.w-or small { font: 400 11px var(--type); color: #8a93a3; letter-spacing: .06em; margin-left: 4px; }

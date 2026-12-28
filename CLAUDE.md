@@ -1286,6 +1286,18 @@ Done:
   setlists.json, songs only (no Drums, Space, jams, tuning, reprises: `NOT_SUGGESTED`), a segue run counting each song
   (`typicalSets`, `wishSetCounts`, `setProgress`); 1977: 10 / 9 / 1, 1972: 14 / 11 / 1. Sets off: "N more for a typical
   night". No year picked: freeform, no counting ("X added to your Miracle Set"). Shown 6 s with Undo.
+- **"Want me to round it out?"** (owner, Dec 28, wording A; a deliberate, opt-in exception to "the Miracle Set never picks
+  songs"): when the first song of Set 2 (or the encore) is added while the set before is 2+ songs under its typical size
+  (`typicalSets`), a half sheet asks once per set (`state.fillAsked`, reset on Clear): "Set 1 is a little light (3 of about
+  10). Want me to round it out?" with Round it out ("7 songs they often played in Set 1 in 1977, nights picked for you") and
+  I'm good. Yes adds that set's suggestions (`setSuggestions`) as Choose one for me songs at the end of the set, up to the
+  typical size, toast "Added 7 songs to Set 1 · Undo" (`fillPlan`, `offerFill`, `fillView`, `fillSet`, overlay 'fill'). Never
+  with no year picked or sets off. Tested: 3 > 10 songs in Set 1, Undo, the encore offer for Set 2.
+- **A song's nights: with its segues and on its own** (owner, Dec 28: Estimated Prophet in 1977 showed only nights it stood
+  alone): the list showed the first 7 nights by date, and 1977's early Estimated Prophets stood alone (the segues into Eyes,
+  He's Gone, The Other One start in May). `wishResults` now shows two groups when a song has both, "With its segues" (each
+  different pairing first, then by date) and "On its own", 4 each with a count, then Show all. A run only counts when its
+  audio is clean (`wishRun`/`cleanAudio`): 1977's one China Cat (12/29/77) has no clean China Cat > Rider, so it shows alone.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
