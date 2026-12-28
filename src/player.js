@@ -26,7 +26,11 @@ const CROSSFADE = 2.0; // seconds, between different nights when nothing is know
 // not a studio album"): the old song keeps more of its applause, the new one starts on the crowd before its first
 // note, and the blend happens over the crowd, so the new song's first note is always at full volume.
 const PRE = 12; // owner, Dec 28: was 9 ("not enough crowd/tuning"). seconds of crowd/tuning kept before the music where the analysis found where it starts
-const RING_MORE = 1; // seconds of applause kept on top of the analysis' 2 s after the last note
+// seconds of applause kept on top of the analysis' 2 s after the last note (owner, Dec 28: songs "cut off before they are
+// actually finished"; at 1 the 3 s fade-out began right on the last note). Now the song rings out and about 4 s of its own
+// applause plays before the fade; when the next song has no crowd of its own, more of this one's (up to RING_DRY)
+const RING_MORE = 5;
+const RING_DRY = 8;
 const OUT_FADE = 3; // seconds the old song's applause takes to fade under the new one
 const SKIP_BLEND = 0.3; // seconds, when the listener skips to a song already in memory
 const JOIN_LEAD = 0.06; // seconds early to start the next file on the same tape (plain mode)
@@ -381,7 +385,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const next = units[u + 1];
     if (!(next && next.rec !== unit.rec && last.trimCut)) return 0;
     // keep more of the applause, but never into what follows the gap (the analysis keeps 2 s of it)
-    const more = Math.min(RING_MORE, Math.max(0, (last.trimGap ?? 6) - 2 - 1));
+    const ring = preroll(u + 1) >= 3 ? RING_MORE : RING_DRY;
+    const more = Math.min(ring, Math.max(0, (last.trimGap ?? 6) - 2 - 1));
     return Math.max(0, last.trimCut - more);
   }
 

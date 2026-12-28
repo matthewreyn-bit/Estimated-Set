@@ -1247,6 +1247,13 @@ Done:
   with the songs before in Set 1). Close ⌃ or a tap off it closes it. Under Play, tappable text "Turn off sets and encore"
   (`shape-off`, sets `w.noSets`; back to one set, order as shown) / "Turn on sets and encore" (`sets-on`); "Set it up like a real
   show" from 2 songs. `wishCore` includes `noSets`. The app still never picks songs: suggestions show only on a tap.
+- **Songs ring out before the change** (owner's log, Dec 28: "most songs get cut off before they are actually completely
+  finished... not enough crowd/tuning"): at a night change the old song's 3 s fade began 3 s before its cut point, which with
+  `RING_MORE` 1 sat right on the last note (analysis keeps 2 s after it). player.js `RING_MORE` 1 > 5 (the song ends, ~4 s of
+  its own applause, then the fade), `RING_DRY` 8 when the next song has under 3 s of crowd of its own (`preroll`), both still
+  never past the analysed gap less 3 s. Fake-tape test (lead.cjs MODE=wish): crowd between the songs 12 > 16 s, no silence.
+  The same log's Dire Wolf 11/21/78 and Jack Straw 11/18/78 marks were from before Dec 28's crowd changes (tracks with no
+  crowd on the tape); the newer part had one mark, "Great sound" on 5/7/77.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
