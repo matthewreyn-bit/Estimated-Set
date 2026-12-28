@@ -418,3 +418,18 @@ test('night tiers: 3 most played overplayed, rest of the top quarter great, well
   assert.equal(nightTier('1977-03-20', loved, rated), 'gem');
   assert.equal(nightTier('1977-03-19', loved, rated), null);
 });
+
+test('an audience song comes from the best audience tape: a Miller transfer, then the best rated (owner, Dec 28)', () => {
+  const tpl = show('1978-01-01', ['Bertha', 'Deal']);
+  const other = show('1978-01-05', ['Bertha']);
+  const a = show('1978-01-02', ['Deal']);
+  const b = show('1978-01-03', ['Deal']);
+  const c = show('1978-01-04', ['Deal']);
+  for (const s of [a, b, c]) { s.rec.sbd = false; s.rec.grade = 'aud'; }
+  const e = era(tpl, other, a, b, c);
+  e.rated = { '1978-01-02': [4.8, 9], '1978-01-03': [4.2, 6], '1978-01-04': [3.9, 5] };
+  const used = () => { const u = new Set(); runs(60, (seed) => u.add(buildGhostShow(e, tpl, seed).items[1].date)); return [...u]; };
+  assert.deepEqual(used(), ['1978-01-02'], 'best rated audience tape');
+  c.rec.miller = true;
+  assert.deepEqual(used(), ['1978-01-04'], 'a Miller transfer first');
+});

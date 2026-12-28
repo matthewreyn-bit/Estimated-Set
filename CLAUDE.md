@@ -1268,6 +1268,16 @@ Done:
   far spot (a whole-file answer is re-asked of the storage server it redirected to), and logs why it loaded plainly
   ("moving to N s: …, loading it"). Tested (fake tapes, iPhone touch): a tap at 50% and a drag to 20% at 35 s in, both blended
   from memory, no silence, page didn't scroll. Not reproduced here: the owner's exact failure (no log line for it).
+- **Soundboard ↔ audience changes** (owner, Dec 28: "very noticeable"; picks 1 and 3 of four; a matrix "buffer" was
+  weighed and dropped: 0-5 matrix tapes a year, none in 1974 or 1977). (1) A longer handover into the other room:
+  `playQueue` marks audience songs (`aud`, from `soundGrade`), and at a change between an audience tape and a soundboard
+  (`roomChange` in player.js) the old song keeps 3 s more applause (`ROOM_RING`, still within the analysed gap), fades out over
+  6 s (`ROOM_OUT`, was 3) and the new tape's crowd fades in over up to 4 s (`ROOM_IN`, was 1.5). (3) The best audience tape
+  every time: when a song can only come from audience tapes, a Charlie Miller transfer first, then the night rated highest in
+  rated.json (`bestAudience` in engine.js: runCandidates, shuffleOrder; main.js `bestAud` for Choose one for me and Ticket Stub).
+  Test in engine.test.js. Measured (3 seeds of every show): such changes come about once in 3 shows in 1977-78 (2-3% of
+  changes), once in 10 in 1972. **No EQ anywhere** (owner: the recordings' own engineering comes first): the app only evens
+  out tape levels. Not heard here with fake tapes; the numbers only lengthen fades already tested.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

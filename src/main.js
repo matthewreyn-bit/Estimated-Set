@@ -9,7 +9,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './style.css';
 import { roadIcon } from './road.js';
-import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder, pickWeight } from './engine.js';
+import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder, pickWeight, bestAudience } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer } from './player.js';
 import { playOpening, cssReady } from './opening.js';
@@ -2470,7 +2470,7 @@ function wishList(given = new Map()) {
       const fresh = vs.filter((u) => wishRun(u.date, u.srcPos).names.every((n) => fold(n) === me || !heard.has(fold(n))));
       const pool = clean.length ? clean : fresh.length ? fresh : vs;
       const best = Math.min(...pool.map((v) => v.grade));
-      const v = weighNights(pool.filter((u) => u.grade === best), rng);
+      const v = weighNights(bestAud(pool.filter((u) => u.grade === best)), rng);
       out = { name: x.name, date: v.date, srcPos: v.srcPos, wishK, label };
     }
     for (const n of wishRun(out.date, out.srcPos).names) heard.add(fold(n));
@@ -2526,6 +2526,13 @@ const TICKET = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stro
 const stubPickCache = new Map();
 /** The stub's songs in order, each { name, segue, label, pick: { date, srcPos } or null when not in our years yet }. */
 /** One of these nights (all the same sound), weighed like the engine's picks: crowd before the song, how loved (pickWeight). */
+/** The best audience tape when the song must come from one (engine.js bestAudience; owner, Dec 28). */
+const bestAud = (vs) => {
+  const ok = vs.filter((v) => showByDate(v.date));
+  if (ok.length < 2) return vs;
+  const rated = Object.values(eras).find((e) => e?.rated)?.rated;
+  return bestAudience(ok, (v) => showByDate(v.date), (v) => v.srcPos, rated);
+};
 function weighNights(vs, rng = makeRng(Math.floor(Math.random() * 1e9))) {
   const lv = loved instanceof Promise ? null : loved;
   return rng.weighted(vs, (v) => { const sh = showByDate(v.date); const e = eras[v.date.slice(0, 4)];
@@ -2547,7 +2554,7 @@ function stubPicks(sh) {
       const pool = fresh.length ? fresh : vs;
       // best sound, then any night of it at random (owner, Dec 26: no choosing; a new deal each time the stub opens)
       const best = Math.min(...pool.map((v) => v.grade));
-      pick = weighNights(pool.filter((v) => v.grade === best));
+      pick = weighNights(bestAud(pool.filter((v) => v.grade === best)));
     }
     if (pick) used.add(pick.date);
     return (prev = { ...sg, pick: pick && { date: pick.date, srcPos: pick.srcPos } });

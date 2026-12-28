@@ -32,6 +32,11 @@ const PRE = 12; // owner, Dec 28: was 9 ("not enough crowd/tuning"). seconds of 
 const RING_MORE = 5;
 const RING_DRY = 8;
 const OUT_FADE = 3; // seconds the old song's applause takes to fade under the new one
+// Owner, Dec 28: soundboard to audience tape (or back) was very noticeable. There the old song keeps 3 s more applause,
+// fades out over 6 s, and the new tape's crowd fades in over up to 4 s, so the ear moves into the other room over the crowd.
+const ROOM_RING = 3;
+const ROOM_OUT = 6;
+const ROOM_IN = 4;
 const SKIP_BLEND = 0.3; // seconds, when the listener skips to a song already in memory
 const JOIN_LEAD = 0.06; // seconds early to start the next file on the same tape (plain mode)
 const TICK = 50; // ms
@@ -375,9 +380,14 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return newNight(u) && s.file === 0 && s.trimIn ? Math.min(s.trimIn, PRE) + 1 : 0;
   }
   /** How long the new song fades in: done before its first note; a click-free start when that isn't known. */
-  const inDur = (u) => Math.max(0.05, Math.min(u === 0 ? 2.5 : 1.5, preroll(u) - 1));
-  /** How long the old song fades out under the new one: longer over known applause. */
-  const outDur = (u) => (cutFor(u) ? OUT_FADE : CROSSFADE);
+  const inDur = (u) => Math.max(0.05, Math.min(u === 0 ? 2.5 : roomChange(u - 1) ? ROOM_IN : 1.5, preroll(u) - 1));
+  /** How long the old song fades out under the new one: longer over known applause, longest into another room. */
+  const outDur = (u) => (cutFor(u) ? (roomChange(u) ? ROOM_OUT : OUT_FADE) : CROSSFADE);
+  /** Unit u to the next is soundboard to audience tape or back (owner, Dec 28). */
+  function roomChange(u) {
+    const a = units[u], b = units[u + 1];
+    return !!(a && b && a.rec !== b.rec && segs[a.segs[a.segs.length - 1]].aud !== segs[b.segs[0]].aud);
+  }
   /** Seconds to drop before the end of unit u when the next unit is another night. */
   function cutFor(u) {
     const unit = units[u];
@@ -385,7 +395,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const next = units[u + 1];
     if (!(next && next.rec !== unit.rec && last.trimCut)) return 0;
     // keep more of the applause, but never into what follows the gap (the analysis keeps 2 s of it)
-    const ring = preroll(u + 1) >= 3 ? RING_MORE : RING_DRY;
+    const ring = (preroll(u + 1) >= 3 ? RING_MORE : RING_DRY) + (roomChange(u) ? ROOM_RING : 0);
     const more = Math.min(ring, Math.max(0, (last.trimGap ?? 6) - 2 - 1));
     return Math.max(0, last.trimCut - more);
   }
@@ -730,6 +740,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       // the tape's own tuning track, played from introAt (its last seconds) into the first song (main.js withTuning)
       // or the end of the track before the song on its tape, when the song's own track starts right on the music (withLeadIn)
       ...(file === 0 && e.introAt != null ? { tail: true, introAt: e.introAt, introLen: e.introLen, leadIn: e.leadIn } : {}),
+      aud: !!e.aud,
       trimCut: file === e.urls.length - 1 ? e.trimCut : undefined,
       trimGap: file === e.urls.length - 1 ? e.trimGap : undefined,
     })));

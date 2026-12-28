@@ -101,6 +101,22 @@ export function soundGrade(show, p) {
 }
 
 /**
+ * Owner, Dec 28: when a song has to come from an audience tape (no soundboard or matrix night has it), the best audience
+ * tape every time, not one at random: a Charlie Miller transfer first, then the night listeners rate highest (rated.json).
+ * `cands` all share one sound grade; returns those that tie for the best (the same list when they're soundboards).
+ */
+export function bestAudience(cands, showOf, posOf, rated) {
+  if (cands.length < 2 || soundGrade(showOf(cands[0]), posOf(cands[0])) === 0) return cands;
+  const rank = (c) => {
+    const sh = showOf(c);
+    const t = sh.rec?.tracks?.[sh.trackAt?.[posOf(c)]];
+    return (t?.id ? 0 : sh.rec?.miller ? 10 : 0) + (rated?.[sh.date.slice(0, 10)]?.[0] || 0);
+  };
+  const top = Math.max(...cands.map(rank));
+  return cands.filter((c) => rank(c) === top);
+}
+
+/**
  * Owner's addition (Dec 28, after tester marks "Not enough crowd/tuning"): does song p's track have the tape's own crowd and
  * tuning to play before it? Either the track itself starts 8 s or more before the first note (trims `in`), or it starts on
  * the music (`lead` measured) and the crowd can be borrowed from the end of the track before it on the same tape (one file,
@@ -193,6 +209,7 @@ function runCandidates(era, template, names, bestSound = false) {
   if (bestSound && out.length) {
     const best = Math.min(...out.map((c) => soundGrade(c.show, c.p)));
     out = out.filter((c) => soundGrade(c.show, c.p) === best);
+    out = bestAudience(out, (c) => c.show, (c) => c.p, era.rated);
   }
   // Prefer nights where the run was also played as a continuous segue, if there are any.
   const segued = out.filter(({ show, p }) =>
@@ -472,6 +489,7 @@ export function playQueue(era, ghost) {
       files: t.f,
       len: t.len,
       id,
+      aud: soundGrade(show, it.srcPos) > 0, // an audience tape: the player takes longer over a change to or from one
       urls: t.f.map((f) => `https://archive.org/download/${id}/${encodeURIComponent(f)}`),
     });
   });
@@ -693,6 +711,7 @@ export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent
       if (bestSound && cands.length) {
         const best = Math.min(...cands.map((x) => soundGrade(x.show, x.q)));
         cands = cands.filter((x) => soundGrade(x.show, x.q) === best);
+        cands = bestAudience(cands, (x) => x.show, (x) => x.q, weigh?.rated);
       }
       // after the sound grade, never instead of it: weighed by crowd before the song and how loved the night is
       if (cands.length) { found = rng.weighted(cands, (c) => pickWeight(c.show, c.q, trims, weigh || {})); break; }
