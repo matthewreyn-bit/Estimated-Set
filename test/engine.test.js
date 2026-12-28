@@ -377,3 +377,18 @@ test('two-tape nights: a soundboard song wins over an audience one, a run never 
   assert.equal(cleanAudio(split, 0, 2), false);
   assert.equal(cleanAudio(split, 1, 1), true);
 });
+
+test('crowd before a song is preferred, but never over better sound (owner, Dec 28)', () => {
+  const tpl = show('1977-01-01', ['Bertha', 'Deal']);
+  const other = show('1977-01-05', ['Bertha']);
+  const dry = show('1977-01-02', ['Deal']); // Deal starts on the music, nothing to borrow
+  const wet = show('1977-01-03', ['Deal']); // Deal has 10 s of its own crowd
+  const aud = show('1977-01-04', ['Deal']); // crowd too, but an audience tape
+  aud.rec.sbd = false; aud.rec.grade = 'aud';
+  const e = era(tpl, other, dry, wet, aud);
+  e.trims = { [`gd1977-01-02/t0.mp3`]: { lead: 0 }, [`gd1977-01-03/t0.mp3`]: { in: 10 }, [`gd1977-01-04/t0.mp3`]: { in: 12 } };
+  runs(20, (seed) => assert.equal(buildGhostShow(e, tpl, seed).items[1].date, '1977-01-03'));
+  // with no soundboard night that has crowd, the soundboard night still wins over the audience tape
+  e.trims[`gd1977-01-03/t0.mp3`] = { lead: 0 };
+  runs(20, (seed) => assert.notEqual(buildGhostShow(e, tpl, seed).items[1].date, '1977-01-04'));
+});

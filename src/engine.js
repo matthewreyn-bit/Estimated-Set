@@ -92,6 +92,39 @@ export function soundGrade(show, p) {
 }
 
 /**
+ * Owner's addition (Dec 28, after tester marks "Not enough crowd/tuning"): does song p's track have the tape's own crowd and
+ * tuning to play before it? Either the track itself starts 8 s or more before the first note (trims `in`), or it starts on
+ * the music (`lead` measured) and the crowd can be borrowed from the end of the track before it on the same tape (one file,
+ * its end measured as crowd, at least 4 s) or, for a tape's first track, from the tape's own tuning track (main.js
+ * `withLeadIn` plays those). Used only to choose among nights of the same sound grade: never trades sound for crowd.
+ */
+export function hasCrowd(show, p, trims) {
+  if (!trims || !show.rec) return false;
+  const r = show.rec;
+  const ti = show.trackAt?.[p];
+  const t = r.tracks[ti];
+  if (!t) return false;
+  const tape = tapeOf(show, ti);
+  const v = trims[`${tape}/${t.f[0]}`];
+  if (!v) return false;
+  if ((v.in ?? 0) >= 8) return true;
+  if (v.lead == null) return false;
+  if (ti > 0) {
+    const pt = r.tracks[ti - 1];
+    if (!pt || tapeOf(show, ti - 1) !== tape || pt.f.length !== 1) return false;
+    const end = trims[`${tape}/${pt.f[0]}`];
+    return end?.gap > 0 && !(end.cut > end.gap) && end.gap - 1 >= 4;
+  }
+  return tape === r.id && !!(r.intro || []).length;
+}
+/** Keep the candidates whose track has crowd before it, when any does (else all, as before). */
+export function preferCrowd(cands, trims, posOf = (c) => c.p) {
+  if (!trims || cands.length < 2) return cands;
+  const ok = cands.filter((c) => hasCrowd(c.show, posOf(c), trims));
+  return ok.length ? ok : cands;
+}
+
+/**
  * All {show, p} where another show of the era played `names` back to back.
  * With bestSound (the owner's "best sound" choice), only nights in the best sound tier that
  * has the run are kept: an audience tape is used only when no soundboard night played it.
@@ -234,7 +267,7 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
 
   function takeRun(a, len, cands) {
     // rule 6 inside a run: a run starting with Drums prefers the previous song's night
-    let pool = openers(a, cands);
+    let pool = a === 0 ? openers(a, cands) : preferCrowd(cands, era.trims);
     if (T[a].name === 'Drums') {
       const pd = prevDate(a);
       const same = cands.filter((c) => c.show.date === pd);
@@ -269,7 +302,7 @@ export function buildGhostShow(era, template, seed = Date.now(), { bestSound = t
     const pd = prevDate(i);
     const notPrev = cands.filter((c) => c.show.date !== pd);
     if (notPrev.length) cands = notPrev;
-    cands = openers(i, cands);
+    cands = i === 0 ? openers(i, cands) : preferCrowd(cands, era.trims);
     if (cands.length) {
       const nights = [...new Set(cands.map((c) => c.show.date))];
       const night = rng.pick(nights);
@@ -568,7 +601,7 @@ const SHUFFLE_SKIP = /^(drums|space|rhythm devils|tuning)$/i; // nights either s
  * `step`: nights the clock moves per song. `recent`: "date:pos" keys heard lately, avoided while others exist.
  * Returns { tpl, items: [{ name, date, srcPos, label }], clock, dir }.
  */
-export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent = new Set(), bestSound = true } = {}) {
+export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent = new Set(), bestSound = true, trims = null } = {}) {
   for (const s of nights) if (!s.flat) prepareEra({ shows: [s] });
   const n = nights.length;
   const near = (c, w) => (dir === 0 ? nights : nights.slice(Math.max(0, Math.round(c) - w), Math.min(n, Math.round(c) + w + 1)));
@@ -604,6 +637,7 @@ export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent
         const best = Math.min(...cands.map((x) => soundGrade(x.show, x.q)));
         cands = cands.filter((x) => soundGrade(x.show, x.q) === best);
       }
+      cands = preferCrowd(cands, trims, (c) => c.q); // after the sound grade, never instead of it
       if (cands.length) { found = rng.pick(cands); break; }
     }
     if (!found) continue; // no night close enough played it on its own track (next chunk)

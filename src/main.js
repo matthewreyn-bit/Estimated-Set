@@ -9,7 +9,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './style.css';
 import { roadIcon } from './road.js';
-import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder } from './engine.js';
+import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder, hasCrowd } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer } from './player.js';
 import { playOpening, cssReady } from './opening.js';
@@ -315,8 +315,8 @@ function withTuning(e) {
  * never the music before it: `gap`) and runs straight into the song, as the tape does, so the new night has about
  * LEAD_IN s of its own crowd before the first note. Only where files join with no break.
  */
-const LEAD_IN = 8;
-const LEAD_DRY = 11;
+const LEAD_IN = 12; // owner, Dec 28 (tester marks: 7-9 s was "not enough crowd/tuning"); was 8
+const LEAD_DRY = 14; // was 11
 function withLeadIn(e, prev) {
   if (!player.joinsFiles || e.introAt != null || (!prev.first && (prev.run || prev.id) === (e.run || e.id))) return e;
   const rec = state.era?.byDate[e.date]?.rec;
@@ -1356,6 +1356,7 @@ const TESTER_MARKS = [
   ['jump', 'Too loud / volume jump'],
   ['abrupt', 'Cut off / abrupt change'],
   ['gap', 'Gap or silence'],
+  ['sound', 'Poor sound quality'], // owner, Dec 28: the mark carries the tape (date, kind, id) so a bad tape shows apart from playback
   ['other', 'Something else…'],
 ];
 function testerPanel() {
@@ -1369,6 +1370,14 @@ function testerPanel() {
 // log as one mark, with the song and second of the first tap; a second tap on a lit one takes it back out.
 const TESTER_WAIT = 5000;
 let tPick = null; // { keys: Map(k -> label), song, change, timer }
+/** " · tape: 5/8/77 soundboard gd77-05-08..." for the song on now (which tape it was, and what kind) */
+function testerTape(e) {
+  try {
+    const it = state.ghost.items[e.items[0]];
+    const sh = showByDate(e.date);
+    return ` · tape: ${fmtDate(e.date)} ${sh?.rec ? tapeKind(sh, it.srcPos) : '?'} ${e.id || ''}`;
+  } catch { return ''; }
+}
 function testerMark(k) {
   let label = TESTER_MARKS.find((x) => x[0] === k)?.[1] || k;
   // Something else: a box in the panel, not the phone's prompt (owner, Dec 27: the prompt stopped the music)
@@ -1377,7 +1386,7 @@ function testerMark(k) {
     const e = curEntry();
     const at = fmtTime(player.time().t);
     tPick = { keys: new Map(),
-      song: e ? `song ${state.cur + 1} ${e.items.map((x) => state.ghost.items[x]?.name).join(' > ')} at ${at}` : 'nothing playing',
+      song: e ? `song ${state.cur + 1} ${e.items.map((x) => state.ghost.items[x]?.name).join(' > ')} at ${at}${testerTape(e)}` : 'nothing playing',
       change: [...player.log].reverse().find((l) => /next song|first song|join|blend|from memory|loading|moved to|tapped/i.test(l) && !/TESTER/.test(l)) };
   }
   if (tPick.keys.has(k)) tPick.keys.delete(k); else tPick.keys.set(k, label);
@@ -2381,7 +2390,7 @@ function wishList(given = new Map()) {
       const fresh = vs.filter((u) => wishRun(u.date, u.srcPos).names.every((n) => fold(n) === me || !heard.has(fold(n))));
       const pool = clean.length ? clean : fresh.length ? fresh : vs;
       const best = Math.min(...pool.map((v) => v.grade));
-      const v = rng.pick(pool.filter((u) => u.grade === best));
+      const v = rng.pick(withCrowd(pool.filter((u) => u.grade === best)));
       out = { name: x.name, date: v.date, srcPos: v.srcPos, wishK, label };
     }
     for (const n of wishRun(out.date, out.srcPos).names) heard.add(fold(n));
@@ -2436,6 +2445,11 @@ const TICKET = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stro
 
 const stubPickCache = new Map();
 /** The stub's songs in order, each { name, segue, label, pick: { date, srcPos } or null when not in our years yet }. */
+/** Among nights of the same sound, those whose track has the tape's own crowd before it, when any does (engine.js hasCrowd). */
+function withCrowd(vs) {
+  const ok = vs.filter((v) => { const sh = showByDate(v.date); return sh && hasCrowd(sh, v.srcPos, eras[v.date.slice(0, 4)]?.trims); });
+  return ok.length ? ok : vs;
+}
 function stubPicks(sh) {
   if (stubPickCache.has(sh.date)) return stubPickCache.get(sh.date);
   const used = new Set();
@@ -2452,7 +2466,7 @@ function stubPicks(sh) {
       const pool = fresh.length ? fresh : vs;
       // best sound, then any night of it at random (owner, Dec 26: no choosing; a new deal each time the stub opens)
       const best = Math.min(...pool.map((v) => v.grade));
-      const top = pool.filter((v) => v.grade === best);
+      const top = withCrowd(pool.filter((v) => v.grade === best));
       pick = top[Math.floor(Math.random() * top.length)];
     }
     if (pick) used.add(pick.date);
@@ -2665,7 +2679,7 @@ function nextShuffleOrder(g) {
   const travel = g.shufMode === 'up' || g.shufMode === 'down';
   const i = Math.min(tours.length - 1, Math.max(0, Math.round(g.shufClock) || 0));
   const recent = new Set(g.items.slice(-400).map(shuffleKey));
-  const r = shuffleOrder(tours[i].nights, 0, 0, 0, makeRng(), { recent, bestSound: state.bestSound });
+  const r = shuffleOrder(tours[i].nights, 0, 0, 0, makeRng(), { recent, bestSound: state.bestSound, trims: state.era?.trims });
   let dir = travel ? (g.shufDir || 1) : 1;
   let clock = i + dir;
   if (travel && (clock < 0 || clock > tours.length - 1)) { dir = -dir; clock = i + dir; }

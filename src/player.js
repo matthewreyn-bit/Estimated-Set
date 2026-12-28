@@ -25,7 +25,7 @@ const CROSSFADE = 2.0; // seconds, between different nights when nothing is know
 // Changing nights like a live tape (owner, Dec 20: "a bit of crowd noise between... like a tape from a live show,
 // not a studio album"): the old song keeps more of its applause, the new one starts on the crowd before its first
 // note, and the blend happens over the crowd, so the new song's first note is always at full volume.
-const PRE = 9; // seconds of crowd/tuning kept before the music where the analysis found where it starts
+const PRE = 12; // owner, Dec 28: was 9 ("not enough crowd/tuning"). seconds of crowd/tuning kept before the music where the analysis found where it starts
 const RING_MORE = 1; // seconds of applause kept on top of the analysis' 2 s after the last note
 const OUT_FADE = 3; // seconds the old song's applause takes to fade under the new one
 const SKIP_BLEND = 0.3; // seconds, when the listener skips to a song already in memory

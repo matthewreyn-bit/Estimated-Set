@@ -1185,6 +1185,18 @@ Done:
 - **Tonight tagline** (owner's pick, Dec 27: "Same show. Different nights." left "same as what?"): "One real setlist, rebuilt
   from shows across the same year." (true even for kept segues and songs from the setlist's own show; avoid "every song from a
   different show" and "other shows").
+- **Owner's tester log, Dec 28** (5 "not enough crowd/tuning" marks, Jack Straw 11/18/78 "too loud" + "abrupt"): changes got
+  7-9 s of crowd as designed; Dire Wolf 11/21/78 and Jack Straw 11/18/78 had almost none (tracks start on the music, nothing
+  on the tape to borrow: about a quarter of tracks). Their levels were within ~0.5 dB after levelling, so "too loud" was the
+  hard start. Fixes (owner approved): (1) longer crowd: `PRE` 9 > 12 (player.js), `LEAD_IN` 8 > 12, `LEAD_DRY` 11 > 14
+  (main.js); fake-tape test: 12 s of the next tape's crowd at a borrowed change, no silence. (2) **Crowd before a song, after
+  best sound** (a deliberate addition to rules 3 and 5): `hasCrowd`/`preferCrowd` in engine.js (track `in` >= 8 s, or a
+  measured `lead` with crowd to borrow from the track before on the same tape, or a first track with the tape's tuning track),
+  applied only among candidates of the same sound grade (single songs and the first song of a run in buildGhostShow, On Tour's
+  `shuffleOrder` with `trims`, Miracle Set "Choose one for me" and Ticket Stub picks via `withCrowd` in main.js). Measured over
+  3 seeds of every show: soundboard share unchanged in every year (e.g. 1977 98.9% before and after); song changes with crowd
+  before the song 61-76% > 89-96%. Test in engine.test.js. Tester mode got "Poor sound quality" (`sound`), and every mark now
+  names the tape ("· tape: 11/6/77 soundboard <id>", `testerTape`); "Something else…" sits full width.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
