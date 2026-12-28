@@ -1365,7 +1365,8 @@ function playingView() {
 // The owner's listening test (Dec 27): tap what you hear; each tap marks the playback log with the song, the second and
 // the last change of song, so a report needs no journal. "Share log" sends the marks first, then the whole log.
 const TESTER_MARKS = [
-  ['great', 'Sounded great'],
+  ['tape', 'Great sound'], // owner, Dec 28: split from "Sounded great", so a mark says if it's the tape or the change
+  ['smooth', 'Smooth change'],
   ['first', 'No crowd/tuning on first song'],
   ['long', 'Too much crowd/tuning'],
   ['few', 'Not enough crowd/tuning'],
@@ -1379,7 +1380,7 @@ const TESTER_MARKS = [
 function testerPanel() {
   if (!state.tester) return '';
   return `<div class="tester"><p class="tester-head">${tPick ? 'Tap any others · saving in a moment' : 'Tester mode · tap what you just heard'}</p>
-    <div class="tester-marks">${TESTER_MARKS.map(([k, t]) => `<button class="tester-mark${k === 'great' ? ' great' : ''}${tPick?.keys.has(k) ? ' lit' : ''}" data-action="tester-mark" data-k="${k}">${t}</button>`).join('')}</div>
+    <div class="tester-marks">${TESTER_MARKS.map(([k, t]) => `<button class="tester-mark${k === 'tape' || k === 'smooth' ? ' great' : ''}${tPick?.keys.has(k) ? ' lit' : ''}" data-action="tester-mark" data-k="${k}">${t}</button>`).join('')}</div>
     <input class="tester-note" type="text" enterkeyhint="done" placeholder="What did you hear? A few words" aria-label="What did you hear?" hidden>
     <button class="tester-share" data-action="tester-share">Share log</button></div>`;
 }

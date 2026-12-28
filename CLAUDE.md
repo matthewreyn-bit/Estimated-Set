@@ -1227,6 +1227,9 @@ Done:
   ~2x. Tests: night tiers, picks weigh (engine.test.js). Rerun fetch_loved.py now and then (counts grow).
 - **Tester tip** (owner, Dec 28): checking sound and then moving the bar to ~30 s before a song's end to hear more changes is
   a good way to test; Next skips with a 0.3 s blend and doesn't test the real change.
+- **Tester: "Great sound" and "Smooth change"** (owner, Dec 28): "Sounded great" is split into two gold half-width buttons
+  (`tape`, `smooth`), so a mark says whether the tape or the transition was good. Older logs' "Sounded great": read by timing
+  (mid-song = the tape, within ~30 s of a change = the change).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
