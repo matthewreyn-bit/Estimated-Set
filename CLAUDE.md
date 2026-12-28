@@ -1278,6 +1278,14 @@ Done:
   Test in engine.test.js. Measured (3 seeds of every show): such changes come about once in 3 shows in 1977-78 (2-3% of
   changes), once in 10 in 1972. **No EQ anywhere** (owner: the recordings' own engineering comes first): the app only evens
   out tape levels. Not heard here with fake tapes; the numbers only lengthen fades already tested.
+- **How many more for a set** (owner, Dec 28): after a song is added to a Miracle Set (search, a set's suggestions, saved
+  songs), the message says how many more make a typical set in the years picked: "Deal added. 4 more for a typical Set 1 in
+  1977.", then "That's a full Set 1 in 1977. Time to start Set 2." (only while Set 2 is empty), "… On to the encore.",
+  "That's the encore." (+ "Your night is complete." when both sets are full), past it "11 songs in Set 1 now (usually about 10
+  in 1977)." (never judgy). Sizes: median songs per Set 1 / Set 2 (+ Set 3) / encore of the years' two-set shows in
+  setlists.json, songs only (no Drums, Space, jams, tuning, reprises: `NOT_SUGGESTED`), a segue run counting each song
+  (`typicalSets`, `wishSetCounts`, `setProgress`); 1977: 10 / 9 / 1, 1972: 14 / 11 / 1. Sets off: "N more for a typical
+  night". No year picked: freeform, no counting ("X added to your Miracle Set"). Shown 6 s with Undo.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

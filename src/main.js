@@ -2130,6 +2130,56 @@ function setSuggestions(n) {
   return [...count].filter(([nm]) => !NOT_SUGGESTED.test(nm) && !have.has(nm) && (songIndex.get(nm) || []).some(inYears))
     .sort((a, b) => b[1] - a[1]).slice(0, 8).map(([nm]) => nm);
 }
+/**
+ * How many songs a real Set 1, Set 2 and encore held in the years picked (median per show, from setlists.json; songs only:
+ * no Drums, Space, jams, tuning or reprises, as the Miracle Set doesn't suggest those). Owner, Dec 28: after each song added,
+ * say how many more make a typical set, so you know when to start Set 2 and the encore. Null until the setlists are in.
+ */
+const setSizeCache = new Map();
+function typicalSets() {
+  if (!setlistsReady()) { loadSetlists().catch(() => {}); return null; }
+  const ys = wishYears();
+  const key = ys.join(',');
+  if (setSizeCache.has(key)) return setSizeCache.get(key);
+  const ysSet = new Set(ys);
+  const per = { 1: [], 2: [], 3: [] };
+  for (const sh of setlists.list) {
+    if (!ysSet.has(sh.day.slice(0, 4)) || sh.sets.length < 2) continue;
+    const n = { 1: 0, 2: 0, 3: 0 };
+    for (const st of sh.sets) n[st.label === 'Encore' ? 3 : st.label === 'Set 1' ? 1 : 2] += st.songs.filter((x) => !NOT_SUGGESTED.test(x.name)).length;
+    if (!n[1] || !n[2]) continue;
+    for (const k of [1, 2, 3]) per[k].push(n[k]);
+  }
+  const med = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : null; };
+  const out = per[1].length ? { 1: med(per[1]), 2: med(per[2]), 3: Math.max(1, med(per[3])) } : null;
+  setSizeCache.set(key, out);
+  return out;
+}
+/** Songs heard in each set of the Miracle Set (a segue run counts each of its songs). */
+function wishSetCounts() {
+  const c = { 1: 0, 2: 0, 3: 0 };
+  for (const { x, set } of myOrder()) c[set] += (x.date ? wishRun(x.date, x.srcPos).names : [x.name]).filter((nm) => !NOT_SUGGESTED.test(nm)).length;
+  return c;
+}
+/** The line after a song is added: how many more make a typical set, or that it's time for the next one. */
+function setProgress(name, set) {
+  // no year picked: freeform, no counting (owner, Dec 28)
+  const t = state.wish.years.length ? typicalSets() : null;
+  if (!t) return `${name} added to your Miracle Set`;
+  const c = wishSetCounts();
+  const yrs = state.wish.years.length ? ` in ${yearsLabel()}` : '';
+  if (state.wish.noSets) {
+    const night = t[1] + t[2] + t[3], have = c[1] + c[2] + c[3];
+    return have < night ? `${name} added. ${night - have} more for a typical night${yrs}.` : `${name} added. That's a full night${yrs}.`;
+  }
+  const left = t[set] - c[set];
+  const nextUp = set === 1 ? (c[2] ? '' : ' Time to start Set 2.') : set === 2 ? (c[3] ? '' : ' On to the encore.')
+    : c[1] >= t[1] && c[2] >= t[2] ? ' Your night is complete.' : '';
+  const nm = set === 3 ? 'encore' : SET_NAME[set];
+  if (left > 0) return `${name} added. ${left} more for a typical ${nm}${yrs}.`;
+  if (left === 0) return set === 3 ? `${name} added. That's the encore.${nextUp}` : `${name} added. That's a full ${nm}${yrs}.${nextUp}`;
+  return `${name} added. ${c[set]} songs in ${set === 3 ? 'the encore' : nm} now (usually about ${t[set]}${yrs}).${set < 3 ? nextUp : ''}`;
+}
 function wishSetSug(n) {
   if (!setlistsReady()) {
     loadSetlists().then(() => state.view === 'wish' && render(), () => toast("Couldn't load the setlists. Check your connection."));
@@ -2169,6 +2219,7 @@ function boysLineUp() {
 }
 
 function wishView() {
+  typicalSets(); // the setlists, so the first song added can say how many more make a set
   const head = `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">${state.stub || state.stubFinding ? 'You were there' : 'Miracle Set'}</h1><button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button></div>
     <p class="tagline">${state.stub || state.stubFinding ? 'Your night, rebuilt song by song.' : 'Your songs, from the nights you choose'}</p></div></header>`;
   if (!songIndex || !loved || loved instanceof Promise) {
@@ -2316,7 +2367,8 @@ function wishAdd(name, date, srcPos) {
   state.wishChange = null; // a night picked under the song: the list closes, the set shows again
   saveWish();
   state.wishQuery = '';
-  toast(i >= 0 ? `${name}: night changed` : `${date ? runTitle(item) : name} added to your Miracle Set`, 3500, snap);
+  const setOf = !w.split ? 1 : item.part === 1 ? 1 : item.part === 3 ? 3 : 2;
+  toast(i >= 0 ? `${name}: night changed` : setProgress(date ? runTitle(item) : name, setOf), 6000, snap);
   if (date) warm([[date, srcPos]]);
   render();
 }
