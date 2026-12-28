@@ -1238,6 +1238,15 @@ Done:
   Offered, not yet approved: a trimmed Welcome card with a mystery line ("Which show is it? You know the year, not the date. Make
   a guess.").
 - Welcome card key now `welcomed-6` (owner, Dec 28: show the new wording once more on every phone). Test init scripts set welcomed-6.
+- **Set suggestions on the Miracle Set** (owner, Dec 28, mockup approved: song titles are hard to remember): Set 1, Set 2 (was
+  "Set break") and Encore are on by default, even on an empty set (`!w.noSets`; the bars' drag handles show from 2 songs), and
+  each name is tappable text (`.set-lab`, `wish-sug`) opening "Often played in Set 2 in 1977" (`wishSetSug`, `setSuggestions`:
+  the 8 songs most often in that set in the years picked, from setlists.json; Set 3/4 count as Set 2; no Drums, Space, jams,
+  reprises, Sunshine Daydream or songs already in the set or its runs). A song opens its nights there (`wish-sug-song`,
+  `wishResults`); the pick goes to the end of that set (`wishAdd` with `state.wishSug`; a Set 2 or Encore pick turns the sets on
+  with the songs before in Set 1). Close ⌃ or a tap off it closes it. Under Play, tappable text "Turn off sets and encore"
+  (`shape-off`, sets `w.noSets`; back to one set, order as shown) / "Turn on sets and encore" (`sets-on`); "Set it up like a real
+  show" from 2 songs. `wishCore` includes `noSets`. The app still never picks songs: suggestions show only on a tap.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

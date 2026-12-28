@@ -1492,3 +1492,17 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .tester-note { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px; border-radius: 8px; border: 1px solid #fff; font: 16px var(--type); }
 .tester-note[hidden] { display: none; }
 .v-close { background: none; border: 0; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; text-align: inherit; }
+
+/* Miracle Set: each set's name is tappable text, opening songs often played in that set (owner, Dec 28) */
+.set-lab { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: 700 12px var(--type); letter-spacing: .16em;
+  text-transform: uppercase; color: var(--red); border-bottom: 1px dotted var(--red); padding: 2px 0; }
+.arr-set .set-lab { font-size: 13px; letter-spacing: .18em; }
+.set-lab .set-car { font-size: 10px; letter-spacing: 0; }
+.w-item.w-bar .set-lab { margin: 6px 0; }
+.w-sug { margin: 6px 0 14px; padding: 10px 12px 6px; border: 1px solid #c9ced8; border-radius: 10px; background: #fff; }
+.w-sug-head { margin: 0 0 6px; font: 600 13px 'Inter', sans-serif; color: #1d2b52; }
+.w-sug-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; width: 100%; justify-content: space-between; align-items: center;
+  gap: 10px; padding: 9px 0; border-top: 1px dotted #aab1be; font: 400 17px 'Josefin Sans', sans-serif; color: #1d2b52; }
+.w-sug-row i { font: 400 12px var(--type); font-style: normal; color: var(--red); letter-spacing: .06em; white-space: nowrap; }
+.w-sug .w-change { margin: 0 0 6px; }
+.w-sug-close { all: unset; cursor: pointer; display: block; margin: 4px auto 2px; padding: 6px; font: 400 12px var(--type); color: #7b8394; }

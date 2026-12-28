@@ -1917,7 +1917,7 @@ const favourite = (nights) => nights.reduce((a, b) => (lovedScore(b) > lovedScor
 // Saving Miracle Sets (owner, Dec 23: "make it like the red rose saves other places"): the rose beside the set's title
 // keeps a copy in Saved; the copy follows the set (state.wish.savedId) until it's taken out; an edit shows the rose empty
 // again until it's tapped, which brings the copy up to date.
-const wishCore = (w) => JSON.stringify({ years: w.years, items: w.items, split: !!w.split });
+const wishCore = (w) => JSON.stringify({ years: w.years, items: w.items, split: !!w.split, noSets: !!w.noSets });
 const wishEntry = () => state.savedWishes.find((x) => x.id === state.wish.savedId);
 const wishSaved = () => { const e = wishEntry(); return !!e && wishCore(e.set) === wishCore(state.wish); };
 /** A saved Miracle Set's name: the listener's own (✎), else My Night and its number. */
@@ -2075,11 +2075,12 @@ function setsLink() {
   if (state.wishUndo) return '<p class="boys-done">Set up like a real show · <button class="arr-link" data-action="wish-undo">Undo</button></p>';
   // the sheet always opens from here (owner, Dec 22: once a set break was in, Line it up couldn't be found)
   // the Miracle Set is yours to pick: the app never fills it for you (owner, Dec 22: that's just Tonight without the mystery)
-  if (!state.wish.items.length) return '';
-  // two links that each say what they do, no sheet in between (owner's pick 5, Dec 23; placing them yourself on the left)
-  const mine = state.wish.split ? ['shape-off', 'Take out set break and encore']
-    : state.setsOpen ? ['shape-hide', 'Hide set break and encore'] : ['shape-self', 'Place set break and encore myself'];
-  return `<div class="sets-links"><button class="boys-link" data-action="${mine[0]}">${mine[1]}</button><button class="boys-link" data-action="shape-boys">Set it up like a real show</button></div>`;
+  // sets and encore are on by default (owner, Dec 28: so the set suggestions are there to find); one tappable text turns
+  // them off (back to one set, order as shown) or on again
+  const w = state.wish;
+  const mine = w.noSets ? ['sets-on', 'Turn on sets and encore'] : ['shape-off', 'Turn off sets and encore'];
+  const boys = w.items.length >= 2 ? '<button class="boys-link" data-action="shape-boys">Set it up like a real show</button>' : '';
+  return `<div class="sets-links"><button class="boys-link" data-action="${mine[0]}">${mine[1]}</button>${boys}</div>`;
 }
 function shapeView() {
   return `<div class="lift-sheet shape-sheet" role="dialog" aria-label="Set break and encore">
@@ -2092,6 +2093,35 @@ function shapeView() {
     : state.setsOpen ? '<button class="after-opt" data-action="shape-hide">Hide the set break and encore</button>'
     : '<button class="after-opt" data-action="shape-self">I\'ll place them myself</button>'}
   </div>`;
+}
+// never suggested for a set: not songs you'd pick (Drums, Space...) or parts of another (Sunshine Daydream)
+const NOT_SUGGESTED = /^(drums|space|jam|tuning|rhythm devils|sunshine daydream|.*reprise.*|.*jam)$/i;
+/** The songs played most often in set n (1, 2 or 3 = encore) in the years picked, not already in the set (owner, Dec 28). */
+function setSuggestions(n) {
+  const ys = new Set(wishYears());
+  const have = new Set(state.wish.items.flatMap((x) => (x.date ? wishRun(x.date, x.srcPos).names : [x.name])));
+  const count = new Map();
+  for (const sh of setlists.list) {
+    if (!ys.has(sh.day.slice(0, 4))) continue;
+    for (const st of sh.sets) {
+      const k = st.label === 'Encore' ? 3 : st.label === 'Set 1' ? 1 : 2;
+      if (k !== n) continue;
+      for (const nm of new Set(st.songs.map((x) => x.name))) count.set(nm, (count.get(nm) || 0) + 1);
+    }
+  }
+  return [...count].filter(([nm]) => !NOT_SUGGESTED.test(nm) && !have.has(nm) && (songIndex.get(nm) || []).some(inYears))
+    .sort((a, b) => b[1] - a[1]).slice(0, 8).map(([nm]) => nm);
+}
+function wishSetSug(n) {
+  if (!setlistsReady()) {
+    loadSetlists().then(() => state.view === 'wish' && render(), () => toast("Couldn't load the setlists. Check your connection."));
+    return '<div class="w-sug"><p class="w-note">Loading the setlists…</p></div>';
+  }
+  const names = setSuggestions(n);
+  return `<div class="w-sug"><p class="w-sug-head">Often played in ${SET_NAME[n]} in ${esc(yearsLabel())}</p>
+    ${names.map((nm) => `<button class="w-sug-row" data-action="wish-sug-song" data-name="${esc(nm)}" aria-expanded="${state.wishSugSong === nm}"><span>${esc(nm)}</span><i>${state.wishSugSong === nm ? 'Close ⌃' : '+ Add'}</i></button>${state.wishSugSong === nm ? `<div class="w-change">${wishResults(nm)}</div>` : ''}`).join('')
+      || '<p class="w-note">Nothing more to suggest here.</p>'}
+    <button class="w-sug-close" data-action="wish-sug" data-set="${n}">Close ⌃</button></div>`;
 }
 /** Puts the set in an arranged order (real / year / all) as My order: songs reordered, each in its set. */
 function lineUp(mode) {
@@ -2146,17 +2176,19 @@ function wishView() {
   setTimeout(() => warmOpenings(w.items.filter((x) => x.date).slice(0, 8).map((x) => firstOpening(x.date, x.srcPos)).filter(Boolean)), 0);
   const setNo = (label) => (label === 'Encore' ? 3 : label === 'Set 2' ? 2 : 1);
   let rows;
-  if (a.sets) rows = a.sets.map((st) => `<p class="arr-set">${st.label}</p>${st.rows.map((r, j) => wishItemRow(w.items[r.k], r.k, j + 1, r.usual, setNo(st.label))).join('')}`).join('');
-  else if (w.items.length < 2) rows = w.items.map((x, i) => wishItemRow(x, i, i + 1)).join('');
-  else { // My order: the set break and encore are bars dragged like songs (owner, Dec 21)
+  const showBars = !w.noSets;
+  if (a.sets && !showBars) rows = a.sets.map((st) => `<p class="arr-set">${st.label}</p>${st.rows.map((r, j) => wishItemRow(w.items[r.k], r.k, j + 1, r.usual, setNo(st.label))).join('')}`).join('');
+  else if (!showBars && w.items.length < 2) rows = w.items.map((x, i) => wishItemRow(x, i, i + 1)).join('');
+  else { // My order: Set 2 and the encore are bars dragged like songs (owner, Dec 21); on by default since Dec 28
     const o = myOrder();
-    const bar = (kind, text) => `<div class="w-item w-bar drag" data-bar="${kind}"><span class="w-grip" aria-label="Drag the ${text.toLowerCase()}" role="button">${GRIP}</span><b>${text}</b></div>`;
-    // the bars show once asked for (owner, Dec 21: "hide them"), and stay while the set has a break or encore
-    const showBars = w.split || state.setsOpen;
-    rows = showBars ? `<p class="w-hint w-set-tip">${w.split ? 'Drag ⠿ to move songs or the red lines.' : 'Drag the red lines up into place.'}</p><p class="arr-set">Set 1</p>`
+    // each set's name is tappable text: songs often played there (owner, Dec 28, mockup approved)
+    const lab = (n) => `<button class="set-lab" data-action="wish-sug" data-set="${n}" aria-expanded="${state.wishSug === n}">${SET_NAME[n]}<span class="set-car">${state.wishSug === n ? '▴' : '▾'}</span></button>`;
+    const sug = (n) => (state.wishSug === n ? wishSetSug(n) : '');
+    const bar = (kind, n) => `<div class="w-item w-bar ${o.length >= 2 ? 'drag' : ''}" data-bar="${kind}">${o.length >= 2 ? `<span class="w-grip" aria-label="Drag ${SET_NAME[n]}" role="button">${GRIP}</span>` : ''}${lab(n)}</div>${sug(n)}`;
+    rows = showBars ? `${o.length ? `<p class="w-hint w-set-tip">Tap a set for songs they often played there.${o.length >= 2 ? ' Drag ⠿ to move songs or the red lines.' : ''}</p>` : ''}<p class="arr-set">${lab(1)}</p>${sug(1)}`
       : '<p class="w-hint w-set-tip">Your order, your night. Drag ⠿ to move a song.</p>';
-    const brk = () => bar('break', 'Set break');
-    const enc = () => bar('enc', 'Encore');
+    const brk = () => bar('break', 2);
+    const enc = () => bar('enc', 3);
     o.forEach((r, j) => {
       if (r.set >= 2 && (j === 0 || o[j - 1].set < 2)) rows += brk();
       if (r.set === 3 && (j === 0 || o[j - 1].set < 3)) rows += enc();
@@ -2173,7 +2205,7 @@ function wishView() {
     <div class="w-chips">${chips}</div>
     <p class="w-hint">Tap as many years as you like</p>
     <div class="sheet-head card-head w-set-head"><div class="set-label">${w.items.length ? `${w.items.length} song${w.items.length === 1 ? '' : 's'}` : 'No songs yet'}</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
-    ${rows || '<p class="w-note">Add a song below, like Morning Dew, to start your set.</p>'}
+    ${w.items.length ? '' : `<p class="w-note">${w.noSets ? 'Add a song below, like Morning Dew, to start your set.' : 'Tap a set for songs they often played there, or add one below.'}</p>`}${rows}
     <div class="w-add-row"><p class="w-lab w-add-lab">Add a song</p><button class="more w-nevermind" data-action="wish-nevermind"${state.wishQuery.trim() ? '' : ' hidden'}>Never mind</button></div>
     <input class="search w-search" type="search" placeholder="Song, then a date or venue" value="${esc(state.wishQuery)}" data-action="wish-search" aria-label="Find a song, then a date or venue" autocomplete="off">
     <div class="w-found">${state.wishQuery.trim() ? wishResults() : '<p class="w-note">Type Morning Dew for all its nights in your years, or Morning Dew 5/8/77 for that one.</p>'}</div>
@@ -2254,7 +2286,15 @@ function wishAdd(name, date, srcPos) {
   const i = w.items.findIndex((x) => x.name === name);
   if (i >= 0) w.items[i] = { ...item, part: w.items[i].part }; // marking another night swaps it (in the same set)
   else if (w.items.length >= MAX_WISH) return toast(`A Miracle Set holds up to ${MAX_WISH} songs.`);
-  else w.items.push(item);
+  else {
+    const part = state.wishSug;
+    if (part) { // added from a set's suggestions: it goes at the end of that set
+      if (!w.split && part !== 1) { w.items.forEach((x) => { x.part = 1; }); w.split = true; }
+      if (w.split) item.part = part;
+    }
+    w.items.push(item);
+  }
+  state.wishSug = null; state.wishSugSong = null;
   state.wishChange = null; // a night picked under the song: the list closes, the set shows again
   saveWish();
   state.wishQuery = '';
@@ -3586,6 +3626,15 @@ document.addEventListener('click', (ev) => {
     ev.stopImmediatePropagation();
     return render();
   }
+  if (state.view === 'wish' && state.wishSug && !overlay) { // a set's suggestions close on a tap off them, like Other versions
+    const t = ev.target;
+    if (t.closest('.w-sug, .set-lab')) return;
+    state.wishSug = null; state.wishSugSong = null;
+    if (t.closest('#tabs, #mini, #toast')) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    return render();
+  }
   if (state.view !== 'wish' || state.wishChange == null || overlay) return;
   const t = ev.target;
   if (t.closest('.w-change') || t.closest(`.w-item[data-k="${state.wishChange}"] .w-links`)) return;
@@ -3857,8 +3906,17 @@ document.addEventListener('click', async (ev) => {
       overlay = null;
       renderOverlay();
       if (a === 'shape-hide') { state.setsOpen = false; return render(); }
-      { const w = state.wish; w.items = myOrder().map(({ x }) => { const { part, ...rest } = x; return rest; }); w.split = false; state.setsOpen = false; saveWish(); }
+      { const w = state.wish; w.items = myOrder().map(({ x }) => { const { part, ...rest } = x; return rest; }); w.split = false; w.noSets = true; state.setsOpen = false; state.wishSug = null; saveWish(); }
       return render();
+    case 'sets-on': state.wish.noSets = false; saveWish(); return render();
+    case 'wish-sug': { // a set's name: songs often played in that set in the years picked (owner, Dec 28)
+      const n = +el.dataset.set;
+      state.wishSug = state.wishSug === n ? null : n;
+      state.wishSugSong = null;
+      state.wishAllNights = false;
+      return render();
+    }
+    case 'wish-sug-song': state.wishSugSong = state.wishSugSong === el.dataset.name ? null : el.dataset.name; state.wishAllNights = false; return render();
     case 'shape-close': overlay = null; return renderOverlay();
     case 'shape-boys': overlay = null; renderOverlay(); return boysLineUp();
     case 'shape-self':
