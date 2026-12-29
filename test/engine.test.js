@@ -457,3 +457,12 @@ test('the last song before a set break or the encore is marked, so its talk can 
   }
   assert.ok(!q.at(-1).setEnd);
 });
+
+import { pickWeight, TOP_TAPE_W } from '../src/engine.js';
+test('a Betty or Miller soundboard night weighs a bit more, other tapes as before', () => {
+  const mk = (rec) => ({ date: '1977-01-01', rec: { kind: 'sbd', tracks: [{ pos: [0], f: ['a.mp3'] }], ...rec } });
+  const plain = pickWeight(mk({}), 0);
+  assert.equal(pickWeight(mk({ betty: true }), 0), plain * TOP_TAPE_W);
+  assert.equal(pickWeight(mk({ miller: true }), 0), plain * TOP_TAPE_W);
+  assert.equal(pickWeight(mk({ miller: true, kind: 'aud' }), 0), plain);
+});

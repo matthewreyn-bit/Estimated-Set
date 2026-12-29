@@ -1365,6 +1365,19 @@ Done:
   3 > 4.5 (the old crowd fades under the new tape's). Still never past the analysed gap less 3 s, so it's the applause right
   after the song, not the later tuning that teases what followed it that night. Fake tapes: 19 s between nights (17.6
   before), no silence.
+- **Betty and Miller, one top tier** (owner, Dec 29: Betty Cantor-Jackson boards "sound amazing", even with or a bit above
+  Charlie Miller's, who often worked from her reels). build_data.py: `is_betty` (identifier, taper, source or lineage name
+  her; "not Betty" notes don't count), `top_tier`, `listener_score` (stars pulled to 4.0 over 5 reviews), `sound_rank` (0
+  Betty/Miller soundboard, 1 other soundboard or Betty/Miller matrix, 2 other matrix, 3 audience; audience as before,
+  Miller first); `candidates` orders the top tier by listener score (a tie keeps the Miller). `rec.betty` in the data.
+  `scripts/prefer_betty.py YEARS` switched 15 nights without a rebuild (only to a Betty board, or to Betty/Miller from
+  neither; never Miller to another Miller copy: fixed/repitched copies lose to older ones with more reviews; never fewer
+  songs): 8/27/72, 3/16/73, 6/14 (Betty matrix), 6/15, 6/29/76, 2/26, 5/5, 5/9, 9/29, 10/1, 10/2, 11/1/77, 4/8, 4/10,
+  4/11/78 (data/betty-report.md). Analysis only for those tapes: trims workflow with "YEARS --missing" (analyze_trims
+  `missing`), features workflow now keeps a year's file from its branch and records only new parts (dump_features), then
+  locally `find_tuning.py YEARS --new-tapes` (data/new-tapes-YEAR.txt), `--quiet-tails`, `tape_levels.py`. Engine:
+  `TOP_TAPE_W` 1.3 in `pickWeight` for a Betty or Miller soundboard/matrix night, only among nights of the same grade.
+  Clearly labelled Betty boards exist for 47 of 383 nights 1972-78; 20 now used (5 before).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

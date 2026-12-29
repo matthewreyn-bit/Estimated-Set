@@ -158,6 +158,9 @@ export const CROWD_W = 3;
 export const OVERPLAYED_W = 0.7;
 export const GREAT_W = 1.2;
 export const GEM_W = 1.2;
+// a Betty Cantor-Jackson board or a Charlie Miller transfer, as equals (owner, Dec 29: "these sound amazing"), a bit above
+// other soundboards; only ever among nights of the same sound grade (Best sound filters first)
+export const TOP_TAPE_W = 1.3;
 export const REST_W = 0.3;
 const tierCache = new WeakMap();
 /** 'overplayed' | 'great' | 'gem' | null for a night, by its year's Archive plays (loved) and listener ratings (rated). */
@@ -192,6 +195,8 @@ export function pickWeight(show, p, trims, era = {}) {
   w *= TIER_W[nightTier(show.date, era.loved, era.rated)] ?? 1;
   if (era.recent?.has(show.date)) w *= REST_W;
   w *= era.tourW?.get(show.date) ?? 1;
+  const tape = show.rec?.tracks?.find((t) => t.pos.includes(p));
+  if (show.rec && !tape?.id && (show.rec.betty || show.rec.miller) && show.rec.kind !== 'aud') w *= TOP_TAPE_W;
   return w;
 }
 
