@@ -1382,7 +1382,14 @@ Done:
   Miller (`not is_betty` before the listener score), and prefer_betty.py switched 12 more nights where her copy covers every
   song the Miller did (5/26/73, 5/7/77, 10/11, 10/28, 10/29/77, 4/7, 4/12, 4/14, 4/15, 4/16, 4/24, 12/31/78); the other 16
   keep their tape (Betty copy partial, or its files don't match the setlist). 32 Betty nights in all. Analysis as above.
-  Mocked, awaiting the owner: a BETTY tag on nights and an "A Betty board" quick row in Add a song.
+- **Betty boards on the Miracle Set** (owner, Dec 29; style A of three, chip renamed from "Betty only"): `isBettyV(v)` (the
+  night's rec has `betty` and the song isn't on a second tape). A gold BETTY tag on Betty nights in Add a song and Other
+  versions (`BETTY_TAG`, `.bb`); a third quick row "A Betty board" with a rayed gold B (`.w-q.betty`, item `betty: true`,
+  chosen among her boards each play in `wishList`, any night if none). "Betty board only" chip after All years
+  (`wish-betty`, `state.wish.betty`, in `wishCore`; thin gold outline, pale gold when on, note "Only nights on a Betty board ·
+  N nights, mostly 1977–78"): `inYears` then keeps to Betty nights, so search, counts ("4 Betty nights"), set suggestions
+  and Choose one for me all follow; the B row hides; "No Betty board of X in 1977. Catch one in 1972 or 1973." Songs
+  already in the set stay. Saved rows add "· Betty boards".
 - **Tester: Undo last mark** (owner, Dec 29: a wrong mark had already saved): beside Share log, shown once a mark is lit or
   saved this visit (`testerUndo`, `testerFoot`, `tLast`): lit taps not yet saved are cleared ("Taps cleared, nothing
   saved"); else the last saved mark leaves the log (`player.unnote`), "Took out: <mark>"; tap again for the one before.

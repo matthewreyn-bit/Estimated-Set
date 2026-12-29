@@ -1597,7 +1597,7 @@ function savedView() {
     ${savedSections([
       ['setlists', 'Estimated Setlists', 'setlists', 'Setlists', rows],
       ['wishes', 'Miracle Sets', 'Miracle Sets', 'Miracle Sets', state.savedWishes.map((m, i) => `<div class="saved-row">
-        <button class="sr-main" data-action="open-saved-wish" data-i="${i}"><b>${esc(wishName(m))}</b><small>${esc(m.set.years.length ? m.set.years.join(', ') : 'All years')} · ${m.set.items.length} song${m.set.items.length === 1 ? '' : 's'}${m.set.items[0] ? ` · opens with ${esc(m.set.items[0].name)}` : ''}</small></button>
+        <button class="sr-main" data-action="open-saved-wish" data-i="${i}"><b>${esc(wishName(m))}</b><small>${esc(m.set.years.length ? m.set.years.join(', ') : 'All years')} · ${m.set.items.length} song${m.set.items.length === 1 ? '' : 's'}${m.set.items[0] ? ` · opens with ${esc(m.set.items[0].name)}` : ''}${m.set.betty ? ' · Betty boards' : ''}</small></button>
         <button class="sr-pencil" data-action="saved-wish-name" data-i="${i}" aria-label="Name ${esc(wishName(m))}">${PENCIL}</button>
         <button class="round small-x" data-action="del-saved-wish" data-i="${i}" aria-label="Delete">${icon('x')}</button>
       </div>`)],
@@ -1798,7 +1798,16 @@ const loadRated = () => rated || (rated = fetch(`data/rated.json${typeof __BUILD
   .then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (rated = j)));
 const lovedScore = (v) => ((loved && loved[v.date]) || 0) * (GRADE_W[v.grade] ?? 0.3);
 const wishYears = () => (state.wish.years.length ? state.wish.years : readyYears());
-const inYears = (v) => wishYears().includes(v.date.slice(0, 4));
+/** Is this night's song on a Betty Cantor-Jackson board (the tape the app plays for it names her; owner, Dec 29)? */
+const isBettyV = (v) => {
+  const r = showByDate(v.date)?.rec;
+  if (!r?.betty) return false;
+  const t = r.tracks.find((x) => x.pos.includes(v.srcPos));
+  return !!t && !t.id; // a second tape on that night isn't hers
+};
+// "Betty board only" (owner's pick A, Dec 29): every list, suggestion and pick on the Miracle Set page keeps to her boards
+const inYears = (v) => wishYears().includes(v.date.slice(0, 4)) && (!state.wish.betty || isBettyV(v));
+const BETTY_TAG = '<span class="bb">BETTY</span>';
 const MAX_WISH = 30;
 function saveWish(keepUndo = false) {
   state.wishChange = null; // any change to the set closes a song's open nights (rows may have moved)
@@ -1978,7 +1987,7 @@ const favourite = (nights) => nights.reduce((a, b) => (lovedScore(b) > lovedScor
 // Saving Miracle Sets (owner, Dec 23: "make it like the red rose saves other places"): the rose beside the set's title
 // keeps a copy in Saved; the copy follows the set (state.wish.savedId) until it's taken out; an edit shows the rose empty
 // again until it's tapped, which brings the copy up to date.
-const wishCore = (w) => JSON.stringify({ years: w.years, items: w.items, split: !!w.split, noSets: !!w.noSets });
+const wishCore = (w) => JSON.stringify({ years: w.years, items: w.items, split: !!w.split, noSets: !!w.noSets, betty: !!w.betty });
 const wishEntry = () => state.savedWishes.find((x) => x.id === state.wish.savedId);
 const wishSaved = () => { const e = wishEntry(); return !!e && wishCore(e.set) === wishCore(state.wish); };
 /** A saved Miracle Set's name: the listener's own (✎), else My Night and its number. */
@@ -2121,7 +2130,7 @@ function wishItemRow(x, i, no, usual = false, set = 0) {
   return `<div class="w-item ${grip ? 'drag' : ''} ${now ? 'now' : ''}" data-k="${i}"${set ? ` data-set="${set}"` : ''}>${grip}<span class="no">${no}.</span>
       <span class="w-main-col"><button class="w-item-main" data-action="wish-play-at" data-i="${i}" aria-label="${now ? `${esc(x.name)} is playing` : `Play ${esc(x.name)}`}"><b>${esc(runTitle(x))}${usual ? '<span class="usual">usual spot</span>' : ''}</b>
         ${now ? '<span class="now-tag">Now playing</span>' : ''}
-        <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : night ? `Chosen for you · this time ${fmtDate(night.date)}` : 'Chosen for you · a different night each play, with its segues'}</small></button>
+        <small>${sh ? `${fmtDate(x.date)} · ${esc(shortVenue(sh.venue))}, ${esc(place(sh))}` : night ? `Chosen for you · this time ${fmtDate(night.date)}` : (x.betty ? 'Chosen for you · a different Betty board each play' : 'Chosen for you · a different night each play, with its segues')}</small></button>
         <span class="w-links"><button class="w-night-link" data-action="wish-change" data-i="${i}" aria-expanded="${state.wishChange === i}">${state.wishChange === i ? 'Close ⌃' : 'Other versions ›'}</button>${night ? `<button class="w-night-link w-whole" data-action="wish-whole" data-i="${i}">Full show ›</button>` : ''}</span></span>
       <button class="w-x" data-action="wish-remove" data-i="${i}" aria-label="Take ${esc(x.name)} out">✕</button></div>${state.wishChange === i
         ? `<div class="w-change">${wishResults(x.name, i)}</div>` : ''}`; // its nights open right under the song (owner, Dec 26)
@@ -2281,7 +2290,8 @@ function wishView() {
   }
   const w = state.wish;
   const chips = yearButtons().map((e) => { const on = yearsOf(e.key).every((y) => w.years.includes(y)); return `<button class="w-chip ${on ? 'on' : ''}" data-action="wish-year" data-year="${e.key}" aria-pressed="${on}">${e.label}</button>`; }).join('')
-    + `<button class="w-chip ${w.years.length ? '' : 'on'}" data-action="wish-year" data-year="all" aria-pressed="${!w.years.length}">All years</button>`;
+    + `<button class="w-chip ${w.years.length ? '' : 'on'}" data-action="wish-year" data-year="all" aria-pressed="${!w.years.length}">All years</button>`
+    + `<button class="w-chip w-betty ${w.betty ? 'on' : ''}" data-action="wish-betty" aria-pressed="${!!w.betty}">Betty board only</button>`;
   if (w.arrange && w.arrange !== 'added' && w.items.length >= 2) lineUp(w.arrange); // older sets: their arrangement, as My order
   const a = wishArranged();
   // the set's songs with a night (first 8): their openings fetched ahead, so Play (or a song's ▶) starts from memory
@@ -2316,6 +2326,7 @@ function wishView() {
     <div class="w-head"><span class="wcoin">${coin('wish', { gold: true })}</span><div><p class="eyebrow">Miracle set</p><h2 class="show-title w-title">${esc(wishName(wishEntry()))}${w.items.length ? `<button class="w-pencil" data-action="wish-name" aria-label="Name this Miracle Set">${PENCIL}</button>` : ''}</h2></div>${w.items.length ? `<button class="np-heart w-rose ${wishSaved() ? 'saved' : ''}" data-action="wish-save" aria-label="${wishSaved() ? 'Take this Miracle Set out of Saved' : 'Save this Miracle Set'}" aria-pressed="${wishSaved()}">${icon(wishSaved() ? 'roseFill' : 'rose')}</button>` : ''}</div>
     <p class="w-lab">Songs come from</p>
     <div class="w-chips">${chips}</div>
+    ${w.betty ? `<p class="w-betty-note">Only nights on a Betty board · ${bettyNights()} nights, mostly 1977–78</p>` : ''}
     <p class="w-hint">Tap as many years as you like</p>
     <div class="sheet-head card-head w-set-head"><div class="set-label">${w.items.length ? `${w.items.length} song${w.items.length === 1 ? '' : 's'}` : 'No songs yet'}</div>${w.items.length ? '<button class="more" data-action="wish-clear">Clear</button>' : ''}</div>
     ${w.items.length ? '' : `<p class="w-note">${w.noSets ? 'Add a song below, like Morning Dew, to start your set.' : 'Tap a set for songs they often played there, or add one below.'}</p>`}${rows}
@@ -2329,14 +2340,20 @@ function wishView() {
 
 // a song not played in the years picked says where it was (owner, Dec 23: Help on the Way and Bird Song "not a choice"
 // in 1978; neither was played then), in the year buttons' own words (1975 and 1976 share one)
+/** Nights on a Betty board across the years on the site (for the chip's note) */
+function bettyNights() {
+  return readyYears().reduce((n, y) => n + (eras[y]?.shows || []).filter((sh) => sh.rec?.betty).length, 0);
+}
 function elsewhereNote(f, exact) {
   const label = (y) => (y === '1975' || y === '1976' ? '1975–76' : y);
-  const hits = [...songIndex.entries()].filter(([n, v]) => v.length && (exact ? n === exact : fold(n).includes(f)))
+  const bb = state.wish.betty;
+  const hits = [...songIndex.entries()].map(([n, v]) => [n, bb ? v.filter(isBettyV) : v]).filter(([n, v]) => v.length && (exact ? n === exact : fold(n).includes(f)))
     .sort(([a], [b]) => (fold(b).startsWith(f) - fold(a).startsWith(f)) || a.localeCompare(b)).slice(0, 3);
-  if (!hits.length) return `<p class="w-note">No song by that name on tape in ${yearsLabel()}.</p>`;
+  if (!hits.length) return `<p class="w-note">${bb ? 'No Betty board of that song yet.' : `No song by that name on tape in ${yearsLabel()}.`}</p>`;
   return hits.map(([n, v]) => {
     const ys = [...new Set(v.map((x) => label(x.date.slice(0, 4))))].sort();
     const or = ys.length === 1 ? ys[0] : `${ys.slice(0, -1).join(', ')} or ${ys.at(-1)}`;
+    if (bb) return `<p class="w-note">No Betty board of ${esc(n)} in ${yearsLabel()}. Catch one in ${or}.</p>`;
     return `<p class="w-note">No ${esc(n)} in ${yearsLabel()}. Catch it in ${or}.</p>`;
   }).join('');
 }
@@ -2370,7 +2387,7 @@ function wishResults(only, closeK = null) {
     const sh = showByDate(v.date);
     const run = wishRun(v.date, v.srcPos).names;
     return `<button class="w-night ${mark(v) ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date="${v.date}" data-pos="${v.srcPos}" aria-pressed="${!!mark(v)}">
-      <span class="d">${fmtDate(v.date)}</span><span class="v">${esc(shortVenue(sh.venue))}${run.length > 1 ? `<span class="w-run">${run.map(esc).join(' &gt; ')}</span>` : ''}</span><span class="a">${mark(v) ? 'in set' : '+'}</span></button>`;
+      <span class="d">${fmtDate(v.date)}</span><span class="v">${esc(shortVenue(sh.venue))}${!state.wish.betty && isBettyV(v) ? BETTY_TAG : ''}${run.length > 1 ? `<span class="w-run">${run.map(esc).join(' &gt; ')}</span>` : ''}</span><span class="a">${mark(v) ? 'in set' : '+'}</span></button>`;
   };
   const cap = state.wishAllNights || words.length ? 60 : 7;
   const shown = nights.slice(0, cap);
@@ -2390,12 +2407,16 @@ function wishResults(only, closeK = null) {
        ${!state.wishAllNights && (runs.length > each || singles.length > each) ? `<button class="w-all" data-action="wish-all-nights">Show all ${nights.length} nights</button>` : ''}`
     : null;
   const fsh = showByDate(fav.date);
-  const anyOn = inSet && !inSet.date;
+  const bb = state.wish.betty;
+  const anyOn = inSet && !inSet.date && !inSet.betty;
+  const bettyN = bb ? 0 : all.filter(isBettyV).length; // the gold B row: a Betty board chosen each play (chip off)
+  const bOn = inSet && !inSet.date && inSet.betty;
   return `<div class="w-results w-song">
-    <div class="nm">${closeK == null ? esc(name) : `<button class="nm-close" data-action="wish-change" data-i="${closeK}" aria-label="Close the nights of ${esc(name)}">${esc(name)}&nbsp;<span class="nm-up">⌃</span></button>`} <small>${all.length} night${all.length === 1 ? '' : 's'} · ${yearsLabel()}</small></div>
+    <div class="nm">${closeK == null ? esc(name) : `<button class="nm-close" data-action="wish-change" data-i="${closeK}" aria-label="Close the nights of ${esc(name)}">${esc(name)}&nbsp;<span class="nm-up">⌃</span></button>`} <small>${all.length} ${bb ? 'Betty ' : ''}night${all.length === 1 ? '' : 's'} · ${yearsLabel()}</small></div>
     ${words.length ? '' : `<div class="w-quick">
-      <button class="w-q" data-action="wish-add" data-name="${esc(name)}" data-date="${fav.date}" data-pos="${fav.srcPos}"><i>★</i><span><b>The most played night</b><small>${fmtDate(fav.date)} · ${esc(shortVenue(fsh.venue))}</small></span></button>
-      <button class="w-q alt ${anyOn ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date=""><i>?</i><span><b>Choose one for me</b><small>${anyOn ? 'in your set · ' : ''}a different night each play</small></span></button></div>`}
+      <button class="w-q" data-action="wish-add" data-name="${esc(name)}" data-date="${fav.date}" data-pos="${fav.srcPos}"><i>★</i><span><b>The most played ${bb ? 'Betty ' : ''}night</b><small>${fmtDate(fav.date)} · ${esc(shortVenue(fsh.venue))}</small></span></button>
+      <button class="w-q alt ${anyOn ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date=""><i>?</i><span><b>Choose one for me</b><small>${anyOn ? 'in your set · ' : ''}a different ${bb ? 'Betty board' : 'night'} each play</small></span></button>${bettyN ? `
+      <button class="w-q betty ${bOn ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date="" data-betty="1"><i>B</i><span><b>A Betty board</b><small>${bOn ? 'in your set · ' : ''}${bettyN === 1 ? '1 night' : `${bettyN} nights · a different one each play`}</small></span></button>` : ''}</div>`}
     ${words.length ? '' : '<p class="w-lab w-or">Or pick the night</p>'}
     ${list ?? (shown.map(row).join('') || `<p class="w-note">No ${esc(name)} matches "${esc(rest.join(' '))}" in ${yearsLabel()}.</p>`)}
     ${list != null ? '' : nights.length > shown.length ? (cap === 7 ? `<button class="w-all" data-action="wish-all-nights">Show all ${nights.length} nights</button>` : `<p class="w-note">${nights.length - shown.length} more: type a date, venue or city after the song to find one.</p>`) : ''}
@@ -2403,10 +2424,11 @@ function wishResults(only, closeK = null) {
 }
 
 const wishSnap = () => JSON.stringify(state.wish);
-function wishAdd(name, date, srcPos) {
+function wishAdd(name, date, srcPos, betty = false) {
   const w = state.wish;
   const snap = wishSnap();
   const item = { name, date: date || null, srcPos: date ? srcPos : null };
+  if (!date && (betty || w.betty)) item.betty = true; // chosen each play among her boards
   if (date) { // the songs this one segued with that night come along; their own entries go
     const run = wishRun(date, srcPos).names.filter((n) => n !== name);
     w.items = w.items.filter((x) => !run.includes(x.name));
@@ -2702,7 +2724,9 @@ function wishList(given = new Map()) {
     if (x.date) out = { ...x, wishK, label };
     else if (given.has(x.name)) out = { name: x.name, ...given.get(x.name), wishK, label };
     else {
-      const vs = (songIndex.get(x.name) || []).filter(inYears);
+      const all = (songIndex.get(x.name) || []).filter(inYears);
+      const bvs = x.betty ? all.filter(isBettyV) : all;
+      const vs = bvs.length ? bvs : all; // a Betty board each play (none left in the years picked: any night)
       if (!vs.length) return null;
       const me = fold(x.name);
       if (heard.has(me)) return null; // already played in another song's segue run
@@ -4055,7 +4079,13 @@ document.addEventListener('click', async (ev) => {
       state.wishQuery = `${el.dataset.name} `;
       render();
       return $('.w-search')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    case 'wish-add': return wishAdd(el.dataset.name, el.dataset.date, +el.dataset.pos);
+    case 'wish-add': return wishAdd(el.dataset.name, el.dataset.date, +el.dataset.pos, el.dataset.betty === '1');
+    case 'wish-betty': {
+      state.wish.betty = !state.wish.betty;
+      saveWish();
+      toast(state.wish.betty ? 'Betty boards only. Songs already in your set stay as they are.' : 'Every night is back.', 3500);
+      return render();
+    }
     case 'wish-play-at': {
       const k = +el.dataset.i;
       const x = state.wish.items[k];

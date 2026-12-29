@@ -1516,3 +1516,13 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 /* tester panel: Undo last mark beside Share log (owner, Dec 29) */
 .tester-foot { display: flex; justify-content: center; gap: 18px; }
 .tester-foot .tester-share { margin: 8px 0 0; }
+
+/* Betty boards on the Miracle Set (owner, Dec 29, style A): a thin gold chip, a gold tag, a rayed gold B */
+.w-chip.w-betty { border-color: #c9973a; color: #8a5a12; background: #fff; }
+.w-chip.w-betty.on { background: #fbf1d8; border-color: #b8862b; color: #7a4c0c; }
+.w-betty-note { font: 600 12px var(--type); color: #8a5a12; margin: 6px 0 0; }
+.bb { display: inline-block; margin-left: 6px; padding: 1px 6px 0; border: 1px solid #b8862b; border-radius: 3px; font: 700 9.5px var(--type); letter-spacing: 1px; color: #8a5a12; background: #fbf1d8; vertical-align: 1px; white-space: nowrap; }
+.w-q.betty i { color: #5a3a08; border: 0; font: 700 16px var(--type); text-shadow: 0 1px 0 rgba(255,255,240,.8);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(120,78,0,.25) 0 1.2deg, rgba(255,255,235,.65) 1.2deg 2.4deg, transparent 2.4deg 7deg), radial-gradient(circle at 50% 50%, #fff4cc 0%, #f4d27e 48%, #dfa94f 100%);
+  box-shadow: 0 0 0 1.5px #8a5a12, 0 0 0 3px rgba(242,193,78,.35), 0 0 10px rgba(255,214,120,.45); }
+.w-q.betty.on i { box-shadow: 0 0 0 2.5px #8a5a12, 0 0 0 4px rgba(242,193,78,.5); }
