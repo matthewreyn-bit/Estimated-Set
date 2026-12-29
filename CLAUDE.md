@@ -1450,6 +1450,8 @@ Done:
   tapes), then "Estimated Setlist plays a real show in order, rebuilt from shows across that year. Close your eyes and it's
   one night: …", then "Think of it as a listening companion to the Archive. Follow any song home…". Shown once more to
   everyone: key `estimated-setlist:welcomed-7` (**test init scripts must set welcomed-7 now**).
+- Both the About vision and the Welcome card now open "We all have our favorite shows: the ones we were at, and the ones we
+  wish we'd been at. Those nights were magic…" (owner's pick A, Dec 29: "Those nights" had nothing to point back to).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

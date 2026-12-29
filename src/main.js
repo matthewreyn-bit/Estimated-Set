@@ -3881,7 +3881,7 @@ function mysteryView() {
 }
 
 const VISION = `<div class="vision">
-      <p>Those nights were magic, one of a kind, gone the moment the house lights came up. But somebody was rolling tape, and the magic kept.</p>
+      <p>We all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights were magic, one of a kind, gone the moment the house lights came up. But somebody was rolling tape, and the magic kept.</p>
       <p>So what if a whole year of those tapes folded into one show? A door opens onto another night: a different stage, a different vibe, and the band carries you through just like they always did.</p>
       <p class="door">Step through the door.</p>
     </div>`;
@@ -3893,7 +3893,7 @@ const LS_WELCOMED = 'estimated-setlist:welcomed-7'; // -7: owner, Dec 29, to see
 // the Welcome card's own words (owner, Dec 23): the vision and what the app does in one, shorter; no "Step through the door."
 // here, so the About sheet's (VISION) keeps that line's weight
 const WELCOME = `<div class="vision">
-      <p>Those nights were magic, one of a kind, gone the moment the house lights came up. But somebody was rolling tape, and the magic kept.</p>
+      <p>We all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights were magic, one of a kind, gone the moment the house lights came up. But somebody was rolling tape, and the magic kept.</p>
       <p>Estimated Setlist plays a real show in order, rebuilt from shows across that year. Close your eyes and it's one night: the crowd, the tuning, the next song kicking in.</p>
       <p>Think of it as a listening companion to the Archive. Follow any song home to its night, or build your dream setlist in the Miracle Set. There's always another tape to find, another door to open: the way they actually played it, or the way you imagined they did.</p>
     </div>`;
