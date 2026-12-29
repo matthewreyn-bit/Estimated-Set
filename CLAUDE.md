@@ -1422,6 +1422,10 @@ Done:
 - **Setlist links without the date** (owner's pick A, Dec 29: the date showed twice): the link under each night in a
   versions/Miracle Set setlist reads "Complete show ›" (`.night-full`; the date stays in its aria-label), the date and venue
   on the row above. Mocked and declined: "Full show ›" on the venue's line (B), the date line itself as the link (C).
+- **A complete show rolls into On Tour** (owner, Dec 29: a show played on Relisten can't hand back to the app, so the app's
+  own complete shows do): `endOfShow` sends every show but Same song (`isVersions()` and not a Miracle Set) on the road, card
+  "That's the show."; opening one (`playOriginal`) says for 6 s "Playin' it right here. When it ends, the tour rolls on."
+  (owner's pick 2 of six; declined: a line on the gold band, a first-time half sheet, a note about Relisten's tapes).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

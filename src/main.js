@@ -602,9 +602,9 @@ function endOfShow() {
   clearPosition();
   if (hidden()) reveal(true);
   // an Estimated Setlist or a Miracle Set that ends goes on the road (owner, Dec 21): On Tour starts at once, from memory
-  // a Ticket Stub night too (owner, Dec 23)
+  // a Ticket Stub night too (owner, Dec 23), and a complete show (owner, Dec 29)
   const stubNight = state.ghost?.song === 'Ticket Stub';
-  if (isWish() || stubNight || !isOriginal()) {
+  if (isWish() || stubNight || !isVersions()) {
     const wasWish = isWish() || stubNight;
     const ended = state.ghost;
     return startShuffle().then(() => {
@@ -626,7 +626,6 @@ function endOfShow() {
     afterAuto();
     return render();
   }
-  toast(`That's the complete show.${state.mix ? ` "Back to ${backName()}" takes you back.` : ''}`, 5000);
   render();
 }
 
@@ -787,7 +786,8 @@ async function playOriginal(date, eraKey = state.eraKey, startPos = null, tagPos
   persist();
   startAtSame(was, startPos == null ? 0 : state.queue.findIndex((e) => e.items.includes(startPos)), fileIdx, t);
   go('playing');
-  toast(`The complete show: ${showName(show)}`);
+  // owner's pick, Dec 29 (wording 2): the gold band already names the show
+  toast("Playin' it right here. When it ends, the tour rolls on.", 6000);
 }
 
 /**
