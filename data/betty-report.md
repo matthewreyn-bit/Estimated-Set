@@ -33,3 +33,8 @@
 - 1978-12-31: `gd1978-12-31.139554.sbd.gaswirt.miller.sirmick.flac1644` > `gd1978-12-31.151330.Betty.Board.Anon.Noel.t-flac16` (Betty, sbd, 4.17 stars adj., 100% vs 100%)
 7 nights switched
 
+
+# Second pass (Dec 29): Betty a bit above Miller
+12 more nights where a labelled Betty board covers every song the Miller did: 5/26/73, 5/7/77, 10/11/77, 10/28/77,
+10/29/77, 4/7/78, 4/12/78, 4/14/78, 4/15/78, 4/16/78, 4/24/78, 12/31/78. The other 16 nights with a labelled Betty item
+keep their tape: her copy is partial or its files don't match the setlist.

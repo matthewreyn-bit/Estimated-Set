@@ -1378,6 +1378,11 @@ Done:
   locally `find_tuning.py YEARS --new-tapes` (data/new-tapes-YEAR.txt), `--quiet-tails`, `tape_levels.py`. Engine:
   `TOP_TAPE_W` 1.3 in `pickWeight` for a Betty or Miller soundboard/matrix night, only among nights of the same grade.
   Clearly labelled Betty boards exist for 47 of 383 nights 1972-78; 20 now used (5 before).
+  Second pass (owner, Dec 29: "add the 27 Betty board nights"): `candidates` now puts a labelled Betty board ahead of a
+  Miller (`not is_betty` before the listener score), and prefer_betty.py switched 12 more nights where her copy covers every
+  song the Miller did (5/26/73, 5/7/77, 10/11, 10/28, 10/29/77, 4/7, 4/12, 4/14, 4/15, 4/16, 4/24, 12/31/78); the other 16
+  keep their tape (Betty copy partial, or its files don't match the setlist). 32 Betty nights in all. Analysis as above.
+  Mocked, awaiting the owner: a BETTY tag on nights and an "A Betty board" quick row in Add a song.
 - **Tester: Undo last mark** (owner, Dec 29: a wrong mark had already saved): beside Share log, shown once a mark is lit or
   saved this visit (`testerUndo`, `testerFoot`, `tLast`): lit taps not yet saved are cleared ("Taps cleared, nothing
   saved"); else the last saved mark leaves the log (`player.unnote`), "Took out: <mark>"; tap again for the one before.
