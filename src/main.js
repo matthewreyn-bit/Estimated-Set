@@ -587,7 +587,9 @@ const next = () => {
   lastSkip = performance.now();
   return state.cur + 1 < state.queue.length ? playEntry(state.cur + 1) : endOfShow();
 };
-const prev = () => (player.time().t > 4 || state.cur <= 0 ? playEntry(Math.max(state.cur, 0)) : playEntry(state.cur - 1));
+// Back goes to the song before, wherever you are in this one (owner, Dec 28: it only went back to the start of the song,
+// "a bit back", which read as broken); on the first song it starts that song over. Lock screen, Playing and On Tour alike.
+const prev = () => { const at = state.resume ? state.resume.entry : state.cur; playEntry(at > 0 ? at - 1 : 0); };
 
 function endOfShow() {
   if (state.ghost?.shuffle) return extendShuffle(0, true); // Shuffle never ends: the next running order
