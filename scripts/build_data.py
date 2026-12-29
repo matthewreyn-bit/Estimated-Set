@@ -386,6 +386,32 @@ def is_miller(doc):
 KIND_ORDER = {"sbd": 0, "mtx": 1, "aud": 2}
 
 
+def is_betty(doc):
+    """Betty Cantor-Jackson's soundboards and matrices (owner, Dec 29: "these sound amazing"): only where the identifier,
+    taper, source or lineage names her, so the app never claims one it can't back up ("not Betty" notes don't count)."""
+    t = " ".join([doc["identifier"].lower(), _text(doc, "taper", "source", "lineage")])
+    return bool(re.search(r"betty|cantor", t)) and not re.search(r"not (a )?betty|non-?betty", t)
+
+
+def top_tier(doc):
+    """Betty and Charlie Miller transfers, as equals (owner, Dec 29: Miller often worked from Betty's reels)."""
+    return is_betty(doc) or is_miller(doc)
+
+
+def listener_score(doc):
+    """Listener stars, pulled toward 4.0 when there are few reviews: a tie or too few reviews keeps the Miller."""
+    r, n = float(doc.get("avg_rating") or 0), int(doc.get("num_reviews") or 0)
+    return (4.0 * 5 + r * n) / (5 + n)
+
+
+def sound_rank(doc):
+    """0 Betty/Miller soundboard, 1 other soundboard or a Betty/Miller matrix, 2 other matrix, 3 audience."""
+    k = rec_kind(doc)
+    if k == "aud":
+        return 3
+    return (0 if k == "sbd" else 1) + (0 if top_tier(doc) else 1)
+
+
 def grade(doc, kind):
     """Sound quality tier for the app: 'sbd' (soundboard or matrix), 'aud' (an audience tape
     listeners rate well) or 'rough' (other audience tapes). Listener ratings on the Archive
@@ -404,14 +430,17 @@ def aud_score(doc):
 
 
 def candidates(date):
-    """Recordings in preference order: soundboard, matrix, then audience; within each,
-    Charlie Miller's transfers first, then the most played."""
+    """Recordings in preference order (owner, Dec 29): Betty and Miller soundboards first, as equals, the better rated by
+    listeners first (a tie keeps the Miller); then other soundboards and Betty/Miller matrices; other matrices; audience
+    tapes last, best rated first. Then the most played."""
     docs = search_recordings(date)
     docs = [d for d in docs if d["identifier"].lower().startswith(("gd", "gratefuldead"))] or docs
     def key(d):
-        k = rec_kind(d)
-        quality = -aud_score(d) if k == "aud" else 0
-        return (KIND_ORDER[k], not is_miller(d), round(quality, 1), -(d.get("downloads") or 0))
+        rank = sound_rank(d)
+        if rank == 3:  # audience tapes as before: Miller's transfers first, then the best rated
+            return (rank, not is_miller(d), round(-aud_score(d), 1), -(d.get("downloads") or 0))
+        quality = -round(listener_score(d), 2) if top_tier(d) else 0
+        return (rank, quality, not is_miller(d), -(d.get("downloads") or 0))
     return sorted(docs, key=key)
 
 
@@ -608,7 +637,7 @@ def build_year(year):
             cov = len(covered) / len(setlist)
             tried.append((doc["identifier"], cov))
             kind = rec_kind(doc)
-            cand = {"id": doc["identifier"], "sbd": kind == "sbd", "kind": kind, "miller": is_miller(doc),
+            cand = {"id": doc["identifier"], "sbd": kind == "sbd", "kind": kind, "miller": is_miller(doc), "betty": is_betty(doc),
                     "grade": grade(doc, kind), "tracks": tracks, "coverage": cov, "notes": notes, "intro": intro}
             if best is None or cov > best["coverage"] + 1e-9:
                 best = cand
@@ -625,7 +654,7 @@ def build_year(year):
                           f"audio for {best['coverage']:.0%} of {len(setlist)} songs")
             report += [f"- {n}" for n in best["notes"]]
             show["rec"] = {"id": best["id"], "sbd": best["sbd"], "kind": best["kind"], "miller": best["miller"],
-                           "grade": best["grade"],
+                           "betty": best["betty"], "grade": best["grade"],
                            "tracks": best["tracks"]}
             if best["intro"]:
                 show["rec"]["intro"] = best["intro"]

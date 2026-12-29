@@ -147,9 +147,12 @@ def analyse(job):
     return job, value, bar(lab)
 
 
-def run_year(year, second=False):
-    """second: only the second tapes of two-tape nights, added to the year's trims (the rest is kept as it is)."""
+def run_year(year, second=False, missing=False):
+    """second: only the second tapes of two-tape nights, added to the year's trims (the rest is kept as it is).
+    missing: only recordings with nothing in the year's trims yet (owner, Dec 29: nights switched to Betty boards)."""
     era = json.loads((ROOT / f"public/data/era-{year}.json").read_text())
+    old = ROOT / f"public/data/trims-{year}.json"
+    known = {k.split("/")[0] for k in json.loads(old.read_text())} if missing and old.exists() else set()
     jobs = []
     for show in era["shows"]:
         rec = show.get("rec")
@@ -158,11 +161,12 @@ def run_year(year, second=False):
         for t in rec["tracks"]:
             if second and not t.get("id"):
                 continue
+            if missing and t.get("id", rec["id"]) in known:
+                continue
             jobs.append((t.get("id", rec["id"]), t["f"][0], "head"))
             jobs.append((t.get("id", rec["id"]), t["f"][-1], "tail"))
     print(f"{year}: {len(jobs)} parts to analyse", flush=True)
-    old = ROOT / f"public/data/trims-{year}.json"
-    trims = json.loads(old.read_text()) if second and old.exists() else {}
+    trims = json.loads(old.read_text()) if (second or missing) and old.exists() else {}
     report = [f"# Trim report {year}", "", "One character per 2 s: # music, ~ applause, . quiet.", ""]
     with ThreadPoolExecutor(8) as pool:
         for n, ((rec, file, part), value, info) in enumerate(pool.map(analyse, jobs), 1):
@@ -177,7 +181,7 @@ def run_year(year, second=False):
             if n % 200 == 0:
                 print(f"  {n}/{len(jobs)}", flush=True)
     (ROOT / f"public/data/trims-{year}.json").write_text(json.dumps(trims, separators=(",", ":")))
-    (ROOT / f"data/trim-report-{year}{'-second' if second else ''}.md").write_text("\n".join(report) + "\n")
+    (ROOT / f"data/trim-report-{year}{'-second' if second else '-new' if missing else ''}.md").write_text("\n".join(report) + "\n")
     cuts = [v["cut"] for v in trims.values() if "cut" in v]
     ins = [v["in"] for v in trims.values() if "in" in v]
     print(f"{year}: {len(cuts)} ends trimmed (median {np.median(cuts) if cuts else 0:.0f}s), "
@@ -185,6 +189,6 @@ def run_year(year, second=False):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--second-tapes"]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
     for y in args or ["1977", "1978"]:
-        run_year(y, "--second-tapes" in sys.argv)
+        run_year(y, "--second-tapes" in sys.argv, "--missing" in sys.argv)

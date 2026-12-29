@@ -381,4 +381,8 @@ if __name__ == "__main__":
         if "--quiet-tails" in sys.argv:
             add_quiet_tails(y, P, usual)
         else:
-            run_year(y, P, usual, second_ids(y) if "--second-tapes" in sys.argv else None)
+            only = second_ids(y) if "--second-tapes" in sys.argv else None
+            if "--new-tapes" in sys.argv:  # the recordings prefer_betty.py switched to (owner, Dec 29)
+                f = ROOT / f"data/new-tapes-{y}.txt"
+                only = set(f.read_text().split()) if f.exists() else set()
+            run_year(y, P, usual, only)

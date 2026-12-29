@@ -29,6 +29,10 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install numpy
+      - name: Keep what this year already has (only new parts get recorded)
+        run: |
+          mkdir -p features
+          git fetch -q origin features-${{ matrix.year }} && git show origin/features-${{ matrix.year }}:features/features-${{ matrix.year }}.npz > features/features-${{ matrix.year }}.npz || rm -f features/features-${{ matrix.year }}.npz
       - run: python scripts/dump_features.py ${{ matrix.year }}
       - name: Commit to the features-YEAR branch
         run: |

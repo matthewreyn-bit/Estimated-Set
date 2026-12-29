@@ -85,8 +85,16 @@ def main(year):
         for it in rec.get("intro") or []:
             jobs.append((rec["id"], it["f"], "intro"))
     jobs = list(dict.fromkeys(jobs))
-    print(f"{year}: {len(jobs)} parts", flush=True)
+    # a year's file already there (the workflow restores it from its branch): keep it, record only what's new (owner,
+    # Dec 29: nights switched to Betty boards); parts no longer in the data are dropped
+    path = ROOT / f"features/features-{year}.npz"
     out = {}
+    if path.exists():
+        with np.load(path) as old:
+            want = {"|".join(j) for j in jobs}
+            out = {k: old[k] for k in old.files if k in want}
+        jobs = [j for j in jobs if "|".join(j) not in out]
+    print(f"{year}: {len(jobs)} parts to record ({len(out)} kept)", flush=True)
     with ThreadPoolExecutor(12) as pool:
         for n, (job, fp) in enumerate(pool.map(run, jobs), 1):
             if fp is not None:
