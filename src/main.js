@@ -4,9 +4,6 @@ import '@fontsource/limelight/400.css';
 import '@fontsource/poiret-one/latin-400.css'; // the reveal card's date and venue (owner's pick, Dec 21)
 import '@fontsource/courier-prime/400.css';
 import '@fontsource/courier-prime/700.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
 import './style.css';
 import { roadIcon } from './road.js';
 import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder, pickWeight, bestAudience } from './engine.js';
@@ -564,7 +561,7 @@ function restorePosition() {
   state.cur = p.entry;
   state.fileIdx = state.resume.file;
   state.view = 'playing';
-  toast('Picking up where you left off. Tap play.', 4000);
+  toast("Tape's cued up where you left it. Tap play.", 4000); // owner's pick 4, Dec 29
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && savePosition());

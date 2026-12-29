@@ -1431,6 +1431,12 @@ Done:
   `state.startAsk`, two matching `.hearts-opt`): "Pick up at <song>" / "Right where you are" and "From the top" / "When the
   house lights go down", with the tour line under them (no 6 s note then). A tap outside picks up at the song (`startAt`).
   Opened from the top (Shows, the stub's ticket), no question. Hook `estimatedSetlist.playOriginal`. Owner: no "song 4".
+- **Inter retired: Josefin Sans for sentences too** (owner, Dec 29: "consistency is always the thing!"; replaces "Inter for
+  sentences" everywhere above): `--body` is Josefin Sans (600, the only weight loaded), the Inter imports are gone. Pop-up
+  messages (`#toast`) 600 16 px; clue cards, hot-or-cold, tidbits, after-card venues, set suggestions' heading, credits a
+  size up for Josefin's smaller letters. Lettering now: Limelight titles, Josefin song/show names and sentences, Courier Prime
+  buttons and labels (Poiret One on the reveal card). A page check found no text left in Inter. The welcome-back message:
+  "Tape's cued up where you left it. Tap play." (owner's pick 4 of six).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

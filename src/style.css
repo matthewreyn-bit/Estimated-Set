@@ -14,7 +14,7 @@
   /* the icon's dusk sky: night blue at the top, fading through lavender to pink at the horizon */
   --sky: linear-gradient(180deg, #0f1d3d 0%, #1a3f8a 30%, #1f4fa3 52%, #6f72b4 76%, #c58fae 90%, #ffb3a8 100%);
   --sea: linear-gradient(180deg, #1f4fa3 0%, #0f1d3d 100%);
-  --body: 'Inter', system-ui, -apple-system, sans-serif;
+  --body: 'Josefin Sans', system-ui, -apple-system, sans-serif; /* owner, Dec 29: Josefin for every sentence, Inter retired */
   --nav-h: 74px;
 }
 * { box-sizing: border-box; }
@@ -220,7 +220,7 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + env(safe-a
 .sheet-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 12px; }
 .sheet-head h3 { margin: 0; font-size: 17px; }
 .sheet-head span { font-size: 13px; color: #444; }
-.credit { font-size: 12px; color: var(--muted); margin: 18px 0 0; }
+.credit { font-size: 13px; color: var(--muted); margin: 18px 0 0; }
 
 /* ---------- shows / saved ---------- */
 .search {
@@ -270,7 +270,7 @@ body[data-view='playing'] #view { padding-bottom: calc(var(--nav-h) + env(safe-a
 #toast {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + 80px); z-index: 30;
   background: #fff; color: var(--ink); padding: 12px 16px; border-radius: 10px; width: calc(100% - 40px); max-width: 440px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); font-size: 14px; text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); font: 600 16px/1.35 var(--body); text-align: center;
 }
 #toast[hidden] { display: none; }
 
@@ -418,7 +418,7 @@ button.more { background: none; border: 0; padding: 8px 0; cursor: pointer; text
 
 /* ---------- one lettering system across the app (owner, Dec 19) ----------
    Limelight: page titles. Josefin Sans: song and show names. Typewriter (Courier Prime): every button,
-   label and small detail. Inter: sentences. */
+   label and small detail. Josefin Sans also for sentences (owner, Dec 29: Inter retired for consistency). */
 .btn-play, .btn-outline, .lift-btn, .reshuffle-btn, .back-mix {
   font-family: var(--type); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
 }
@@ -845,7 +845,7 @@ body.has-mini .pick-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom
 .after-card .after-opt.after-show { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 2px;
   border: 0; border-bottom: 1px dotted #c9ced8; border-radius: 0; background: none; text-align: left; text-transform: none; letter-spacing: 0;
   font: 600 18px 'Josefin Sans', sans-serif; color: var(--ink); }
-.after-show small { font: 400 12.5px Inter, sans-serif; color: #555; }
+.after-show small { font: 600 13.5px var(--body); color: #555; }
 .after-show .go { font: 700 12.5px var(--type); color: var(--red); white-space: nowrap; }
 .after-show:active { transform: none; background: rgba(15, 29, 61, 0.05); }
 .after-link { display: block; margin: 8px auto 0; padding: 8px 12px; background: none; border: 0; font: 700 13px var(--type); letter-spacing: 0.5px;
@@ -1282,7 +1282,7 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .stub-keep.on { color: var(--deep); }
 .soon { border: 2px dashed var(--blue); border-radius: 10px; padding: 14px 16px 16px; text-align: center; margin: 4px 0 6px; }
 .soon-h { font: 700 13px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin: 0 0 6px; }
-.soon p:not(.soon-h) { font: 400 15px/1.45 var(--body); color: var(--deep); margin: 0 0 12px; }
+.soon p:not(.soon-h) { font: 600 16px/1.45 var(--body); color: var(--deep); margin: 0 0 12px; }
 .stub-set { font: 700 13px var(--type); letter-spacing: 2px; color: var(--red); text-transform: uppercase; margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px dotted var(--blue); }
 .stub-song { padding: 9px 0; border-bottom: 1px dotted #aab1be; }
 .stub-song b { display: block; font: 600 18px/1.2 'Josefin Sans', sans-serif; color: var(--ink); }
@@ -1310,13 +1310,13 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .cross-note b { color: #f2c14e; }
 .hc { margin: 14px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--blue); color: #fff; text-align: center; }
 .hc-t { font: 700 13px var(--type); letter-spacing: 2px; text-transform: uppercase; color: #ffd27a; margin: 0 0 4px; }
-.hc p:not(.hc-t) { margin: 0; font: 500 15px/1.45 var(--body); }
+.hc p:not(.hc-t) { margin: 0; font: 600 16px/1.45 var(--body); }
 .clue-head { margin-top: 22px !important; }
 /* guess buttons: brighter borders (owner, Dec 22: too faint) */
 .guess:not(.missed):not(.out) { border: 2px solid #8fa8e0; }
 .clues { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 18px; }
 .clue { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; padding: 14px 16px; border: 1.5px dashed rgba(242, 193, 78, 0.75);
-  border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #fff; font: 500 15px/1.4 var(--body); cursor: pointer; } /* a sentence: Inter */
+  border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: #fff; font: 600 16px/1.4 var(--body); cursor: pointer; }
 /* round gold medallions, rays pressed in from the centre like a right guess's card (owner's pick A, Dec 22: star, rose) */
 .clue-ic { flex: none; width: 50px; height: 50px; border-radius: 50%; color: var(--deep); display: flex; align-items: center; justify-content: center;
   background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(120, 78, 0, 0.25) 0 1.2deg, rgba(255, 255, 235, 0.65) 1.2deg 2.4deg, transparent 2.4deg 7deg),
@@ -1327,11 +1327,11 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .clue.open { border-style: solid; background: rgba(242, 193, 78, 0.12); cursor: default; }
 
 /* the Tidbit on the reveal card (owner, Dec 22): one fact from the night's setlist, under the verdict */
-.cw-why { font: 400 14px/1.5 var(--body); color: #e9dcc0; margin: 10px 4px 0; }
+.cw-why { font: 600 15px/1.5 var(--body); color: #e9dcc0; margin: 10px 4px 0; }
 .cw-why .tb { display: block; font: 700 10.5px var(--type); letter-spacing: 2.5px; text-transform: uppercase; color: #ffd9a0; margin-bottom: 3px; }
 .cw-card.win .cw-why { color: #4a3410; }
 .cw-card.win .cw-why .tb { color: #a4231c; }
-.answer .tidbit { font: 400 14px/1.5 var(--body); margin: 10px 0 0; }
+.answer .tidbit { font: 600 15px/1.5 var(--body); margin: 10px 0 0; }
 .answer .tidbit span { display: block; font: 700 10.5px var(--type); letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 3px; opacity: 0.85; }
 
 /* the first open's welcome card (owner, Dec 22): the About sheet's paper, vision statement, Go to the show */
@@ -1501,7 +1501,7 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .set-lab .set-car { font-size: 10px; letter-spacing: 0; }
 .w-item.w-bar .set-lab { margin: 6px 0; }
 .w-sug { margin: 6px 0 14px; padding: 10px 12px 6px; border: 1px solid #c9ced8; border-radius: 10px; background: #fff; }
-.w-sug-head { margin: 0 0 6px; font: 600 13px 'Inter', sans-serif; color: #1d2b52; }
+.w-sug-head { margin: 0 0 6px; font: 600 14px var(--body); color: #1d2b52; }
 .w-sug-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; width: 100%; justify-content: space-between; align-items: center;
   gap: 10px; padding: 9px 0; border-top: 1px dotted #aab1be; font: 400 17px 'Josefin Sans', sans-serif; color: #1d2b52; }
 .w-sug-row i { font: 400 12px var(--type); font-style: normal; color: var(--red); letter-spacing: .06em; white-space: nowrap; }
