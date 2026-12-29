@@ -2389,7 +2389,8 @@ function wishResults(only, closeK = null) {
     return `<button class="w-night ${mark(v) ? 'on' : ''}" data-action="wish-add" data-name="${esc(name)}" data-date="${v.date}" data-pos="${v.srcPos}" aria-pressed="${!!mark(v)}">
       <span class="d">${fmtDate(v.date)}</span><span class="v">${esc(shortVenue(sh.venue))}${!state.wish.betty && isBettyV(v) ? BETTY_TAG : ''}${run.length > 1 ? `<span class="w-run">${run.map(esc).join(' &gt; ')}</span>` : ''}</span><span class="a">${mark(v) ? 'in set' : '+'}</span></button>`;
   };
-  const cap = state.wishAllNights || words.length ? 60 : 7;
+  // Show all means all (owner, Dec 29: it stopped at 60, so 6/15/76 Promised Land never showed among 193 nights)
+  const cap = state.wishAllNights ? Infinity : words.length ? 60 : 7;
   const shown = nights.slice(0, cap);
   // both kinds always offered (owner, Dec 28: Estimated Prophet in 1977 showed only nights it stood alone, its first 7 by
   // date; the segues into Eyes came later in the year): the nights it came with its segues, then the nights on its own
@@ -2400,7 +2401,7 @@ function wishResults(only, closeK = null) {
   const firsts = runs0.filter((v) => { const k = wishRun(v.date, v.srcPos).names.join('>'); return !seen.has(k) && seen.add(k); });
   const runs = [...firsts, ...runs0.filter((v) => !firsts.includes(v))], singles = nights.filter((v) => !isRun(v));
   const both = !words.length && runs.length && singles.length;
-  const each = state.wishAllNights ? 60 : 4;
+  const each = state.wishAllNights ? Infinity : 4;
   const list = both
     ? `<p class="w-lab w-or">With its segues <small>${runs.length}</small></p>${runs.slice(0, each).map(row).join('')}
        <p class="w-lab w-or">On its own <small>${singles.length}</small></p>${singles.slice(0, each).map(row).join('')}
