@@ -1994,6 +1994,14 @@ const wishSaved = () => { const e = wishEntry(); return !!e && wishCore(e.set) =
 const wishName = (e) => (e ? e.name || `My Night ${e.n || ''}`.trim() : 'My Night');
 const PENCIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12H4v-2z M10 4l2 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 /** ✎: name a Miracle Set (an unsaved one on the page is saved first, under that name). */
+// Names in title case (owner, Dec 29: "betty board only" → "Betty Board Only" without the caps key; the phone's name box
+// can't be told to capitalize words): each word's first letter up, small words in the middle left small, the rest as typed
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to']);
+function titleCase(t) {
+  const w = t.split(/(\s+)/);
+  const last = w.length - 1;
+  return w.map((x, i) => (/^\s+$/.test(x) || !x ? x : i > 0 && i < last && SMALL_WORDS.has(x) ? x : x[0].toUpperCase() + x.slice(1))).join('');
+}
 function nameWish(e) {
   if (!e) {
     if (!state.wish.items.length) return;
@@ -2003,7 +2011,7 @@ function nameWish(e) {
   }
   const v = window.prompt('Name this Miracle Set', e.name || '');
   if (v == null) return render();
-  e.name = v.trim().slice(0, 40) || undefined; // left empty: back to My Night and its number
+  e.name = titleCase(v.trim().slice(0, 40)) || undefined; // left empty: back to My Night and its number
   storeWishes();
   toast(e.name ? `Named “${e.name}”` : `Back to ${wishName(e)}`);
   render();

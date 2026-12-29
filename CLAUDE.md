@@ -1394,6 +1394,7 @@ Done:
   saved this visit (`testerUndo`, `testerFoot`, `tLast`): lit taps not yet saved are cleared ("Taps cleared, nothing
   saved"); else the last saved mark leaves the log (`player.unnote`), "Took out: <mark>"; tap again for the one before.
 - **Show all N nights shows all** (owner, Dec 29: it stopped at 60 a list, so 6/15/76 Promised Land, one of 193, never showed): `cap`/`each` in `wishResults` are unlimited once tapped.
+- **Miracle Set names in title case** (owner, Dec 29): `titleCase` in `nameWish` ("betty board only" → "Betty Board Only"; small words like of/the stay small mid-name; letters typed as capitals stay).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
