@@ -3881,8 +3881,8 @@ function mysteryView() {
 }
 
 const VISION = `<div class="vision">
-      <p>Of course we all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights are magic and one of a kind, each one a piece of art that happened once and can't happen again.</p>
-      <p>But what if time folded, and a whole year of nights collapsed into one? Somewhere between the songs, a door opens onto another night: a different stage, a different vibe, and the band carries you through just like they always did.</p>
+      <p>Those nights were magic, one of a kind, gone the moment the house lights came up. But somebody was rolling tape, and the magic kept.</p>
+      <p>So what if a whole year of those tapes folded into one night? Between the songs, a door opens onto another stage, and the band carries you through.</p>
       <p class="door">Step through the door.</p>
     </div>`;
 
