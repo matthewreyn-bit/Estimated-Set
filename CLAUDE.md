@@ -1349,6 +1349,17 @@ Done:
   "ringing", many had been cut off) and stops before its tuning, which teases what followed it that night. Limited by what
   the tapes hold: tracks' own heads average 8.6-11.7 s now (7.6-9.4 before). Test in engine.test.js; fake tapes (Miracle Set,
   iPhone path): 17.5 s between nights (16 before), no silence. Same-tape segues untouched.
+- **Owner's tester log, Dec 29** (the marked session ran build my7secjl, Dec 28 21:26 UTC, before the longer lead-ins:
+  observed borrowed lead-ins 11-12 s, i.e. the old LEAD_IN 12; so most "not enough crowd/tuning" marks predate that fix).
+  Fixed: (1) **set-break talk** ("we're going to take a break..." cut off): engine `playQueue` marks `setEnd` on the last
+  entry before a change of set label (set break, encore); player.js `cutFor` lets that song's tape run on `SET_RING` 30 s
+  past the analysis' 2 s (still never past the gap less 3 s). (2) **Plain-path endings faded**: when the next song's opening
+  isn't in memory (network), the element path used to stop the old song dead at its cut ("Jack Straw was cut off
+  abruptly", 5/18/77: "music over, 111.5s of leftover tape skipped"); it now fades over its last `OUT_FADE` 3 s. Seen, not
+  changed: 5/7/77 Half Step > Big River are adjacent on one tape (played as recorded, no crowd between on that tape);
+  9/14/78 (Egypt) wouldn't load at all that evening (Archive side; the item is there now); progress-bar moves wait on the
+  Archive when a part isn't in memory ("no answer in 6 s"); Candyman 5/28/77 "faded before the song ended" (its measured
+  music 380 s vs a median 420 s over 48 nights: possibly a soft ending cut; ask for more cases). Test in engine.test.js.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

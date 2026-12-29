@@ -443,3 +443,17 @@ test('lead-ins vary between songs, longer on average, same for the same file', (
   assert.ok(new Set(v).size > 15);
   assert.equal(leadFor('x/a.mp3'), leadFor('x/a.mp3'));
 });
+
+test('the last song before a set break or the encore is marked, so its talk can run on', () => {
+  const era = prepareEra(JSON.parse(readFileSync(new URL('../public/data/era-1977.json', import.meta.url))));
+  const tpl = era.shows.find((s) => s.date === '1977-05-08');
+  const ghost = buildGhostShow(era, tpl, 7, { bestSound: true, keepSegues: true });
+  const q = playQueue(era, ghost);
+  const ends = q.filter((e) => e.setEnd);
+  assert.ok(ends.length >= 1 && ends.length <= 3, `${ends.length}`);
+  for (const e of ends) {
+    const k = q.indexOf(e);
+    assert.notEqual(ghost.items[e.items.at(-1)].setLabel, ghost.items[q[k + 1].items[0]].setLabel);
+  }
+  assert.ok(!q.at(-1).setEnd);
+});

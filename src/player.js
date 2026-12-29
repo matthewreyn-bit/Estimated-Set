@@ -32,6 +32,9 @@ const CROSSFADE = 2.0; // seconds, between different nights when nothing is know
 // applause plays before the fade; when the next song has no crowd of its own, more of this one's (up to RING_DRY)
 const RING_MORE = 5;
 const RING_DRY = 8;
+// before a set break or the encore the song's own tape runs on up to this long after the analysis' 2 s (owner, Dec 29:
+// the band's talk, "we're going to take a break...", was cut off), still never into what follows the gap
+const SET_RING = 30;
 const OUT_FADE = 3; // seconds the old song's applause takes to fade under the new one
 // Owner, Dec 28: soundboard to audience tape (or back) was very noticeable. There the old song keeps 3 s more applause,
 // fades out over 6 s, and the new tape's crowd fades in over up to 4 s, so the ear moves into the other room over the crowd.
@@ -396,7 +399,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const next = units[u + 1];
     if (!(next && next.rec !== unit.rec && last.trimCut)) return 0;
     // keep more of the applause, but never into what follows the gap (the analysis keeps 2 s of it)
-    const ring = (preroll(u + 1) >= 3 ? RING_MORE : RING_DRY) + (roomChange(u) ? ROOM_RING : 0);
+    const ring = last.setEnd ? SET_RING : (preroll(u + 1) >= 3 ? RING_MORE : RING_DRY) + (roomChange(u) ? ROOM_RING : 0);
     const more = Math.min(ring, Math.max(0, (last.trimGap ?? 6) - 2 - 1));
     return Math.max(0, last.trimCut - more);
   }
@@ -587,6 +590,9 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         return startBridge(kind === 'join' ? 'join' : 'blend', left, outDur(u), 'next song', inDur(u + 1));
       }
     }
+    // the next song's opening isn't in memory (owner, Dec 29: Jack Straw "cut off abruptly" when it couldn't be fetched):
+    // fade this one out over its last OUT_FADE s instead of stopping it dead
+    if (cut && !fading && left < OUT_FADE && left > 0 && !(prep?.u === u + 1 && prep.status === 'ready')) setVol(active, Math.max(0, left / OUT_FADE));
     if (cut && left <= 0) {
       // past the end of the music and the next night isn't ready: go there anyway
       note(`song ${segs[cur].entry + 1}: music over, ${cut}s of leftover tape skipped`);
@@ -744,6 +750,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       aud: !!e.aud,
       trimCut: file === e.urls.length - 1 ? e.trimCut : undefined,
       trimGap: file === e.urls.length - 1 ? e.trimGap : undefined,
+      setEnd: file === e.urls.length - 1 && !!e.setEnd,
     })));
   }
 

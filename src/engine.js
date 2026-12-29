@@ -493,6 +493,12 @@ export function playQueue(era, ghost) {
       urls: t.f.map((f) => `https://archive.org/download/${id}/${encodeURIComponent(f)}`),
     });
   });
+  // the last song before a set break or the encore (owner, Dec 29: "we're going to take a break..." was cut off): the
+  // player lets that song's own tape run on longer, the band's talk included
+  q.forEach((e, k) => {
+    const a = ghost.items[e.items[e.items.length - 1]], b = q[k + 1] && ghost.items[q[k + 1].items[0]];
+    if (a && b && a.setLabel && b.setLabel && a.setLabel !== b.setLabel) e.setEnd = true;
+  });
   return q;
 }
 
