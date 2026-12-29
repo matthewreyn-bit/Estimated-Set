@@ -1360,6 +1360,11 @@ Done:
   9/14/78 (Egypt) wouldn't load at all that evening (Archive side; the item is there now); progress-bar moves wait on the
   Archive when a part isn't in memory ("no answer in 6 s"); Candyman 5/28/77 "faded before the song ended" (its measured
   music 380 s vs a median 420 s over 48 nights: possibly a soft ending cut; ask for more cases). Test in engine.test.js.
+- **More of the old song's crowd** (owner, Dec 29: "the loss of the old song's crowd/tuning is still a bit short", except the
+  teasing): player.js `RING_MORE` 5 > 8 (about 10 s after the last note before the fade starts), `RING_DRY` 8 > 11, `OUT_FADE`
+  3 > 4.5 (the old crowd fades under the new tape's). Still never past the analysed gap less 3 s, so it's the applause right
+  after the song, not the later tuning that teases what followed it that night. Fake tapes: 19 s between nights (17.6
+  before), no silence.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
