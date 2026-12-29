@@ -16,7 +16,7 @@ const SONGS = ['Estimated Prophet', 'Samson And Delilah', 'Minglewood Blues', "G
 // flies out on the same curve: distance from the door grows exponentially (so it speeds up as it goes)
 // and its size grows with distance (as if coming toward you), so titles keep their spacing, never overlap.
 const R0 = 30, R1 = 1150; // from the door to past the edge of the screen
-const GROW = 2.3; // per second: the speed-up
+const GROW = 2.6; // per second: the speed-up (owner, Dec 29: was 2.3, "smoother but slower" after the depth change)
 const SIZE = 0.036; // font size per unit of distance
 const EMIT = [0.75, 2.95]; // seconds: when titles leave the door
 const GAP = 1.6; // space between titles, in units of font size

@@ -1404,6 +1404,7 @@ Done:
   Then (owner, Dec 29: "a bit laggy"): no SVG filters or blend modes in the scene (the phone redrew them every frame):
   the reflection blur is gone (offsets stay x0.35), the frame's shadow is two faint dark rects, the glow a plain 0.8 fill.
   Measured (6x CPU throttle, 3.5 s of the opening): 80-84 frames, as before the depth change (it had dropped to 70-75).
+  Then titles fly ~13% faster (GROW 2.3 > 2.6; owner: "smoother but slower"); the opening's length is unchanged.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
