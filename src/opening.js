@@ -215,8 +215,9 @@ export function playOpening() {
         // one soft shadow floating clear of the letters (owner, Dec 23: "keep some space between letters and shadows, not as
         // raised"), thrown away from the door and down, further the further out the title flies
         f.sh.forEach((s2) => {
-                    // the gap widens toward the screen's edges (owner, Dec 23): 0.12 em by the door, 0.6 em far out
-          const d = fs * mix(0.12, 0.6, smooth(clamp((r - 80) / 620))), sg = +px >= OX ? 1 : -1;
+          // the gap widens toward the screen's edges (owner, Dec 23; Dec 29: "too close", close by the door and further out
+          // toward the edges): 0.15 em by the door, 1.5 em far out
+          const d = fs * mix(0.15, 1.5, smooth(clamp((r - 80) / 560))), sg = +px >= OX ? 1 : -1;
           // a parallel twin beside the title, across its shaft, on the side away from the middle (owner's pick A, Dec 23:
           // "more mirror the moving titles")
           const sx = (+px + sg * d * Math.abs(Math.cos(rad))).toFixed(1);

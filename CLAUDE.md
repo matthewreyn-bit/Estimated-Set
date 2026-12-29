@@ -1395,6 +1395,12 @@ Done:
   saved"); else the last saved mark leaves the log (`player.unnote`), "Took out: <mark>"; tap again for the one before.
 - **Show all N nights shows all** (owner, Dec 29: it stopped at 60 a list, so 6/15/76 Promised Land, one of 193, never showed): `cap`/`each` in `wishResults` are unlimited once tapped.
 - **Miracle Set names in title case** (owner, Dec 29): `titleCase` in `nameWish` ("betty board only" → "Betty Board Only"; small words like of/the stay small mid-name; letters typed as capitals stay).
+- **Opening with depth** (owner, Dec 29: "feeling a little flat"; mockup steps 1-4 approved): make_icon.py, opening scene only
+  (the icon is unchanged): flames lit from the door (`fo`/`fi` radial gradients), the door's glow spilling onto them (`spill`,
+  screen blend, inside #fire so it reflects), a bevelled gold frame (`g2`, lit/shadow edge lines, `dsh` drop shadow), a soft
+  glowing horizon (`hz`, y 702-726, was a hard 14 px red bar) and a calmer reflection (band offsets x0.35, `soft` blur on the
+  two reflection groups). Title shadows (opening.js): 0.15 em from the letters by the door to 1.5 em far out (was 0.12 >
+  0.6; owner: "too close").
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
