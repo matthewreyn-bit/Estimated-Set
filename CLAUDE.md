@@ -1339,6 +1339,16 @@ Done:
 - **Saved rows in the app's lettering** (owner, Dec 29, side-by-side approved): the rows on Saved were the last place in Inter;
   now names (songs, sets, tours, stubs, setlists) are Josefin Sans 600 18 px and the line under them typewriter 13 px
   (`.saved-row .sr-main b/small`, end of style.css). Some detail lines wrap to two lines (e.g. "opens with Bertha").
+- **Longer, varied lead-ins from the next song's own tape** (owner, Dec 29: breaks still short; the band teases the next song
+  in its tuning, which helps when it's the song coming and gives the game away when it isn't). `src/lead.js` `leadFor(url)`:
+  10-25 s of crowd/tuning before each new night's first note (mean of two even draws, ~17.5 s average; fixed per file by a
+  hash, so player, prefetch and rebuilt queues agree). player.js `inFor`/`preroll` use it in place of `PRE` 12; main.js
+  `withLeadIn` wants it too (+2 s after a dry ending) and now also borrows from the end of the track before (that night's
+  crowd and tuning right before this song) when the track's own head is shorter than wanted (`lead` derived from `trimIn`).
+  The old song's end is unchanged: it rings out with ~4 s of its own applause (`RING_MORE`, owner, Dec 29: keep songs
+  "ringing", many had been cut off) and stops before its tuning, which teases what followed it that night. Limited by what
+  the tapes hold: tracks' own heads average 8.6-11.7 s now (7.6-9.4 before). Test in engine.test.js; fake tapes (Miracle Set,
+  iPhone path): 17.5 s between nights (16 before), no silence. Same-tape segues untouched.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

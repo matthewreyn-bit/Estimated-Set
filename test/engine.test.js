@@ -433,3 +433,13 @@ test('an audience song comes from the best audience tape: a Miller transfer, the
   c.rec.miller = true;
   assert.deepEqual(used(), ['1978-01-04'], 'a Miller transfer first');
 });
+
+import { leadFor, LEAD_MIN, LEAD_MAX } from '../src/lead.js';
+test('lead-ins vary between songs, longer on average, same for the same file', () => {
+  const v = Array.from({ length: 2000 }, (_, i) => leadFor(`https://archive.org/download/gd77-05-08/t${i}.mp3`));
+  assert.ok(v.every((x) => x >= LEAD_MIN && x <= LEAD_MAX));
+  const mean = v.reduce((a, b) => a + b, 0) / v.length;
+  assert.ok(mean > 16 && mean < 19, `mean ${mean}`);
+  assert.ok(new Set(v).size > 15);
+  assert.equal(leadFor('x/a.mp3'), leadFor('x/a.mp3'));
+});

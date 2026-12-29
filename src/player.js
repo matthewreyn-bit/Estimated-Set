@@ -18,6 +18,7 @@
 // If timers are slowed in the background, the 'ended' event still moves on.
 
 import { MseStream, mseSupported, parseMp3Head } from './mse.js';
+import { leadFor } from './lead.js';
 import { createPrefetcher, levels, openings, resolved, midStart, TAIL, hasTapeLevel, gainForTape } from './prefetch.js';
 import { locate, bytesFor } from './bridge.js';
 
@@ -25,7 +26,7 @@ const CROSSFADE = 2.0; // seconds, between different nights when nothing is know
 // Changing nights like a live tape (owner, Dec 20: "a bit of crowd noise between... like a tape from a live show,
 // not a studio album"): the old song keeps more of its applause, the new one starts on the crowd before its first
 // note, and the blend happens over the crowd, so the new song's first note is always at full volume.
-const PRE = 12; // owner, Dec 28: was 9 ("not enough crowd/tuning"). seconds of crowd/tuning kept before the music where the analysis found where it starts
+// PRE: owner, Dec 28 was 12 (was 9); since Dec 29 it varies per file, 10-25 s, `leadFor` in lead.js
 // seconds of applause kept on top of the analysis' 2 s after the last note (owner, Dec 28: songs "cut off before they are
 // actually finished"; at 1 the 3 s fade-out began right on the last note). Now the song rings out and about 4 s of its own
 // applause plays before the fade; when the next song has no crowd of its own, more of this one's (up to RING_DRY)
@@ -370,14 +371,14 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     // the last seconds of the tape's own tuning track, or of the track before the song on its tape, then the song
     if (s.tail && newNight(u)) return s.introAt;
     if (u === 0) return s.trimIn ? Math.max(0, s.trimIn - (s.firstPre || FIRST_PRE)) : 0; // a night's own opener: its talk and tuning too (main.js)
-    return newNight(u) && s.file === 0 && s.trimIn ? Math.max(0, s.trimIn - PRE) : 0;
+    return newNight(u) && s.file === 0 && s.trimIn ? Math.max(0, s.trimIn - leadFor(s.url)) : 0;
   }
   /** Seconds of crowd before the first note when unit u starts from inFor(u) (0: unknown, assume music at once). */
   function preroll(u) {
     const s = segs[units[u].segs[0]];
     if (s.tail && newNight(u)) return s.leadIn != null ? s.leadIn + 1 : 3.5; // the borrowed crowd (main.js withLeadIn); the first song's tuning fades in over 2.5 s
     if (u === 0) return s.trimIn ? Math.min(s.trimIn, FIRST_PRE) + 1 : 2.5; // a soft fade in over the crowd
-    return newNight(u) && s.file === 0 && s.trimIn ? Math.min(s.trimIn, PRE) + 1 : 0;
+    return newNight(u) && s.file === 0 && s.trimIn ? Math.min(s.trimIn, leadFor(s.url)) + 1 : 0;
   }
   /** How long the new song fades in: done before its first note; a click-free start when that isn't known. */
   const inDur = (u) => Math.max(0.05, Math.min(u === 0 ? 2.5 : roomChange(u - 1) ? ROOM_IN : 1.5, preroll(u) - 1));

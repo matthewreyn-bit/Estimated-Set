@@ -12,6 +12,7 @@ import { roadIcon } from './road.js';
 import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder, pickWeight, bestAudience } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer } from './player.js';
+import { leadFor } from './lead.js';
 import { playOpening, cssReady } from './opening.js';
 import { playCurtain, fanGreyUrl } from './curtain.js';
 import { warmOpenings, setTapeLevels } from './prefetch.js';
@@ -339,7 +340,12 @@ function withLeadIn(e, prev) {
   if (!player.joinsFiles || e.introAt != null || (!prev.first && (prev.run || prev.id) === (e.run || e.id))) return e;
   const rec = state.era?.byDate[e.date]?.rec;
   const t = state.era?.trims || {};
-  const lead = t[`${e.id}/${e.files[0]}`]?.lead;
+  // varied like the player's own lead-ins (owner, Dec 29), a little more after a dry ending
+  const want = prev.first ? 10 : leadFor(e.urls[0]) + (prev.trimGap > 0 ? 0 : LEAD_DRY - LEAD_IN);
+  const mine = t[`${e.id}/${e.files[0]}`];
+  // a track that starts on the music (`lead`), or (Dec 29) one whose own head of crowd is shorter than the lead-in wanted:
+  // the rest comes from the end of the track before, the crowd and tuning right before this song on its own night
+  const lead = mine?.lead ?? (e.trimIn != null && e.trimIn <= want - 3 ? e.trimIn : null);
   if (lead == null || !rec || e.track == null) return e;
   let file, len, room;
   if (e.track > 0) {
@@ -354,8 +360,7 @@ function withLeadIn(e, prev) {
     [file, len, room] = [last.f, last.len, last.len];
   }
   // the song before ends dry (no applause measured at its end: on some tapes it sits on a track of its own, which the app
-  // doesn't have; owner, Dec 21: Loser 5/19/77 into Me And My Uncle 4/23/77): a little more of the new tape's crowd
-  const want = prev.first ? 10 : prev.trimGap > 0 ? LEAD_IN : LEAD_DRY;
+  // doesn't have; owner, Dec 21: Loser 5/19/77 into Me And My Uncle 4/23/77): a little more of the new tape's crowd (want)
   const take = Math.min(want - lead, room);
   if (!(take >= 3) || !(len > take + 1)) return e;
   return {
