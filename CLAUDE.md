@@ -1426,6 +1426,11 @@ Done:
   own complete shows do): `endOfShow` sends every show but Same song (`isVersions()` and not a Miracle Set) on the road, card
   "That's the show."; opening one (`playOriginal`) says for 6 s "Playin' it right here. When it ends, the tour rolls on."
   (owner's pick 2 of six; declined: a line on the gold band, a first-time half sheet, a note about Relisten's tapes).
+- **Where to start a complete show** (owner's pick A, Dec 29): a complete show opened at a song past the first (Complete show
+  links, saved songs, Full show) first asks on the "Where should they go?" sheet's look (`startView`, overlay 'start',
+  `state.startAsk`, two matching `.hearts-opt`): "Pick up at <song>" / "Right where you are" and "From the top" / "When the
+  house lights go down", with the tour line under them (no 6 s note then). A tap outside picks up at the song (`startAt`).
+  Opened from the top (Shows, the stub's ticket), no question. Hook `estimatedSetlist.playOriginal`. Owner: no "song 4".
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

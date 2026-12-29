@@ -531,7 +531,7 @@ const player = createPlayer({
 });
 
 // for checking playback from the browser console: estimatedSetlist.player.seamless
-window.estimatedSetlist = { player, state, firstSong: (e) => firstSong(e), clues: () => ({ pickClue, clueFacts, CLUE_KINDS }), tidbitFor: async (d) => { await loadEra(d.slice(0, 4)); await loadSetlists(); return nightTidbit(showByDate(d)); }, setLoading: (v) => { state.loading = v; renderPlayButtons(); }, wishList: () => wishList(), nightRole: (d, p, w) => nightRole(d, p, w) }; // setLoading: for tests of the waiting message
+window.estimatedSetlist = { player, state, firstSong: (e) => firstSong(e), clues: () => ({ pickClue, clueFacts, CLUE_KINDS }), tidbitFor: async (d) => { await loadEra(d.slice(0, 4)); await loadSetlists(); return nightTidbit(showByDate(d)); }, setLoading: (v) => { state.loading = v; renderPlayButtons(); }, playOriginal: (...a) => playOriginal(...a), wishList: () => wishList(), nightRole: (d, p, w) => nightRole(d, p, w) }; // setLoading: for tests of the waiting message
 // fetch the reveal card's typeface ahead of time, so the night never shows in a stand-in font first
 setTimeout(() => document.fonts?.load("400 31px 'Poiret One'").catch(() => {}), 3000);
 // the sideways cover's pattern (index.html #turn, style.css)
@@ -766,7 +766,17 @@ function updateMediaSession() {
  * Play the night a version came from, start to finish, from its own tape. The mix you were
  * listening to is kept (with your place in it), and the "Back to…" button returns to it.
  */
-async function playOriginal(date, eraKey = state.eraKey, startPos = null, tagPos = null) {
+async function playOriginal(date, eraKey = state.eraKey, startPos = null, tagPos = null, asked = false) {
+  // opening a night partway in asks first (owner, Dec 29): pick up at that song, or from the top
+  if (startPos > 0 && !asked) {
+    const sh = (await loadEra(eraKey)).byDate[date];
+    const song = sh?.sets.flatMap((st) => st.songs)[startPos];
+    if (song) {
+      state.startAsk = { date, eraKey, startPos, tagPos, song: song.name, show: [sh.venue, sh.city].filter(Boolean).join(', ') };
+      overlay = 'start';
+      return render();
+    }
+  }
   if (!isOriginal()) {
     const c = player.current || (state.resume && { entry: state.resume.entry, file: state.resume.file });
     const t = state.resume ? state.resume.t : Math.floor(player.time().t);
@@ -787,7 +797,7 @@ async function playOriginal(date, eraKey = state.eraKey, startPos = null, tagPos
   startAtSame(was, startPos == null ? 0 : state.queue.findIndex((e) => e.items.includes(startPos)), fileIdx, t);
   go('playing');
   // owner's pick, Dec 29 (wording 2): the gold band already names the show
-  toast("Playin' it right here. When it ends, the tour rolls on.", 6000);
+  if (!asked) toast("Playin' it right here. When it ends, the tour rolls on.", 6000); // the sheet said it
 }
 
 /**
@@ -3535,9 +3545,10 @@ function renderOverlay() {
   else if (overlay === 'road') el.innerHTML = roadView();
   else if (overlay === 'welcome') el.innerHTML = welcomeView();
   else if (overlay === 'hearts') el.innerHTML = heartsView();
+  else if (overlay === 'start') el.innerHTML = startView();
   else if (overlay === 'dup') el.innerHTML = dupView();
   else if (overlay === 'fill') el.innerHTML = fillView();
-  el.className = (overlay === 'welcome' ? 'settings welcome' : (overlay === 'hearts' || overlay === 'dup' || overlay === 'fill') ? 'lift' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
+  el.className = (overlay === 'welcome' ? 'settings welcome' : (overlay === 'hearts' || overlay === 'dup' || overlay === 'fill' || overlay === 'start') ? 'lift' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
   if (!el.dataset.watch) {
@@ -3590,6 +3601,28 @@ function roadView() {
     <button class="after-opt main" data-action="close-overlay">Keep rolling</button>
     ${m ? `<button class="after-opt" data-action="road-back">Back to ${backName()}<small>${where}</small></button>` : ''}
   </div>`;
+}
+
+/** Where to start a complete show opened at a song (owner, Dec 29): the "Where should they go?" sheet's look. */
+function startView() {
+  const a = state.startAsk;
+  const opt = (action, title, sub) => `<button class="hearts-opt" data-action="${action}"><b>${title}</b><small>${sub}</small></button>`;
+  return `<div class="lift-sheet hearts-sheet" role="dialog" aria-label="The complete show">
+    <h2>The complete show</h2>
+    <span class="after-rule"></span>
+    <p>${fmtDate(a.date)} · ${esc(a.show)}</p>
+    ${opt('start-here', `Pick up at ${esc(a.song)}`, 'Right where you are')}
+    ${opt('start-top', 'From the top', 'When the house lights go down')}
+    <p class="start-note">Playin' it right here. When it ends, the tour rolls on.</p>
+  </div>`;
+}
+
+function startAt(top) {
+  const a = state.startAsk;
+  overlay = null;
+  state.startAsk = null;
+  if (!a) return render();
+  return playOriginal(a.date, a.eraKey, top ? 0 : a.startPos, a.tagPos, true);
 }
 
 function liftView() {
@@ -3982,8 +4015,9 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
-    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'hearts' || overlay === 'dup' || overlay === 'fill')) {
+    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'hearts' || overlay === 'dup' || overlay === 'fill' || overlay === 'start')) {
       if (overlay === 'fill') return setAskNo(); // a tap outside: "I'm good"
+      if (overlay === 'start') return startAt(false); // a tap outside picks up at the song
       overlay = null;
       render();
     }
@@ -4332,6 +4366,8 @@ document.addEventListener('click', async (ev) => {
       return playOriginal(el.dataset.date, el.dataset.date.slice(0, 4), el.dataset.start != null ? +el.dataset.start : 0, pos);
     }
     case 'after-back': overlay = null; return backToMix({ play: true });
+    case 'start-here': return startAt(false);
+    case 'start-top': return startAt(true);
     case 'after-find':
       overlay = null;
       return go('saved');
