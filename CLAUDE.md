@@ -1437,6 +1437,10 @@ Done:
   size up for Josefin's smaller letters. Lettering now: Limelight titles, Josefin song/show names and sentences, Courier Prime
   buttons and labels (Poiret One on the reveal card). A page check found no text left in Inter. The welcome-back message:
   "Tape's cued up where you left it. Tap play." (owner's pick 4 of six).
+- **Complete show links in an Estimated Setlist** (owner, Dec 29: like the Miracle Set): with sources shown, each night in
+  the Tonight card's and Playing's setlist ends with "Complete show ›" (`mixLink` in `setlistGroups`; a run from one night gets
+  one link, opening at its first song, with the start sheet when that isn't the night's opener). Never for a song from the
+  mystery night while it's hidden (the "?" rows), which would give the night away. Sources hidden: no links, as before.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

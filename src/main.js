@@ -1239,9 +1239,13 @@ function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
     // comparing versions: each night ends with a link to its complete show (owner, Dec 21)
     const nx = state.ghost.items[i + 1];
     // the Miracle Set too (owner, Dec 21), each song's night opening at that song
-    if (isVersions() && it.date && (!nx || nx.date !== it.date || (isWish() && nx.wishK !== it.wishK))) {
-      const first = isWish() ? state.ghost.items.find((x) => x.wishK === it.wishK && x.date === it.date) : state.ghost.items.find((x) => x.date === it.date);
-      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}"${isWish() ? ` data-start="${first.srcPos}"` : ''} aria-label="Complete show ${fmtDate(it.date)}">Complete show<span class="chev">&nbsp;›</span></button>`); // the date is on the row above (owner, Dec 29: shown twice)
+    // an Estimated Setlist with sources shown too (owner, Dec 29: like the Miracle Set), each night opening at that song;
+    // never a song from the mystery night while it's hidden (the link would give it away)
+    const mixLink = !isOriginal() && state.showSources && it.date && it.kind !== 'none' && !(it.kind === 'own' && hidden());
+    if ((isVersions() || mixLink) && it.date && (!nx || nx.date !== it.date || (isWish() && nx.wishK !== it.wishK))) {
+      let first = isWish() ? state.ghost.items.find((x) => x.wishK === it.wishK && x.date === it.date) : state.ghost.items.find((x) => x.date === it.date);
+      if (mixLink) { let j = i; while (j > 0 && state.ghost.items[j - 1].date === it.date) j--; first = state.ghost.items[j]; } // the run's first song
+      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}"${isWish() || mixLink ? ` data-start="${first.srcPos}"` : ''} aria-label="Complete show ${fmtDate(it.date)}">Complete show<span class="chev">&nbsp;›</span></button>`); // the date is on the row above (owner, Dec 29: shown twice)
     }
   });
   if (key && !keyed) out.push(key);
