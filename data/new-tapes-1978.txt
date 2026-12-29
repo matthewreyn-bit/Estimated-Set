@@ -1,3 +1,7 @@
-gd1978-04-08.sbd.betty.wbotb.83404.flac16
-gd1978-04-10.150608.BettyBoard.Anon.Noel.t-flac16
-gd1978-04-11.141775.sbd.betty.dalton.miller.sirmick.flac1644
+gd1978-04-07.150559.BettyBoard.Anon.Noel.t-flac16
+gd1978-04-12.141776.sbd.betty.dalton.miller.sirmick.flac1644
+gd78-04-14.sbd.clugston.7251.sbefail.shnf
+gd1978-04-15.149543.BettyBoard.Anon.Noel.t-flac16
+gd1978-04-16.149552.BettyBoard.Anon.Noel.t-flac16
+gd1978-04-24.sbd.thompson.20598.sbefail.shnf
+gd1978-12-31.151330.Betty.Board.Anon.Noel.t-flac16

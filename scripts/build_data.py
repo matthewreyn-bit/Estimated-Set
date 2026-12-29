@@ -430,8 +430,8 @@ def aud_score(doc):
 
 
 def candidates(date):
-    """Recordings in preference order (owner, Dec 29): Betty and Miller soundboards first, as equals, the better rated by
-    listeners first (a tie keeps the Miller); then other soundboards and Betty/Miller matrices; other matrices; audience
+    """Recordings in preference order (owner, Dec 29): Betty boards first, then Miller soundboards, the better rated by
+    listeners first; then other soundboards and Betty/Miller matrices; other matrices; audience
     tapes last, best rated first. Then the most played."""
     docs = search_recordings(date)
     docs = [d for d in docs if d["identifier"].lower().startswith(("gd", "gratefuldead"))] or docs
@@ -439,8 +439,10 @@ def candidates(date):
         rank = sound_rank(d)
         if rank == 3:  # audience tapes as before: Miller's transfers first, then the best rated
             return (rank, not is_miller(d), round(-aud_score(d), 1), -(d.get("downloads") or 0))
+        # Betty a bit above Miller (owner, Dec 29: "even or a bit more"; then "add the 27 Betty board nights"): her labelled
+        # boards first, then by listener score; a night keeps a Miller only where no Betty board covers its songs
         quality = -round(listener_score(d), 2) if top_tier(d) else 0
-        return (rank, quality, not is_miller(d), -(d.get("downloads") or 0))
+        return (rank, not is_betty(d), quality, not is_miller(d), -(d.get("downloads") or 0))
     return sorted(docs, key=key)
 
 
