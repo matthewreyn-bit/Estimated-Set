@@ -1326,6 +1326,12 @@ Done:
   to restart the song when more than 4 s in (the usual music-app habit); now it plays the song before wherever you are (the
   first song starts over). One function for Playing, On Tour and the lock screen / AirPods (`previoustrack`), so every place
   matches. Tested: a show and On Tour, 2 nexts then 2 backs, each back one song earlier.
+- **The curtain on Tonight while something else plays** (owner, Dec 29: Lift the curtain on your Estimated Setlist, shown on
+  Tonight while On Tour / a Miracle Set / a complete show plays, only swapped the title for the date and venue; never decided,
+  a shortcut of Dec 21). `reveal-now` with `liftMix` now raises the same curtain: `curtainFor(auto)` (split out of `reveal`)
+  builds the card's words inside `onMix`, so date, venue, verdict and tidbit are your Estimated Setlist's; "Back to the music";
+  what's playing plays on. Tested: On Tour playing, Tonight > Lift the curtain > Lift the curtain now: curtain, card
+  (10/2/77 Paramount Theatre), the tour still playing.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

@@ -888,13 +888,19 @@ function reveal(auto = false) {
   state.revealed = true;
   persist();
   revealSaved(state.ghost);
-  const tpl = template();
+  const c = curtainFor(auto);
   render();
   $('#overlay').scrollTop = 0;
+  playCurtain(c);
+}
+
+/** What the curtain's card says for the show in state (the one playing, or your Estimated Setlist via onMix). */
+function curtainFor(auto = false) {
+  const tpl = template();
   // the encore curtain rises on the night's show (curtain.js); the music plays on underneath
   const g = state.guess;
   const guessed = g ? showByDate(g) : null;
-  playCurtain({
+  return {
     date: fmtDate(tpl.date),
     venue: shortVenue(tpl.venue),
     city: place(tpl),
@@ -903,7 +909,7 @@ function reveal(auto = false) {
     tidbit: nightTidbit(tpl),
     encore: auto,
     button: auto && state.playing ? 'Back to the encore' : 'Back to the music',
-  });
+  };
 }
 
 
@@ -4241,7 +4247,16 @@ document.addEventListener('click', async (ev) => {
     case 'reveal': liftMix = false; overlay = 'lift'; return renderOverlay();
     case 'reveal-now':
       overlay = null; renderOverlay();
-      if (liftMix && state.mix) { liftMix = false; state.mix.revealed = true; persist(); return render(); }
+      if (liftMix && state.mix) {
+        // your Estimated Setlist on Tonight while something else plays: the same curtain (owner, Dec 29), the music plays on
+        liftMix = false;
+        state.mix.revealed = true;
+        persist();
+        const c = onMix(() => { revealSaved(state.ghost); return curtainFor(false); });
+        render();
+        $('#overlay').scrollTop = 0;
+        return playCurtain(c);
+      }
       return reveal();
     case 'lift-cancel': overlay = null; return renderOverlay();
   }
