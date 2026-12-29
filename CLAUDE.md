@@ -1445,6 +1445,7 @@ Done:
   kind, gone the moment the house lights came up. But somebody was rolling tape, and the magic kept." / "So what if a whole
   year of those tapes folded into one night? Between the songs, a door opens onto another night: a different stage, a different
   vibe, and the band carries you through just like they always did." (owner kept both of those from the old version); then (owner, same day) "folded into one show? A door opens onto another night: …" (no "Between the songs"; "show" so "night" isn't said twice; the door then "Step through the door." read as setup and payoff) then "Step through the door." ("kept" as in "keeps", owner asked; "was kept" judged flatter.)
+- About introduction (owner, Dec 29): "Think of it as a listening companion to the Archive." (was "a listening companion.")
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
