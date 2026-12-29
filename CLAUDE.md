@@ -1405,6 +1405,20 @@ Done:
   the reflection blur is gone (offsets stay x0.35), the frame's shadow is two faint dark rects, the glow a plain 0.8 fill.
   Measured (6x CPU throttle, 3.5 s of the opening): 80-84 frames, as before the depth change (it had dropped to 70-75).
   Then titles fly ~13% faster (GROW 2.3 > 2.6; owner: "smoother but slower"); the opening's length is unchanged.
+- **Owner's Betty log, Dec 29** (current build): every Betty tape marked got Great sound, no wrong songs, about half the
+  changes Smooth. Fixes (owner approved): (1) endings still cut short (Brown Eyed Women 5/9/77 > Promised Land, Samson
+  4/11/78 > Bird Song, Mama Tried > Cassidy): player.js `RING_MORE` 8 > 12, `RING_DRY` 11 > 14, `OUT_FADE` 4.5 > 7 (the old
+  song's crowd at full ~7 s after the analysis' 2 s, then a 7 s fade under the new crowd; still never past the gap less 3 s).
+  (2) 5/5/77 Estimated Prophet ran ~2 min of tuning and a tease: its whole measured tail was tuning, and the cut stopped at
+  the last loud spot (the tease). `find_tuning.py` `song_end`: with nothing loud in the tail's first 30 s (`TEASE_AFTER`),
+  the whole tail is cut; `--teases` applied it only where the cut grows (usual-length guard as before, And We Bid You Good
+  Night never): 1972 19 tracks, 1973 1, 1974 4, 1976 9, 1977 23, 1978 14, 1979 19 (most now cut 148 s). (3) **Night roles
+  for the app's picks** (owner: the Playing In The Band suggested had the set-break talk): Miracle Set "Choose one for me",
+  after best sound, prefers for the set's first song a night it opened, for the last song before the encore a night it closed
+  Set 2, for any other song a night where its run ended no set (`nightRole`, `closerK` in wishList), then runs of at most 2
+  songs. Hooks: `estimatedSetlist.wishList()`, `nightRole(date, srcPos, want)`. Claude's own song suggestions should follow
+  the same rule. Not yet asked: the borrowed lead-in can carry the previous song's talk (Samson 4/11/78), and a first song
+  can start on the previous song's applause (Mama Tried 2/26/77, "weird combo").
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

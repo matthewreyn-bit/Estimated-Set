@@ -230,6 +230,9 @@ def song_in(m, ref, P, free=False):
     return i * 0.5
 
 
+TEASE_AFTER = 60  # half seconds
+
+
 def song_end(m, ref, P, free=False):
     if len(m) < 40:
         return None
@@ -243,6 +246,10 @@ def song_end(m, ref, P, free=False):
         if n >= 280 and all_tuning(p, tot, ref, free):
             loud = loud_spots(tot, ref)
             j = loud[-1] + 1 if len(loud) else 0
+            # nothing loud in its first 30 s: the song was over before what was measured, and the loud bits later on are
+            # a tease or a burst of tuning, not a soft ending (owner, Dec 29: 5/5/77 Estimated Prophet kept almost 2 min)
+            if len(loud) and loud[0] >= TEASE_AFTER:
+                j = 0
             cut = (n - j) * 0.5 - RING
             return (round(cut, 1), round((n - j) * 0.5, 1), "tuning") if cut >= 20 else None
         return None
@@ -371,6 +378,35 @@ def run_year(year, P, usual=({}, {}), only=None):
     print(f"{year}: {n_in} starts and {n_cut} ends found; {len(ins)} starts skip tuning (median {np.median(ins):.1f} s)")
 
 
+def add_teases(year, P, usual):
+    """Only the all-tuning ends that now reach back past a tease (TEASE_AFTER): bigger cuts, never under the usual length."""
+    D, lvl, free = load(year), None, free_form(year)
+    lvl = tape_levels(D)
+    path = ROOT / f"public/data/trims-{year}.json"
+    out = json.loads(path.read_text())
+    n = 0
+    for k, m in D.items():
+        rec, f, part = k.split("|")
+        if rec not in lvl or part != "tail":
+            continue
+        v = song_end(m, lvl[rec], P, (rec, f) in free)
+        if not v or len(v) < 3:
+            continue
+        name, ln = usual[0].get((rec, f), (None, None))
+        med = usual[1].get(name)
+        if med is None or "Bid You" in (name or ""):  # a cappella: quiet, never tuning
+            continue
+        cut = min(v[0], round(ln - (med - USUAL_SLACK), 1))
+        key = f"{rec}/{f}"
+        if cut < 20 or out.get(key, {}).get("cut", 0) >= cut - 5:
+            continue
+        print(f"  {key}: cut {out.get(key, {}).get('cut')} > {cut}")
+        out.setdefault(key, {}).update(cut=cut, gap=v[1])
+        n += 1
+    path.write_text(json.dumps(out, separators=(",", ":")))
+    print(f"{year}: {n} longer tuning cuts")
+
+
 if __name__ == "__main__":
     ALL = ["1972", "1973", "1974", "1975", "1976", "1977", "1978", "1979"]
     years = [a for a in sys.argv[1:] if not a.startswith("--")] or ALL
@@ -378,7 +414,9 @@ if __name__ == "__main__":
     P = train([y for y in ALL if (ROOT / f"features/features-{y}.npz").exists()])
     usual = usual_lengths(ALL)
     for y in years:
-        if "--quiet-tails" in sys.argv:
+        if "--teases" in sys.argv:
+            add_teases(y, P, usual)
+        elif "--quiet-tails" in sys.argv:
             add_quiet_tails(y, P, usual)
         else:
             only = second_ids(y) if "--second-tapes" in sys.argv else None

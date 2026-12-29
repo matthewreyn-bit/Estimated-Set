@@ -531,7 +531,7 @@ const player = createPlayer({
 });
 
 // for checking playback from the browser console: estimatedSetlist.player.seamless
-window.estimatedSetlist = { player, state, firstSong: (e) => firstSong(e), clues: () => ({ pickClue, clueFacts, CLUE_KINDS }), tidbitFor: async (d) => { await loadEra(d.slice(0, 4)); await loadSetlists(); return nightTidbit(showByDate(d)); }, setLoading: (v) => { state.loading = v; renderPlayButtons(); } }; // setLoading: for tests of the waiting message
+window.estimatedSetlist = { player, state, firstSong: (e) => firstSong(e), clues: () => ({ pickClue, clueFacts, CLUE_KINDS }), tidbitFor: async (d) => { await loadEra(d.slice(0, 4)); await loadSetlists(); return nightTidbit(showByDate(d)); }, setLoading: (v) => { state.loading = v; renderPlayButtons(); }, wishList: () => wishList(), nightRole: (d, p, w) => nightRole(d, p, w) }; // setLoading: for tests of the waiting message
 // fetch the reveal card's typeface ahead of time, so the night never shows in a stand-in font first
 setTimeout(() => document.fonts?.load("400 31px 'Poiret One'").catch(() => {}), 3000);
 // the sideways cover's pattern (index.html #turn, style.css)
@@ -1975,6 +1975,24 @@ const nightText = (v) => {
 };
 /** A song on its night with the songs it segued with there (owner, Dec 21: Help > Slip > Franklin's, Scarlet > Fire
  * stay together), when the tape has the whole run: { first, names }. */
+/**
+ * Does the song at date/srcPos (with its segue run) hold this role on its night? 'open': it opened the night; 'close': its
+ * run closed the night's last set before the encore; 'mid': its run ended no set (no set-break talk, no goodnight).
+ */
+function nightRole(date, srcPos, want) {
+  const sh = showByDate(date);
+  if (!sh?.sets) return want === 'mid';
+  const r = wishRun(date, srcPos), end = r.first + r.names.length - 1;
+  let at = 0, closes = null;
+  const main = sh.sets.filter((st) => !/encore/i.test(st.label));
+  for (const st of sh.sets) {
+    if (end === at + st.songs.length - 1) closes = st === main[main.length - 1] ? 'last' : /encore/i.test(st.label) ? 'encore' : 'set';
+    at += st.songs.length;
+  }
+  if (want === 'open') return r.first === 0;
+  if (want === 'close') return closes === 'last';
+  return !closes;
+}
 function wishRun(date, srcPos) {
   const sh = showByDate(date);
   const one = { first: srcPos, names: [sh?.flat[srcPos]?.name] };
@@ -2727,6 +2745,8 @@ function wishList(given = new Map()) {
   // a "Choose one for me" song takes a night whose segue run doesn't bring in another song of the set, or one already
   // heard (owner, Dec 22: Not Fade Away and Black Peter each came with 10/6/77's NFA > Black Peter > NFA, twice)
   const others = new Set(order.map(({ x }) => fold(x.name)));
+  const main = order.filter((o) => o.label !== 'Encore');
+  const closerK = (main.length > 1 ? main[main.length - 1] : null)?.k;
   const heard = new Set();
   const list = order.map(({ x, k: wishK, label }) => {
     let out;
@@ -2744,7 +2764,16 @@ function wishList(given = new Map()) {
       const fresh = vs.filter((u) => wishRun(u.date, u.srcPos).names.every((n) => fold(n) === me || !heard.has(fold(n))));
       const pool = clean.length ? clean : fresh.length ? fresh : vs;
       const best = Math.min(...pool.map((v) => v.grade));
-      const v = weighNights(bestAud(pool.filter((u) => u.grade === best)), rng);
+      const top = pool.filter((u) => u.grade === best);
+      // the night's role, after best sound (owner, Dec 29: a Playing In The Band that closed Set 1 brought "we're going to
+      // take a short break" into the middle of a set): the show's opener from a night it opened, the last song before the
+      // encore from a night it closed Set 2, anything else from a night where it didn't end a set
+      const want = order[0].k === wishK ? 'open' : wishK === closerK ? 'close' : 'mid';
+      const fit = top.filter((u) => nightRole(u.date, u.srcPos, want));
+      // a set closer often ends a long segue run (Estimated > Eyes > St. Stephen > Sugar Magnolia): short runs first, so
+      // one song picked doesn't bring in five
+      const short = fit.filter((u) => wishRun(u.date, u.srcPos).names.length <= 2);
+      const v = weighNights(bestAud(short.length ? short : fit.length ? fit : top), rng);
       out = { name: x.name, date: v.date, srcPos: v.srcPos, wishK, label };
     }
     for (const n of wishRun(out.date, out.srcPos).names) heard.add(fold(n));
