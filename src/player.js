@@ -1413,6 +1413,11 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     get levelMatching() { return graphWanted(); },
     get enhanced() { return enhanced; },
     get log() { return log.slice(); },
+    /** take the latest line ending in `m` out of the log (a tester mark undone) */
+    unnote(m) {
+      for (let i = log.length - 1; i >= 0; i--) if (log[i].endsWith(` ${m}`)) { log.splice(i, 1); break; }
+      try { localStorage.setItem(LS_LOG, JSON.stringify(log)); } catch {}
+    },
     /** Add a line to the playback log (app events from main.js). */
     note,
     get seamless() { return useMse; },

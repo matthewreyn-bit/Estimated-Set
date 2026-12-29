@@ -1512,3 +1512,7 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 /* Saved rows follow the lettering rule (owner, Dec 29): names in the song lettering, details typewritten */
 .saved-row .sr-main b { font: 600 18px 'Josefin Sans', sans-serif; letter-spacing: 0; }
 .saved-row .sr-main small { font: 400 13px var(--type); letter-spacing: 0.2px; }
+
+/* tester panel: Undo last mark beside Share log (owner, Dec 29) */
+.tester-foot { display: flex; justify-content: center; gap: 18px; }
+.tester-foot .tester-share { margin: 8px 0 0; }

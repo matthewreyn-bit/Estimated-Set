@@ -1401,12 +1401,14 @@ function testerPanel() {
   return `<div class="tester"><p class="tester-head">${testerHead()}</p>
     <div class="tester-marks">${TESTER_MARKS.map(([k, t]) => `<button class="tester-mark${k === 'tape' || k === 'smooth' ? ' great' : ''}${tPick?.keys.has(k) ? ' lit' : ''}" data-action="tester-mark" data-k="${k}">${t}</button>`).join('')}</div>
     <input class="tester-note" type="text" enterkeyhint="done" placeholder="What did you hear? A few words" aria-label="What did you hear?" value="${esc(tPick?.words || '')}"${tPick?.keys.has('other') ? '' : ' hidden'}>
-    <button class="tester-share" data-action="tester-share">Share log</button></div>`;
+    <div class="tester-foot">${tPick || tLast.length ? '<button class="tester-share" data-action="tester-undo">Undo last mark</button>' : ''}<button class="tester-share" data-action="tester-share">Share log</button></div></div>`;
 }
 // Several at once (owner, Dec 27: "too abrupt and too loud"): taps within 3 s of each other light up together and go in the
 // log as one mark, with the song and second of the first tap; a second tap on a lit one takes it back out.
 const TESTER_WAIT = 5000;
 let tPick = null; // { keys: Map(k -> label), song, change, timer }
+// marks saved this visit, newest last, so a wrong one can be taken back out (owner, Dec 29: "I hit the wrong message")
+const tLast = [];
 /** " · tape: 5/8/77 soundboard gd77-05-08..." for the song on now (which tape it was, and what kind) */
 function testerTape(e) {
   try {
@@ -1461,16 +1463,44 @@ document.addEventListener('input', (ev) => { if (ev.target.classList?.contains('
 function testerLights() {
   document.querySelectorAll('.tester-mark').forEach((b) => b.classList.toggle('lit', !!tPick?.keys.has(b.dataset.k)));
   document.querySelectorAll('.tester-head').forEach((h) => { h.textContent = testerHead(); });
+  testerFoot();
 }
 function testerCommit() {
   if (!tPick) return;
   if (tPick.keys.has('other')) tPick.keys.set('other', `Something else: ${(tPick.words || '').trim() || '(no words)'}`);
   document.querySelectorAll('.tester-note').forEach((b) => { b.hidden = true; b.value = ''; });
   const labels = [...tPick.keys.values()];
-  player.note(`★ TESTER ${labels.join(' + ')} · ${tPick.song}${tPick.change ? ` · last change: ${tPick.change}` : ''}`);
+  const line = `★ TESTER ${labels.join(' + ')} · ${tPick.song}${tPick.change ? ` · last change: ${tPick.change}` : ''}`;
+  player.note(line);
+  tLast.push({ line, labels });
   tPick = null;
   testerLights();
+  testerFoot();
   toast(`Marked: ${labels.map((l) => l.replace(/…$/, '')).join(' + ')}`, 2200);
+}
+/** Undo last mark: taps still waiting are dropped first, else the last saved mark leaves the log */
+function testerUndo() {
+  if (tPick) {
+    clearTimeout(tPick.timer);
+    tPick = null;
+    document.querySelectorAll('.tester-note').forEach((b) => { b.hidden = true; b.value = ''; });
+    testerLights(); testerFoot();
+    return toast('Taps cleared, nothing saved', 2200);
+  }
+  const m = tLast.pop();
+  if (!m) return;
+  player.unnote(m.line);
+  testerFoot();
+  toast(`Took out: ${m.labels.map((l) => l.replace(/…$/, '')).join(' + ')}`, 2500);
+}
+/** show or hide Undo last mark without redrawing the page */
+function testerFoot() {
+  document.querySelectorAll('.tester-foot').forEach((f) => {
+    const want = !!(tPick || tLast.length);
+    const has = f.querySelector('[data-action="tester-undo"]');
+    if (want && !has) f.insertAdjacentHTML('afterbegin', '<button class="tester-share" data-action="tester-undo">Undo last mark</button>');
+    if (!want && has) has.remove();
+  });
 }
 async function testerShare() {
   testerNoteDone(undefined, true);
@@ -4199,6 +4229,7 @@ document.addEventListener('click', async (ev) => {
     case 'show-all': state.showAll = !state.showAll; return render();
     case 'tester-mark': return testerMark(el.dataset.k);
     case 'tester-share': return testerShare();
+    case 'tester-undo': return testerUndo();
     case 'copy-log': {
       const text = player.log.join('\n') + '\n' + navigator.userAgent;
       try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into a message to Claude.'); }

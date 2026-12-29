@@ -1378,6 +1378,9 @@ Done:
   locally `find_tuning.py YEARS --new-tapes` (data/new-tapes-YEAR.txt), `--quiet-tails`, `tape_levels.py`. Engine:
   `TOP_TAPE_W` 1.3 in `pickWeight` for a Betty or Miller soundboard/matrix night, only among nights of the same grade.
   Clearly labelled Betty boards exist for 47 of 383 nights 1972-78; 20 now used (5 before).
+- **Tester: Undo last mark** (owner, Dec 29: a wrong mark had already saved): beside Share log, shown once a mark is lit or
+  saved this visit (`testerUndo`, `testerFoot`, `tLast`): lit taps not yet saved are cleared ("Taps cleared, nothing
+  saved"); else the last saved mark leaves the log (`player.unnote`), "Took out: <mark>"; tap again for the one before.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
