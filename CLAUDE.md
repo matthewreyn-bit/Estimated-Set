@@ -1419,6 +1419,9 @@ Done:
   songs. Hooks: `estimatedSetlist.wishList()`, `nightRole(date, srcPos, want)`. Claude's own song suggestions should follow
   the same rule. Not yet asked: the borrowed lead-in can carry the previous song's talk (Samson 4/11/78), and a first song
   can start on the previous song's applause (Mama Tried 2/26/77, "weird combo").
+- **Setlist links without the date** (owner's pick A, Dec 29: the date showed twice): the link under each night in a
+  versions/Miracle Set setlist reads "Complete show ›" (`.night-full`; the date stays in its aria-label), the date and venue
+  on the row above. Mocked and declined: "Full show ›" on the venue's line (B), the date line itself as the link (C).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

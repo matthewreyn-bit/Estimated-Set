@@ -1234,7 +1234,7 @@ function setlistGroups(rowFn, { skipFirstLabel = false } = {}) {
     // the Miracle Set too (owner, Dec 21), each song's night opening at that song
     if (isVersions() && it.date && (!nx || nx.date !== it.date || (isWish() && nx.wishK !== it.wishK))) {
       const first = isWish() ? state.ghost.items.find((x) => x.wishK === it.wishK && x.date === it.date) : state.ghost.items.find((x) => x.date === it.date);
-      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}"${isWish() ? ` data-start="${first.srcPos}"` : ''}>Complete show ${fmtDate(it.date)}<span class="chev">&nbsp;›</span></button>`);
+      out.push(`<button class="night-full" data-action="after-night" data-date="${it.date}" data-pos="${first.srcPos}"${isWish() ? ` data-start="${first.srcPos}"` : ''} aria-label="Complete show ${fmtDate(it.date)}">Complete show<span class="chev">&nbsp;›</span></button>`); // the date is on the row above (owner, Dec 29: shown twice)
     }
   });
   if (key && !keyed) out.push(key);
