@@ -1332,6 +1332,10 @@ Done:
   builds the card's words inside `onMix`, so date, venue, verdict and tidbit are your Estimated Setlist's; "Back to the music";
   what's playing plays on. Tested: On Tour playing, Tonight > Lift the curtain > Lift the curtain now: curtain, card
   (10/2/77 Paramount Theatre), the tour still playing.
+- **Opening titles down the middle of the rays** (owner, Dec 29, mockup approved): the titles flew out at the shafts' angles
+  but from y 630 (the glow's centre), the shafts from y 680 (`OY`), so each line ran beside its ray, off-centre toward the
+  edge. opening.js now places them from `OY`, down each shaft's middle, and they fade in from r 105 to 185 (was 55 to 135)
+  so they still appear as they pass the door frame. Timing, size, colour, shadows unchanged.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
