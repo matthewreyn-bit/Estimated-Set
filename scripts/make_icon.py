@@ -186,14 +186,13 @@ scene = scene.replace('<clipPath id="skyonly"><rect width="1024" height="716"/><
 # Depth (owner, Dec 29: "feeling a little flat"; mockup steps 1-4 approved), opening scene only, the icon unchanged:
 # (1) the flames lit from the door, bright by it, deeper red at the edges; (2) the door's glow spilling onto the flames
 # (and so their reflection); (3) a bevelled gold frame, lit edge and shadow side, casting a soft shadow on the fire;
-# (4) a soft glowing horizon line and a calmer, slightly blurred reflection.
+# (4) a soft glowing horizon line and a calmer reflection. No SVG filters or blend modes (owner, Dec 29: "a bit laggy"):
+# the phone redrew them every frame, so the frame's shadow is two faint rects and the glow a plain see-through fill.
 DEPTH_DEFS = """<radialGradient id="fo" cx="512" cy="660" r="440" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff6a52"/><stop offset=".5" stop-color="#d42a2a"/><stop offset="1" stop-color="#7e1016"/></radialGradient>
     <radialGradient id="fi" cx="512" cy="640" r="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff1ea"/><stop offset=".55" stop-color="#ffb3a8"/><stop offset="1" stop-color="#e9786c"/></radialGradient>
     <radialGradient id="spill" cx="512" cy="630" r="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffaf0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd9b8" stop-opacity=".55"/><stop offset="1" stop-color="#ffb08a" stop-opacity="0"/></radialGradient>
-    <filter id="dsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#5a0c06" flood-opacity=".55"/></filter>
     <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff2b8"/><stop offset=".25" stop-color="#f3cf6a"/><stop offset=".7" stop-color="#d9a33e"/><stop offset="1" stop-color="#9c6a1c"/></linearGradient>
     <linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a74" stop-opacity="0"/><stop offset=".45" stop-color="#e0473a"/><stop offset=".6" stop-color="#c8302c"/><stop offset="1" stop-color="#c8302c" stop-opacity="0"/></linearGradient>
-    <filter id="soft"><feGaussianBlur stdDeviation="1.8 0.6"/></filter>
   </defs>"""
 def once(a, b):
     global scene
@@ -202,15 +201,14 @@ def once(a, b):
 once("</defs>", DEPTH_DEFS)
 once('<path fill="#d42a2a" d="M512 140', '<path fill="url(#fo)" d="M512 140')
 once('<path fill="#ffb3a8" d="M512 300', '<path fill="url(#fi)" d="M512 300')
-once('Z"/>\n    </g>\n    <g id="light"', 'Z"/>\n      <ellipse cx="512" cy="640" rx="330" ry="300" fill="url(#spill)" style="mix-blend-mode:screen"/>\n    </g>\n    <g id="light"')
+once('Z"/>\n    </g>\n    <g id="light"', 'Z"/>\n      <ellipse cx="512" cy="640" rx="330" ry="300" fill="url(#spill)" opacity="0.8"/>\n    </g>\n    <g id="light"')
 once('<rect x="436" y="494" width="152" height="222" fill="url(#gold)"/>\n      <rect x="452" y="510" width="120" height="206" fill="url(#doorglow)"/>',
-     '<rect x="436" y="494" width="152" height="222" fill="url(#g2)" filter="url(#dsh)"/>\n      <rect x="452" y="510" width="120" height="206" fill="url(#doorglow)"/>'
+     '<rect x="426" y="486" width="172" height="240" rx="12" fill="#5a0c06" opacity=".16"/><rect x="431" y="490" width="162" height="231" rx="7" fill="#5a0c06" opacity=".2"/>'
+     '<rect x="436" y="494" width="152" height="222" fill="url(#g2)"/>\n      <rect x="452" y="510" width="120" height="206" fill="url(#doorglow)"/>'
      '<path d="M437 715 V495 H587" fill="none" stroke="#fff8d8" stroke-width="2.5" opacity=".9"/><path d="M587 495 V715" fill="none" stroke="#7a4e12" stroke-width="2.5"/>'
      '<path d="M452 715 V510 H572" fill="none" stroke="#8a5a14" stroke-width="2.5" opacity=".8"/><path d="M572 510 V715" fill="none" stroke="#fff3c4" stroke-width="2" opacity=".8"/>')
 once('<rect y="708" width="1024" height="14" fill="#d42a2a"/>', '<rect y="702" width="1024" height="24" fill="url(#hz)"/>')
 scene = re.sub(r'(<g clip-path="url\(#b\d+\)" transform="translate\()([-\d.]+)', lambda m: f"{m.group(1)}{float(m.group(2)) * 0.35:.1f}", scene)
-once('<g mask="url(#refl)" opacity="0.8">', '<g mask="url(#refl)" opacity="0.8" filter="url(#soft)">')
-once('<g mask="url(#refl2)" opacity="0.75">', '<g mask="url(#refl2)" opacity="0.75" filter="url(#soft)">')
 assert 'y="-1024" width="3072" height="1740"' in scene and 'cy="-320"' in scene
 assert "op-titles" in scene and "namefade)\" font-family" not in scene and "@font-face" not in scene
 (ROOT / "src/opening-scene.svg").write_text(scene)

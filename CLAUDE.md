@@ -1401,6 +1401,9 @@ Done:
   glowing horizon (`hz`, y 702-726, was a hard 14 px red bar) and a calmer reflection (band offsets x0.35, `soft` blur on the
   two reflection groups). Title shadows (opening.js): 0.15 em from the letters by the door to 1.5 em far out (was 0.12 >
   0.6; owner: "too close").
+  Then (owner, Dec 29: "a bit laggy"): no SVG filters or blend modes in the scene (the phone redrew them every frame):
+  the reflection blur is gone (offsets stay x0.35), the frame's shadow is two faint dark rects, the glow a plain 0.8 fill.
+  Measured (6x CPU throttle, 3.5 s of the opening): 80-84 frames, as before the depth change (it had dropped to 70-75).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
