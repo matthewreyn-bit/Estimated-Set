@@ -1977,7 +1977,8 @@ const nightText = (v) => {
  * stay together), when the tape has the whole run: { first, names }. */
 /**
  * Does the song at date/srcPos (with its segue run) hold this role on its night? 'open': it opened the night; 'close': its
- * run closed the night's last set before the encore; 'mid': its run ended no set (no set-break talk, no goodnight).
+ * run closed the night's last set before the encore; 'break': its run closed Set 1 (with a set after it); 'mid': its run
+ * ended no set (no set-break talk, no goodnight).
  */
 function nightRole(date, srcPos, want) {
   const sh = showByDate(date);
@@ -1986,11 +1987,12 @@ function nightRole(date, srcPos, want) {
   let at = 0, closes = null;
   const main = sh.sets.filter((st) => !/encore/i.test(st.label));
   for (const st of sh.sets) {
-    if (end === at + st.songs.length - 1) closes = st === main[main.length - 1] ? 'last' : /encore/i.test(st.label) ? 'encore' : 'set';
+    if (end === at + st.songs.length - 1) closes = st === main[main.length - 1] ? 'last' : /encore/i.test(st.label) ? 'encore' : st === main[0] ? 'first' : 'set';
     at += st.songs.length;
   }
   if (want === 'open') return r.first === 0;
   if (want === 'close') return closes === 'last';
+  if (want === 'break') return closes === 'first';
   return !closes;
 }
 function wishRun(date, srcPos) {
@@ -2747,6 +2749,10 @@ function wishList(given = new Map()) {
   const others = new Set(order.map(({ x }) => fold(x.name)));
   const main = order.filter((o) => o.label !== 'Encore');
   const closerK = (main.length > 1 ? main[main.length - 1] : null)?.k;
+  // the last song of Set 1 when Set 2 follows (owner, Dec 29): from a night it closed Set 1, so the set-break talk on its
+  // tape ("we're going to take a short break") is true to the setlist and plays out
+  const s1 = order.filter((o) => o.label === 'Set 1');
+  const breakK = s1.length && order.some((o) => o.label === 'Set 2') ? s1[s1.length - 1].k : null;
   const heard = new Set();
   const list = order.map(({ x, k: wishK, label }) => {
     let out;
@@ -2768,7 +2774,7 @@ function wishList(given = new Map()) {
       // the night's role, after best sound (owner, Dec 29: a Playing In The Band that closed Set 1 brought "we're going to
       // take a short break" into the middle of a set): the show's opener from a night it opened, the last song before the
       // encore from a night it closed Set 2, anything else from a night where it didn't end a set
-      const want = order[0].k === wishK ? 'open' : wishK === closerK ? 'close' : 'mid';
+      const want = order[0].k === wishK ? 'open' : wishK === closerK ? 'close' : wishK === breakK ? 'break' : 'mid';
       const fit = top.filter((u) => nightRole(u.date, u.srcPos, want));
       // a set closer often ends a long segue run (Estimated > Eyes > St. Stephen > Sugar Magnolia): short runs first, so
       // one song picked doesn't bring in five

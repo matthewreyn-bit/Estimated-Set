@@ -1415,7 +1415,7 @@ Done:
   Night never): 1972 19 tracks, 1973 1, 1974 4, 1976 9, 1977 23, 1978 14, 1979 19 (most now cut 148 s). (3) **Night roles
   for the app's picks** (owner: the Playing In The Band suggested had the set-break talk): Miracle Set "Choose one for me",
   after best sound, prefers for the set's first song a night it opened, for the last song before the encore a night it closed
-  Set 2, for any other song a night where its run ended no set (`nightRole`, `closerK` in wishList), then runs of at most 2
+  Set 2, for the last song of Set 1 (when a Set 2 follows; owner, same day: "so the set-break banter is from the original tape") a night it closed Set 1 (`breakK`, role 'break'; its talk then runs on, `SET_RING`), for any other song a night where its run ended no set (`nightRole`, `closerK` in wishList), then runs of at most 2
   songs. Hooks: `estimatedSetlist.wishList()`, `nightRole(date, srcPos, want)`. Claude's own song suggestions should follow
   the same rule. Not yet asked: the borrowed lead-in can carry the previous song's talk (Samson 4/11/78), and a first song
   can start on the previous song's applause (Mama Tried 2/26/77, "weird combo").
