@@ -1,0 +1,66 @@
+# Trim report 1973
+
+One character per 2 s: # music, ~ applause, . quiet.
+
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t01.mp3` head  `.#.####################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t01.mp3` tail  cut 23.0s (gap 25.0s)  `###############################################################............`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t02.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t02.mp3` tail  cut 110.0s (gap 112.0s)  `###################........................................................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t03.mp3` head  `.######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t03.mp3` tail  cut 72.5s (gap 24.0s)  `######################################............#.....##.................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t04.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t04.mp3` tail  cut 102.0s (gap 102.0s)  `#######################...................................................#`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t05.mp3` head  `#.#####################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t05.mp3` tail  cut 46.5s (gap 48.5s)  `###################################################........................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t06.mp3` head  `..#####################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t06.mp3` tail  cut 54.5s (gap 22.5s)  `########..#....##..#..##.##..###########....#.#...........#.###########....`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t07.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t07.mp3` tail  cut 52.5s (gap 7.0s)  `############################################.###...##.......###............`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t08.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t08.mp3` tail  cut 123.5s (gap 99.0s)  `############...............................................................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t09.mp3` head  skip 18.0s  `..........#############`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t09.mp3` tail  cut 23.5s (gap 25.5s)  `##########################..##################################.............`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t10.mp3` head  skip 6.0s  `....###################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t10.mp3` tail  cut 41.5s (gap 7.0s)  `....#############......####.####........#.....#######....##.....#.##.###...`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t11.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s1t11.mp3` tail  cut 82.0s (gap 84.0s)  `#################################..........................................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t02.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t02.mp3` tail  cut 128.0s (gap 130.0s)  `##########.................................................................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t03.mp3` head  `.######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t03.mp3` tail  cut 78.5s (gap 6.5s)  `######..........#..##...###.#..#..#...##.#.......###.........######........`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t04.mp3` head  `#.#.###################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t04.mp3` tail  cut 83.5s (gap 85.5s)  `##...###########################...........................................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t05.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t05.mp3` tail  cut 57.0s (gap 59.0s)  `##############################################.............................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t06.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t06.mp3` tail  cut 54.0s (gap 56.0s)  `###############################################............................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t07.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t07.mp3` tail  cut 55.0s (gap 57.0s)  `###############################################............................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t08.mp3` head  `..#####################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t08.mp3` tail  `###########################################################################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t09.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t09.mp3` tail  cut 90.5s (gap 92.5s)  `#############...#############..............................................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t10.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t10.mp3` tail  cut 42.0s (gap 44.0s)  `#####################################################......................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t11.mp3` head  `..#####################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t11.mp3` tail  cut 19.0s (gap 21.0s)  `#################################################################..........`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t12.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s2t12.mp3` tail  cut 18.0s (gap 20.0s)  `#################################################################..........`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t02.mp3` head  `.######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t02.mp3` tail  cut 73.5s (gap 75.5s)  `#####################################......................................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t03.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t03.mp3` tail  cut 48.5s (gap 50.5s)  `##################################################.........................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t04.mp3` head  `...#.##################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t04.mp3` tail  cut 13.0s (gap 8.5s)  `####################################################################....###`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t05.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t05.mp3` tail  `###########################################################################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t06.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t06.mp3` tail  `########################################..############..######.#..##..#.###`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t07.mp3` head  `#..####################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t07.mp3` tail  `###########################################################################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t08.mp3` head  `###.##..##.############`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t08.mp3` tail  cut 47.5s (gap 49.5s)  `##################################################.........................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t09.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t09.mp3` tail  cut 65.5s (gap 67.5s)  `#########################################..................................`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t10.mp3` head  `#######################`
+- `gd1973-05-26.150710.SBD.BettyBoard.Anon.Noel.fixed.t-flac16/gd73-05-26.s3t10.mp3` tail  cut 40.0s (gap 14.0s)  `######################################################.......##########....`
