@@ -1336,6 +1336,9 @@ Done:
   but from y 630 (the glow's centre), the shafts from y 680 (`OY`), so each line ran beside its ray, off-centre toward the
   edge. opening.js now places them from `OY`, down each shaft's middle, and they fade in from r 105 to 185 (was 55 to 135)
   so they still appear as they pass the door frame. Timing, size, colour, shadows unchanged.
+- **Saved rows in the app's lettering** (owner, Dec 29, side-by-side approved): the rows on Saved were the last place in Inter;
+  now names (songs, sets, tours, stubs, setlists) are Josefin Sans 600 18 px and the line under them typewriter 13 px
+  (`.saved-row .sr-main b/small`, end of style.css). Some detail lines wrap to two lines (e.g. "opens with Bertha").
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

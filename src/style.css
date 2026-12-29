@@ -1508,3 +1508,7 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .w-sug-close { all: unset; cursor: pointer; display: block; margin: 4px auto 2px; padding: 6px; font: 400 12px var(--type); color: #7b8394; }
 /* the count beside "With its segues" / "On its own" on a song's nights (owner, Dec 28) */
 .w-or small { font: 400 11px var(--type); color: #8a93a3; letter-spacing: .06em; margin-left: 4px; }
+
+/* Saved rows follow the lettering rule (owner, Dec 29): names in the song lettering, details typewritten */
+.saved-row .sr-main b { font: 600 18px 'Josefin Sans', sans-serif; letter-spacing: 0; }
+.saved-row .sr-main small { font: 400 13px var(--type); letter-spacing: 0.2px; }
