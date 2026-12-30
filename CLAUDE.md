@@ -1449,7 +1449,7 @@ Done:
 - **Welcome card matches About** (owner, Dec 29): `WELCOME` opens with the About vision's first paragraph (the nights and the
   tapes), then "Estimated Setlist plays a real show in order, rebuilt from shows across that year. Close your eyes and it's
   one night: …", then "Think of it as a listening companion to the Archive. Follow any song home…". Shown once more to
-  everyone: key `estimated-setlist:welcomed-7` (**test init scripts must set welcomed-7 now**).
+  everyone: key `estimated-setlist:welcomed-7` (**test init scripts must set welcomed-8 now**: bumped again Dec 30 for "caught the magic").
 - Both the About vision and the Welcome card now open "We all have our favorite shows: the ones we were at, and the ones we
   wish we'd been at. Those nights were magic…" (owner's pick A, Dec 29: "Those nights" had nothing to point back to).
 - About vision (owner, Dec 29): two questions, "So what if … folded into one show? What if a door opened onto another night: …
