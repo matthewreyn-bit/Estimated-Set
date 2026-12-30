@@ -1467,6 +1467,8 @@ Done:
   song and its Complete show link (that selector outranked `.song:has(+ .night-full)`); the line runs under the link as on Playing.
 - "…a few words from the stage, and the band finding its way into the next song." (owner, Dec 30; was "the next song kicking in";
   "the next one" read as the next night) on the Welcome card and the About introduction.
+- About sections (owner, Dec 30): "Why Estimated Setlist?" (with the shuffle story) now comes before "Foretell the night", so the
+  Estimated Prophet nod explains the fortune-telling before it.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
