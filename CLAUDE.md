@@ -1465,6 +1465,8 @@ Done:
   opens "Lunacy, right? We know it's not how the tapes were meant to be heard. But as a rabbit hole, it's pretty fun."
 - **Tonight setlist rows match Playing's** (owner, Dec 30): `.card.label .preview .song` 9 px padding (was 4) and no line between a
   song and its Complete show link (that selector outranked `.song:has(+ .night-full)`); the line runs under the link as on Playing.
+- "…a few words from the stage, and the band finding its way into the next song." (owner, Dec 30; was "the next song kicking in";
+  "the next one" read as the next night) on the Welcome card and the About introduction.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

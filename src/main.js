@@ -3894,7 +3894,7 @@ const LS_WELCOMED = 'estimated-setlist:welcomed-9'; // -9: owner, Dec 30, to see
 // here, so the About sheet's (VISION) keeps that line's weight
 const WELCOME = `<div class="vision">
       <p>We all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights were one of a kind, gone the moment the house lights came up. But somebody was rolling tape and caught the magic.</p>
-      <p>Estimated Setlist plays a real show in order, rebuilt from shows across that year. Close your eyes and it's one night: the crowd, the tuning, a few words from the stage, the next song kicking in.</p>
+      <p>Estimated Setlist plays a real show in order, rebuilt from shows across that year. Close your eyes and it's one night: the crowd, the tuning, a few words from the stage, and the band finding its way into the next song.</p>
       <p>Think of it as a listening companion to the Archive. Follow any song home to its night, or build your dream setlist in the Miracle Set. There's always another tape to find, another door to open: the way they actually played it, or the way you imagined they did.</p>
     </div>`;
 function welcomeView() {
@@ -3918,7 +3918,7 @@ function settingsView() {
     ${VISION}
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="intro">Estimated Setlist takes an actual Grateful Dead show and plays it in order, with every song from a different night of the same year. Songs joined by segues stay together and come from one night.</p>
-    <p class="intro">Close your eyes and it's one night: the crowd, the tuning, a few words from the stage, the next song kicking in. We're smoothing out the rough spots as we go.</p>
+    <p class="intro">Close your eyes and it's one night: the crowd, the tuning, a few words from the stage, and the band finding its way into the next song. We're smoothing out the rough spots as we go.</p>
     <p class="intro">Lunacy, right? We know it's not how the tapes were meant to be heard. But as a rabbit hole, it's pretty fun. Think of it as a listening companion to the Archive. Hear how a song changed from one night to the next, fall for a version you've never heard, and follow any song home to the night it was played: the whole concert, start to finish. Or build your dream setlist in the Miracle Set tab. There's always another tape to find, another door to open: whether it's the way they actually played it, or the way you imagined they did.</p>
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="about-more"><b>Foretell the night</b>The app opens on Tonight, with an Estimated Setlist already waiting: a real show's running order, each song taken from a different night. Which show it is stays a mystery: you know the year, but not the date. Consult the setlist, trust your visions, and pick your night from the guesses on the Mystery page. Call it right and the night is revealed in gold. Can't wait? Lift the curtain yourself. Otherwise the curtain rises at the encore. (Or turn off Mystery mode.)</p>
