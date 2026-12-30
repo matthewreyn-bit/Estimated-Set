@@ -1476,6 +1476,7 @@ Done:
   gone). A clue must leave at least one wrong choice standing that Warm/Cold hasn't already ruled out (`warmTo`, `hcFits` in
   `pickClue`; owner: a region clue needs more than one choice from that part of the country), else the GIVEAWAY line.
   Opened clue reads "Your clue" (was "Clue 1 of 2"). Old stored `road` clues are ignored.
+  The clue appears only after a guess (owner, Dec 30): no locked card, no "Make a guess first" / "Easy now…" message.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

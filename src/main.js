@@ -3764,7 +3764,7 @@ function hotCold(d, tpl, guessName) {
 }
 function clueCard(key, mark, ask, text, n) {
   const open = state.ghost.helps?.open[key];
-  const locked = !open && !state.guess; // a guess first, then the clues (owner, Dec 26)
+  const locked = false; // the clue only shows once a guess is made (owner, Dec 30), so it's never locked
   return `<button class="clue ${open ? 'open' : ''}${locked ? ' locked' : ''}" data-action="clue" data-key="${key}" aria-expanded="${!!open}"${locked ? ' aria-disabled="true"' : ''}><span class="clue-ic" aria-hidden="true">${mark}</span>
     <span>${open ? esc(text) : ask}<small>${open ? 'Your clue' : locked ? 'Make a guess first' : 'Tap for a clue'}</small></span></button>`;
 }
@@ -3863,10 +3863,10 @@ function mysteryView() {
     }).join('')}</div>
     ${h.crossed.map((d, i) => `<p class="cross-note"><b>${i ? 'Set 2 is over' : 'Set break'}:</b> it wasn't ${guessName(d)}.${!i && h.more ? ' One more goes at the end of Set 2.' : ''}</p>`).join('')}
     ${h.wrong1 ? hotCold(h.wrong1, tpl, guessName) : ''}
-    <p class="section-label clue-head">Clue</p>
+    ${state.guess ? `<p class="section-label clue-head">Clue</p>
     <div class="clues">
       ${clueCard('night', icon('star'), 'What kind of night was it?', clueText(tpl, 'night'), 1)}
-    </div>
+    </div>` : ''}
     <button class="btn-play wide" data-action="${state.guess ? 'reveal-now' : 'reveal'}">${icon('eye')}<span>Lift the curtain</span></button>
     <p class="fine">The curtain lifts by itself when the encore starts.</p>`;
   return `<div class="myst">
@@ -4388,7 +4388,7 @@ document.addEventListener('click', async (ev) => {
       return render();
     }
     case 'clue': {
-      if (!state.guess) return toast('Easy now, throw out a guess first.', 2500); // owner's pick D, Dec 27
+      if (!state.guess) return; // not shown before a guess (owner, Dec 30)
       const h = (state.ghost.helps ||= { crossed: [], wrong1: null, open: {} });
       h.open[el.dataset.key] = true;
       const tpl = template();
