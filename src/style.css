@@ -1532,4 +1532,7 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
   box-shadow: 0 0 0 1.5px #8a5a12, 0 0 0 3px rgba(242,193,78,.35), 0 0 10px rgba(255,214,120,.45); }
 .w-q.betty.on i { box-shadow: 0 0 0 2.5px #8a5a12, 0 0 0 4px rgba(242,193,78,.5); }
 /* the setlist under the guessing on the Mystery page (owner's pick A, Dec 30) */
-.myst .fine + .section-label { margin-top: 28px; }
+.myst .btn-play + .section-label { margin-top: 28px; }
+/* the rule of the game under the question (owner's pick A, Dec 30) */
+.myst-rule { display: block; margin-top: 4px; font-size: 14px; color: #aebce0; }
+.tonight-surprise { margin: 4px 0 20px; }

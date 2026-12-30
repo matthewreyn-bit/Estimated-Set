@@ -1286,6 +1286,12 @@ function tonightView() {
     </div>
     <button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>
   </header>
+  <!-- the years and Surprise me above the card, like the Miracle Set (owner, Dec 30) -->
+  <p class="section-label">Years</p>
+  <div class="chips">
+    ${ERAS.filter((e) => !e.hidden).map((e) => `<button class="chip ${e.key === groupOf(state.eraKey)?.key ? 'on' : ''} ${e.ready ? '' : 'soon'}" data-action="era" data-era="${e.key}" ${e.ready ? '' : 'aria-disabled="true"'}>${e.label}${e.ready ? '' : '<small>soon</small>'}</button>`).join('')}
+  </div>
+  <button class="btn-outline tonight-surprise" data-action="surprise">Surprise me — pick another show</button>
   <section class="card label">
     <p class="eyebrow">${g.versions ? esc(vTitle(g)) : g.original ? 'The complete show' : hidden() ? 'Mystery mode' : "Tonight's show"}</p>
     <div class="title-row"><h2 class="show-title">${hidden() || g.original ? title
@@ -1310,11 +1316,7 @@ function tonightView() {
     </div>
     <label class="switch"><input type="checkbox" data-action="mystery" ${state.mystery ? 'checked' : ''} aria-label="Mystery mode"><span></span></label>
   </section>
-  <p class="section-label">Pull versions from</p>
-  <div class="chips">
-    ${ERAS.filter((e) => !e.hidden).map((e) => `<button class="chip ${e.key === groupOf(state.eraKey)?.key ? 'on' : ''} ${e.ready ? '' : 'soon'}" data-action="era" data-era="${e.key}" ${e.ready ? '' : 'aria-disabled="true"'}>${e.label}${e.ready ? '' : '<small>soon</small>'}</button>`).join('')}
-  </div>
-  <button class="btn-outline" data-action="surprise">Surprise me — pick another show</button>`;
+`;
 }
 
 const rebuilt = (g) => (state.showSources && !g.original ? ` rebuilt from ${nightsUsed(g)} nights` : '');
@@ -3868,7 +3870,7 @@ function mysteryView() {
       ${clueCard('night', icon('star'), 'What kind of night was it?', clueText(tpl, 'night'), 1)}
     </div>` : ''}
     <button class="btn-play wide" data-action="${state.guess ? 'reveal-now' : 'reveal'}">${icon('eye')}<span>Lift the curtain</span></button>
-    <p class="fine">The curtain lifts by itself when the encore starts.</p>`;
+`;
   return `<div class="myst">
     <header class="myst-top">
       <button class="round ghost-btn" data-action="close-overlay" aria-label="Back">${icon('chevronLeft')}</button>
@@ -3876,7 +3878,7 @@ function mysteryView() {
       <span class="spacer"></span>
     </header>
     <h2 class="myst-title">Estimated Setlist</h2>
-    <p class="myst-sub">${eraLabel()}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
+    <p class="myst-sub">${eraLabel()}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?${state.revealed ? '' : '<span class="myst-rule">The curtain lifts by itself when the encore starts.</span>'}</p>
     ${result}
     ${state.revealed ? '' : guessPanel}
     ${state.revealed ? '' : '<p class="section-label">The setlist</p>'}

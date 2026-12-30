@@ -1477,6 +1477,10 @@ Done:
   `pickClue`; owner: a region clue needs more than one choice from that part of the country), else the GIVEAWAY line.
   Opened clue reads "Your clue" (was "Clue 1 of 2"). Old stored `road` clues are ignored.
   The clue appears only after a guess (owner, Dec 30): no locked card, no "Make a guess first" / "Easy now…" message.
+- **Curtain note under the question** (owner's pick A, Dec 30: it sat oddly under Lift the curtain): "The curtain lifts by
+  itself when the encore starts." is a smaller line in `.myst-sub` (`.myst-rule`), until revealed.
+- **Tonight: years on top** (owner, Dec 30, like the Miracle Set): the year buttons (label "Years", was "Pull versions from")
+  and Surprise me sit above the show card (`tonightView`, `.tonight-surprise`); Mystery mode stays below it.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
