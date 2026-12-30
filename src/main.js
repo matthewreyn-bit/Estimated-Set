@@ -562,6 +562,8 @@ function restorePosition() {
   state.fileIdx = state.resume.file;
   state.view = 'playing';
   toast("Tape's cued up where you left it. Tap play.", 4000); // owner's pick 4, Dec 29
+  // the lock screen and a car's Play can pick it up too, without opening Playing first (owner's friend, Dec 30)
+  try { updateMediaSession(); } catch {}
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && savePosition());
@@ -752,8 +754,13 @@ function updateMediaSession() {
     artist: !state.showSources ? 'Grateful Dead' : it.kind === 'own' && hidden() ? 'Grateful Dead · mystery night' : `Grateful Dead · ${fmtDate(src.date)} ${src.city}`,
     album: hidden() ? `Estimated Setlist · mystery ${eraLabel()} show` : `Estimated Setlist · ${fmtDate(tpl.date)} ${shortVenue(tpl.venue)}`,
   });
-  navigator.mediaSession.setActionHandler('play', togglePlay);
-  navigator.mediaSession.setActionHandler('pause', togglePlay);
+  // Play only plays and Pause only pauses (owner's friend, Dec 30: in the car, Play could pause a show the system had stopped)
+  navigator.mediaSession.setActionHandler('play', () => {
+    if (state.resume || state.cur < 0 || !player.playing) return togglePlay();
+    player.resume();
+    render();
+  });
+  navigator.mediaSession.setActionHandler('pause', () => { if (player.playing) { player.toggle(); render(); } });
   navigator.mediaSession.setActionHandler('nexttrack', next);
   navigator.mediaSession.setActionHandler('previoustrack', prev);
 }

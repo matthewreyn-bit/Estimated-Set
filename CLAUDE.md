@@ -1481,6 +1481,17 @@ Done:
   itself when the encore starts." is a smaller line in `.myst-sub` (`.myst-rule`), until revealed.
 - **Tonight: years on top** (owner, Dec 30, like the Miracle Set): the year buttons (label "Years", was "Pull versions from")
   and Surprise me sit above the show card (`tonightView`, `.tonight-surprise`); Mystery mode stays below it.
+- **Car and lock-screen Play picks up where it was** (owner's friend, Dec 30: with the phone plugged into the car, the app
+  didn't pick back up in the song after the car restarted). Causes found: (1) the media session's Play and Pause both called
+  `togglePlay`, so a car's Play could pause; (2) while a song played from memory, a system pause of the silent stand-in was
+  ignored (`if (br) return` in the pause listener), so the app still thought it was playing and the car's Play paused it.
+  Now Play only plays (`player.resume()`: unholds, or restarts a suspended audio engine, else loads the song from where it
+  was after 1.5 s) and Pause only pauses; a system pause while playing from memory holds the place (`held`, the audio engine
+  suspended, `unhold()` carries on from memory with no Archive load; any new song or seek clears it; `selfPauseAt` keeps the
+  player's own pauses in `release` from counting). After the app is reopened (`restorePosition`), the media session is set
+  at once, so the car's or lock screen's Play can start it. Tested (fake tapes, iPhone path, car.cjs): an unplug held the
+  song at 23.8 s and the media session's Play carried on from memory at once; an audio engine stopped without a pause also
+  carried on. Not possible: if iOS has closed the app, the car can't wake a web page; reopening it shows the welcome-back toast.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

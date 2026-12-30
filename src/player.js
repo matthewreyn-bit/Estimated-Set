@@ -179,7 +179,26 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     el.addEventListener('playing', () => d === active && setLoading(false));
     // lock-screen / headphone controls pause the element directly
     el.addEventListener('pause', () => {
-      if (br) return; // the player paused it itself, to load the rest of the next song
+      if (br) {
+        // the player pauses it itself to load the rest of the next song; but the system pausing the silent stand-in while a
+        // song plays from memory (a car or headphones unplugged, the lock screen) must pause the music too, keeping the
+        // place, or the app thinks it's still playing and the next Play pauses it (owner's friend, Dec 30: in the car it
+        // didn't pick back up where it was)
+        if (d === active && playing && onSilence(d) && performance.now() - selfPauseAt > 800) {
+          if (document.visibilityState === 'hidden' && performance.now() - hiddenAt < 2000) {
+            note('paused as the app went to the background (playing from memory): carrying on');
+            el.play().catch(() => {});
+            return;
+          }
+          // hold the music in memory where it is (the audio engine stops with it), so Play carries on from the same spot
+          // at once, with no load from the Archive
+          note('paused by the system while playing from memory (car or headphones unplugged?): holding the place');
+          held = true;
+          ctx?.suspend().catch(() => {});
+          setPlaying(false);
+        }
+        return;
+      }
       if (d.el === el && d === active && playing && !el.ended && !transitioning && !fading &&
           document.visibilityState === 'hidden' && performance.now() - hiddenAt < 2000) {
         // iPhone can pause the song just as you switch to another app: try to carry on
@@ -428,9 +447,12 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   }
 
   // -- decks -----------------------------------------------------------------
+  let held = false; // the music from memory is held where the system paused it (unhold carries on)
+  let selfPauseAt = 0; // when the player paused an element itself (release), so its pause event isn't taken for the system's
   function release(deck) {
     deck.stream?.close();
     deck.stream = null;
+    selfPauseAt = performance.now();
     deck.el.pause();
   }
 
@@ -1296,11 +1318,28 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     const t = b.curSet ? bridgePos() : null;
     if (t != null) lastMem = { k: cur, t };
     br = null;
+    held = false;
     for (const pc of b.pieces) try { pc.src.stop(); pc.src.disconnect(); pc.g.disconnect(); } catch {}
     b.pieces = [];
     for (const n of [b.g, b.lv]) try { n.disconnect(); } catch {}
     active.el.loop = false;
     return t;
+  }
+
+  /** Carry on from memory where the system paused it; if the audio engine won't start again, load the song from there. */
+  function unhold() {
+    held = false;
+    note('carrying on from memory where it was held');
+    ctx?.resume().catch(() => {});
+    active.el.play().catch(() => {});
+    setPlaying(true);
+    setTimeout(() => {
+      if (br && playing && ctx && ctx.state !== 'running') {
+        note('audio engine stayed stopped: loading the song from where it was');
+        const t = cancelBridge();
+        playSeg(cur, t != null ? Math.max(0, t - 1) : null);
+      }
+    }, 1500);
   }
 
   function startActive() {
@@ -1480,6 +1519,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     },
     play(i, f = 0, at = null) {
       ensureGraph();
+      held = false;
       const k = segs.findIndex((s) => s.entry === i && s.file === f);
       if (k < 0) return;
       if (at == null && (skipFromMemory(k) || jumpFromMemory(k))) return;
@@ -1503,6 +1543,8 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         finishFade();
         active.el.pause();
         setPlaying(false);
+      } else if (held && br) {
+        unhold();
       } else if (onSilence(active)) {
         // paused while the song played from memory: the element only holds the silent keep-alive, so load the song
         // itself from where it was (owner's log, Dec 21: Play restarted the 1 s of silence and the song 'ended')
@@ -1511,6 +1553,26 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       } else {
         startActive();
       }
+    },
+    /** Play only, never pause (a car's or the lock screen's Play): picks up where it was, even if the system stopped the
+     * music without saying so (the audio engine suspended while the app still thinks it plays). */
+    resume() {
+      ensureGraph();
+      if (held && br) return unhold();
+      if (cur < 0 || !playing) return this.toggle();
+      if (br) {
+        if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+        active.el.play().catch(() => {});
+        setTimeout(() => {
+          if (br && playing && ctx && ctx.state !== 'running') {
+            note('audio engine stayed stopped after Play: loading the song from where it was');
+            const t = cancelBridge();
+            playSeg(cur, t != null ? Math.max(0, t - 1) : null);
+          }
+        }, 1500);
+        return;
+      }
+      if (active.el.paused) startActive();
     },
     stop() {
       cancelBridge();
