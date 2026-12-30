@@ -1454,6 +1454,9 @@ Done:
   wish we'd been at. Those nights were magic…" (owner's pick A, Dec 29: "Those nights" had nothing to point back to).
 - About vision (owner, Dec 29): two questions, "So what if … folded into one show? What if a door opened onto another night: …
   and the band carried you through just like they always did?" (verbs all in the same past tense), then "Step through the door."
+- "Close your eyes and it's one night: the crowd, the tuning, a few words from the stage, the next song kicking in." on the
+  Welcome card and the About introduction (owner, Dec 30; About said "one show"). Not "onstage banter": between songs only ~10 s
+  of crowd and tuning plays, so talk can't be promised; "a few words" keeps it small and true.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
