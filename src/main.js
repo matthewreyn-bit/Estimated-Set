@@ -3445,7 +3445,7 @@ function shuffleStart(playing) {
     <p class="sh-note">${whole ? 'Real shows, start to finish, one after another, just as they happened.' : 'Real setlists, every song from another night.'}</p>
     <div class="sh-rule"></div>`;
   const switches = bettyOk(m) ? `<div class="sh-switches">
-    ${bettyOk(m) ? `<div class="sh-sw"><div><p class="sh-eye sh-betty">Betty boards only</p><p>Only nights on Betty Cantor-Jackson's boards${nB ? `: ${nB} in ${m}` : ''}.</p></div>
+    ${bettyOk(m) ? `<div class="sh-sw"><div><p class="sh-eye sh-betty">Betty boards only</p><p>Nights Betty Cantor-Jackson taped from the soundboard${nB ? `: ${nB} in ${m}` : ''}.</p></div>
       <label class="switch"><input type="checkbox" data-action="shuffle-betty" ${betty ? 'checked' : ''} aria-label="Betty boards only"><span></span></label></div>` : ''}
   </div>` : '';
   const ys = readyYears();

@@ -1530,6 +1530,7 @@ Done:
   Complete show", then the date, venue, city (+ tape type) large at the top and "Set 1 · Song 1 of 19"; the date/venue lines
   under the song are dropped there. Tested (iPhone 13 emulation): no tour row for rebuilt, 4 for 1977 complete, Betty tap
   toggles, Fall 1977 starts 9/3/77 Raceway Park.
+- Betty boards only switch reads "Nights Betty Cantor-Jackson taped from the soundboard: 13 in 1977." (owner's pick 1, Dec 30).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
