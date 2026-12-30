@@ -1522,6 +1522,14 @@ Done:
   1978 → 1972. The chosen year and tour fill in dark on the card (`.sh-card .chip.on`). Saved tours roll on by season (no
   picked tour). Tested (Archive blocked): Spring 1977 complete shows 3/18 > 3/19 > 3/20 > 4/22 … 6/9, then Fall 9/3 …; song by
   song the same order; Betty, Spring then Fall of her nights, round again.
+- **On Tour: What to play** (owner's picks A, B, C, Dec 30: "play 1 complete, original show after another"): the Complete
+  shows switch is now a choice at the top of the card, "What to play": Rebuilt setlists / Complete shows (`.sh-what`,
+  `shuffle-what`, `setShufSwitch(whole, v)`, also while touring, after the song on now). Pick a tour shows only with Complete
+  shows (`shufOpts` gives `shufTour` only then). Betty boards only stays a switch (its off track was white on the white card,
+  so it didn't look tappable: `.sh-card .switch span` grey now). Playing a complete show (`nightTop`): "On Tour · Fall 1977 ·
+  Complete show", then the date, venue, city (+ tape type) large at the top and "Set 1 · Song 1 of 19"; the date/venue lines
+  under the song are dropped there. Tested (iPhone 13 emulation): no tour row for rebuilt, 4 for 1977 complete, Betty tap
+  toggles, Fall 1977 starts 9/3/77 Raceway Park.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
