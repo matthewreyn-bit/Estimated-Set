@@ -3889,7 +3889,7 @@ const VISION = `<div class="vision">
 // The very first open (owner, Dec 22): the vision statement on the About sheet's paper, then Go to the show, a fade to
 // white and the Tonight page. Shown once per phone (LS_WELCOMED, set on Go to the show).
 // a new key shows the card once more to everyone, even those who saw it (owner, Dec 22: friends' feedback)
-const LS_WELCOMED = 'estimated-setlist:welcomed-9'; // -9: owner, Dec 30, to see the new wording
+const LS_WELCOMED = 'estimated-setlist:welcomed-10'; // -10: owner, Dec 30, to see the new wording
 // the Welcome card's own words (owner, Dec 23): the vision and what the app does in one, shorter; no "Step through the door."
 // here, so the About sheet's (VISION) keeps that line's weight
 const WELCOME = `<div class="vision">
