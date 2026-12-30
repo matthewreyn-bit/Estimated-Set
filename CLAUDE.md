@@ -1492,8 +1492,7 @@ Done:
   at once, so the car's or lock screen's Play can start it. Tested (fake tapes, iPhone path, car.cjs): an unplug held the
   song at 23.8 s and the media session's Play carried on from memory at once; an audio engine stopped without a pause also
   carried on. Not possible: if iOS has closed the app, the car can't wake a web page; reopening it shows the welcome-back toast.
-  The friend is on Android; on a later try (before this fix was live) it picked right back up where he left off, so the
-  first time was likely the phone closing the page in the background.
+  The friend is on Android; on a try about a week before the report reached us, it picked right back up where he left off.
 - About and Welcome card plural (owner, Dec 30: the app does it on Tonight, On Tour and more): "Estimated Setlist takes actual
   Grateful Dead shows and plays them in order, …" (About) and "Estimated Setlist plays real shows in order, each one rebuilt
   from shows across that year." (Welcome). Welcome key not bumped.
