@@ -1492,6 +1492,9 @@ Done:
   at once, so the car's or lock screen's Play can start it. Tested (fake tapes, iPhone path, car.cjs): an unplug held the
   song at 23.8 s and the media session's Play carried on from memory at once; an audio engine stopped without a pause also
   carried on. Not possible: if iOS has closed the app, the car can't wake a web page; reopening it shows the welcome-back toast.
+- About and Welcome card plural (owner, Dec 30: the app does it on Tonight, On Tour and more): "Estimated Setlist takes actual
+  Grateful Dead shows and plays them in order, …" (About) and "Estimated Setlist plays real shows in order, each one rebuilt
+  from shows across that year." (Welcome). Welcome key not bumped.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
