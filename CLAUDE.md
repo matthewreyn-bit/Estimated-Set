@@ -1509,6 +1509,9 @@ Done:
   Tested (Archive blocked, `estimatedSetlist.nextTour`): Betty 1977 complete shows, 8 different nights in a row; 1972 → 1978
   one night per 1972 tour in order; Betty song by song 1978: a 4/11/78 setlist from 10 of her nights. Audio not re-tested:
   songs of one night join as the complete show does, a change of night blends as usual.
+- **Betty nights stay as they are** (owner, Dec 30: "keep it at 25"). Archive search that day: items naming her cover about 28
+  nights in 1977-78 (we use 25) and about 46 over our years (we use 32); the rest are partial or don't match the setlist.
+  Using her tape for the songs it covers on those nights (two-tape machinery) was offered and declined.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
