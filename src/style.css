@@ -1536,3 +1536,12 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 /* the rule of the game under the question (owner's pick A, Dec 30) */
 .myst-rule { display: block; margin-top: 4px; font-size: 14px; color: #aebce0; }
 .tonight-surprise { margin: 4px 0 20px; }
+
+/* On Tour's two switches (owner, Dec 30): Complete shows, Betty boards only */
+.sh-switches { margin: 16px 0 6px; }
+.sh-sw { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px dotted #aab1be; }
+.sh-sw > div { flex: 1; }
+.sh-sw .sh-eye { margin: 0 0 3px; }
+.sh-sw p:not(.sh-eye) { margin: 0; font: 600 15px/1.3 var(--body); color: #3b4252; }
+.sh-sw .sh-betty { color: #b8860b; }
+.sh-sw .switch { flex: none; }

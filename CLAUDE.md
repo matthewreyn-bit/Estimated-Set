@@ -1496,6 +1496,19 @@ Done:
 - About and Welcome card plural (owner, Dec 30: the app does it on Tonight, On Tour and more): "Estimated Setlist takes actual
   Grateful Dead shows and plays them in order, …" (About) and "Estimated Setlist plays real shows in order, each one rebuilt
   from shows across that year." (Welcome). Welcome key not bumped.
+- **On Tour: Complete shows and Betty boards only** (owner, Dec 30, mockup approved; two switches on the On Tour card,
+  `.sh-sw`, under the year buttons, also while touring: a change retunes after the song on now, `retuneShuffle(mode, 0, o)`).
+  Complete shows (`state.shufWhole`, LS `estimated-setlist:shuffle-whole`; `g.shufWhole`): `wholeShowOrder` plays one whole
+  real night of the stretch the clock is on, every playable song from its own tape in order (Drums and Space included),
+  best sound first (`rec.grade`), then `pickWeight`, never a night already heard on this tour while another is left; one year
+  = random nights of that year's tours in turn, through the years = one night per tour, tour by tour. No Save this tour and
+  no Complete show links there (no saving complete nights); "Complete show 11/1/77 · Cobo Arena" on Playing. Betty boards only
+  (`state.shufBetty`, LS `…shuffle-betty`; shown for 1977, 1978 and through the years, `bettyOk`): only nights with `rec.betty`,
+  grouped by year as one stretch ("Betty boards 1977": too few of her nights per tour), song by song needs 2+ nights a year,
+  complete shows 1. `tourList(mode, { whole, betty })`, `optsOf(g)`, `shufOpts`; meta carries `shufWhole`/`shufBetty`.
+  Tested (Archive blocked, `estimatedSetlist.nextTour`): Betty 1977 complete shows, 8 different nights in a row; 1972 → 1978
+  one night per 1972 tour in order; Betty song by song 1978: a 4/11/78 setlist from 10 of her nights. Audio not re-tested:
+  songs of one night join as the complete show does, a change of night blends as usual.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
