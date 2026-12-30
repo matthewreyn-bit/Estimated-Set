@@ -1257,6 +1257,10 @@ body.typing #mini, body.typing #tabs { display: none !important; }
 .song.current { border-bottom-color: transparent; }
 .song:has(+ .night-full) { border-bottom-color: transparent; }
 .card.label .night-full, .sheet.label .night-full { border-bottom-style: dotted; }
+/* the Tonight card's setlist rows match Playing's (owner, Dec 30): same spacing, and the line runs under the Complete show
+   link, not between the song and its link (.card.label .preview .song outranked the rule above) */
+.card.label .preview .song { padding: 9px 0; }
+.card.label .preview .song:has(+ .night-full) { border-bottom-color: transparent; padding-bottom: 2px; }
 
 /* Ticket Stub (owner's design, Dec 22) */
 .tk-line { display: flex; align-items: center; gap: 12px; width: calc(100% - 8px); margin: 0 4px 14px; padding: 12px 16px; box-sizing: border-box;
