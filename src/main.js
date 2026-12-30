@@ -3889,11 +3889,11 @@ const VISION = `<div class="vision">
 // The very first open (owner, Dec 22): the vision statement on the About sheet's paper, then Go to the show, a fade to
 // white and the Tonight page. Shown once per phone (LS_WELCOMED, set on Go to the show).
 // a new key shows the card once more to everyone, even those who saw it (owner, Dec 22: friends' feedback)
-const LS_WELCOMED = 'estimated-setlist:welcomed-8'; // -8: owner, Dec 30, to see the new wording
+const LS_WELCOMED = 'estimated-setlist:welcomed-9'; // -9: owner, Dec 30, to see the new wording
 // the Welcome card's own words (owner, Dec 23): the vision and what the app does in one, shorter; no "Step through the door."
 // here, so the About sheet's (VISION) keeps that line's weight
 const WELCOME = `<div class="vision">
-      <p>We all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights were magic, one of a kind, gone the moment the house lights came up. But somebody was rolling tape and caught the magic.</p>
+      <p>We all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights were one of a kind, gone the moment the house lights came up. But somebody was rolling tape and caught the magic.</p>
       <p>Estimated Setlist plays a real show in order, rebuilt from shows across that year. Close your eyes and it's one night: the crowd, the tuning, a few words from the stage, the next song kicking in.</p>
       <p>Think of it as a listening companion to the Archive. Follow any song home to its night, or build your dream setlist in the Miracle Set. There's always another tape to find, another door to open: the way they actually played it, or the way you imagined they did.</p>
     </div>`;
