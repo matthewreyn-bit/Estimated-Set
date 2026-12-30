@@ -1469,6 +1469,13 @@ Done:
   "the next one" read as the next night) on the Welcome card and the About introduction.
 - About sections (owner, Dec 30): "Why Estimated Setlist?" (with the shuffle story) now comes before "Foretell the night", so the
   Estimated Prophet nod explains the fortune-telling before it.
+- **Mystery page: guessing first, one clue** (owner, Dec 30: two clues plus Warm/Cold was too much, the clues repeated each
+  other, and the guesses at the bottom were hard to find; pick A): `mysteryView` puts Your guess, the crossed-off notes,
+  Warm/Cold, the clue and Lift the curtain (`guessPanel`) above "The setlist". One clue, the star, "What kind of night was it?",
+  always about where, never when (`CLUE_KINDS = { night: ['room', 'region'] }`; season and tour clues and the rose clue are
+  gone). A clue must leave at least one wrong choice standing that Warm/Cold hasn't already ruled out (`warmTo`, `hcFits` in
+  `pickClue`; owner: a region clue needs more than one choice from that part of the country), else the GIVEAWAY line.
+  Opened clue reads "Your clue" (was "Clue 1 of 2"). Old stored `road` clues are ignored.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

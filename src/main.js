@@ -3704,7 +3704,7 @@ function stepHelps(tpl) {
     const pool = cands.filter((d) => d !== tpl.date && d !== state.guess && !h.crossed.includes(d)).sort((a, b) => (a === h.wrong1) - (b === h.wrong1));
     // never cross off the last wrong choice that still fits the clues already open (owner, Dec 26: a clue then a set break
     // left only the right show)
-    const fitsOpen = (d) => Object.entries(h.clues || {}).every(([k, t]) => t === GIVEAWAY || CLUE_KINDS[k].some((kind) => clueFacts(d)[kind].includes(t)));
+    const fitsOpen = (d) => Object.entries(h.clues || {}).every(([k, t]) => t === GIVEAWAY || !CLUE_KINDS[k] || CLUE_KINDS[k].some((kind) => clueFacts(d)[kind].includes(t)));
     const standing = () => state.guesses.filter((d) => d !== tpl.date && d !== h.wrong1 && !h.crossed.includes(d) && fitsOpen(d));
     while (h.crossed.length < need && pool.length) {
       const d = pool.shift();
@@ -3754,10 +3754,10 @@ function verdictText(g, tpl, name) {
     : farMiss();
   return `${line} You guessed ${name}.`;
 }
+const warmTo = (a, b) => tourOf(a) === tourOf(b) || Math.abs(dayNo(a) - dayNo(b)) <= 60;
 function hotCold(d, tpl, guessName) {
-  const days = Math.abs(dayNo(d) - dayNo(tpl.date));
   // never how many days or weeks (owner, Dec 26: "within two weeks" gave the night away): warm or cold only
-  const [t, msg] = tourOf(d) === tourOf(tpl.date) || days <= 60 ? ['Warm', "you're in the right stretch of the year"]
+  const [t, msg] = warmTo(d, tpl.date) ? ['Warm', "you're in the right stretch of the year"]
     : ['Cold', 'your night is months away from that one'];
   const stuck = state.guess === d;
   return `<div class="hc"><p class="hc-t">${t}</p><p>Not ${guessName(d)}: ${msg}.${stuck ? ' One more try.' : ''}</p></div>`;
@@ -3766,7 +3766,7 @@ function clueCard(key, mark, ask, text, n) {
   const open = state.ghost.helps?.open[key];
   const locked = !open && !state.guess; // a guess first, then the clues (owner, Dec 26)
   return `<button class="clue ${open ? 'open' : ''}${locked ? ' locked' : ''}" data-action="clue" data-key="${key}" aria-expanded="${!!open}"${locked ? ' aria-disabled="true"' : ''}><span class="clue-ic" aria-hidden="true">${mark}</span>
-    <span>${open ? esc(text) : ask}<small>${open ? `Clue ${n} of 2` : locked ? 'Make a guess first' : 'Tap for a clue'}</small></span></button>`;
+    <span>${open ? esc(text) : ask}<small>${open ? 'Your clue' : locked ? 'Make a guess first' : 'Tap for a clue'}</small></span></button>`;
 }
 // ---- clues anyone can use (owner, Dec 22: the rare-song and Archive-plays clues needed a savant). Each points at
 // something on the guess cards (date, city): clue 1, gentle: the run of nights at that hall (the day of the week was
@@ -3802,15 +3802,18 @@ function clueFacts(d) {
 const onCampus = (v) => /universit|college|polytechnic|\bUC\b|UCLA|UC Santa|UIUC|Virginia Tech/i.test(v);
 const outdoors = (v) => !/indoor|arena|field ?house|International Amphitheatre/i.test(v)
   && /stadium|\bbowl\b|\bpark\b|fairgrounds?|faire|speedway|raceway|racecourse|amphitheat|\bfield\b|meadow|lawn|festival|downs/i.test(v);
-const CLUE_KINDS = { night: ['room', 'season'], road: ['tour', 'region'] };
+// one clue, always about where (owner, Dec 30: Warm/Cold already says when; two clues and a season or tour said it three ways)
+const CLUE_KINDS = { night: ['room', 'region'] };
 // when every wording would leave only the answer, the clue says so instead of giving it away
 const GIVEAWAY = "You're down to the last few, and this clue would give it away. Trust your gut!";
 // a fact's wording at a given level fits a night when that night's own wordings include it
 const fits = (d, kind, text) => clueFacts(d)[kind].includes(text);
 function pickClue(tpl, key) {
   const h = state.ghost.helps || {};
-  const other = Object.entries(h.clues || {}).filter(([k2, t]) => k2 !== key && t !== GIVEAWAY);
-  const left = state.guesses.filter((d) => d !== tpl.date && !h.crossed?.includes(d) && d !== h.wrong1
+  const other = Object.entries(h.clues || {}).filter(([k2, t]) => k2 !== key && t !== GIVEAWAY && CLUE_KINDS[k2]);
+  // a choice Warm/Cold already rules out doesn't count as standing (owner, Dec 30: a region clue then left only the answer)
+  const hcFits = (d) => !h.wrong1 || warmTo(h.wrong1, d) === warmTo(h.wrong1, tpl.date);
+  const left = state.guesses.filter((d) => d !== tpl.date && !h.crossed?.includes(d) && d !== h.wrong1 && hcFits(d)
     && other.every(([k2, text]) => CLUE_KINDS[k2].some((kind) => fits(d, kind, text))));
   const mine = clueFacts(tpl.date);
   const options = CLUE_KINDS[key].flatMap((kind) => mine[kind].map((text) => ({ text, out: left.filter((d) => !fits(d, kind, text)).length })));
@@ -3850,6 +3853,22 @@ function mysteryView() {
         ${state.guess ? `<p class="verdict">${esc(verdictText(state.guess, tpl, guessName(state.guess)))}</p>` : ''}
       </section>`
     : '';
+  // guessing first, the setlist under it (owner's pick A, Dec 30: the guesses at the bottom were hard to find)
+  const guessPanel = state.revealed ? '' : `
+    <p class="section-label">Your guess</p>
+    <div class="guesses">${state.guesses.map((d) => {
+      const out = h.crossed.includes(d);
+      const missed = h.wrong1 === d;
+      return `<button class="guess ${state.guess === d && !missed ? 'on' : ''}${out ? ' out' : ''}${missed ? ' missed' : ''}" data-action="guess" data-date="${d}"${out || missed ? ' disabled' : ''}>${guessName(d)}</button>`;
+    }).join('')}</div>
+    ${h.crossed.map((d, i) => `<p class="cross-note"><b>${i ? 'Set 2 is over' : 'Set break'}:</b> it wasn't ${guessName(d)}.${!i && h.more ? ' One more goes at the end of Set 2.' : ''}</p>`).join('')}
+    ${h.wrong1 ? hotCold(h.wrong1, tpl, guessName) : ''}
+    <p class="section-label clue-head">Clue</p>
+    <div class="clues">
+      ${clueCard('night', icon('star'), 'What kind of night was it?', clueText(tpl, 'night'), 1)}
+    </div>
+    <button class="btn-play wide" data-action="${state.guess ? 'reveal-now' : 'reveal'}">${icon('eye')}<span>Lift the curtain</span></button>
+    <p class="fine">The curtain lifts by itself when the encore starts.</p>`;
   return `<div class="myst">
     <header class="myst-top">
       <button class="round ghost-btn" data-action="close-overlay" aria-label="Back">${icon('chevronLeft')}</button>
@@ -3859,23 +3878,9 @@ function mysteryView() {
     <h2 class="myst-title">Estimated Setlist</h2>
     <p class="myst-sub">${eraLabel()}${state.showSources ? ` · rebuilt from ${nightsUsed(g)} nights` : ''}. Which show's setlist is this?</p>
     ${result}
+    ${state.revealed ? '' : guessPanel}
+    ${state.revealed ? '' : '<p class="section-label">The setlist</p>'}
     <section class="card myst-card label log"><div class="sheet-head card-head"><div class="set-label">${esc(state.ghost.items[0]?.setLabel || '')}</div></div>${setlistGroups((it, k) => songRow(it, k), { skipFirstLabel: true })}</section>
-    ${state.revealed ? '' : `
-    <p class="section-label">Your guess</p>
-    <div class="guesses">${state.guesses.map((d) => {
-      const out = h.crossed.includes(d);
-      const missed = h.wrong1 === d;
-      return `<button class="guess ${state.guess === d && !missed ? 'on' : ''}${out ? ' out' : ''}${missed ? ' missed' : ''}" data-action="guess" data-date="${d}"${out || missed ? ' disabled' : ''}>${guessName(d)}</button>`;
-    }).join('')}</div>
-    ${h.crossed.map((d, i) => `<p class="cross-note"><b>${i ? 'Set 2 is over' : 'Set break'}:</b> it wasn't ${guessName(d)}.${!i && h.more ? ' One more goes at the end of Set 2.' : ''}</p>`).join('')}
-    ${h.wrong1 ? hotCold(h.wrong1, tpl, guessName) : ''}
-    <p class="section-label clue-head">Clues</p>
-    <div class="clues">
-      ${clueCard('night', icon('star'), 'What kind of night was it?', clueText(tpl, 'night'), 1)}
-      ${clueCard('road', icon('rose'), 'Where on the road?', clueText(tpl, 'road'), 2)}
-    </div>
-    <button class="btn-play wide" data-action="${state.guess ? 'reveal-now' : 'reveal'}">${icon('eye')}<span>Lift the curtain</span></button>
-    <p class="fine">The curtain lifts by itself when the encore starts.</p>`}
     ${state.revealed ? '<button class="btn-outline" data-action="close-overlay">Back to the music</button>' : ''}
   </div>`;
 }
