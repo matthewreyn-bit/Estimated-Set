@@ -1512,6 +1512,16 @@ Done:
 - **Betty nights stay as they are** (owner, Dec 30: "keep it at 25"). Archive search that day: items naming her cover about 28
   nights in 1977-78 (we use 25) and about 46 over our years (we use 32); the rest are partial or don't match the setlist.
   Using her tape for the songs it covers on those nights (two-tape machinery) was offered and declined.
+- **Pick a tour** (owner, Dec 30, mockup approved): with one year chosen, On Tour shows "Pick a tour": All of <year> and the
+  year's real tours (`tourList(mode)`, 3+ recorded nights; label without the year for a single year). A tour picked
+  (`state.shufTour`, LS `estimated-setlist:shuffle-tour`, its `tourOf` name; `pickedTour` drops it for another year; `g.shufTour`,
+  `g.shufNight`) plays in date order, one night to the next (Complete shows: `wholeNight`; else that night's setlist with songs
+  from the tour's other nights: `shuffleOrder(..., { tpl })`, new engine option), then the year's next tour, round the year.
+  `tourList(..., { byTour })` keeps real tours even with Betty boards only (her nights of each tour, 1+). A switch flipped
+  mid-tour carries on from the tour's next night; a tour tapped mid-song starts after the song on now. Not for 1972 → 1978 /
+  1978 → 1972. The chosen year and tour fill in dark on the card (`.sh-card .chip.on`). Saved tours roll on by season (no
+  picked tour). Tested (Archive blocked): Spring 1977 complete shows 3/18 > 3/19 > 3/20 > 4/22 … 6/9, then Fall 9/3 …; song by
+  song the same order; Betty, Spring then Fall of her nights, round again.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

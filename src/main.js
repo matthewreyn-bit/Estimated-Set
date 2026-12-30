@@ -3030,8 +3030,15 @@ state.shufBetty = load(LS_SHUF_BETTY, false);
 /** Betty boards only is offered where she has enough nights: 1977, 1978, or through the years. */
 const bettyOk = (mode) => mode === 'up' || mode === 'down' || mode === '1977' || mode === '1978';
 /** The tour's two switches as the tour will use them (Betty only where offered). */
-const shufOpts = (mode, whole = state.shufWhole, betty = state.shufBetty) => ({ shufWhole: !!whole, shufBetty: !!betty && bettyOk(mode) });
-const optsOf = (g) => ({ whole: !!g.shufWhole, betty: !!g.shufBetty });
+const shufOpts = (mode, whole = state.shufWhole, betty = state.shufBetty, tour = state.shufTour) => ({ shufWhole: !!whole, shufBetty: !!betty && bettyOk(mode), shufTour: pickedTour(mode, tour) });
+const optsOf = (g) => ({ whole: !!g.shufWhole, betty: !!g.shufBetty, byTour: !!g.shufTour });
+// Pick a tour (owner, Dec 30): with one year chosen, a real tour of it played in date order, one night to the next, then the
+// year's next tour. Its name as tourOf gives it ("Spring 1977", "Europe '72"); null for the whole year.
+const LS_SHUF_TOUR = 'estimated-setlist:shuffle-tour';
+state.shufTour = load(LS_SHUF_TOUR, null);
+const tourYearOk = (mode) => mode !== 'up' && mode !== 'down';
+/** The tour picked for a mode, if it still belongs to it. */
+const pickedTour = (mode, t = state.shufTour) => (t && tourYearOk(mode) && tourList(mode).some((x) => x.name === t) ? t : null);
 let shuffleBusy = false;
 // the first running order is picked when the Shuffle page opens and its first song's opening fetched, so Start plays
 // from memory at once (no wait on the Archive)
@@ -3039,16 +3046,17 @@ let shufflePlan = null;
 async function prepShuffle() {
   const mode = state.shuffleMode;
   const o = shufOpts(mode);
-  const key = `${mode}|${o.shufWhole}|${o.shufBetty}`;
+  const key = `${mode}|${o.shufWhole}|${o.shufBetty}|${o.shufTour}`;
   if (shufflePlan?.key === key) return shufflePlan;
   await loadAll();
   if (state.shuffleMode !== mode) return null;
   const tours = tourList(mode, optsOf(o));
   if (!tours.length) return null;
-  const meta = { shufMode: mode, ...o, shufDir: mode === 'down' ? -1 : 1, shufClock: mode === 'down' ? tours.length - 1 : 0, seed: (Math.random() * 2 ** 32) >>> 0 };
+  const at = o.shufTour ? Math.max(0, tours.findIndex((t) => t.name === o.shufTour)) : 0;
+  const meta = { shufMode: mode, ...o, shufNight: 0, shufDir: mode === 'down' ? -1 : 1, shufClock: mode === 'down' ? tours.length - 1 : at, seed: (Math.random() * 2 ** 32) >>> 0 };
   const r = nextShuffleOrder({ items: [], ...meta });
   if (!r.items.length) return null;
-  Object.assign(meta, { shufClock: r.clock, shufDir: r.dir });
+  Object.assign(meta, { shufClock: r.clock, shufDir: r.dir, shufNight: r.night ?? 0 });
   shufflePlan = { mode, key, meta, items: r.items };
   // the first song starts FIRST_PRE (10 s) before its first note, where the analysis found it (player.js inFor)
   const first = r.items[0];
@@ -3097,17 +3105,21 @@ function tourOfIn(sh, date) {
 /** "Spring 1977 tour", "Europe '72 tour", "the New Year's run 1977". */
 const tourName = (t) => (/^Betty/.test(t) ? t : /^New Year/.test(t) ? t.replace(/^New/, "the New") : `${t} tour`);
 /** The tours a mode visits, in date order: [{ name, nights }]. */
-function tourList(mode, { whole = false, betty = false } = {}) {
+function tourList(mode, { whole = false, betty = false, byTour = false } = {}) {
   const out = [];
-  // Betty boards only: too few of her nights in a tour, so a year of them is one stretch ("Betty boards 1977")
+  // Betty boards only: too few of her nights in a tour, so a year of them is one stretch ("Betty boards 1977"), except when
+  // a tour is picked: then her nights of each real tour
   const onBetty = betty && bettyOk(mode);
+  // a tour picked keeps the tours as the whole year has them (3+ recorded nights), whatever the switches leave in each
+  const real = byTour ? new Set(tourList(mode).map((t) => t.name)) : null;
   for (const n of shuffleNights(mode)) {
     if (onBetty && !n.rec?.betty) continue;
-    const name = onBetty ? `Betty boards ${n.date.slice(0, 4)}` : tourOf(n.date);
+    if (real && !real.has(tourOf(n.date))) continue;
+    const name = onBetty && !byTour ? `Betty boards ${n.date.slice(0, 4)}` : tourOf(n.date);
     if (out.at(-1)?.name !== name) out.push({ name, nights: [] });
     out.at(-1).nights.push(n);
   }
-  return out.filter((t) => t.nights.length >= (whole ? 1 : onBetty ? 2 : 3));
+  return out.filter((t) => t.nights.length >= (whole || byTour ? 1 : onBetty ? 2 : 3));
 }
 
 /**
@@ -3116,9 +3128,11 @@ function tourList(mode, { whole = false, betty = false } = {}) {
  * night already heard on this tour while another is left.
  */
 const GRADE_RANK = { sbd: 0, aud: 1, rough: 2 };
+const playableAt = (sh) => sh.flat.map((x, p) => p).filter((p) => sh.trackAt?.[p] != null);
+const wholeNight = (sh) => ({ tpl: sh.date, items: playableAt(sh).map((p) => ({ name: sh.flat[p].name, date: sh.date, srcPos: p, label: sh.flat[p].setLabel })) });
 function wholeShowOrder(nights, g, weigh) {
   for (const sh of nights) if (!sh.flat) prepareEra({ shows: [sh] });
-  const playable = (sh) => sh.flat.map((x, p) => p).filter((p) => sh.trackAt?.[p] != null);
+  const playable = playableAt;
   const heard = new Set(g.items.map((x) => x.order || x.date));
   let pool = nights.filter((sh) => sh.rec && playable(sh).length >= 4);
   const fresh = pool.filter((sh) => !heard.has(sh.date));
@@ -3128,8 +3142,7 @@ function wholeShowOrder(nights, g, weigh) {
     const best = Math.min(...pool.map((sh) => GRADE_RANK[sh.rec.grade] ?? 2));
     pool = pool.filter((sh) => (GRADE_RANK[sh.rec.grade] ?? 2) === best);
   }
-  const sh = makeRng().weighted(pool, (x) => pickWeight(x, playable(x)[0], null, weigh));
-  return { tpl: sh.date, items: playable(sh).map((p) => ({ name: sh.flat[p].name, date: sh.date, srcPos: p, label: sh.flat[p].setLabel })) };
+  return wholeNight(makeRng().weighted(pool, (x) => pickWeight(x, playable(x)[0], null, weigh)));
 }
 
 /**
@@ -3143,6 +3156,17 @@ function nextShuffleOrder(g) {
   const i = Math.min(tours.length - 1, Math.max(0, Math.round(g.shufClock) || 0));
   const recent = new Set(g.items.slice(-400).map(shuffleKey));
   const weigh = { ...state.era, loved: state.era?.loved || (loved instanceof Promise ? null : loved) };
+  if (g.shufTour) {
+    // a tour in date order: this night (its setlist, or the whole night), then the next; past its last, the year's next tour
+    const nights = tours[i].nights;
+    const k = Math.min(nights.length - 1, Math.max(0, g.shufNight || 0));
+    const night = nights[k];
+    if (!night.flat) prepareEra({ shows: [night] });
+    const r = g.shufWhole ? wholeNight(night)
+      : shuffleOrder(nights, 0, 0, 0, makeRng(), { recent, bestSound: state.bestSound, trims: state.era?.trims, weigh, tpl: night });
+    const last = k + 1 >= nights.length;
+    return { ...r, clock: last ? (i + 1) % tours.length : i, night: last ? 0 : k + 1, dir: 1, items: r.items.map((x) => ({ ...x, order: r.tpl })) };
+  }
   const r = g.shufWhole ? wholeShowOrder(tours[i].nights, g, weigh)
     : shuffleOrder(tours[i].nights, 0, 0, 0, makeRng(), { recent, bestSound: state.bestSound, trims: state.era?.trims, weigh });
   let dir = travel ? (g.shufDir || 1) : 1;
@@ -3190,7 +3214,7 @@ function extendShuffle(tries = 0, ended = false) {
   const r = nextShuffleOrder(g);
   if (!r.items.length) return;
   const list = [...g.items.map((it) => ({ name: it.name, date: it.date, srcPos: it.srcPos, label: it.setLabel, order: it.order })), ...r.items];
-  const ng = shuffleMaker(list, { shufMode: g.shufMode, shufWhole: g.shufWhole, shufBetty: g.shufBetty, shufDir: r.dir, shufClock: r.clock, seed: g.seed })(state.era);
+  const ng = shuffleMaker(list, { shufMode: g.shufMode, shufWhole: g.shufWhole, shufBetty: g.shufBetty, shufTour: g.shufTour, shufNight: r.night ?? 0, shufDir: r.dir, shufClock: r.clock, seed: g.seed })(state.era);
   swapShuffle(ng, ended, () => extendShuffle(tries + 1), tries, 'On Tour: the next running order is lined up');
 }
 
@@ -3242,7 +3266,7 @@ function retuneShuffle(mode, tries = 0, o = shufOpts(mode)) {
   const dir = mode === 'down' ? -1 : 1;
   // through the years: the tour after (or before) the one playing; one year: its first tour
   const day = g.items[entry.items[0]].order || entry.date;
-  let clock = 0;
+  let clock = o.shufTour ? Math.max(0, tours.findIndex((t) => t.name === o.shufTour)) : 0;
   if (travel) {
     const at = tours.findIndex((t) => t.name === tourOf(day));
     if (at >= 0) clock = at + dir;
@@ -3250,10 +3274,13 @@ function retuneShuffle(mode, tries = 0, o = shufOpts(mode)) {
     else clock = tours.findLastIndex((t) => t.nights[0].date < day);
     clock = Math.min(tours.length - 1, Math.max(0, clock < 0 ? (dir > 0 ? tours.length - 1 : 0) : clock));
   }
-  const meta = { shufMode: mode, ...o, shufDir: dir, shufClock: clock, seed: g.seed };
+  // a switch flipped inside the tour that's on carries on from its next night, not its first
+  let night = 0;
+  if (o.shufTour && tours[clock] && tourOf(day) === o.shufTour) night = Math.max(0, tours[clock].nights.findIndex((n) => n.date > day));
+  const meta = { shufMode: mode, ...o, shufNight: night, shufDir: dir, shufClock: clock, seed: g.seed };
   const r = nextShuffleOrder({ items: kept, ...meta });
   if (!r.items.length) return toast("Couldn't line up that part of the tour. Try again.");
-  const ng = shuffleMaker([...kept, ...r.items], { ...meta, shufClock: r.clock, shufDir: r.dir })(state.era);
+  const ng = shuffleMaker([...kept, ...r.items], { ...meta, shufClock: r.clock, shufDir: r.dir, shufNight: r.night ?? 0 })(state.era);
   swapShuffle(ng, false, () => retuneShuffle(mode, tries + 1, o), tries, `On Tour: now ${shuffleLabel(mode)}${o.shufWhole ? ', complete shows' : ''}${o.shufBetty ? ', Betty boards' : ''}, after this song`);
 }
 
@@ -3369,11 +3396,11 @@ function tourHead() {
     const ticks = firsts.map((f) => `<span style="left:${(f.k / n) * 100}%">'${f.key.slice(2, 4)}${f.key.length > 4 ? `–${f.key.slice(-2)}` : ''}</span>`).join('');
     line = `<div class="sh-line" aria-hidden="true"><div class="sh-track"><b style="left:${at}%"></b><em class="${g.shufDir < 0 ? 'back' : ''}" style="left:${at}%"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 8h27M21 2l8 6-8 6"/></svg></em></div><div class="sh-ticks">${ticks}</div></div>`;
   }
-  const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : g.shufBetty ? `Betty boards, ${shuffleLabel(g.shufMode)}` : `${shuffleLabel(g.shufMode)} tours`;
+  const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : g.shufTour ? `In order, night by night${g.shufBetty ? ', Betty boards' : ''}` : g.shufBetty ? `Betty boards, ${shuffleLabel(g.shufMode)}` : `${shuffleLabel(g.shufMode)} tours`;
   const wait = `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`;
   // which real tour it's on (owner, Dec 21), and the night whose running order plays
   const tour = ord ? `<p class="sh-tour">${esc(tourName(tourOf(ord.date)))}</p>` : '';
-  const order = `<p class="sh-order">${ord ? `${g.shufWhole ? 'The complete show' : 'The setlist from'} ${fmtDate(ord.date)}, ${esc(shortVenue(ord.venue))} · ` : ''}${heading.replace(/^H/, ord ? 'h' : 'H').replace(/^S/, ord ? 's' : 'S')}</p>`;
+  const order = `<p class="sh-order">${ord ? `${g.shufWhole ? 'The complete show' : 'The setlist from'} ${fmtDate(ord.date)}, ${esc(shortVenue(ord.venue))} · ` : ''}${ord && !/^\d/.test(heading) ? heading[0].toLowerCase() + heading.slice(1) : heading}</p>`;
   // the song on now and its night, small, opening Playing (owner, Dec 21: the page shows it without competing with Playing)
   const src = showByDate(entry.date);
   const now = `<div class="sh-now">
@@ -3386,10 +3413,18 @@ function tourHead() {
 function shuffleStart(playing) {
   const m = playing ? state.ghost.shufMode : state.shuffleMode;
   const whole = playing ? !!state.ghost.shufWhole : state.shufWhole;
+  const tourOn = playing ? state.ghost.shufTour || null : pickedTour(m);
+  const yTours = tourYearOk(m) ? tourList(m) : [];
+  const one = yearsOf(m).length === 1;
+  const tLabel = (n) => (one ? n.replace(/ \d{4}$/, '') : n);
+  const tBtn = (n, txt) => `<button class="chip ${tourOn === n ? 'on' : ''}" data-action="shuffle-tour" data-tour="${n ? esc(n) : ''}" aria-pressed="${tourOn === n}">${esc(txt)}</button>`;
+  const tourPick = yTours.length > 1 ? `<p class="sh-eye sh-eye2">Pick a tour</p>
+    <div class="chips sh-chips">${tBtn(null, `All of ${shuffleLabel(m)}`)}${yTours.map((t) => tBtn(t.name, tLabel(t.name))).join('')}</div>
+    <p class="sh-note">${tourOn ? `The ${tourName(tourOn)} in order, one night to the next, then the year's next tour.` : "The year's tours in turn."}</p>` : '';
   const betty = playing ? !!state.ghost.shufBetty : state.shufBetty && bettyOk(m);
   const nB = bettyOk(m) && m !== 'up' && m !== 'down' ? (eras[m]?.shows || []).filter((x) => x.rec?.betty).length : 0;
   const switches = `<div class="sh-switches">
-    <div class="sh-sw"><div><p class="sh-eye">Complete shows</p><p>${whole ? 'Whole real shows, start to finish, one after another. A new night at random each time.' : 'Off: real setlists, every song from another night.'}</p></div>
+    <div class="sh-sw"><div><p class="sh-eye">Complete shows</p><p>${whole ? `Whole real shows, start to finish, one after another. ${tourOn ? 'One night to the next.' : 'A new night at random each time.'}` : 'Off: real setlists, every song from another night.'}</p></div>
       <label class="switch"><input type="checkbox" data-action="shuffle-whole" ${whole ? 'checked' : ''} aria-label="Complete shows"><span></span></label></div>
     ${bettyOk(m) ? `<div class="sh-sw"><div><p class="sh-eye sh-betty">Betty boards only</p><p>Only nights on Betty Cantor-Jackson's boards${nB ? `: ${nB} in ${m}` : ''}.</p></div>
       <label class="switch"><input type="checkbox" data-action="shuffle-betty" ${betty ? 'checked' : ''} aria-label="Betty boards only"><span></span></label></div>` : ''}
@@ -3405,9 +3440,10 @@ function shuffleStart(playing) {
     <p class="sh-note">Tour by tour, from one end to the other. Each tour plays one of its nights${whole ? ', start to finish' : ', every song from another night of that tour'}.</p>
     <p class="sh-eye sh-eye2">Or stay in one year</p>
     <div class="chips sh-chips">${chips}</div>
+    ${tourPick}
     ${switches}
     ${playing
-    ? `<p class="sh-note sh-after">Tap a direction, a year or a switch to change the tour; the song playing finishes first.</p>
+    ? `<p class="sh-note sh-after">Tap a direction, a year, a tour or a switch to change it; the song playing finishes first.</p>
     <p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
     ${state.mix ? `<div class="sh-foot center">${backToShowButton()}</div>` : ''}`
     : `<button class="btn-play sh-start" data-action="shuffle-start">${icon('tour')}<span>Go on tour</span></button>`}
@@ -3516,7 +3552,7 @@ function toggleTour() {
 }
 /** Played back, a kept tour rolls on with the tour after the last one in it. */
 function tourMeta(g, items) {
-  const tours = tourList(g.shufMode, optsOf(g));
+  const tours = tourList(g.shufMode, { ...optsOf(g), byTour: false });
   const travel = g.shufMode === 'up' || g.shufMode === 'down';
   let dir = travel ? (g.shufMode === 'down' ? -1 : 1) : 1;
   const lastDay = items.at(-1).order || items.at(-1).date;
@@ -3525,7 +3561,7 @@ function tourMeta(g, items) {
   if (travel && (clock < 0 || clock > tours.length - 1)) { dir = -dir; clock = at + dir; }
   if (!travel) clock = (at + 1) % Math.max(1, tours.length);
   clock = Math.min(Math.max(0, tours.length - 1), Math.max(0, clock));
-  return { shufMode: g.shufMode, shufWhole: !!g.shufWhole, shufBetty: !!g.shufBetty, shufDir: dir, shufClock: clock, seed: g.seed };
+  return { shufMode: g.shufMode, shufWhole: !!g.shufWhole, shufBetty: !!g.shufBetty, shufTour: null, shufDir: dir, shufClock: clock, seed: g.seed };
 }
 /** The running orders a tour's songs follow, in order: { order (the real night's date), n songs, done (played through) }. */
 function tourShows(items, upTo = items.length) {
@@ -4105,6 +4141,7 @@ document.addEventListener('click', async (ev) => {
       if (touring && state.ghost.shufMode === el.dataset.mode) return;
       state.shuffleMode = el.dataset.mode;
       try { localStorage.setItem(LS_SHUFFLE, JSON.stringify(state.shuffleMode)); } catch {}
+      if (state.shufTour && !pickedTour(el.dataset.mode)) { state.shufTour = null; try { localStorage.setItem(LS_SHUF_TOUR, 'null'); } catch {} }
       if (touring) {
         retuneShuffle(el.dataset.mode);
         const md = el.dataset.mode;
@@ -4113,6 +4150,19 @@ document.addEventListener('click', async (ev) => {
       return render();
     }
     case 'shuffle-start': return startShuffle();
+    case 'shuffle-tour': {
+      const t = el.dataset.tour || null;
+      const g = state.ghost;
+      const touring = g?.shuffle && (state.cur >= 0 || state.resume);
+      if (touring && (g.shufTour || null) === t) return;
+      state.shufTour = t;
+      try { localStorage.setItem(LS_SHUF_TOUR, JSON.stringify(t)); } catch {}
+      if (touring) {
+        retuneShuffle(g.shufMode, 0, { ...shufOpts(g.shufMode, g.shufWhole, g.shufBetty, t) });
+        toast(t ? `After this song: the ${tourName(t)}, night by night.` : `After this song: all of ${shuffleLabel(g.shufMode)}.`);
+      } else prepShuffle().catch(() => {});
+      return render();
+    }
     case 'heart-to-wish':
       if (!state.wish.items.length) return heartToWish(+el.dataset.i);
       state.heartsOne = +el.dataset.i;
@@ -4482,7 +4532,7 @@ document.addEventListener('change', (ev) => {
     const g = state.ghost;
     if (g?.shuffle && (state.cur >= 0 || state.resume)) {
       // while touring: the song on now finishes, then the tour goes the new way
-      const o = { ...shufOpts(g.shufMode, g.shufWhole, g.shufBetty), ...(whole ? { shufWhole: ev.target.checked } : { shufBetty: ev.target.checked && bettyOk(g.shufMode) }) };
+      const o = { ...shufOpts(g.shufMode, g.shufWhole, g.shufBetty, g.shufTour), ...(whole ? { shufWhole: ev.target.checked } : { shufBetty: ev.target.checked && bettyOk(g.shufMode) }) };
       retuneShuffle(g.shufMode, 0, o);
       toast(whole ? (ev.target.checked ? 'After this song: complete shows, one after another.' : 'After this song: real setlists, every song from another night.')
         : (ev.target.checked ? "After this song: only Betty's boards." : 'After this song: every night again.'));

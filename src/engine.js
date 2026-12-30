@@ -687,12 +687,13 @@ const SHUFFLE_SKIP = /^(drums|space|rhythm devils|tuning)$/i; // nights either s
  * `step`: nights the clock moves per song. `recent`: "date:pos" keys heard lately, avoided while others exist.
  * Returns { tpl, items: [{ name, date, srcPos, label }], clock, dir }.
  */
-export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent = new Set(), bestSound = true, trims = null, weigh = null } = {}) {
+export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent = new Set(), bestSound = true, trims = null, weigh = null, tpl: forced = null } = {}) {
   for (const s of nights) if (!s.flat) prepareEra({ shows: [s] });
   const n = nights.length;
   const near = (c, w) => (dir === 0 ? nights : nights.slice(Math.max(0, Math.round(c) - w), Math.min(n, Math.round(c) + w + 1)));
   const tpls = near(clock, 6).filter((s) => s.flat.length >= 8);
-  const tpl = rng.pick(tpls.length ? tpls : near(clock, 6));
+  // a tour played in order gives the night whose setlist plays (owner, Dec 30: Pick a tour)
+  const tpl = forced || rng.pick(tpls.length ? tpls : near(clock, 6));
   const items = [];
   let c = clock;
   let d = dir;

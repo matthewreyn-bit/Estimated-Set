@@ -1545,3 +1545,5 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .sh-sw p:not(.sh-eye) { margin: 0; font: 600 15px/1.3 var(--body); color: #3b4252; }
 .sh-sw .sh-betty { color: #b8860b; }
 .sh-sw .switch { flex: none; }
+/* the chosen year and tour on the On Tour card fill in dark, like the direction buttons (owner, Dec 30) */
+.sh-card .chip.on { background: var(--deep); color: #fff; border-color: var(--deep); }
