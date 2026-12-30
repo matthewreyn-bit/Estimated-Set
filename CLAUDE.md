@@ -1461,6 +1461,8 @@ Done:
   the magic kept.", which read as unfinished; "kept the magic" also declined).
 - About vision (owner, Dec 30): "Those nights were one of a kind, gone the moment…" ("magic" once, in "caught the magic"); the
   Welcome card the same (key bumped to welcomed-9).
+- About (owner, Dec 30): "So what if, like a dream, a whole year of those tapes folded into one show?" and the third paragraph
+  opens "Lunacy, right? We know it's not how the tapes were meant to be heard. But as a rabbit hole, it's pretty fun."
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
