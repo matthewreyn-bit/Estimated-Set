@@ -728,7 +728,14 @@ export function shuffleOrder(nights, clock, dir, step, rng = makeRng(), { recent
       // after the sound grade, never instead of it: weighed by crowd before the song and how loved the night is
       if (cands.length) { found = rng.weighted(cands, (c) => pickWeight(c.show, c.q, trims, weigh || {})); break; }
     }
-    if (!found) continue; // no night close enough played it on its own track (next chunk)
+    // no other night of the tour has it on its own track (a small tour like Egypt '78): the setlist's own night, so the
+    // setlist isn't left with a song or two (owner, Dec 31)
+    if (!found) {
+      const own = [];
+      tpl.flat.forEach((x, q) => { if (x.name === names[0] && playsRunAt(tpl, q, names)) own.push({ show: tpl, q }); });
+      if (own.length) found = own[0];
+    }
+    if (!found) continue; // not even there on its own track (next chunk)
     names.forEach((name, k) => items.push({ name, date: found.show.date, srcPos: found.q + k, label }));
     recent.add(`${found.show.date}:${found.q}`);
     if (d) {

@@ -548,9 +548,15 @@ let lastPosSave = -1e9;
 function savePosition() {
   lastPosSave = performance.now();
   const c = player.current;
-  if (!c || !state.ghost) return;
+  if (!state.ghost) return;
   const { template: tpl, seed } = state.ghost;
-  try { localStorage.setItem(LS_POS, JSON.stringify({ tpl, seed, entry: c.entry, file: c.file, t: Math.floor(player.time().t) })); } catch {}
+  // the place the screens show (owner, Dec 31: after a new tour was picked, a reload came back on the old song, its setlist
+  // cut short): a paused place moved to the new first song, or a new tour's first song still blending in
+  const w = !state.playing && state.resume ? state.resume
+    : state.coming != null && performance.now() < state.comingUntil ? { entry: state.coming, file: 0, t: 0 }
+    : c ? { entry: c.entry, file: c.file, t: Math.floor(player.time().t) } : null;
+  if (!w) return;
+  try { localStorage.setItem(LS_POS, JSON.stringify({ tpl, seed, entry: w.entry, file: w.file, t: w.t })); } catch {}
 }
 function clearPosition() {
   try { localStorage.removeItem(LS_POS); } catch {}
@@ -3229,10 +3235,14 @@ function nextShuffleOrder(g) {
 
 /** A setlist of the tour not followed lately (never the same one twice in a row), if there is one; else the engine picks. */
 function freshSetlist(nights, g) {
-  const used = new Set(g.items.slice(-600).map((x) => x.order).filter(Boolean));
-  const pool = nights.filter((n) => !used.has(n.date) && n.flat?.length !== 0);
-  if (!pool.length) return null;
-  const sh = pool[Math.floor(Math.random() * pool.length)];
+  const last = new Map();
+  g.items.forEach((x, k) => x.order && last.set(x.order, k));
+  const ok = nights.filter((n) => n.flat?.length !== 0);
+  const pool = ok.filter((n) => !last.has(n.date));
+  // every setlist of the tour followed already: the one followed longest ago (a small tour no longer repeats one)
+  const sh = pool.length ? pool[Math.floor(Math.random() * pool.length)]
+    : ok.slice().sort((a, b) => last.get(a.date) - last.get(b.date))[0];
+  if (!sh) return null;
   if (!sh.flat) prepareEra({ shows: [sh] });
   return sh;
 }
@@ -3667,7 +3677,13 @@ function nightSetlist(g, q, now) {
   let h = `<p class="tl-h">${g.shufWhole ? 'The setlist' : `The setlist from ${fmtDate(here)}`}</p><div class="tl-rule"></div>`;
   let lab = null;
   let n = 0;
-  for (let k = a; k <= b; k++) {
+  // Shuffle shows only the song on now and the next two (owner, Dec 31: it's shuffle, not the whole setlist); numbers and
+  // set labels still count from the setlist's start. Complete shows keep the whole setlist.
+  const from = g.shufWhole ? a : now;
+  const to = g.shufWhole ? b : Math.min(b, now + 2);
+  for (let k = a; k < from; k++) { const l = g.items[q[k].items[0]].setLabel; if (l && l !== lab) { lab = l; n = 0; } n++; }
+  if (!g.shufWhole && lab) h += `<p class="tl-set">${esc(lab)}</p>`;
+  for (let k = from; k <= to; k++) {
     const l = g.items[q[k].items[0]].setLabel;
     if (l && l !== lab) { lab = l; n = 0; h += `<p class="tl-set">${esc(l)}</p>`; }
     n++; // numbered within each set, like the count at the top
@@ -3679,7 +3695,7 @@ function nightSetlist(g, q, now) {
       return `<small>${sh?.venue ? `${esc(shortVenue(sh.venue))} · ` : ''}${fmtDate(q[k].date)}</small>`;
     })()}</span></div>`;
   }
-  const nx = q[b + 1] && showByDate(nightOf(b + 1));
+  const nx = (g.shufWhole || to === b) && q[b + 1] && showByDate(nightOf(b + 1));
   // tap the next show to start it from its first song (owner, Dec 31)
   if (nx) h += `<p class="tl-h tl-next">${g.shufWhole ? 'Next show' : 'Next setlist'}</p><div class="tl-rule"></div><button class="tl-nextshow" data-action="tour-jump" data-e="${b + 1}">${fmtDate(nx.date)} · ${esc(nx.venue)}, ${esc(place(nx))}</button>`;
   // Save this tour stays for Shuffle (no saving complete original nights, owner, Dec 21)

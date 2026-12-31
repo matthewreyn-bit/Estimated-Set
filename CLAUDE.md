@@ -1609,6 +1609,13 @@ Done:
 - About and Welcome wording (owner, Dec 31): "...and the boys finding their way into the next song." (was "the band finding its
   way", both places); About then "Stitching tapes from different nights isn't always seamless, so we're smoothing out the rough
   spots as we go." (was only "We're smoothing out the rough spots as we go.", abrupt).
+- **Shuffle on Playing shows three songs** (owner, Dec 31): the song on now and the next two of the setlist (numbers and set
+  labels count from its start); "Next setlist" shows once the last song of the setlist is among them. Complete shows keep the
+  whole setlist. Same day: (a) `savePosition` saves the place the screens show (a paused place moved to a new tour's first
+  song, or `state.coming`), not the old song still in the player: a reload after picking a tour came back on the old song
+  with a one-song setlist (owner's screenshot, 4/12/78). (b) `freshSetlist`: once every setlist of a tour was followed, the
+  one followed longest ago (Betty 1978 repeated 4/7 and 6/4). (c) engine `shuffleOrder`: a song no other night of the tour
+  has on its own track comes from the setlist's own night instead of being dropped (Egypt '78 setlists had 1-2 songs).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
