@@ -1557,6 +1557,12 @@ Done:
   12/28…; switching a rebuilt tour to Complete shows starts at 2/26/77.
 - Complete show setlist on Playing shows one set at a time (owner, Dec 31): Set 1 while it plays, then Set 2 with the encore (and any Set 3); "Next show" stays below. Songs are numbered within each set, and the top reads
   "Set 2 · Song 3 of 9" (the encore counts on its own: "Encore · Song 1 of 1").
+- **Complete shows keep date order through changes** (owner, Dec 31: on 7/7/78 the setlist showed only Jack Straw and "Next
+  show 4/7/78"): a retune while touring (Betty switch, What to play) restarted at the year's/tour's first show, cutting the
+  night after the song on. Now only a year or tour just tapped starts at its first show (`restart` in the options to
+  `retuneShuffle`); any other change carries on with the next night in date order. `changeNow` waits at most 8 s for the
+  new song's opening, then loads it from the Archive (it could otherwise wait to the song's end, leaving the cut night on
+  screen). Natural order checked: Summer tour 1978 6/25 > 7/1 > 7/3 > 7/5 > 7/7 > 7/8 > 8/30…. Tester mode changes nothing shown.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

@@ -3248,9 +3248,11 @@ function extendShuffle(tries = 0, ended = false) {
 let nowTimer = 0;
 function changeNow(i) {
   clearTimeout(nowTimer);
+  const t0 = performance.now();
   const go = () => {
     if (!state.ghost?.shuffle || !state.playing || !state.queue[i] || state.cur >= i || (player.current?.entry ?? -1) >= i) return;
-    if (!player.openingReady?.(i)) { nowTimer = setTimeout(go, 250); return; }
+    // up to 8 s for the opening to reach memory (usually ~1 s); then it loads from the Archive rather than wait for the song's end
+    if (!player.openingReady?.(i) && performance.now() - t0 < 8000) { nowTimer = setTimeout(go, 250); return; }
     player.play(i, 0, null, { blend: 2 });
   };
   go();
@@ -3299,7 +3301,7 @@ function setShufSwitch(whole, v) {
   const g = state.ghost;
   if (g?.shuffle && (state.cur >= 0 || state.resume)) {
     // while touring: the song on now finishes, then the tour goes the new way
-    const o = whole ? shufOpts(g.shufMode, v, g.shufBetty, state.shufTour) : { ...shufOpts(g.shufMode, g.shufWhole, v, g.shufTour), keepPlace: true };
+    const o = whole ? shufOpts(g.shufMode, v, g.shufBetty, state.shufTour) : shufOpts(g.shufMode, g.shufWhole, v, g.shufTour);
     retuneShuffle(g.shufMode, 0, o);
     toast(whole ? (v ? 'Now: complete shows, one after another.' : 'Now: rebuilt setlists, every song from another night.')
       : (v ? "Now: only Betty's boards." : 'Now: every night again.'));
@@ -3332,9 +3334,10 @@ function retuneShuffle(mode, tries = 0, o = shufOpts(mode), now = true) {
   let night = 0;
   if (o.shufTour && tours[clock] && tourOf(day) === o.shufTour) night = Math.max(0, tours[clock].nights.findIndex((n) => n.date > day));
   const meta = { shufMode: mode, ...o, shufNight: night, shufDir: dir, shufClock: clock, seed: g.seed };
-  // complete shows start from the tour picked, or the year's first show; through the years, the next night on (owner, Dec 31)
-  delete meta.keepPlace;
-  const from = o.shufWhole && !o.keepPlace ? (o.shufTour ? tours[clock]?.nights[0]?.date : !travel ? tours[0]?.nights[0]?.date : null) : null;
+  // complete shows: a tour or year just picked starts at its first show; any other change carries on from the next night
+  // in date order (owner, Dec 31: 7/7/78 was followed by 4/7/78 after a switch restarted the year)
+  delete meta.restart;
+  const from = o.shufWhole && o.restart ? (o.shufTour ? tours[clock]?.nights[0]?.date : !travel ? tours[0]?.nights[0]?.date : null) : null;
   const r = nextShuffleOrder({ items: kept, ...meta, shufFrom: from || null });
   if (!r.items.length) return toast("Couldn't line up that part of the tour. Try again.");
   const ng = shuffleMaker([...kept, ...r.items], { ...meta, shufClock: r.clock, shufDir: r.dir, shufNight: r.night ?? 0 })(state.era);
@@ -4254,7 +4257,7 @@ document.addEventListener('click', async (ev) => {
       try { localStorage.setItem(LS_SHUFFLE, JSON.stringify(state.shuffleMode)); } catch {}
       if (state.shufTour && !pickedTour(el.dataset.mode)) { state.shufTour = null; try { localStorage.setItem(LS_SHUF_TOUR, 'null'); } catch {} }
       if (touring) {
-        retuneShuffle(el.dataset.mode);
+        retuneShuffle(el.dataset.mode, 0, { ...shufOpts(el.dataset.mode), restart: true });
         const md = el.dataset.mode;
         toast(`Now the tour ${md === 'up' ? `heads toward ${readyYears().at(-1)}` : md === 'down' ? `heads toward ${readyYears()[0]}` : `stays in ${shuffleLabel(md)}`}.`);
       }
@@ -4276,7 +4279,7 @@ document.addEventListener('click', async (ev) => {
       state.shufTour = t;
       try { localStorage.setItem(LS_SHUF_TOUR, JSON.stringify(t)); } catch {}
       if (touring) {
-        retuneShuffle(g.shufMode, 0, { ...shufOpts(g.shufMode, g.shufWhole, g.shufBetty, t) });
+        retuneShuffle(g.shufMode, 0, { ...shufOpts(g.shufMode, g.shufWhole, g.shufBetty, t), restart: true });
         toast(t ? `Now: the ${tourName(t)}, night by night.` : `Now: all of ${shuffleLabel(g.shufMode)}.`);
       } else prepShuffle().catch(() => {});
       return render();
