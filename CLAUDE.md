@@ -1569,6 +1569,16 @@ Done:
   guard on `player.current` only; plain load after 8 s). Paused: the place moves to it, so Play starts there. "Next show" is a
   button (`tour-jump` to that show's first song), plain text like other tappable rows (red › taken off, owner). Fake-tape test: screen changed within 0.1 s, sound blended from memory
   at 1.5 s; with the fake Archive stalling, the 8 s fallback loaded plainly (4 s of silence).
+- **On Tour: Shuffle by default, gentle drift** (owner, Dec 31, mockup approved; name "Shuffle" for now, "Rebuilt shows"
+  offered): "What to play" is Shuffle / Complete shows, and On Tour opens on Shuffle at every app start (`state.shufWhole =
+  false`, the stored choice no longer read). Shuffle follows one real setlist at a time (segues whole, no Drums/Space), every
+  song from another night of its tour; Pick a tour shows for both modes (`shufOpts` gives `shufTour` either way: that tour's
+  setlists in date order, then the year's next tour). One year, no tour: a setlist from each tour in turn, not one followed
+  lately (`freshSetlist`, never the same twice in a row). Through the years drifts (`step` in nextShuffleOrder: 20% the same
+  tour again, 55% the next, 18% two on, 7% one back; turns at the ends). Playing: "Spring tour 1977 · Shuffle", "Setlist from
+  3/18/77 · Winterland", the song's own night as before, Save this tour, then "The setlist from 3/18/77" (`nightSetlist`, each
+  row "from <date>", tappable) and "Next setlist <date · venue>" once lined up. Tested: Spring tour 1977 setlists 3/18 > 3/19 >
+  3/20 > 4/22…; 1972 → 1978 drifted 3/22/72 > 5/18/72 > 8/22/72 > 10/24/72 > 5/13/73 > 3/15/73 …
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
