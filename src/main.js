@@ -3505,13 +3505,13 @@ function shuffleCard(onPlaying = false) {
   return `
   <section class="card label sh-card">
     ${roadIcon(84).replace('class="road"', 'class="road sh-road"')}
-    <p class="sh-eye center">${g.shufWhole && it.order ? `${esc(tourOf(it.order))} tour · Complete show` : `On Tour${it.order ? ` · ${esc(tourOf(it.order))}` : ''}`}</p>
+    <p class="sh-eye center">${g.shufWhole && it.order ? `${esc(tourOf(it.order))} tour` : `On Tour${it.order ? ` · ${esc(tourOf(it.order))}` : ''}`}</p>
     ${g.shufWhole ? nightTop(g, entry, src)
     : it.order && showByDate(it.order) ? `<p class="sh-based">Setlist from ${fmtDate(it.order)} · ${esc(shortVenue(showByDate(it.order).venue))}</p>` : ''}
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
     ${g.shufWhole ? '' : `<p class="sh-date">${fmtDate(src.date)}</p>
     <p class="sh-venue">${esc(src.venue)}</p>
-    <p class="sh-city">${esc(place(src))}${kind ? ` <span class="sh-kind">${kind}</span>` : ''}</p>`}
+    <p class="sh-city">${esc(place(src))}${kind ? ` <span class="sh-kind">· ${kind}</span>` : ''}</p>`}
     ${g.shufWhole ? '' : `<button class="sh-link" data-action="after-night" data-date="${src.date}" data-pos="${it.srcPos}">Complete show ›</button>`}
     ${wait}
     <input type="range" id="progress" class="progress" min="0" max="1" step="0.1" value="0" aria-label="Seek">
@@ -3538,7 +3538,8 @@ function nightTop(g, entry, src) {
   return `<div class="sh-night">
       <p class="sh-night-date">${fmtDate(src.date)}</p>
       <p class="sh-night-venue">${esc(src.venue)}</p>
-      <p class="sh-night-city">${esc(place(src))}${kind ? ` <span class="sh-kind">${kind}</span>` : ''}</p>
+      <p class="sh-night-city">${esc(place(src))}</p>
+      <p class="sh-night-what">Complete show${kind ? ` · ${kind}` : ''}</p>
       <p class="sh-night-pos">${lab ? `${esc(lab)} · ` : ''}Song ${k - a + 1} of ${b - a + 1}</p>
     </div>`;
 }

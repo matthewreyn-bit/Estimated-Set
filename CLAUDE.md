@@ -1539,6 +1539,10 @@ Done:
   "it starts right away". Tested (fake tapes, iPhone path, lead.cjs MODE=tour): year tap and Complete shows tap each
   changed in ~2 s, blended from memory, no silence.
 - Playing a complete show on tour: the top line reads "Spring 1977 tour · Complete show" (owner's pick 1, Dec 31; "On Tour ·" dropped, the road icon says it). Rebuilt setlists keep "On Tour · Spring 1977".
+- **Tape type in dark blue words, no pill** (owner's pick C, Dec 31: the navy SOUNDBOARD pill looked like a button): a
+  complete show on tour reads "Spring 1977 tour" on top (one line now), then date, venue, city, then "Complete show ·
+  Soundboard" (`.sh-night-what`), then "Set 1 · Song 1 of 20". Rebuilt setlists' card: "Springfield, MA · SOUNDBOARD"
+  (`.sh-kind`, plain navy typewriter), like the plain tape type elsewhere on Playing (`.rec-kind`).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

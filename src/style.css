@@ -1027,8 +1027,7 @@ body.typing #view { padding-bottom: 75vh; }
 .sh-date { font: 700 34px/1 var(--type); color: var(--deep); margin: 18px 0 6px; letter-spacing: 1px; }
 .sh-venue { font: 600 18px/1.3 var(--display); color: var(--ink); margin: 0; }
 .sh-city { font: 400 15px var(--type); color: var(--muted); margin: 4px 0 0; }
-.sh-kind { display: inline-block; font: 700 11px var(--type); letter-spacing: 1px; text-transform: uppercase; color: #fff; background: var(--deep);
-  padding: 3px 8px; border-radius: 10px; margin-left: 6px; vertical-align: 2px; }
+.sh-kind { font: 700 12px var(--type); letter-spacing: 1.5px; text-transform: uppercase; color: var(--deep); margin-left: 2px; }
 .sh-link, .sh-change { display: inline-block; margin-top: 14px; padding: 4px 0; background: none; border: 0; font: 700 13px var(--type); color: var(--red);
   text-decoration: underline dotted; text-underline-offset: 4px; letter-spacing: 0.5px; text-transform: uppercase; text-align: left; }
 .sh-change { color: var(--deep); }
@@ -1558,3 +1557,5 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 /* the switch's off track shows on the white card (owner, Dec 30: Betty boards only didn't look tappable) */
 .sh-card .switch span { background: #c9ced8; }
 .sh-card .switch input:checked + span { background: var(--red); }
+/* a complete show's "Complete show · Soundboard" line under the city, dark blue words, no pill (owner's pick C, Dec 31) */
+.sh-night .sh-night-what { margin-top: 4px; font: 700 12px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--deep); }
