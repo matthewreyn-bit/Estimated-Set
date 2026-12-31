@@ -1583,6 +1583,13 @@ Done:
   the tours. Just press play." (was "Shuffle, back from its first show. Real setlists, songs from any night.")
 - **Shuffle setlist rows name their night** (owner, Dec 31): under each song "Winterland · 6/8/77" (was "from 6/8/77"),
   plain grey text, not tappable (a tappable version was built, then dropped: Complete show › at the top already opens it).
+- **Discovery ideas kept for later** (owner, Dec 31: "keep the rest should I ever come back to a question like this"; light,
+  never official, one line at most per screen, nothing that grades the music): (1) a true song fact under the title on
+  Playing ("Played 51 times in 1977", "Back after three years off"), from setlists.json, limited to our years; (3) "Night 12
+  of 28 on the Spring tour 1977" under the venue in Complete shows; (4) "Nights like this" when a complete show ends: two
+  nearby nights of the tour, one a hidden gem, as taps; (5) "Nights you've heard" on Saved: the real nights your songs came
+  from, each opening its complete show. (2) "Hidden gem" label (`nightTier` 'gem') was mocked first (A: gold typewriter line
+  under the city; B: gold rayed pill above the date).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
