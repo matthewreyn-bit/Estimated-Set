@@ -1639,6 +1639,11 @@ Done:
   in 1977/1978. A message for 5 s (`bettyNote`, replaces the "Now the tour…" toast): "No Betty boards from 1974, so Betty
   boards only is off for now. It's back on in 1977 and 1978." / "Betty's boards are mostly from 1977 and 1978, so Betty boards
   only is off for Through the years. It's back on in 1977 and 1978." A pop-up with choices was mocked and declined.
+- **Progress bar: sideways drags only** (owner, Dec 31: a tap or a scroll swipe near it moved the song): a finger on the
+  bar does nothing until it has moved 10 px more sideways than up/down (`BAR_SLOP`); then the spot follows it and the song
+  moves on lifting. A tap or a vertical swipe leaves the song alone, and the page scrolls (`touch-action: pan-y`; the
+  touchstart block is gone). The phone's own slider `input`/`change` within 1.5 s of a touch on the bar is ignored
+  (`touchedBar`). Tested with touch events: tap 0 seeks, scroll swipe 0, sideways drag 1.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

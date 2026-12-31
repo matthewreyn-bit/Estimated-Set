@@ -4812,6 +4812,8 @@ function refreshPart(sel) {
 document.addEventListener('input', (ev) => {
   const a = ev.target.dataset.action;
   if (ev.target.id === 'progress') {
+    // the phone's own slider moving under a touch that isn't a sideways drag (a tap, a scroll): put the spot back
+    if (touchedBar()) { updateProgress(); return; }
     scrubbing = true;
     const bar = ev.target;
     const d = +bar.max;
@@ -4831,7 +4833,7 @@ document.addEventListener('input', (ev) => {
 });
 
 document.addEventListener('change', (ev) => {
-  if (ev.target.id !== 'progress' || barDrag) return; // a finger on the bar seeks on lifting (below)
+  if (ev.target.id !== 'progress' || barDrag || touchedBar()) return; // a finger on the bar seeks on lifting (below)
   scrubbing = false;
   player.seek(+ev.target.value);
   updateProgress();
@@ -4851,33 +4853,44 @@ const barShow = (bar, v) => {
   const tn = $('#t-now');
   if (tn) tn.textContent = fmtTime(v);
 };
+// Only a sideways drag moves the song (owner, Dec 31: a tap or a scroll swipe that happened to start on the bar moved it):
+// a finger on the bar waits; once it has moved 10 px more sideways than up or down the spot follows it, and the song moves
+// when it lifts. A tap, or a swipe up or down, does nothing to the song (the page scrolls: `touch-action: pan-y`).
+const BAR_SLOP = 10;
+let barTouchAt = -1e9;
+const touchedBar = () => performance.now() - barTouchAt < 1500; // a finger was on the bar just now (not the keyboard)
 document.addEventListener('pointerdown', (ev) => {
   const bar = ev.target;
   if (bar.id !== 'progress' || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-  ev.preventDefault();
-  try { bar.setPointerCapture(ev.pointerId); } catch {}
-  barDrag = { id: ev.pointerId, bar };
-  scrubbing = true;
-  barShow(bar, barValue(bar, ev.clientX));
+  barDrag = { id: ev.pointerId, bar, x: ev.clientX, y: ev.clientY, on: false };
+  barTouchAt = performance.now();
 }, true);
 document.addEventListener('pointermove', (ev) => {
   if (!barDrag || ev.pointerId !== barDrag.id) return;
+  if (!barDrag.on) {
+    const dx = Math.abs(ev.clientX - barDrag.x);
+    const dy = Math.abs(ev.clientY - barDrag.y);
+    if (dy > BAR_SLOP && dy >= dx) { barDrag = null; return; } // a scroll: leave the song alone
+    if (dx < BAR_SLOP || dx < dy) return;
+    barDrag.on = true;
+    scrubbing = true;
+    try { barDrag.bar.setPointerCapture(ev.pointerId); } catch {}
+  }
   ev.preventDefault();
   barShow(barDrag.bar, barValue(barDrag.bar, ev.clientX));
 }, true);
 for (const end of ['pointerup', 'pointercancel']) {
   document.addEventListener(end, (ev) => {
     if (!barDrag || ev.pointerId !== barDrag.id) return;
-    const { bar } = barDrag;
-    const v = end === 'pointerup' ? barValue(bar, ev.clientX) : null;
+    const { bar, on } = barDrag;
+    barTouchAt = performance.now();
+    const v = on && end === 'pointerup' ? barValue(bar, ev.clientX) : null;
     barDrag = null;
     scrubbing = false;
     if (v != null && bar.isConnected) player.seek(v);
     updateProgress();
   }, true);
 }
-// the phone's own slider handling stays out of it (it would scroll the page or move the dot its own way)
-document.addEventListener('touchstart', (ev) => { if (ev.target.id === 'progress') ev.preventDefault(); }, { capture: true, passive: false });
 
 // -------------------------------------------------------------------- boot ---
 /**
