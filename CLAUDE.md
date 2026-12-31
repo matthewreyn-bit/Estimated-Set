@@ -1639,6 +1639,8 @@ Done:
   in 1977/1978. A message for 5 s (`bettyNote`, replaces the "Now the tour…" toast): "No Betty boards from 1974, so Betty
   boards only is off for now. It's back on in 1977 and 1978." / "Betty's boards are mostly from 1977 and 1978, so Betty boards
   only is off for Through the years. It's back on in 1977 and 1978." A pop-up with choices was mocked and declined.
+  The On Tour switch shows only for 1977 and 1978 (hidden for Through the years and 1972-76; owner, Dec 31: "keep it hidden",
+  after being offered an always-visible switch). The Miracle Set's own Betty switch is separate and unchanged.
 - **Progress bar: sideways drags only** (owner, Dec 31: a tap or a scroll swipe near it moved the song): a finger on the
   bar does nothing until it has moved 10 px more sideways than up/down (`BAR_SLOP`); then the spot follows it and the song
   moves on lifting. A tap or a vertical swipe leaves the song alone, and the page scrolls (`touch-action: pan-y`; the
