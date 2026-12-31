@@ -3103,8 +3103,9 @@ function tourOfIn(sh, date) {
   if (m < 9) return `Summer ${y}`;
   return `Fall ${y}`;
 }
-/** "Spring 1977 tour", "Europe '72 tour", "the New Year's run 1977". */
-const tourName = (t) => (/^Betty/.test(t) ? t : /^New Year/.test(t) ? t.replace(/^New/, "the New") : `${t} tour`);
+/** "Spring tour 1977", "Europe '72 tour", "the New Year's run 1977". */
+// "Spring tour 1977", the way heads say it (owner, Dec 31); "Europe '72 tour", "the New Year's run 1977"
+const tourName = (t) => (/^Betty/.test(t) ? t : /^New Year/.test(t) ? t.replace(/^New/, "the New") : /^(Winter|Spring|Summer|Fall) \d{4}$/.test(t) ? t.replace(' ', ' tour ') : `${t} tour`);
 /** The tours a mode visits, in date order: [{ name, nights }]. */
 function tourList(mode, { whole = false, betty = false, byTour = false } = {}) {
   const out = [];
@@ -3505,7 +3506,7 @@ function shuffleCard(onPlaying = false) {
   return `
   <section class="card label sh-card">
     ${roadIcon(84).replace('class="road"', 'class="road sh-road"')}
-    <p class="sh-eye center">${g.shufWhole && it.order ? `${esc(tourOf(it.order))} tour` : `On Tour${it.order ? ` · ${esc(tourOf(it.order))}` : ''}`}</p>
+    <p class="sh-eye center">${g.shufWhole && it.order ? esc(tourName(tourOf(it.order))) : `On Tour${it.order ? ` · ${esc(tourOf(it.order))}` : ''}`}</p>
     ${g.shufWhole ? nightTop(g, entry, src)
     : it.order && showByDate(it.order) ? `<p class="sh-based">Setlist from ${fmtDate(it.order)} · ${esc(shortVenue(showByDate(it.order).venue))}</p>` : ''}
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
@@ -3667,7 +3668,7 @@ function lastTourCard() {
     <p class="sh-note">Kept here for a day${kept ? '; it\'s also in Saved' : '. To keep it for good, pick it up and tap Save this tour on Playing'}.</p>
   </section>`;
 }
-/** "Spring 1977 tour" or "Spring 1977 → Fall 1977": the tours a saved tour went through. */
+/** "Spring tour 1977" or "Spring 1977 → Fall 1977": the tours a saved tour went through. */
 function savedTourTitle(t) {
   const names = [...new Set(t.items.map((x) => x.order && tourOf(x.order)).filter(Boolean))];
   return names.length > 1 ? `${names[0]} → ${names.at(-1)}` : names[0] ? tourName(names[0]) : 'On Tour';
@@ -3945,7 +3946,7 @@ function clueFacts(d) {
   const m = +d.slice(5, 7);
   const season = [`A ${m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'fall' : 'winter'} show.`];
   const t = tourOf(d);
-  const tour = [`This one's from ${/^New Year/.test(t) ? t.replace(/^New/, 'the New') : `the ${t} tour`}.`];
+  const tour = [`This one's from ${/^New Year/.test(t) ? tourName(t) : `the ${tourName(t)}`}.`];
   const reg = !sh.state ? (CANADA.test(sh.city || '') ? 'up in Canada' : 'overseas') : (REGIONS.find(([, re]) => re.test(sh.state))?.[0] || 'out West');
   return { room, season, tour, region: [`A show ${reg}.`] };
 }
