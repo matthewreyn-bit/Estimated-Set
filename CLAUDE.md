@@ -1545,6 +1545,16 @@ Done:
   (`.sh-kind`, plain navy typewriter), like the plain tape type elsewhere on Playing (`.rec-kind`).
 - **"Spring tour 1977"** (owner, Dec 31: "the way heads talk"): `tourName` puts the season first everywhere a tour is named with "tour" (Playing's top line, the On Tour page heading, Pick a tour note, toasts, saved tour titles, the clue). Europe '72 tour, the New Year's run 1977 unchanged; bare tour labels ("On Tour · Spring 1977", chips) unchanged.
 - The tape type on Playing for other shows (`.rec-kind`: complete shows, sources shown) now matches On Tour's (owner, Dec 31): "· SOUNDBOARD" in bold 12 px typewriter capitals, full strength (white on the blue there, dark blue on On Tour's white card).
+- **Complete shows play every night in date order** (owner, Dec 31: "1 show from the beginning of the chosen tour and then
+  complete shows in order one after the other"; it had picked a random night of each tour): `nextShuffleOrder` with
+  `shufWhole` walks every playable night of the mode in date order (1978 → 1972 backwards), each whole from its one chosen
+  tape (soundboard first, as everywhere): from `g.shufFrom` (the tour picked; on a retune also the year's first show; set
+  only for the first call, never stored in meta), else on from the last night heard; round again at the end. Betty
+  boards only keeps the place (`keepPlace`). Playing shows the night's setlist (`nightSetlist`: "The setlist", set labels,
+  the song on now in pink, tap to play, no dates or tape per song) and "Next show <date · venue, city>" once lined up.
+  Notes: "Every show of 1977 in order, one night to the next."; through the years "Show by show, in date order, from one end
+  to the other." Tested: 1977 2/26 > 2/27 > 3/18 > 3/19…; Fall tour 1977 9/3 > 9/28 > 9/29…; 1978 → 1972 12/31/78 > 12/30 >
+  12/28…; switching a rebuilt tour to Complete shows starts at 2/26/77.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
