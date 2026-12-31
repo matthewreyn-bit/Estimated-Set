@@ -1667,6 +1667,14 @@ Done:
   player.js `play(..., { blend, din })` through `skipFromMemory`/`jumpFromMemory`/`startBridge`; was 2 s both). Playing on
   tour has a small "Now playing" label over the song (`.sh-state`), reading "Up next" from the tap until the fade is done
   (`changing()`, `state.blendUntil`), as the On Tour row does. Fake-tape runs: "changed now: blend, from memory", no silence.
+- **Skips start near the first note** (owner's log, Dec 31: after a skip, "crowd noise for a bit, starts the new song and
+  then skips to the beginning of that new song again"; nothing in the log showed a real restart, so likely the 12-14 s of
+  crowd and the band's tuning (often a tease of the song) before the real start): a skip from memory (Next, a tap) starts
+  `SKIP_PRE` 3 s before the first note (`skipFrom` in player.js: a borrowed lead-in starts near the end of its piece, else
+  `trimIn - 3`); changes between songs keep their 12 s. Also `playEntry` cancels a tour change still waiting to fade in
+  (`nowTimer`, `state.coming`, `blendUntil`), so a pending change can't override the song the listener picked.
+  Fake-tape run: crowd before the song after a skip 14 > 3 s, no silence. If the owner still hears a restart, ask for a
+  marked log right after it.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

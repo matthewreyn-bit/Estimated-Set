@@ -568,6 +568,10 @@ document.documentElement.style.setProperty('--fan-grey', fanGreyUrl());
 
 function playEntry(i, fileIdx = 0, at = null) {
   state.resume = null;
+  // a song picked by the listener (Next, Back, a tap) wins over a tour change still waiting to fade in
+  clearTimeout(nowTimer);
+  state.coming = null;
+  state.blendUntil = 0;
   if (!state.queue[i]) return stop();
   player.play(i, fileIdx, at);
 }

@@ -42,6 +42,9 @@ const ROOM_RING = 3;
 const ROOM_OUT = 6;
 const ROOM_IN = 4;
 const SKIP_BLEND = 0.3; // seconds, when the listener skips to a song already in memory
+// a skip starts this many seconds before the first note, not a change's 12 s of crowd (owner, Dec 31: after a skip, the
+// crowd and the band's tuning ran so long that the song seemed to start, then start over)
+const SKIP_PRE = 3;
 const JOIN_LEAD = 0.06; // seconds early to start the next file on the same tape (plain mode)
 const TICK = 50; // ms
 const BRIDGE_SECS = 30; // seconds of the next song's opening kept in memory (iPhone, see bridge.js)
@@ -394,6 +397,19 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (s.tail && newNight(u)) return s.introAt;
     if (u === 0) return s.trimIn ? Math.max(0, s.trimIn - (s.firstPre || FIRST_PRE)) : 0; // a night's own opener: its talk and tuning too (main.js)
     return newNight(u) && s.file === 0 && s.trimIn ? Math.max(0, s.trimIn - leadFor(s.url)) : 0;
+  }
+  /** Where a skip to the unit in `p` starts: SKIP_PRE s before its first note, when that's later than inFor (else null). */
+  function skipFrom(p) {
+    const u = p.u;
+    const s = segs[units[u].segs[0]];
+    const from = inFor(u);
+    let at = null;
+    if (s.tail && s.leadIn != null && s.introLen) {
+      const lead = Math.max(0, s.leadIn - (s.introLen - s.introAt)); // crowd at the head of the song's own file
+      at = s.introLen - Math.max(1, SKIP_PRE - lead);
+    } else if (s.file === 0 && s.trimIn) at = s.trimIn - SKIP_PRE;
+    if (at == null || !(at > from + 0.5) || !p.buf || at - p.off > p.buf.duration - 1.5) return null;
+    return at;
   }
   /** Seconds of crowd before the first note when unit u starts from inFor(u) (0: unknown, assume music at once). */
   function preroll(u) {
@@ -1252,7 +1268,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     if (!prep || prep.status !== 'ready' || units[prep.u].segs[0] !== k || !canBridge()) return false;
     finishFade();
     transitioning = false;
-    startBridge('blend', 0, dur, cur < 0 ? 'first song' : dur > SKIP_BLEND ? 'changed now' : 'skipped ahead', din);
+    const why = cur < 0 ? 'first song' : dur > SKIP_BLEND ? 'changed now' : 'skipped ahead';
+    const at = why === 'skipped ahead' ? skipFrom(prep) : null;
+    if (at != null) { const p = prep; prep = null; startBridge('blend', 0, dur, why, din, { ...p, from: at }); }
+    else startBridge('blend', 0, dur, why, din);
     if (!playing) setPlaying(true);
     return true;
   }
