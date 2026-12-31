@@ -39,7 +39,31 @@ if (sessionStorage.getItem(SKIP_OPENING)) {
   });
 } else {
   openedAt = performance.now();
-  opening = playOpening();
+  // the full opening once a day; every other open that day the title on black, then straight into the page you were on
+  // (owner, Dec 31: "playing the entire opening animation each time... feels too much"; pick 2, no white)
+  const LS_OPENING_DAY = 'estimated-setlist:opening-day';
+  let seen = null;
+  try { seen = localStorage.getItem(LS_OPENING_DAY); } catch {}
+  const today = new Date().toDateString();
+  if (seen === today) opening = shortOpening();
+  else {
+    try { localStorage.setItem(LS_OPENING_DAY, today); } catch {}
+    opening = playOpening();
+  }
+}
+/** The quick opening: index.html's title fades in on black (1.55 s), holds a moment, then the black fades into the app. */
+function shortOpening() {
+  const pre = document.getElementById('pre');
+  const tapped = new Promise((r) => pre?.addEventListener('pointerdown', r, { once: true }));
+  return Promise.all([cssReady(), Promise.race([new Promise((r) => setTimeout(r, 2000)), tapped])]).then(() => {
+    // the app goes on under the black first (the .then below), then the black and the title fade off together
+    requestAnimationFrame(() => {
+      if (!pre) return;
+      pre.style.transition = 'opacity 0.6s ease-in-out';
+      pre.classList.add('gone');
+      setTimeout(() => pre.remove(), 700);
+    });
+  });
 }
 checkForUpdate({ opening });
 // the launch colour is black (index.html); the app's navy once the app itself shows
@@ -1145,10 +1169,14 @@ const sourcesButton = (extra = '') => isOriginal() ? '' :
   `<button class="src-btn ${extra} ${state.showSources ? 'on' : ''}" data-action="toggle-sources" aria-pressed="${state.showSources}">${icon(state.showSources ? 'eyeOff' : 'eye')}<span>${state.showSources ? 'Hide sources' : 'Show sources'}</span></button>`;
 
 // ----------------------------------------------------------------- render ---
+const LS_LAST_VIEW = 'estimated-setlist:last-view';
+const TAB_VIEWS = ['tonight', 'playing', 'wish', 'shuffle', 'saved'];
 function go(view) {
   // leaving a search box: close the keyboard (and any zoom it brought)
   if (document.activeElement?.matches?.('input')) document.activeElement.blur();
   state.view = view === 'songs' ? 'shuffle' : view === 'shows' ? 'wish' : view; // the Songs tab became Shuffle, the Shows tab the Miracle Set (owner, Dec 21)
+  // the app reopens on this page (owner, Dec 31)
+  if (TAB_VIEWS.includes(state.view)) try { localStorage.setItem(LS_LAST_VIEW, JSON.stringify(state.view)); } catch {}
   render();
   window.scrollTo(0, 0);
 }
@@ -4961,6 +4989,9 @@ function updateButton(u) {
     if (g) player.note(`the show that was on couldn't be put back (${g.wish ? 'a Miracle Set' : g.shuffle ? 'On Tour' : g.versions ? 'Same song' : 'a show'}): a new Estimated Setlist`);
     surprise();
   }
+  // reopen on the page you were last on (owner, Dec 31); Playing only with something to play
+  const lastView = load(LS_LAST_VIEW, null);
+  if (TAB_VIEWS.includes(lastView) && (lastView !== 'playing' || state.cur >= 0 || state.resume)) state.view = lastView;
   render();
 })();
 

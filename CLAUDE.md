@@ -1627,6 +1627,12 @@ Done:
   reads "Go on tour" with the new first song (`state.tourPending`, cleared in `onTrack`) until play is tapped, then "Now
   playing". (3) Shuffle on Playing: heading "Up next" with the next three songs (the song on now is at the top of the card),
   a set label where a new set begins, "Next setlist" once the setlist's end is among them; Complete shows keep the whole setlist.
+- **Full opening once a day** (owner, Dec 31, pick 2 after a mockup): the first open of the day (phone's date,
+  `estimated-setlist:opening-day`) plays the full opening; later opens that day play `shortOpening()` in main.js: index.html's
+  title fades in on black (its own 1.2 s fade), holds to 2 s, then the black and title fade straight into the app over 0.6 s
+  (no white, no glow); a tap skips to the fade. Update/Enhanced reloads still skip the opening. The app now reopens on the
+  page you were last on (`estimated-setlist:last-view`, set in `go()` for the five tabs; Playing only with something to play).
+  Tested: first open 7.6 s full opening on Tonight; reload 2.8 s, short, back on On Tour.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
