@@ -1651,6 +1651,13 @@ Done:
   one's opening is in memory, then fades into it (2 s), and if it never comes the old song ends and the new one follows.
   The On Tour row reads "Up next" with the new song while the old one still plays (`changing()`), then "Now playing".
   `state.comingUntil` 180 s. Fake-tape runs: no silence, each change "blend, from memory".
+- **Shuffle > Complete shows mid-song** (owner, Dec 31): `wholeFromHere()` (from `setShufSwitch`) makes the tour the complete
+  show the song in the ears comes from (`player.current.entry`, not a change still fading in), from that song: the songs
+  before it stay, then that night's whole setlist (order = its date), then complete shows in date order. Playing: the same
+  file carries on (`player.adopt`, no break); paused: the place moves to that song at the same second. Message 4.5 s: "Now
+  playing the complete show: 4/27/77, Capitol Theatre." If the song came from another tape of that night (a second tape),
+  the usual change applies (next night, faded in; logged "complete show from here: not the same tape"). Owner's general rule:
+  any new choice while music plays must move over smoothly. Fake-tape run: switched at Promised Land 4/27/77, no silence.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

@@ -3396,11 +3396,62 @@ function swapShuffle(ng, ended, retry, tries, msg, now = false) {
  * A direction or year tapped while the tour plays (owner, Dec 21): the song on now finishes, then the tour goes the new
  * way: through the years from the night playing, or into the year picked.
  */
+/**
+ * Shuffle to Complete shows while a song plays (owner, Dec 31): the tour carries on as the complete show this song comes
+ * from, from this song, and without a break: the same file keeps playing (`player.adopt`); then complete shows in date
+ * order. If the song's tape isn't that night's (a second tape), it's the usual change (the next night, faded in).
+ */
+function wholeFromHere() {
+  const g = state.ghost;
+  // the song in the ears (a change still fading in shows the next one on screen)
+  const pe = state.playing ? player.current?.entry : null;
+  const entry = state.queue[pe ?? state.cur];
+  if (!entry) return false;
+  state.coming = null;
+  const sh = showByDate(entry.date);
+  if (!sh?.rec) return false;
+  if (!sh.flat) prepareEra({ shows: [sh] });
+  const night = wholeNight(sh);
+  const at = night.items.findIndex((x) => x.srcPos === g.items[entry.items[0]].srcPos);
+  if (at < 0) return false;
+  const first = Math.min(...entry.items);
+  const kept = g.items.slice(0, first).map((it) => ({ name: it.name, date: it.date, srcPos: it.srcPos, label: it.setLabel, order: it.order }));
+  const meta = { shufMode: g.shufMode, shufWhole: true, shufBetty: g.shufBetty, shufTour: g.shufTour || null, shufNight: 0,
+    shufDir: g.shufDir || 1, shufClock: g.shufClock || 0, seed: g.seed };
+  const items = [...kept, ...night.items.map((x) => ({ ...x, order: sh.date }))];
+  const was = entry;
+  const fileIdx = state.fileIdx || 0;
+  const t = player.time().t;
+  const old = { ghost: g, queue: state.queue };
+  setGhost(shuffleMaker(items, meta)(state.era), { keepMystery: true, keepPlayer: true });
+  const target = state.queue.findIndex((q) => q.items.includes(kept.length + at));
+  const undo = () => { state.ghost = old.ghost; state.queue = old.queue; return false; };
+  if (target < 0) return undo();
+  const f = fileIn(was, fileIdx, state.queue[target]);
+  const say = () => toast(`Now playing the complete show: ${fmtDate(sh.date)}, ${shortVenue(sh.venue)}.`, 4500);
+  if (state.playing) {
+    // the same file carries on, not a note missed; else (another tape of that night) the usual change: from the next night
+    if (was.id !== state.queue[target].id || !player.adopt(state.queue, target, f)) { player.note?.(`complete show from here: not the same tape (${was.id} / ${state.queue[target].id})`); return undo(); }
+    state.cur = target;
+    persist();
+    say();
+    return render(), true;
+  }
+  player.setQueue(state.queue);
+  state.cur = target;
+  state.resume = { entry: target, file: f, t: Math.max(0, t - 1) };
+  persist();
+  say();
+  return render(), true;
+}
+
 /** Complete shows (whole) or Betty boards only turned on or off; while touring, after the song on now. */
 function setShufSwitch(whole, v) {
   if (whole) state.shufWhole = v; else state.shufBetty = v;
   try { localStorage.setItem(whole ? LS_SHUF_WHOLE : LS_SHUF_BETTY, JSON.stringify(v)); } catch {}
   const g = state.ghost;
+  // Shuffle > Complete shows while touring: the complete show the song on now comes from, from this very song
+  if (whole && v && g?.shuffle && !g.shufWhole && (state.cur >= 0 || state.resume) && wholeFromHere()) return;
   if (g?.shuffle && (state.cur >= 0 || state.resume)) {
     // while touring: the song on now finishes, then the tour goes the new way
     const o = whole ? shufOpts(g.shufMode, v, g.shufBetty, state.shufTour) : shufOpts(g.shufMode, g.shufWhole, v, g.shufTour);
