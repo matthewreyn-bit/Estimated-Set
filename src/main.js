@@ -6,7 +6,7 @@ import '@fontsource/courier-prime/400.css';
 import '@fontsource/courier-prime/700.css';
 import './style.css';
 import { roadIcon } from './road.js';
-import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder, pickWeight, bestAudience } from './engine.js';
+import { prepareEra, buildGhostShow, originalShow, versionNights, versionsShow, segueRun, cleanAudio, tapeOf, songSpots, bestNights, arrangeSets, yearNights, songVersions, playQueue, nightsUsed, makeRng, shuffleOrder, pickWeight, bestAudience, nightTier } from './engine.js';
 import { icon } from './icons.js';
 import { createPlayer } from './player.js';
 import { leadFor } from './lead.js';
@@ -1359,7 +1359,7 @@ function playingView() {
   const srcLine =
     it.kind === 'own' && hidden()
       ? 'from <b>??/??/??</b> · the mystery night'
-      : `from <b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}`;
+      : `from <b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}${gemTag(src.date)}`;
   return `
   <header class="np-top">
     <button class="round ghost-btn" data-action="go" data-view="tonight" aria-label="Back to Tonight">${icon('chevronDown')}</button>
@@ -1816,6 +1816,13 @@ const GRADE_W = [1, 0.6, 0.3]; // a soundboard night first, unless an audience t
 let rated = null;
 const loadRated = () => rated || (rated = fetch(`data/rated.json${typeof __BUILD__ === 'undefined' ? '' : `?v=${__BUILD__}`}`)
   .then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (rated = j)));
+// a night listeners rate in its year's top quarter but rarely play (engine.js nightTier 'gem'): a small gold label right
+// after the venue (owner's pick A, placement 1, Dec 31), so people find more great shows
+const gemTag = (date) => {
+  const L = loved && !(loved instanceof Promise) ? loved : null;
+  const R = rated && !(rated instanceof Promise) ? rated : null;
+  return L && R && nightTier(date, L, R) === 'gem' ? ' <span class="gem-tag">★ Hidden gem</span>' : '';
+};
 const lovedScore = (v) => ((loved && loved[v.date]) || 0) * (GRADE_W[v.grade] ?? 0.3);
 const wishYears = () => (state.wish.years.length ? state.wish.years : readyYears());
 /** Is this night's song on a Betty Cantor-Jackson board (the tape the app plays for it names her; owner, Dec 29)? */
@@ -3555,7 +3562,7 @@ function shuffleCard(onPlaying = false) {
     : it.order && showByDate(it.order) ? `<p class="sh-based">Setlist from ${fmtDate(it.order)} · ${esc(shortVenue(showByDate(it.order).venue))}</p>` : ''}
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
     ${g.shufWhole ? '' : `<p class="sh-date">${fmtDate(src.date)}</p>
-    <p class="sh-venue">${esc(src.venue)}</p>
+    <p class="sh-venue">${esc(src.venue)}${gemTag(src.date)}</p>
     <p class="sh-city">${esc(place(src))}${kind ? ` <span class="sh-kind">· ${kind}</span>` : ''}</p>`}
     ${g.shufWhole ? '' : `<button class="sh-link" data-action="after-night" data-date="${src.date}" data-pos="${it.srcPos}">Complete show ›</button>`}
     ${wait}
@@ -3585,7 +3592,7 @@ function nightTop(g, entry, src) {
   let sb = k; while (sb < b && g.items[sb + 1].setLabel === lab) sb++;
   return `<div class="sh-night">
       <p class="sh-night-date">${fmtDate(src.date)}</p>
-      <p class="sh-night-venue">${esc(src.venue)}</p>
+      <p class="sh-night-venue">${esc(src.venue)}${gemTag(src.date)}</p>
       <p class="sh-night-city">${esc(place(src))}</p>
       <p class="sh-night-what">Complete show${kind ? ` · ${kind}` : ''}</p>
       <p class="sh-night-pos">${lab ? `${esc(lab)} · Song ${k - sa + 1} of ${sb - sa + 1}` : `Song ${k - a + 1} of ${b - a + 1}`}</p>

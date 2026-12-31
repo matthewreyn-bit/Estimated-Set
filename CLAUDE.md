@@ -1588,8 +1588,11 @@ Done:
   Playing ("Played 51 times in 1977", "Back after three years off"), from setlists.json, limited to our years; (3) "Night 12
   of 28 on the Spring tour 1977" under the venue in Complete shows; (4) "Nights like this" when a complete show ends: two
   nearby nights of the tour, one a hidden gem, as taps; (5) "Nights you've heard" on Saved: the real nights your songs came
-  from, each opening its complete show. (2) "Hidden gem" label (`nightTier` 'gem') was mocked first (A: gold typewriter line
-  under the city; B: gold rayed pill above the date).
+  from, each opening its complete show. (2) was built: see Hidden gem below.
+- **Hidden gem** (owner's pick A, placement 1, Dec 31): nights listeners rate in their year's top quarter (5+ reviews) but
+  not among its most played (`nightTier` 'gem': 1977 5/18, 5/19, 5/21, 6/8, 10/2) get "★ HIDDEN GEM" in gold typewriter
+  capitals right after the venue (`gemTag(date)`, `.gem-tag`): On Tour's song night, Complete shows' night, and Playing's
+  "from <date> · venue" line (sources shown). Needs loved.json and rated.json loaded (blank until then). Not in setlist rows.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
