@@ -1616,6 +1616,11 @@ Done:
   with a one-song setlist (owner's screenshot, 4/12/78). (b) `freshSetlist`: once every setlist of a tour was followed, the
   one followed longest ago (Betty 1978 repeated 4/7 and 6/4). (c) engine `shuffleOrder`: a song no other night of the tour
   has on its own track comes from the setlist's own night instead of being dropped (Egypt '78 setlists had 1-2 songs).
+- **Through the years, tapped** (owner's screenshot, Dec 31: 1972 → 1978 tapped while in 1978 kept playing 1978, and the
+  arrow ran over the card's border): a direction tap (`restart`) now starts at its own end (1972 → 1978 at the first tour,
+  1978 → 1972 at the last; complete shows from that end's first/last night). The years line keeps 50 px for the arrow
+  (`.sh-line` padding right, `.back` left), and a year label that would overlap the one before shows its last year
+  ("'76" for 1975–76 after '74) or is left out.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

@@ -1038,7 +1038,9 @@ body.typing #view { padding-bottom: 75vh; }
 .sh-card .progress::-moz-range-thumb { background: var(--red); }
 .sh-card .times { color: var(--muted); }
 .sh-card .controls .ctl:not(.big) { color: var(--deep); }
-.sh-line { margin: 18px 0 0; }
+.sh-line { margin: 18px 0 0; padding-right: 50px; }
+/* room for the direction arrow at either end, inside the card (owner, Dec 31: it ran over the border at 1978) */
+.sh-line.back { padding: 0 0 0 50px; }
 .sh-track { position: relative; height: 2px; background: repeating-linear-gradient(90deg, var(--blue) 0 3px, transparent 3px 6px); }
 .sh-track b { position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--red); }
 .sh-track em { position: absolute; top: -11px; margin-left: 12px; font: 700 14px var(--type); color: var(--red); font-style: normal; }

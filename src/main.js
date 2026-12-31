@@ -3385,6 +3385,8 @@ function retuneShuffle(mode, tries = 0, o = shufOpts(mode), now = true) {
     else if (dir > 0) clock = tours.findIndex((t) => t.nights[0].date > day);
     else clock = tours.findLastIndex((t) => t.nights[0].date < day);
     clock = Math.min(tours.length - 1, Math.max(0, clock < 0 ? (dir > 0 ? tours.length - 1 : 0) : clock));
+    // a direction just tapped starts from its own end (owner, Dec 31: 1972 → 1978 tapped in 1978 stayed in 1978)
+    if (o.restart) clock = dir > 0 ? 0 : tours.length - 1;
   }
   // a switch flipped inside the tour that's on carries on from its next night, not its first
   let night = 0;
@@ -3394,7 +3396,8 @@ function retuneShuffle(mode, tries = 0, o = shufOpts(mode), now = true) {
   // in date order (owner, Dec 31: 7/7/78 was followed by 4/7/78 after a switch restarted the year)
   const restart = !!o.restart;
   delete meta.restart;
-  const from = o.shufWhole && o.restart ? (o.shufTour ? tours[clock]?.nights[0]?.date : !travel ? tours[0]?.nights[0]?.date : null) : null;
+  const from = o.shufWhole && o.restart ? (o.shufTour ? tours[clock]?.nights[0]?.date : !travel ? tours[0]?.nights[0]?.date
+    : dir > 0 ? tours[0]?.nights[0]?.date : tours.at(-1)?.nights.at(-1)?.date) : null;
   const r = nextShuffleOrder({ items: kept, ...meta, shufFrom: from || null });
   if (!r.items.length) return toast("Couldn't line up that part of the tour. Try again.");
   const ng = shuffleMaker([...kept, ...r.items], { ...meta, shufClock: r.clock, shufDir: r.dir, shufNight: r.night ?? 0 })(state.era);
@@ -3510,8 +3513,15 @@ function tourHead() {
     const at = Math.max(0, nights.findIndex((x) => x.date === entry.date)) / n * 100;
     const firsts = [];
     nights.forEach((x, k) => { const grp = groupOf(x.date.slice(0, 4)); if (!firsts.length || firsts.at(-1).key !== grp.key) firsts.push({ key: grp.key, k }); });
-    const ticks = firsts.map((f) => `<span style="left:${(f.k / n) * 100}%">'${f.key.slice(2, 4)}${f.key.length > 4 ? `–${f.key.slice(-2)}` : ''}</span>`).join('');
-    line = `<div class="sh-line" aria-hidden="true"><div class="sh-track"><b style="left:${at}%"></b><em class="${g.shufDir < 0 ? 'back' : ''}" style="left:${at}%"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 8h27M21 2l8 6-8 6"/></svg></em></div><div class="sh-ticks">${ticks}</div></div>`;
+    // a year label too close to the one before (1975–76 right after 1974) is left out, so the labels never overlap
+    const roomy = [];
+    // labels are centred on their spot, about 7.5 px a letter on a ~300 px line: one shows only if it clears the last shown
+    const lab = (f, short) => (f.key.length > 4 && !short ? `'${f.key.slice(2, 4)}–${f.key.slice(-2)}` : `'${f.key.slice(-2)}`);
+    const fits = (f, t) => !roomy.length || ((f.k - roomy.at(-1).k) / n) * 300 >= (t.length + roomy.at(-1).t.length) * 7.5 / 2 + 8;
+    // a group too close for its full label ('75–76 right after '74) shows its last year ('76), else is left out
+    for (const f of firsts) for (const t of [lab(f), lab(f, true)]) if (fits(f, t)) { roomy.push({ ...f, t }); break; }
+    const ticks = roomy.map((f) => `<span style="left:${(f.k / n) * 100}%">${f.t}</span>`).join('');
+    line = `<div class="sh-line${g.shufDir < 0 ? ' back' : ''}" aria-hidden="true"><div class="sh-track"><b style="left:${at}%"></b><em class="${g.shufDir < 0 ? 'back' : ''}" style="left:${at}%"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 8h27M21 2l8 6-8 6"/></svg></em></div><div class="sh-ticks">${ticks}</div></div>`;
   }
   const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : g.shufTour ? `In order, night by night${g.shufBetty ? ', Betty boards' : ''}` : g.shufBetty ? `Betty boards, ${shuffleLabel(g.shufMode)}` : `${shuffleLabel(g.shufMode)} tours`;
   const wait = `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`;
