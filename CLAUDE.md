@@ -1629,8 +1629,8 @@ Done:
   a set label where a new set begins, "Next setlist" once the setlist's end is among them; Complete shows keep the whole setlist.
 - **Full opening once a day** (owner, Dec 31, pick 2 after a mockup): the first open of the day (phone's date,
   `estimated-setlist:opening-day`) plays the full opening; later opens that day play `shortOpening()` in main.js: index.html's
-  title fades in on black (its own 1.2 s fade), holds to 2 s, then the black and title fade straight into the app over 0.6 s
-  (no white, no glow); a tap skips to the fade. Update/Enhanced reloads still skip the opening. The app now reopens on the
+  title fades in on black (its own 1.2 s fade), holds to 2 s, then the title fades off the black (0.4 s) and the black into the
+  app (0.5 s; owner, Dec 31: the title could be seen over the page as it opened; no white, no glow); a tap skips to the fade. Update/Enhanced reloads still skip the opening. The app now reopens on the
   page you were last on (`estimated-setlist:last-view`, set in `go()` for the five tabs; Playing only with something to play).
   Tested: first open 7.6 s full opening on Tonight; reload 2.8 s, short, back on On Tour.
 - **Betty boards only, where she has few nights** (owner's picks, Dec 31; data: 1972 2, 1973 2, 1974 0, 1975 0, 1976 3, 1977

@@ -56,13 +56,17 @@ function shortOpening() {
   const pre = document.getElementById('pre');
   const tapped = new Promise((r) => pre?.addEventListener('pointerdown', r, { once: true }));
   return Promise.all([cssReady(), Promise.race([new Promise((r) => setTimeout(r, 2000)), tapped])]).then(() => {
-    // the app goes on under the black first (the .then below), then the black and the title fade off together
-    requestAnimationFrame(() => {
-      if (!pre) return;
-      pre.style.transition = 'opacity 0.6s ease-in-out';
+    // the app goes on under the black (the .then below)
+    // the title fades off the black first, then the black into the page (owner, Dec 31: the title could still be seen
+    // over the page as it opened)
+    if (!pre) return;
+    const title = pre.querySelector('.pre-title');
+    if (title) { title.style.animation = 'none'; title.style.transition = 'opacity 0.4s ease-in'; title.style.opacity = '0'; }
+    setTimeout(() => {
+      pre.style.transition = 'opacity 0.5s ease-in-out';
       pre.classList.add('gone');
-      setTimeout(() => pre.remove(), 700);
-    });
+      setTimeout(() => pre.remove(), 600);
+    }, title ? 420 : 0);
   });
 }
 checkForUpdate({ opening });
