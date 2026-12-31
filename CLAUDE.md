@@ -1563,6 +1563,12 @@ Done:
   `retuneShuffle`); any other change carries on with the next night in date order. `changeNow` waits at most 8 s for the
   new song's opening, then loads it from the Archive (it could otherwise wait to the song's end, leaving the cut night on
   screen). Natural order checked: Summer tour 1978 6/25 > 7/1 > 7/3 > 7/5 > 7/7 > 7/8 > 8/30…. Tester mode changes nothing shown.
+- **A new tour shows at once** (owner, Dec 31: after picking a tour, On Tour's Now playing and Playing kept the old song):
+  on a change while touring, `swapShuffle` sets `state.cur` to the new first song right away (the screens show the new tour's
+  first show and song), while the old song stays in the ears until the new opening is in memory, then blends (`changeNow`,
+  guard on `player.current` only; plain load after 8 s). Paused: the place moves to it, so Play starts there. "Next show" is a
+  button (`tour-jump` to that show's first song, red ›). Fake-tape test: screen changed within 0.1 s, sound blended from memory
+  at 1.5 s; with the fake Archive stalling, the 8 s fallback loaded plainly (4 s of silence).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

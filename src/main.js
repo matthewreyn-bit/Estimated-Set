@@ -3250,7 +3250,7 @@ function changeNow(i) {
   clearTimeout(nowTimer);
   const t0 = performance.now();
   const go = () => {
-    if (!state.ghost?.shuffle || !state.playing || !state.queue[i] || state.cur >= i || (player.current?.entry ?? -1) >= i) return;
+    if (!state.ghost?.shuffle || !state.playing || !state.queue[i] || (player.current?.entry ?? -1) >= i) return;
     // up to 8 s for the opening to reach memory (usually ~1 s); then it loads from the Archive rather than wait for the song's end
     if (!player.openingReady?.(i) && performance.now() - t0 < 8000) { nowTimer = setTimeout(go, 250); return; }
     player.play(i, 0, null, { blend: 2 });
@@ -3281,6 +3281,9 @@ function swapShuffle(ng, ended, retry, tries, msg, now = false) {
   }
   if (target >= 0 && player.adopt(state.queue, target, fileIdx)) {
     player.note?.(msg);
+    // the screens show the new first song at once (owner, Dec 31: they kept the old song); the old one stays in the ears
+    // until the new one's opening is in memory (a few seconds at most), then blends over: no silence
+    if (now && state.queue[target + 1]) state.cur = target + 1;
     persist();
     if (now) changeNow(target + 1);
     return render();
@@ -3336,6 +3339,7 @@ function retuneShuffle(mode, tries = 0, o = shufOpts(mode), now = true) {
   const meta = { shufMode: mode, ...o, shufNight: night, shufDir: dir, shufClock: clock, seed: g.seed };
   // complete shows: a tour or year just picked starts at its first show; any other change carries on from the next night
   // in date order (owner, Dec 31: 7/7/78 was followed by 4/7/78 after a switch restarted the year)
+  const restart = !!o.restart;
   delete meta.restart;
   const from = o.shufWhole && o.restart ? (o.shufTour ? tours[clock]?.nights[0]?.date : !travel ? tours[0]?.nights[0]?.date : null) : null;
   const r = nextShuffleOrder({ items: kept, ...meta, shufFrom: from || null });
@@ -3627,7 +3631,8 @@ function nightSetlist(g, q, now) {
     h += `<div class="tl-row ${cls}"><span class="n">${n}</span><span class="t">${cls === 'now' ? '<span class="tag">Now playing</span>' : ''}<button class="tl-song" data-action="tour-jump" data-e="${k}"><b>${esc(q[k].items.map((i) => g.items[i].name).join(' > '))}</b></button></span></div>`;
   }
   const nx = q[b + 1] && showByDate(nightOf(b + 1));
-  if (nx) h += `<p class="tl-h tl-next">Next show</p><div class="tl-rule"></div><p class="tl-nextshow">${fmtDate(nx.date)} · ${esc(nx.venue)}, ${esc(place(nx))}</p>`;
+  // tap the next show to start it from its first song (owner, Dec 31)
+  if (nx) h += `<p class="tl-h tl-next">Next show</p><div class="tl-rule"></div><button class="tl-nextshow" data-action="tour-jump" data-e="${b + 1}">${fmtDate(nx.date)} · ${esc(nx.venue)}, ${esc(place(nx))} <span class="tl-go">›</span></button>`;
   return `<div class="tl">${h}</div>`;
 }
 
