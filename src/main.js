@@ -3370,7 +3370,7 @@ function shuffleView(onPlaying = false) {
   const gear = `<button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>`;
   const header = onPlaying
     ? `<header class="np-top"><button class="round ghost-btn" data-action="go" data-view="shuffle" aria-label="Back to On Tour">${icon('chevronDown')}</button><div class="np-of"></div><div class="np-actions">${gear}</div></header>`
-    : `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">On Tour</h1>${gear}</div><p class="tagline">Shuffle, back from its first show. Real setlists, songs from any night. Just press play.</p></div></header>`;
+    : `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">On Tour</h1>${gear}</div><p class="tagline">Shuffle is back from its first show. Real setlists, songs from across the tours. Just press play.</p></div></header>`;
   // while the tour plays the On Tour page holds its controls, Playing the songs (owner, Dec 21)
   if (!on || !onPlaying) {
     if (!on) prepShuffle().catch(() => {});
