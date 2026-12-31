@@ -1675,6 +1675,23 @@ Done:
   (`nowTimer`, `state.coming`, `blendUntil`), so a pending change can't override the song the listener picked.
   Fake-tape run: crowd before the song after a skip 14 > 3 s, no silence. If the owner still hears a restart, ask for a
   marked log right after it.
+- **Borrowed lead-ins never loaded on the phone** (owner's log, Dec 31: "lots of drops... hardly any good transitions...
+  crowd noise before a song stitched to the beginning, always skips"): every next song with a borrowed lead-in (the end of
+  the track before it on its tape, `withLeadIn`, ~70% of changes) failed its opening ("Load failed", then "no answer in
+  12 s" x3), so at the change the old song was cut, the lead-in loaded plainly (marks read e.g. "Tennessee Jed at 11:37",
+  the previous track's time), and the plain element was stitched to the song in memory (a jump). Cause: the tail was asked
+  as a suffix range (`Range: bytes=-N`), which isn't CORS-safelisted, so the phone preflights it, and that fails through
+  the Archive's redirect to its storage servers (the fake Archive in lead.cjs never preflights, so tests passed). Now
+  `fetchTailBytes` (prefetch.js) reads the file's first 64 KB (Xing byte count, else bit rate x the track's length), then
+  asks `bytes=N-` to the end; used by the prefetcher (`fetchTail`, job `secs`) and fetchPart. No suffix range anywhere.
+  lead.cjs `NOSUFFIX=1` aborts suffix requests like the phone: skips and changes all from memory, no silence.
+  The same log: talk / the end of a song before Samson and Estimated Prophet (borrowed lead-ins whose measured gap was
+  wrong; left for now), Mississippi Half Step 4/27/77 too loud + poor sound (a samaritano sbefail tape), "constant static
+  no matter which recording" (likely the car's Bluetooth; ask to compare on headphones).
+- **Tester buttons swapped** (owner, Dec 31, after counting marks over two logs: Great sound 19, Cut off 16, Something else
+  12, Smooth change 10, Poor sound 4, others 1-2): "No crowd/tuning on first song", "Not enough crowd/tuning" and
+  "Crowd/tuning too quiet" are gone; "Not enough tuning at start" (`start`), "Not enough tuning at end" (`end`) and "Drop
+  during song" (`drop`, typed three times under Something else) are in.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

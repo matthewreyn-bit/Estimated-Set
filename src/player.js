@@ -19,7 +19,7 @@
 
 import { MseStream, mseSupported, parseMp3Head } from './mse.js';
 import { leadFor } from './lead.js';
-import { createPrefetcher, levels, openings, resolved, midStart, TAIL, hasTapeLevel, gainForTape } from './prefetch.js';
+import { createPrefetcher, levels, openings, resolved, midStart, TAIL, hasTapeLevel, gainForTape, fetchTailBytes } from './prefetch.js';
 import { locate, bytesFor } from './bridge.js';
 
 const CROSSFADE = 2.0; // seconds, between different nights when nothing is known about where the music is
@@ -347,7 +347,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         const opening = useMse || oneDeck(); // iPhone: openings in memory so a tapped song starts at once
         // the tuning track: its last seconds, from the end of the file; it is quiet, so the song's level is used
         if (s.tail) {
-          if (opening) order.push({ url: tailKey(s.url), src: s.url, opening, tail: true, level: false });
+          if (opening) order.push({ url: tailKey(s.url), src: s.url, opening, tail: true, secs: s.introLen, level: false });
           return;
         }
         const level = graphWanted() && firstOfUnit.has(afterTuning ? k - 1 : k) && !hasTapeLevel(s.entry?.id);
@@ -960,17 +960,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         const o = openings.get(tailKey(s.url));
         if (o) [bytes, place] = [o.bytes, { start: o.start, fileLen: s.introLen, eof: true }];
         else {
-          const res = await fetch(src, { signal: ac.signal, headers: { Range: `bytes=-${TAIL}` } });
-          if (!res.ok) throw new Error(`download ${res.status}`);
-          if (res.url) resolved.set(s.url, res.url);
-          if (res.status === 206) {
-            bytes = await readUpTo(res, TAIL);
-            place = { start: bytes.length < TAIL ? 0 : 1, fileLen: s.introLen, eof: true };
-          } else {
-            const all = await readUpTo(res, 64 * 1024 * 1024);
-            const st = Math.max(0, all.length - TAIL);
-            [bytes, place] = [all.slice(st), { start: st, fileLen: s.introLen, eof: true }];
-          }
+          // never a suffix range (prefetch.js fetchTailBytes: it failed on the phone)
+          const t = await fetchTailBytes(src, s.introLen, ac.signal);
+          if (t.url) resolved.set(s.url, t.url);
+          [bytes, place] = [t.bytes, { start: t.start, fileLen: s.introLen, eof: true }];
         }
         complete = true;
       } else if (at === 0 && op && segs[k0 - 1]?.tail && segs[k0 - 1].entry === s.entry) {

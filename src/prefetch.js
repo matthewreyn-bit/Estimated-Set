@@ -171,22 +171,50 @@ export const TAIL = 640 * 1024; // bytes kept from the end of a tape's tuning tr
  * The end of `url` (a tape's tuning track, played into the first song), kept in `openings` under `key`, with where those
  * bytes start in the file (`start`: 0 = from its start).
  */
-async function fetchTail(url, key) {
-  const res = await fetch(url, { headers: { Range: `bytes=-${TAIL}` } });
+/** Bits per second of the first MP3 frame (for a file with no Xing header), or 0. */
+function frameKbps(b, o) {
+  const ver = (b[o + 1] >> 3) & 3, layer = (b[o + 1] >> 1) & 3, idx = b[o + 2] >> 4;
+  if (layer !== 1 || idx === 0 || idx === 15) return 0;
+  const v1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+  const v2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+  return (ver === 3 ? v1 : v2)[idx] * 1000;
+}
+
+/**
+ * The last ~TAIL bytes of a file, running to its end. Asked as "from byte N on", never "the last N bytes": a suffix range
+ * isn't a plain request across sites, so the phone asks permission first (a preflight), which fails through the
+ * Archive's redirect to its storage servers (owner's log, Dec 31: every borrowed lead-in "Load failed" or got "no answer",
+ * so those songs loaded plainly at the change, an abrupt cut, then a jump into the song). N comes from the file's own
+ * header (its Xing byte count, or its bit rate x `secs`). Returns { bytes, start, url }; start is 0 when the bytes begin
+ * the file, else 1 (the place is set from the file's length when decoded).
+ */
+export async function fetchTailBytes(url, secs = 0, signal) {
+  const res = await fetch(url, { signal, headers: { Range: 'bytes=0-65535' } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  if (res.url && res.url !== url) resolved.set(url, res.url);
-  // the part's place in the file isn't readable across sites (Content-Range isn't exposed), so `start` only says
-  // whether these bytes begin the file (0) or not (1); a server that ignores the range sends the whole file: keep its end
-  let bytes, start;
-  if (res.status === 206) {
-    bytes = await readAll(res, TAIL);
-    start = bytes.length < TAIL ? 0 : 1;
-  } else {
+  const where = res.url || url;
+  if (res.status !== 206) { // the whole file came back: keep its end
     const all = await readAll(res, 64 * 1024 * 1024);
-    start = Math.max(0, all.length - TAIL);
-    bytes = all.slice(start);
+    const st = Math.max(0, all.length - TAIL);
+    return { bytes: all.slice(st), start: st, url: where };
   }
-  openings.set(key, { bytes, url: res.url || url, complete: true, tail: true, start });
+  const headBytes = await readAll(res, 65536);
+  const h = parseMp3Head(headBytes);
+  let total = h?.bytes ? h.audioStart + h.bytes : 0;
+  if (!total && h && secs > 0) total = h.audioStart + Math.round((frameKbps(headBytes, h.audioStart) / 8) * secs);
+  if (!total) throw new Error('length unknown');
+  if (total <= headBytes.length) return { bytes: headBytes, start: 0, url: where };
+  const from = Math.max(0, total - TAIL);
+  let r2 = await fetch(where, { signal, headers: { Range: `bytes=${from}-` } });
+  if (r2.status === 416) r2 = await fetch(where, { signal, headers: { Range: `bytes=${Math.max(0, from - TAIL)}-` } });
+  if (r2.status !== 206) throw new Error(`HTTP ${r2.status}`);
+  const bytes = await readAll(r2, TAIL * 3);
+  return { bytes, start: from > 0 ? 1 : 0, url: where };
+}
+
+async function fetchTail(url, key, secs) {
+  const t = await fetchTailBytes(url, secs);
+  if (t.url && t.url !== url) resolved.set(url, t.url);
+  openings.set(key, { bytes: t.bytes, url: t.url, complete: true, tail: true, start: t.start });
 }
 
 /** Just the header of `url` (enough to find the middle of the file), when openings aren't kept. */
@@ -235,7 +263,7 @@ export function createPrefetcher({ want, busy, onLevel }) {
         inflight.add(job.url);
         try {
           let h = null;
-          if (job.tail) await fetchTail(job.src, job.url);
+          if (job.tail) await fetchTail(job.src, job.url, job.secs);
           else if (job.at != null) await fetchAt(job.src, job.url, job.at);
           else if (openings.has(job.url)) h = parseMp3Head(openings.get(job.url).bytes);
           else if (job.opening !== false) h = await fetchOpening(job.url);

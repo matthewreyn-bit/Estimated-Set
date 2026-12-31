@@ -1452,10 +1452,12 @@ function playingView() {
 const TESTER_MARKS = [
   ['tape', 'Great sound'], // owner, Dec 28: split from "Sounded great", so a mark says if it's the tape or the change
   ['smooth', 'Smooth change'],
-  ['first', 'No crowd/tuning on first song'],
+  // owner, Dec 31: the least used (first song, not enough, too quiet: 1-2 taps each) swapped for where the crowd/tuning
+  // runs short, and drops, which came in typed under Something else
+  ['start', 'Not enough tuning at start'],
+  ['end', 'Not enough tuning at end'],
   ['long', 'Too much crowd/tuning'],
-  ['few', 'Not enough crowd/tuning'],
-  ['quiet', 'Crowd/tuning too quiet'],
+  ['drop', 'Drop during song'],
   ['jump', 'Too loud / volume jump'],
   ['abrupt', 'Cut off / abrupt change'],
   ['gap', 'Gap or silence'],
