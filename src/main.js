@@ -3089,7 +3089,12 @@ const LS_SHUF_BETTY = 'estimated-setlist:shuffle-betty';
 state.shufWhole = false;
 state.shufBetty = load(LS_SHUF_BETTY, false);
 /** Betty boards only is offered where she has enough nights: 1977, 1978, or through the years. */
-const bettyOk = (mode) => mode === 'up' || mode === 'down' || mode === '1977' || mode === '1978';
+// Betty boards only works where she has enough nights: 1977 (13) and 1978 (12). Elsewhere (Through the years, 1972-76)
+// the pick plays every night, the choice stays remembered for 1977 and 1978, and a message says so (owner's pick 1, Dec 31)
+const bettyOk = (mode) => mode === '1977' || mode === '1978';
+const bettyNote = (mode) => (mode === 'up' || mode === 'down'
+  ? "Betty's boards are mostly from 1977 and 1978, so Betty boards only is off for Through the years. It's back on in 1977 and 1978."
+  : `No Betty boards from ${shuffleLabel(mode)}, so Betty boards only is off for now. It's back on in 1977 and 1978.`);
 /** The tour's two switches as the tour will use them (Betty only where offered). */
 // a tour is picked only for complete shows (owner, Dec 30: "if a user chooses to play complete show... then they can pick the tour")
 // Pick a tour for both Shuffle and Complete shows (owner, Dec 31)
@@ -4373,8 +4378,9 @@ document.addEventListener('click', async (ev) => {
       if (touring) {
         retuneShuffle(el.dataset.mode, 0, { ...shufOpts(el.dataset.mode), restart: true });
         const md = el.dataset.mode;
-        toast(`Now the tour ${md === 'up' ? `heads toward ${readyYears().at(-1)}` : md === 'down' ? `heads toward ${readyYears()[0]}` : `stays in ${shuffleLabel(md)}`}.`);
+        if (!(state.shufBetty && !bettyOk(md))) toast(`Now the tour ${md === 'up' ? `heads toward ${readyYears().at(-1)}` : md === 'down' ? `heads toward ${readyYears()[0]}` : `stays in ${shuffleLabel(md)}`}.`);
       }
+      if (state.shufBetty && !bettyOk(el.dataset.mode)) toast(bettyNote(el.dataset.mode), 5000);
       return render();
     }
     case 'shuffle-start': return startShuffle();

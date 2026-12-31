@@ -1633,6 +1633,12 @@ Done:
   (no white, no glow); a tap skips to the fade. Update/Enhanced reloads still skip the opening. The app now reopens on the
   page you were last on (`estimated-setlist:last-view`, set in `go()` for the five tabs; Playing only with something to play).
   Tested: first open 7.6 s full opening on Tonight; reload 2.8 s, short, back on On Tour.
+- **Betty boards only, where she has few nights** (owner's picks, Dec 31; data: 1972 2, 1973 2, 1974 0, 1975 0, 1976 3, 1977
+  13, 1978 12 nights the Archive names her): `bettyOk` is 1977 and 1978 only (Through the years no longer counts). With the
+  switch on, tapping Through the years or another year plays every night there; the choice stays remembered and applies again
+  in 1977/1978. A message for 5 s (`bettyNote`, replaces the "Now the tour…" toast): "No Betty boards from 1974, so Betty
+  boards only is off for now. It's back on in 1977 and 1978." / "Betty's boards are mostly from 1977 and 1978, so Betty boards
+  only is off for Through the years. It's back on in 1977 and 1978." A pop-up with choices was mocked and declined.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
