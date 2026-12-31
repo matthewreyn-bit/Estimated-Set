@@ -1606,6 +1606,9 @@ Done:
   short): `swapShuffle` set `state.cur` to the new first song, but the player's `onTrack` for the old song (still playing
   until the blend) set it back. `changeNow(i)` now sets `state.coming = i` (15 s at most); `onTrack` keeps the screens on it
   while an older entry plays. Tested: tour chip and direction taps show the new setlist (16 rows) at once.
+- About and Welcome wording (owner, Dec 31): "...and the boys finding their way into the next song." (was "the band finding its
+  way", both places); About then "Stitching tapes from different nights isn't always seamless, so we're smoothing out the rough
+  spots as we go." (was only "We're smoothing out the rough spots as we go.", abrupt).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

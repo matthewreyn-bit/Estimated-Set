@@ -4162,7 +4162,7 @@ const LS_WELCOMED = 'estimated-setlist:welcomed-10'; // -10: owner, Dec 30, to s
 // here, so the About sheet's (VISION) keeps that line's weight
 const WELCOME = `<div class="vision">
       <p>We all have our favorite shows: the ones we were at, and the ones we wish we'd been at. Those nights were one of a kind, gone the moment the house lights came up. But somebody was rolling tape and caught the magic.</p>
-      <p>Estimated Setlist plays real shows in order, each one rebuilt from shows across that year. Close your eyes and it's one night: the crowd, the tuning, a few words from the stage, and the band finding its way into the next song.</p>
+      <p>Estimated Setlist plays real shows in order, each one rebuilt from shows across that year. Close your eyes and it's one night: the crowd, the tuning, a few words from the stage, and the boys finding their way into the next song.</p>
       <p>Think of it as a listening companion to the Archive. Follow any song home to its night, or build your dream setlist in the Miracle Set. There's always another tape to find, another door to open: the way they actually played it, or the way you imagined they did.</p>
     </div>`;
 function welcomeView() {
@@ -4186,7 +4186,7 @@ function settingsView() {
     ${VISION}
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="intro">Estimated Setlist takes actual Grateful Dead shows and plays them in order, with every song from a different night of the same year. Songs joined by segues stay together and come from one night.</p>
-    <p class="intro">Close your eyes and it's one night: the crowd, the tuning, a few words from the stage, and the band finding its way into the next song. We're smoothing out the rough spots as we go.</p>
+    <p class="intro">Close your eyes and it's one night: the crowd, the tuning, a few words from the stage, and the boys finding their way into the next song. Stitching tapes from different nights isn't always seamless, so we're smoothing out the rough spots as we go.</p>
     <p class="intro">Lunacy, right? We know it's not how the tapes were meant to be heard. But as a rabbit hole, it's pretty fun. Think of it as a listening companion to the Archive. Hear how a song changed from one night to the next, fall for a version you've never heard, and follow any song home to the night it was played: the whole concert, start to finish. Or build your dream setlist in the Miracle Set tab. There's always another tape to find, another door to open: whether it's the way they actually played it, or the way you imagined they did.</p>
     <div class="intro-rule" aria-hidden="true"><i></i></div>
     <p class="about-more"><b>Why Estimated Setlist?</b>The name tips its hat to <i>Estimated Prophet</i>. The band first played it on February 26, 1977, the very show that opened their 1977 tour. The app's artwork comes from the same visionary mood: fire on the water, a door glowing open at the horizon, and beams of light carrying the titles of the songs.</p>
