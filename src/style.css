@@ -1198,7 +1198,7 @@ html.app #overlay.road { padding-top: calc(env(safe-area-inset-top) + 30px); }
 .tl-row.now { background: var(--pink); border-radius: 8px; padding: 10px 8px; border-bottom-color: transparent; margin: 4px 0; }
 .tl-row.now .n { color: var(--red); }
 .tl-row.now b { color: var(--ink); }
-.tl-row.now .tag { display: block; font: 700 11px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--red); margin-bottom: 2px; }
+.tl-row .tag { display: block; font: 700 11px var(--type); letter-spacing: 2px; text-transform: uppercase; color: var(--red); margin-bottom: 2px; }
 .tl-row.next b { color: #6b7180; }
 .tl-row.next small { color: #8a90a0; }
 .tl-more { display: block; width: 100%; margin: 6px 0 0; padding: 8px 0; border: 0; background: none; font: 600 14px var(--display); color: var(--blue, #2c4aa0); text-decoration: underline dotted; cursor: pointer; }

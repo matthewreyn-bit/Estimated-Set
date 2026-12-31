@@ -3666,8 +3666,9 @@ function nightSetlist(g, q, now) {
     if (l && l !== lab) { lab = l; n = 0; h += `<p class="tl-set">${esc(l)}</p>`; }
     n++; // numbered within each set, like the count at the top
     const cls = k < now ? 'past' : k === now ? 'now' : 'next';
-    h += `<div class="tl-row ${cls}"><span class="n">${n}</span><span class="t">${cls === 'now' ? '<span class="tag">Now playing</span>' : ''}<button class="tl-song" data-action="tour-jump" data-e="${k}"><b>${esc(q[k].items.map((i) => g.items[i].name).join(' > '))}</b></button>${g.shufWhole ? '' : (() => {
-      // the song's own night, venue and date, plain text (owner, Dec 31; Complete show › is at the top)
+    h += `<div class="tl-row ${cls}"><span class="n">${n}</span><span class="t">${k === now + 1 ? '<span class="tag">Up next</span>' : ''}<button class="tl-song" data-action="tour-jump" data-e="${k}"><b>${esc(q[k].items.map((i) => g.items[i].name).join(' > '))}</b></button>${g.shufWhole || cls === 'now' ? '' : (() => {
+      // the song's own night, venue and date, plain text (owner, Dec 31; Complete show › is at the top). The song on now
+      // stays pink with only its name (its night is at the top), and "Up next" tags the song after it (owner, Dec 31)
       const sh = showByDate(q[k].date);
       return `<small>${sh?.venue ? `${esc(shortVenue(sh.venue))} · ` : ''}${fmtDate(q[k].date)}</small>`;
     })()}</span></div>`;

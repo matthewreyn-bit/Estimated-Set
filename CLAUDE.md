@@ -1599,6 +1599,9 @@ Done:
   (the Pick up / From the top sheet; left off in Complete shows). A tap outside closes it.
 - On Tour tagline (owner's pick 2, Dec 31): "Shuffle is back from its first show. Real setlists, songs from the same tour.
   Just press play." (was "...songs from across the tours.").
+- **Setlist on Playing, no repeat of the top** (owner, Dec 31: the "Now playing" row repeated the top of the card): in
+  `nightSetlist` the song on now stays pink with its name only (no tag, no venue line), and the song after it has a red
+  "Up next" tag. Both Shuffle and Complete shows.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
