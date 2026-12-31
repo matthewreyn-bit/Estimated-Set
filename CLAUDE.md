@@ -1555,6 +1555,8 @@ Done:
   Notes: "Every show of 1977 in order, one night to the next."; through the years "Show by show, in date order, from one end
   to the other." Tested: 1977 2/26 > 2/27 > 3/18 > 3/19…; Fall tour 1977 9/3 > 9/28 > 9/29…; 1978 → 1972 12/31/78 > 12/30 >
   12/28…; switching a rebuilt tour to Complete shows starts at 2/26/77.
+- Complete show setlist on Playing shows one set at a time (owner, Dec 31): Set 1 while it plays, then Set 2 with the encore (and any Set 3); "Next show" stays below. Songs are numbered within each set, and the top reads
+  "Set 2 · Song 3 of 9" (the encore counts on its own: "Encore · Song 1 of 1").
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
