@@ -1359,7 +1359,7 @@ function playingView() {
   const srcLine =
     it.kind === 'own' && hidden()
       ? 'from <b>??/??/??</b> · the mystery night'
-      : `from <b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}${gemTag(src.date)}`;
+      : `from <b>${fmtDate(src.date)}</b> · ${esc(src.venue)}, ${esc(place(src))}${gemTag(src.date, it.srcPos)}`;
   return `
   <header class="np-top">
     <button class="round ghost-btn" data-action="go" data-view="tonight" aria-label="Back to Tonight">${icon('chevronDown')}</button>
@@ -1818,11 +1818,26 @@ const loadRated = () => rated || (rated = fetch(`data/rated.json${typeof __BUILD
   .then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (rated = j)));
 // a night listeners rate in its year's top quarter but rarely play (engine.js nightTier 'gem'): a small gold label right
 // after the venue (owner's pick A, placement 1, Dec 31), so people find more great shows
-const gemTag = (date) => {
+const gemTag = (date, pos = null) => {
   const L = loved && !(loved instanceof Promise) ? loved : null;
   const R = rated && !(rated instanceof Promise) ? rated : null;
-  return L && R && nightTier(date, L, R) === 'gem' ? ' <span class="gem-tag">★ Hidden gem</span>' : '';
+  if (!(L && R && nightTier(date, L, R) === 'gem')) return '';
+  // tappable: a small card says why (owner, Dec 31); pos = the song to pick up at, none in a complete show
+  return ` <button class="gem-tag" data-action="gem" data-date="${date}"${pos != null ? ` data-pos="${pos}"` : ''}>★ Hidden gem</button>`;
 };
+/** Why a night is a hidden gem (owner, Dec 31): its real rating and reviews, and a way to its complete show. */
+function gemView() {
+  const a = state.gemAsk;
+  const r = rated?.[a.date] || [];
+  const stars = r[0] ? `, with ${(Math.round(r[0] * 10) / 10).toFixed(1)} stars from ${r[1]} reviews` : '';
+  return `<div class="lift-sheet hearts-sheet gem-sheet" role="dialog" aria-label="Hidden gem">
+    <h2><span class="gem-star">★</span> Hidden gem</h2>
+    <span class="after-rule"></span>
+    <p class="gem-when">${fmtDate(a.date)} · ${esc(showByDate(a.date)?.venue || '')}</p>
+    <p class="gem-why">Listeners on the Internet Archive rate this night among the best of ${a.date.slice(0, 4)}${stars}, but it gets played far less than the famous ones.</p>
+    ${a.pos != null ? `<button class="gem-go" data-action="after-night" data-date="${a.date}" data-pos="${a.pos}" data-start="${a.pos}">Hear the complete show ›</button>` : ''}
+  </div>`;
+}
 const lovedScore = (v) => ((loved && loved[v.date]) || 0) * (GRADE_W[v.grade] ?? 0.3);
 const wishYears = () => (state.wish.years.length ? state.wish.years : readyYears());
 /** Is this night's song on a Betty Cantor-Jackson board (the tape the app plays for it names her; owner, Dec 29)? */
@@ -3377,7 +3392,7 @@ function shuffleView(onPlaying = false) {
   const gear = `<button class="round ghost-btn" data-action="settings" aria-label="About and settings">${icon('gear')}</button>`;
   const header = onPlaying
     ? `<header class="np-top"><button class="round ghost-btn" data-action="go" data-view="shuffle" aria-label="Back to On Tour">${icon('chevronDown')}</button><div class="np-of"></div><div class="np-actions">${gear}</div></header>`
-    : `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">On Tour</h1>${gear}</div><p class="tagline">Shuffle is back from its first show. Real setlists, songs from across the tours. Just press play.</p></div></header>`;
+    : `<header class="top tab-top"><div><div class="title-line"><h1 class="brand small">On Tour</h1>${gear}</div><p class="tagline">Shuffle is back from its first show. Real setlists, songs from the same tour. Just press play.</p></div></header>`;
   // while the tour plays the On Tour page holds its controls, Playing the songs (owner, Dec 21)
   if (!on || !onPlaying) {
     if (!on) prepShuffle().catch(() => {});
@@ -3562,7 +3577,7 @@ function shuffleCard(onPlaying = false) {
     : it.order && showByDate(it.order) ? `<p class="sh-based">Setlist from ${fmtDate(it.order)} · ${esc(shortVenue(showByDate(it.order).venue))}</p>` : ''}
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
     ${g.shufWhole ? '' : `<p class="sh-date">${fmtDate(src.date)}</p>
-    <p class="sh-venue">${esc(src.venue)}${gemTag(src.date)}</p>
+    <p class="sh-venue">${esc(src.venue)}${gemTag(src.date, it.srcPos)}</p>
     <p class="sh-city">${esc(place(src))}${kind ? ` <span class="sh-kind">· ${kind}</span>` : ''}</p>`}
     ${g.shufWhole ? '' : `<button class="sh-link" data-action="after-night" data-date="${src.date}" data-pos="${it.srcPos}">Complete show ›</button>`}
     ${wait}
@@ -3787,9 +3802,10 @@ function renderOverlay() {
   else if (overlay === 'welcome') el.innerHTML = welcomeView();
   else if (overlay === 'hearts') el.innerHTML = heartsView();
   else if (overlay === 'start') el.innerHTML = startView();
+  else if (overlay === 'gem') el.innerHTML = gemView();
   else if (overlay === 'dup') el.innerHTML = dupView();
   else if (overlay === 'fill') el.innerHTML = fillView();
-  el.className = (overlay === 'welcome' ? 'settings welcome' : (overlay === 'hearts' || overlay === 'dup' || overlay === 'fill' || overlay === 'start') ? 'lift' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
+  el.className = (overlay === 'welcome' ? 'settings welcome' : (overlay === 'hearts' || overlay === 'dup' || overlay === 'fill' || overlay === 'start' || overlay === 'gem') ? 'lift' : overlay || '') + (el.scrollTop > 12 ? ' stuck' : '');
   // the About sheet's navy cover over the clock shows only once the sheet has scrolled up under it (owner, Dec 21: at
   // rest it hid the top of the sheet and its border)
   if (!el.dataset.watch) {
@@ -4261,7 +4277,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el) {
-    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'hearts' || overlay === 'dup' || overlay === 'fill' || overlay === 'start')) {
+    if (ev.target.id === 'overlay' && (overlay === 'settings' || overlay === 'lift' || overlay === 'shape' || overlay === 'road' || overlay === 'hearts' || overlay === 'dup' || overlay === 'fill' || overlay === 'start' || overlay === 'gem')) {
       if (overlay === 'fill') return setAskNo(); // a tap outside: "I'm good"
       if (overlay === 'start') return startAt(false); // a tap outside picks up at the song
       overlay = null;
@@ -4612,6 +4628,7 @@ document.addEventListener('click', async (ev) => {
       return;
     }
     case 'close-overlay': overlay = null; return render();
+    case 'gem': state.gemAsk = { date: el.dataset.date, pos: el.dataset.pos != null ? +el.dataset.pos : null }; overlay = 'gem'; return render();
     case 'welcome-go': return welcomeGo();
     case 'road-back': overlay = null; return backToMix({ play: true });
     case 'tonight-play': return backToMix({ play: true });

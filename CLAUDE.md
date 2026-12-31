@@ -1593,6 +1593,12 @@ Done:
   not among its most played (`nightTier` 'gem': 1977 5/18, 5/19, 5/21, 6/8, 10/2) get "★ HIDDEN GEM" in gold typewriter
   capitals right after the venue (`gemTag(date)`, `.gem-tag`): On Tour's song night, Complete shows' night, and Playing's
   "from <date> · venue" line (sources shown). Needs loved.json and rated.json loaded (blank until then). Not in setlist rows.
+  The label is tappable (dotted underline, `gem` action) and opens a half sheet (`gemView`, overlay 'gem', `state.gemAsk`):
+  "★ Hidden gem", date · venue, "Listeners on the Internet Archive rate this night among the best of 1977, with 4.8 stars from
+  55 reviews, but it gets played far less than the famous ones." (real numbers from rated.json), and "Hear the complete show ›"
+  (the Pick up / From the top sheet; left off in Complete shows). A tap outside closes it.
+- On Tour tagline (owner's pick 2, Dec 31): "Shuffle is back from its first show. Real setlists, songs from the same tour.
+  Just press play." (was "...songs from across the tours.").
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

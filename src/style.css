@@ -1566,4 +1566,10 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 
 /* Hidden gem (owner, Dec 31): gold typewriter label right after the venue */
 .gem-tag { margin-left: 8px; font: 700 12px var(--type); letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap;
-  color: #b8860b; vertical-align: 0.15em; }
+  color: #b8860b; vertical-align: 0.15em; padding: 0; border: 0; background: none; cursor: pointer;
+  text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.gem-sheet h2 .gem-star { color: #b8860b; }
+.gem-sheet .gem-when { margin: 0 0 10px; text-align: center; font: 700 13px var(--type); letter-spacing: 1px; text-transform: uppercase; color: var(--navy, #0f1d3d); }
+.gem-sheet .gem-why { margin: 0 0 18px; font: 400 17px/1.45 'Josefin Sans', sans-serif; color: var(--ink); text-align: center; }
+.gem-sheet .gem-go { display: block; margin: 0 auto; padding: 4px 0; border: 0; background: none; cursor: pointer; font: 700 13px var(--type);
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--red); text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
