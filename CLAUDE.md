@@ -1567,7 +1567,7 @@ Done:
   on a change while touring, `swapShuffle` sets `state.cur` to the new first song right away (the screens show the new tour's
   first show and song), while the old song stays in the ears until the new opening is in memory, then blends (`changeNow`,
   guard on `player.current` only; plain load after 8 s). Paused: the place moves to it, so Play starts there. "Next show" is a
-  button (`tour-jump` to that show's first song, red ›). Fake-tape test: screen changed within 0.1 s, sound blended from memory
+  button (`tour-jump` to that show's first song), plain text like other tappable rows (red › taken off, owner). Fake-tape test: screen changed within 0.1 s, sound blended from memory
   at 1.5 s; with the fake Archive stalling, the 8 s fallback loaded plainly (4 s of silence).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the

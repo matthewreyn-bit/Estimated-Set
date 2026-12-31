@@ -3632,7 +3632,7 @@ function nightSetlist(g, q, now) {
   }
   const nx = q[b + 1] && showByDate(nightOf(b + 1));
   // tap the next show to start it from its first song (owner, Dec 31)
-  if (nx) h += `<p class="tl-h tl-next">Next show</p><div class="tl-rule"></div><button class="tl-nextshow" data-action="tour-jump" data-e="${b + 1}">${fmtDate(nx.date)} · ${esc(nx.venue)}, ${esc(place(nx))} <span class="tl-go">›</span></button>`;
+  if (nx) h += `<p class="tl-h tl-next">Next show</p><div class="tl-rule"></div><button class="tl-nextshow" data-action="tour-jump" data-e="${b + 1}">${fmtDate(nx.date)} · ${esc(nx.venue)}, ${esc(place(nx))}</button>`;
   return `<div class="tl">${h}</div>`;
 }
 
