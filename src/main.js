@@ -3505,7 +3505,7 @@ function shuffleCard(onPlaying = false) {
   return `
   <section class="card label sh-card">
     ${roadIcon(84).replace('class="road"', 'class="road sh-road"')}
-    <p class="sh-eye center">On Tour${it.order ? ` · ${esc(tourOf(it.order))}` : ''}${g.shufWhole ? ' · Complete show' : ''}</p>
+    <p class="sh-eye center">${g.shufWhole && it.order ? `${esc(tourOf(it.order))} tour · Complete show` : `On Tour${it.order ? ` · ${esc(tourOf(it.order))}` : ''}`}</p>
     ${g.shufWhole ? nightTop(g, entry, src)
     : it.order && showByDate(it.order) ? `<p class="sh-based">Setlist from ${fmtDate(it.order)} · ${esc(shortVenue(showByDate(it.order).venue))}</p>` : ''}
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
