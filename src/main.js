@@ -3334,17 +3334,22 @@ function extendShuffle(tries = 0, ended = false) {
  * simply plays on and the change comes as a normal song change.
  */
 let nowTimer = 0;
+/** A new tour's first song is on screen while the old song still plays (until the fade): the On Tour row says Up next. */
+const changing = () => state.coming != null && state.coming === state.cur && (player.current?.entry ?? -1) < state.coming && performance.now() < state.comingUntil;
 function changeNow(i) {
   clearTimeout(nowTimer);
   const t0 = performance.now();
   // the screens show song i from now on (owner, Dec 31: they went back to the old song and its cut-short setlist)
   state.coming = i;
-  state.comingUntil = t0 + 15000;
+  state.comingUntil = t0 + 180000;
   const go = () => {
-    if (!state.ghost?.shuffle || !state.playing || !state.queue[i] || (player.current?.entry ?? -1) >= i) return;
-    // up to 8 s for the opening to reach memory (usually ~1 s); then it loads from the Archive rather than wait for the song's end
-    if (!player.openingReady?.(i) && performance.now() - t0 < 8000) { nowTimer = setTimeout(go, 250); return; }
+    if (state.coming !== i || !state.ghost?.shuffle || !state.playing || !state.queue[i] || (player.current?.entry ?? -1) >= i) return;
+    // the old song plays on until the new one's opening is in memory, then fades into it (owner, Dec 31: after 8 s it used
+    // to load from the Archive, which stopped the old song dead, then a gap). Never a plain load here: if the opening never
+    // comes, the old song ends and the new one follows as any song does.
+    if (!player.openingReady?.(i)) { nowTimer = setTimeout(go, 250); return; }
     player.play(i, 0, null, { blend: 2 });
+    render();
   };
   go();
 }
@@ -3573,7 +3578,7 @@ function tourHead() {
   // the song on now and its night, small, opening Playing (owner, Dec 21: the page shows it without competing with Playing)
   const src = showByDate(entry.date);
   const now = `<div class="sh-now">
-      <button class="sh-now-main" data-action="go" data-view="playing" aria-label="Open Playing">${roadIcon(44)}<span><small>${state.tourPending && !state.playing ? 'Go on tour' : 'Now playing'}</small><b>${esc(entry.items.map((k) => g.items[k].name).join(' > '))}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}, ${esc(place(src))}</em></span></button>
+      <button class="sh-now-main" data-action="go" data-view="playing" aria-label="Open Playing">${roadIcon(44)}<span><small>${state.tourPending && !state.playing ? 'Go on tour' : changing() ? 'Up next' : 'Now playing'}</small><b>${esc(entry.items.map((k) => g.items[k].name).join(' > '))}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}, ${esc(place(src))}</em></span></button>
       <button class="ctl" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
     </div>`;
   return `<p class="sh-eye">The tour so far</p>${line}${tour}${order}${now}`;
