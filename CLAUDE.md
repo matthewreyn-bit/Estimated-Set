@@ -1658,6 +1658,10 @@ Done:
   playing the complete show: 4/27/77, Capitol Theatre." If the song came from another tape of that night (a second tape),
   the usual change applies (next night, faded in; logged "complete show from here: not the same tape"). Owner's general rule:
   any new choice while music plays must move over smoothly. Fake-tape run: switched at Promised Land 4/27/77, no silence.
+  Owner, Dec 31 (later): it started the night over: when `player.adopt` refused the swap (a blend running, a piece loading)
+  the code fell back to the usual change, which starts a complete show from its top. Now the tour holds the night from this
+  song on only (`night.items.slice(at)`), and a refused swap is tried again each second (up to 60, from whatever song is in
+  the ears then); never a restart. Message: "Carrying on with the complete show: 5/9/77, Buffalo Memorial Auditorium."
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

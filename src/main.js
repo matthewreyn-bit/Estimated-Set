@@ -3401,7 +3401,7 @@ function swapShuffle(ng, ended, retry, tries, msg, now = false) {
  * from, from this song, and without a break: the same file keeps playing (`player.adopt`); then complete shows in date
  * order. If the song's tape isn't that night's (a second tape), it's the usual change (the next night, faded in).
  */
-function wholeFromHere() {
+function wholeFromHere(tries = 0) {
   const g = state.ghost;
   // the song in the ears (a change still fading in shows the next one on screen)
   const pe = state.playing ? player.current?.entry : null;
@@ -3418,20 +3418,29 @@ function wholeFromHere() {
   const kept = g.items.slice(0, first).map((it) => ({ name: it.name, date: it.date, srcPos: it.srcPos, label: it.setLabel, order: it.order }));
   const meta = { shufMode: g.shufMode, shufWhole: true, shufBetty: g.shufBetty, shufTour: g.shufTour || null, shufNight: 0,
     shufDir: g.shufDir || 1, shufClock: g.shufClock || 0, seed: g.seed };
-  const items = [...kept, ...night.items.map((x) => ({ ...x, order: sh.date }))];
+  // the night from this song on (owner, Dec 31: it must carry on, never start the night over)
+  const items = [...kept, ...night.items.slice(at).map((x) => ({ ...x, order: sh.date }))];
   const was = entry;
   const fileIdx = state.fileIdx || 0;
   const t = player.time().t;
   const old = { ghost: g, queue: state.queue };
   setGhost(shuffleMaker(items, meta)(state.era), { keepMystery: true, keepPlayer: true });
-  const target = state.queue.findIndex((q) => q.items.includes(kept.length + at));
+  const target = state.queue.findIndex((q) => q.items.includes(kept.length));
   const undo = () => { state.ghost = old.ghost; state.queue = old.queue; return false; };
   if (target < 0) return undo();
   const f = fileIn(was, fileIdx, state.queue[target]);
-  const say = () => toast(`Now playing the complete show: ${fmtDate(sh.date)}, ${shortVenue(sh.venue)}.`, 4500);
+  const say = () => toast(`Carrying on with the complete show: ${fmtDate(sh.date)}, ${shortVenue(sh.venue)}.`, 4500);
   if (state.playing) {
     // the same file carries on, not a note missed; else (another tape of that night) the usual change: from the next night
-    if (was.id !== state.queue[target].id || !player.adopt(state.queue, target, f)) { player.note?.(`complete show from here: not the same tape (${was.id} / ${state.queue[target].id})`); return undo(); }
+    if (was.id !== state.queue[target].id) { player.note?.(`complete show from here: not the same tape (${was.id} / ${state.queue[target].id})`); return undo(); }
+    if (!player.adopt(state.queue, target, f)) {
+      // the player can't swap this very moment (a blend still running, a piece loading): try again each second, from
+      // whatever song is in the ears then; never restart the night (owner, Dec 31)
+      undo();
+      if (tries < 60) { clearTimeout(shuffleTimer); shuffleTimer = setTimeout(() => { if (state.ghost?.shuffle && !state.ghost.shufWhole && state.playing) wholeFromHere(tries + 1); }, 1000); }
+      if (!tries) player.note?.('complete show from here: waiting to carry on');
+      return true;
+    }
     state.cur = target;
     persist();
     say();
