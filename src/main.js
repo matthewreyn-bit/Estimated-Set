@@ -3645,9 +3645,9 @@ function nightSetlist(g, q, now) {
     n++; // numbered within each set, like the count at the top
     const cls = k < now ? 'past' : k === now ? 'now' : 'next';
     h += `<div class="tl-row ${cls}"><span class="n">${n}</span><span class="t">${cls === 'now' ? '<span class="tag">Now playing</span>' : ''}<button class="tl-song" data-action="tour-jump" data-e="${k}"><b>${esc(q[k].items.map((i) => g.items[i].name).join(' > '))}</b></button>${g.shufWhole ? '' : (() => {
-      // the song's own night, tappable (owner, Dec 31): its complete show, asking pick up here or from the top
-      const sh = showByDate(q[k].date); const p0 = g.items[q[k].items[0]].srcPos;
-      return `<button class="tl-from" data-action="after-night" data-date="${q[k].date}" data-pos="${p0}" data-start="${p0}">${esc(shortVenue(sh?.venue || ''))} · ${fmtDate(q[k].date)}</button>`;
+      // the song's own night, venue and date, plain text (owner, Dec 31; Complete show › is at the top)
+      const sh = showByDate(q[k].date);
+      return `<small>${sh?.venue ? `${esc(shortVenue(sh.venue))} · ` : ''}${fmtDate(q[k].date)}</small>`;
     })()}</span></div>`;
   }
   const nx = q[b + 1] && showByDate(nightOf(b + 1));
