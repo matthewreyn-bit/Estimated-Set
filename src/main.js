@@ -3618,12 +3618,8 @@ function nightSetlist(g, q, now) {
   let b = now; while (b + 1 < q.length && nightOf(b + 1) === here) b++;
   let h = '<p class="tl-h">The setlist</p><div class="tl-rule"></div>';
   let lab = null;
-  // one set at a time (owner, Dec 31): Set 1, then Set 2 with the encore (and any Set 3)
-  const half = (k) => (/^set 1$/i.test(g.items[q[k].items[0]].setLabel || '') ? 1 : 2);
-  const on = half(now);
   let n = 0;
   for (let k = a; k <= b; k++) {
-    if (half(k) !== on) continue;
     const l = g.items[q[k].items[0]].setLabel;
     if (l && l !== lab) { lab = l; n = 0; h += `<p class="tl-set">${esc(l)}</p>`; }
     n++; // numbered within each set, like the count at the top

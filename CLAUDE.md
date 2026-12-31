@@ -1555,7 +1555,7 @@ Done:
   Notes: "Every show of 1977 in order, one night to the next."; through the years "Show by show, in date order, from one end
   to the other." Tested: 1977 2/26 > 2/27 > 3/18 > 3/19…; Fall tour 1977 9/3 > 9/28 > 9/29…; 1978 → 1972 12/31/78 > 12/30 >
   12/28…; switching a rebuilt tour to Complete shows starts at 2/26/77.
-- Complete show setlist on Playing shows one set at a time (owner, Dec 31): Set 1 while it plays, then Set 2 with the encore (and any Set 3); "Next show" stays below. Songs are numbered within each set, and the top reads
+- Complete show setlist on Playing: the whole night's setlist (owner, Dec 31; one set at a time was tried and dropped the same day), "Next show" below. Songs are numbered within each set, and the top reads
   "Set 2 · Song 3 of 9" (the encore counts on its own: "Encore · Song 1 of 1").
 - **Complete shows keep date order through changes** (owner, Dec 31: on 7/7/78 the setlist showed only Jack Straw and "Next
   show 4/7/78"): a retune while touring (Betty switch, What to play) restarted at the year's/tour's first show, cutting the
