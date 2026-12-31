@@ -1602,6 +1602,10 @@ Done:
 - **Setlist on Playing, no repeat of the top** (owner, Dec 31: the "Now playing" row repeated the top of the card): in
   `nightSetlist` the song on now stays pink with its name only (no tag, no venue line), and no tags (an "Up next" tag was
   tried and taken off, owner). Both Shuffle and Complete shows.
+- **New tour stays on screen** (owner, Dec 31: after picking a tour, Playing showed only the old song, its setlist cut
+  short): `swapShuffle` set `state.cur` to the new first song, but the player's `onTrack` for the old song (still playing
+  until the blend) set it back. `changeNow(i)` now sets `state.coming = i` (15 s at most); `onTrack` keeps the screens on it
+  while an older entry plays. Tested: tour chip and direction taps show the new setlist (16 rows) at once.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

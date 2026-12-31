@@ -496,6 +496,9 @@ const player = createPlayer({
   enhanced: enhancedPref ?? true,
   onBlocked: () => toast('Tap play to start.'),
   onTrack(entry, file) {
+    // a new tour's first song is on screen while the old song plays out its last seconds (changeNow): keep it there
+    if (state.coming != null && entry < state.coming && performance.now() < state.comingUntil) { state.fileIdx = file; return render(); }
+    state.coming = null;
     if (entry !== state.cur) { noteSong(entry); noteHeard((state.queue[entry]?.items || []).map((x) => state.ghost?.items[x]?.date)); }
     state.cur = entry;
     state.fileIdx = file;
@@ -3286,6 +3289,9 @@ let nowTimer = 0;
 function changeNow(i) {
   clearTimeout(nowTimer);
   const t0 = performance.now();
+  // the screens show song i from now on (owner, Dec 31: they went back to the old song and its cut-short setlist)
+  state.coming = i;
+  state.comingUntil = t0 + 15000;
   const go = () => {
     if (!state.ghost?.shuffle || !state.playing || !state.queue[i] || (player.current?.entry ?? -1) >= i) return;
     // up to 8 s for the opening to reach memory (usually ~1 s); then it loads from the Archive rather than wait for the song's end
