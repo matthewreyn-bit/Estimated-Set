@@ -1621,6 +1621,12 @@ Done:
   1978 → 1972 at the last; complete shows from that end's first/last night). The years line keeps 50 px for the arrow
   (`.sh-line` padding right, `.back` left), and a year label that would overlap the one before shows its last year
   ("'76" for 1975–76 after '74) or is left out.
+- **On Tour, Dec 31 (owner's screenshot):** (1) the years line spaces the years evenly (was by number of nights), labels on
+  their ticks, the dot moving from its year toward the next and sitting on the last year's tick through that year; the arrow
+  goes behind the dot (same direction) near the end it heads to (`.behind`). (2) A change while paused: the On Tour page's row
+  reads "Go on tour" with the new first song (`state.tourPending`, cleared in `onTrack`) until play is tapped, then "Now
+  playing". (3) Shuffle on Playing: heading "Up next" with the next three songs (the song on now is at the top of the card),
+  a set label where a new set begins, "Next setlist" once the setlist's end is among them; Complete shows keep the whole setlist.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

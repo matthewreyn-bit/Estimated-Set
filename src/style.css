@@ -1038,9 +1038,7 @@ body.typing #view { padding-bottom: 75vh; }
 .sh-card .progress::-moz-range-thumb { background: var(--red); }
 .sh-card .times { color: var(--muted); }
 .sh-card .controls .ctl:not(.big) { color: var(--deep); }
-.sh-line { margin: 18px 0 0; padding-right: 50px; }
-/* room for the direction arrow at either end, inside the card (owner, Dec 31: it ran over the border at 1978) */
-.sh-line.back { padding: 0 0 0 50px; }
+.sh-line { margin: 18px 0 0; padding: 0 22px; }
 .sh-track { position: relative; height: 2px; background: repeating-linear-gradient(90deg, var(--blue) 0 3px, transparent 3px 6px); }
 .sh-track b { position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--red); }
 .sh-track em { position: absolute; top: -11px; margin-left: 12px; font: 700 14px var(--type); color: var(--red); font-style: normal; }
@@ -1575,3 +1573,7 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 .gem-sheet .gem-why { margin: 0 0 18px; font: 400 17px/1.45 'Josefin Sans', sans-serif; color: var(--ink); text-align: center; }
 .gem-sheet .gem-go { display: block; margin: 0 auto; padding: 4px 0; border: 0; background: none; cursor: pointer; font: 700 13px var(--type);
   letter-spacing: 1.5px; text-transform: uppercase; color: var(--red); text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+
+/* the arrow behind the dot near the end it heads to (owner, Dec 31: it ran over the card's border) */
+.sh-track em.behind { margin-left: -48px; }
+.sh-track em.back.behind { margin-left: 14px; }

@@ -499,6 +499,7 @@ const player = createPlayer({
     // a new tour's first song is on screen while the old song plays out its last seconds (changeNow): keep it there
     if (state.coming != null && entry < state.coming && performance.now() < state.comingUntil) { state.fileIdx = file; return render(); }
     state.coming = null;
+    state.tourPending = false;
     if (entry !== state.cur) { noteSong(entry); noteHeard((state.queue[entry]?.items || []).map((x) => state.ghost?.items[x]?.date)); }
     state.cur = entry;
     state.fileIdx = file;
@@ -3328,6 +3329,9 @@ function swapShuffle(ng, ended, retry, tries, msg, now = false) {
     player.setQueue(state.queue);
     // paused: a change that starts now waits at the first song of the new choice
     state.cur = now && state.queue[target + 1] ? target + 1 : target;
+    // the row on the On Tour page reads "Go on tour" until play is tapped (owner, Dec 31: it said Now playing, so the
+    // change seemed not to have taken)
+    state.tourPending = state.cur > target;
     state.resume = now && state.cur > target ? { entry: state.cur, file: 0, t: 0 } : { entry: target, file: fileIn(old.queue[state.cur], fileIdx, state.queue[target]), t: Math.max(0, t - 1) };
     persist();
     return render();
@@ -3509,19 +3513,20 @@ function tourHead() {
   let line = '';
   if (travel) {
     const nights = shuffleNights(g.shufMode);
-    const n = Math.max(1, nights.length - 1);
-    const at = Math.max(0, nights.findIndex((x) => x.date === entry.date)) / n * 100;
-    const firsts = [];
-    nights.forEach((x, k) => { const grp = groupOf(x.date.slice(0, 4)); if (!firsts.length || firsts.at(-1).key !== grp.key) firsts.push({ key: grp.key, k }); });
-    // a year label too close to the one before (1975–76 right after 1974) is left out, so the labels never overlap
-    const roomy = [];
-    // labels are centred on their spot, about 7.5 px a letter on a ~300 px line: one shows only if it clears the last shown
-    const lab = (f, short) => (f.key.length > 4 && !short ? `'${f.key.slice(2, 4)}–${f.key.slice(-2)}` : `'${f.key.slice(-2)}`);
-    const fits = (f, t) => !roomy.length || ((f.k - roomy.at(-1).k) / n) * 300 >= (t.length + roomy.at(-1).t.length) * 7.5 / 2 + 8;
-    // a group too close for its full label ('75–76 right after '74) shows its last year ('76), else is left out
-    for (const f of firsts) for (const t of [lab(f), lab(f, true)]) if (fits(f, t)) { roomy.push({ ...f, t }); break; }
-    const ticks = roomy.map((f) => `<span style="left:${(f.k / n) * 100}%">${f.t}</span>`).join('');
-    line = `<div class="sh-line${g.shufDir < 0 ? ' back' : ''}" aria-hidden="true"><div class="sh-track"><b style="left:${at}%"></b><em class="${g.shufDir < 0 ? 'back' : ''}" style="left:${at}%"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 8h27M21 2l8 6-8 6"/></svg></em></div><div class="sh-ticks">${ticks}</div></div>`;
+    // the years evenly spaced (owner, Dec 31: spacing by the number of nights looked funky), each label on its tick; the dot
+    // moves from its year toward the next through that year, and sits on the last year's tick through all of it
+    const groups = [];
+    nights.forEach((x) => { const key = groupOf(x.date.slice(0, 4)).key; if (groups.at(-1)?.key !== key) groups.push({ key, nights: [] }); groups.at(-1).nights.push(x); });
+    const G = Math.max(1, groups.length - 1);
+    const gi = Math.max(0, groups.findIndex((gr) => gr.nights.some((x) => x.date === entry.date)));
+    const inG = groups[gi] ? Math.max(0, groups[gi].nights.findIndex((x) => x.date === entry.date)) / groups[gi].nights.length : 0;
+    const at = Math.min(100, (gi < groups.length - 1 ? gi + inG : gi) / G * 100);
+    const lab = (key) => (key.length > 4 ? `'${key.slice(2, 4)}–${key.slice(-2)}` : `'${key.slice(-2)}`);
+    const ticks = groups.map((gr, k) => `<span style="left:${(k / G) * 100}%">${lab(gr.key)}</span>`).join('');
+    // the arrow goes ahead of the dot, or behind it (still pointing the same way) where it would run off the line
+    const back = g.shufDir < 0;
+    const behind = back ? at < 20 : at > 80;
+    line = `<div class="sh-line" aria-hidden="true"><div class="sh-track"><b style="left:${at}%"></b><em class="${back ? 'back' : ''}${behind ? ' behind' : ''}" style="left:${at}%"><svg viewBox="0 0 34 16" aria-hidden="true"><path d="M2 8h27M21 2l8 6-8 6"/></svg></em></div><div class="sh-ticks">${ticks}</div></div>`;
   }
   const heading = travel ? `Heading toward ${g.shufDir < 0 ? readyYears()[0] : readyYears().at(-1)}` : g.shufTour ? `In order, night by night${g.shufBetty ? ', Betty boards' : ''}` : g.shufBetty ? `Betty boards, ${shuffleLabel(g.shufMode)}` : `${shuffleLabel(g.shufMode)} tours`;
   const wait = `<p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>`;
@@ -3531,7 +3536,7 @@ function tourHead() {
   // the song on now and its night, small, opening Playing (owner, Dec 21: the page shows it without competing with Playing)
   const src = showByDate(entry.date);
   const now = `<div class="sh-now">
-      <button class="sh-now-main" data-action="go" data-view="playing" aria-label="Open Playing">${roadIcon(44)}<span><small>Now playing</small><b>${esc(entry.items.map((k) => g.items[k].name).join(' > '))}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}, ${esc(place(src))}</em></span></button>
+      <button class="sh-now-main" data-action="go" data-view="playing" aria-label="Open Playing">${roadIcon(44)}<span><small>${state.tourPending && !state.playing ? 'Go on tour' : 'Now playing'}</small><b>${esc(entry.items.map((k) => g.items[k].name).join(' > '))}</b><em>${fmtDate(src.date)} · ${esc(shortVenue(src.venue))}, ${esc(place(src))}</em></span></button>
       <button class="ctl" data-action="toggle" aria-label="${playLabel()}">${playIcon()}</button>
     </div>`;
   return `<p class="sh-eye">The tour so far</p>${line}${tour}${order}${now}`;
@@ -3684,15 +3689,15 @@ function nightSetlist(g, q, now) {
   const here = nightOf(now);
   let a = now; while (a > 0 && nightOf(a - 1) === here) a--;
   let b = now; while (b + 1 < q.length && nightOf(b + 1) === here) b++;
-  let h = `<p class="tl-h">${g.shufWhole ? 'The setlist' : `The setlist from ${fmtDate(here)}`}</p><div class="tl-rule"></div>`;
+  // Shuffle: "Up next", the next three songs (owner, Dec 31; the song on now is at the top of the card)
+  let h = `<p class="tl-h">${g.shufWhole ? 'The setlist' : 'Up next'}</p><div class="tl-rule"></div>`;
   let lab = null;
   let n = 0;
-  // Shuffle shows only the song on now and the next two (owner, Dec 31: it's shuffle, not the whole setlist); numbers and
-  // set labels still count from the setlist's start. Complete shows keep the whole setlist.
-  const from = g.shufWhole ? a : now;
-  const to = g.shufWhole ? b : Math.min(b, now + 2);
+  // Shuffle shows only the next three songs (owner, Dec 31: it's shuffle, not the whole setlist); numbers count from the
+  // setlist's start, and a set label shows where a new set begins. Complete shows keep the whole setlist.
+  const from = g.shufWhole ? a : now + 1;
+  const to = g.shufWhole ? b : Math.min(b, now + 3);
   for (let k = a; k < from; k++) { const l = g.items[q[k].items[0]].setLabel; if (l && l !== lab) { lab = l; n = 0; } n++; }
-  if (!g.shufWhole && lab) h += `<p class="tl-set">${esc(lab)}</p>`;
   for (let k = from; k <= to; k++) {
     const l = g.items[q[k].items[0]].setLabel;
     if (l && l !== lab) { lab = l; n = 0; h += `<p class="tl-set">${esc(l)}</p>`; }
@@ -3705,7 +3710,8 @@ function nightSetlist(g, q, now) {
       return `<small>${sh?.venue ? `${esc(shortVenue(sh.venue))} · ` : ''}${fmtDate(q[k].date)}</small>`;
     })()}</span></div>`;
   }
-  const nx = (g.shufWhole || to === b) && q[b + 1] && showByDate(nightOf(b + 1));
+  if (!g.shufWhole && from > to) h = ''; // the setlist's last song is on: only the next setlist below
+  const nx = (g.shufWhole || to >= b) && q[b + 1] && showByDate(nightOf(b + 1));
   // tap the next show to start it from its first song (owner, Dec 31)
   if (nx) h += `<p class="tl-h tl-next">${g.shufWhole ? 'Next show' : 'Next setlist'}</p><div class="tl-rule"></div><button class="tl-nextshow" data-action="tour-jump" data-e="${b + 1}">${fmtDate(nx.date)} · ${esc(nx.venue)}, ${esc(place(nx))}</button>`;
   // Save this tour stays for Shuffle (no saving complete original nights, owner, Dec 21)
