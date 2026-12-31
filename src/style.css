@@ -1577,3 +1577,5 @@ body.trip .ctl.big, body.trip .mini-toggle, body.trip .sh-now .ctl, body.trip .n
 /* the arrow behind the dot near the end it heads to (owner, Dec 31: it ran over the card's border) */
 .sh-track em.behind { margin-left: -48px; }
 .sh-track em.back.behind { margin-left: 14px; }
+/* Playing on tour: Now playing / Up next over the song (owner, Dec 31: Up next while a change fades in) */
+.sh-state { margin: 6px 0 -4px; text-align: center; font-family: var(--type); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #6b7385; }

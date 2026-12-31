@@ -3335,7 +3335,9 @@ function extendShuffle(tries = 0, ended = false) {
  */
 let nowTimer = 0;
 /** A new tour's first song is on screen while the old song still plays (until the fade): the On Tour row says Up next. */
-const changing = () => state.coming != null && state.coming === state.cur && (player.current?.entry ?? -1) < state.coming && performance.now() < state.comingUntil;
+const CHANGE_OUT = 8, CHANGE_IN = 3;
+const changing = () => (state.coming != null && state.coming === state.cur && (player.current?.entry ?? -1) < state.coming && performance.now() < state.comingUntil)
+  || (state.blendUntil && performance.now() < state.blendUntil);
 function changeNow(i) {
   clearTimeout(nowTimer);
   const t0 = performance.now();
@@ -3348,7 +3350,11 @@ function changeNow(i) {
     // to load from the Archive, which stopped the old song dead, then a gap). Never a plain load here: if the opening never
     // comes, the old song ends and the new one follows as any song does.
     if (!player.openingReady?.(i)) { nowTimer = setTimeout(go, 250); return; }
-    player.play(i, 0, null, { blend: 2 });
+    // the old song fades out slowly (8 s) under the new tape's crowd, which comes up in 3 s (owner, Dec 31: 2 s sounded
+    // like the song stopping); the title reads Up next until the fade is done
+    player.play(i, 0, null, { blend: CHANGE_OUT, din: CHANGE_IN });
+    state.blendUntil = performance.now() + CHANGE_OUT * 1000;
+    setTimeout(render, CHANGE_OUT * 1000 + 100);
     render();
   };
   go();
@@ -3708,6 +3714,7 @@ function shuffleCard(onPlaying = false) {
     <p class="sh-eye center">${g.shufWhole && it.order ? esc(tourName(tourOf(it.order))) : it.order ? `${esc(tourName(tourOf(it.order)))} · Shuffle` : 'On Tour'}</p>
     ${g.shufWhole ? nightTop(g, entry, src)
     : it.order && showByDate(it.order) ? `<p class="sh-based">Setlist from ${fmtDate(it.order)} · ${esc(shortVenue(showByDate(it.order).venue))}</p>` : ''}
+    ${onPlaying ? `<p class="sh-state">${changing() ? 'Up next' : 'Now playing'}</p>` : ''}
     <div class="sh-title-row"><h2 class="sh-title">${esc(names)}</h2><button class="np-heart ${isSongSaved() ? 'saved' : ''}" data-action="save-song" aria-label="${isSongSaved() ? 'Remove this song from Saved' : 'Save this song'}">${icon(isSongSaved() ? 'roseFill' : 'rose')}</button></div>
     ${g.shufWhole ? '' : `<p class="sh-date">${fmtDate(src.date)}</p>
     <p class="sh-venue">${esc(src.venue)}${gemTag(src.date, it.srcPos)}</p>
