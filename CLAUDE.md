@@ -1544,6 +1544,7 @@ Done:
   Soundboard" (`.sh-night-what`), then "Set 1 · Song 1 of 20". Rebuilt setlists' card: "Springfield, MA · SOUNDBOARD"
   (`.sh-kind`, plain navy typewriter), like the plain tape type elsewhere on Playing (`.rec-kind`).
 - **"Spring tour 1977"** (owner, Dec 31: "the way heads talk"): `tourName` puts the season first everywhere a tour is named with "tour" (Playing's top line, the On Tour page heading, Pick a tour note, toasts, saved tour titles, the clue). Europe '72 tour, the New Year's run 1977 unchanged; bare tour labels ("On Tour · Spring 1977", chips) unchanged.
+- The tape type on Playing for other shows (`.rec-kind`: complete shows, sources shown) now matches On Tour's (owner, Dec 31): "· SOUNDBOARD" in bold 12 px typewriter capitals, full strength (white on the blue there, dark blue on On Tour's white card).
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
