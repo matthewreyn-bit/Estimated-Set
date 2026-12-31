@@ -3644,7 +3644,11 @@ function nightSetlist(g, q, now) {
     if (l && l !== lab) { lab = l; n = 0; h += `<p class="tl-set">${esc(l)}</p>`; }
     n++; // numbered within each set, like the count at the top
     const cls = k < now ? 'past' : k === now ? 'now' : 'next';
-    h += `<div class="tl-row ${cls}"><span class="n">${n}</span><span class="t">${cls === 'now' ? '<span class="tag">Now playing</span>' : ''}<button class="tl-song" data-action="tour-jump" data-e="${k}"><b>${esc(q[k].items.map((i) => g.items[i].name).join(' > '))}</b></button>${g.shufWhole ? '' : `<small>from ${fmtDate(q[k].date)}</small>`}</span></div>`;
+    h += `<div class="tl-row ${cls}"><span class="n">${n}</span><span class="t">${cls === 'now' ? '<span class="tag">Now playing</span>' : ''}<button class="tl-song" data-action="tour-jump" data-e="${k}"><b>${esc(q[k].items.map((i) => g.items[i].name).join(' > '))}</b></button>${g.shufWhole ? '' : (() => {
+      // the song's own night, tappable (owner, Dec 31): its complete show, asking pick up here or from the top
+      const sh = showByDate(q[k].date); const p0 = g.items[q[k].items[0]].srcPos;
+      return `<button class="tl-from" data-action="after-night" data-date="${q[k].date}" data-pos="${p0}" data-start="${p0}">${esc(shortVenue(sh?.venue || ''))} · ${fmtDate(q[k].date)}</button>`;
+    })()}</span></div>`;
   }
   const nx = q[b + 1] && showByDate(nightOf(b + 1));
   // tap the next show to start it from its first song (owner, Dec 31)

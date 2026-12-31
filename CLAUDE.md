@@ -1581,6 +1581,9 @@ Done:
   3/20 > 4/22…; 1972 → 1978 drifted 3/22/72 > 5/18/72 > 8/22/72 > 10/24/72 > 5/13/73 > 3/15/73 …
 - **On Tour tagline now** (owner's pick 2, Dec 31): "Shuffle is back from its first show. Real setlists, songs from across
   the tours. Just press play." (was "Shuffle, back from its first show. Real setlists, songs from any night.")
+- **Shuffle setlist rows name their night** (owner, Dec 31): under each song "Winterland · 6/8/77" (was "from 6/8/77"),
+  grey typewriter with a dotted underline, no button look (`.tl-from`); a tap opens that complete show with the "The
+  complete show" sheet (Pick up at <song> / From the top; `after-night` with `data-start`). Complete shows rows unchanged.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
