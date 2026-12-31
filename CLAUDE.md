@@ -1531,6 +1531,13 @@ Done:
   under the song are dropped there. Tested (iPhone 13 emulation): no tour row for rebuilt, 4 for 1977 complete, Betty tap
   toggles, Fall 1977 starts 9/3/77 Raceway Park.
 - Betty boards only switch reads "Nights Betty Cantor-Jackson taped from the soundboard: 13 in 1977." (owner's pick 1, Dec 30).
+- **On Tour changes start right away** (owner, Dec 31; was after the song playing; "minimize the gap"): any choice tapped
+  while touring (What to play, a year or direction, a tour, Betty) retunes as before, then `changeNow(target + 1)`: the
+  song on now plays on until the new first song's opening is in memory (`player.openingReady(i)`), then it blends in over
+  2 s (`player.play(i, 0, null, { blend: 2 })`, log "changed now"). Never a plain load (silence): if the opening is slow
+  the change just comes at the song's end. Paused: the place moves to the new first song. Toasts say "Now: …"; card note
+  "it starts right away". Tested (fake tapes, iPhone path, lead.cjs MODE=tour): year tap and Complete shows tap each
+  changed in ~2 s, blended from memory, no silence.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

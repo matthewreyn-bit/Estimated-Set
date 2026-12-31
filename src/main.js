@@ -3220,7 +3220,24 @@ function extendShuffle(tries = 0, ended = false) {
 }
 
 /** Puts a new tour setlist under the song playing (or, ended, plays its next song); retry() runs each second while it can't. */
-function swapShuffle(ng, ended, retry, tries, msg) {
+/**
+ * An On Tour change starts right away (owner, Dec 31; was after the song playing; "minimize the gap"): the song on now
+ * keeps playing until the first song of the new choice has its opening in memory (usually about a second), then that song
+ * blends in over 2 s. Never a plain load from the Archive (that would be silence): if the opening is slow, the song on now
+ * simply plays on and the change comes as a normal song change.
+ */
+let nowTimer = 0;
+function changeNow(i) {
+  clearTimeout(nowTimer);
+  const go = () => {
+    if (!state.ghost?.shuffle || !state.playing || !state.queue[i] || state.cur >= i || (player.current?.entry ?? -1) >= i) return;
+    if (!player.openingReady?.(i)) { nowTimer = setTimeout(go, 250); return; }
+    player.play(i, 0, null, { blend: 2 });
+  };
+  go();
+}
+
+function swapShuffle(ng, ended, retry, tries, msg, now = false) {
   const g = state.ghost;
   const curItem = ended ? g.items.length - 1 : curItemIndex();
   const old = { ghost: g, queue: state.queue };
@@ -3235,14 +3252,16 @@ function swapShuffle(ng, ended, retry, tries, msg) {
   if (!state.playing) {
     const t = player.time().t;
     player.setQueue(state.queue);
-    state.cur = target;
-    state.resume = { entry: target, file: fileIn(old.queue[state.cur], fileIdx, state.queue[target]), t: Math.max(0, t - 1) };
+    // paused: a change that starts now waits at the first song of the new choice
+    state.cur = now && state.queue[target + 1] ? target + 1 : target;
+    state.resume = now && state.cur > target ? { entry: state.cur, file: 0, t: 0 } : { entry: target, file: fileIn(old.queue[state.cur], fileIdx, state.queue[target]), t: Math.max(0, t - 1) };
     persist();
     return render();
   }
   if (target >= 0 && player.adopt(state.queue, target, fileIdx)) {
     player.note?.(msg);
     persist();
+    if (now) changeNow(target + 1);
     return render();
   }
   state.ghost = old.ghost;
@@ -3263,13 +3282,13 @@ function setShufSwitch(whole, v) {
     // while touring: the song on now finishes, then the tour goes the new way
     const o = whole ? shufOpts(g.shufMode, v, g.shufBetty, state.shufTour) : shufOpts(g.shufMode, g.shufWhole, v, g.shufTour);
     retuneShuffle(g.shufMode, 0, o);
-    toast(whole ? (v ? 'After this song: complete shows, one after another.' : 'After this song: rebuilt setlists, every song from another night.')
-      : (v ? "After this song: only Betty's boards." : 'After this song: every night again.'));
+    toast(whole ? (v ? 'Now: complete shows, one after another.' : 'Now: rebuilt setlists, every song from another night.')
+      : (v ? "Now: only Betty's boards." : 'Now: every night again.'));
   } else prepShuffle().catch(() => {});
   render();
 }
 
-function retuneShuffle(mode, tries = 0, o = shufOpts(mode)) {
+function retuneShuffle(mode, tries = 0, o = shufOpts(mode), now = true) {
   clearTimeout(shuffleTimer);
   const g = state.ghost;
   if (!g?.shuffle || !state.era) return;
@@ -3297,7 +3316,7 @@ function retuneShuffle(mode, tries = 0, o = shufOpts(mode)) {
   const r = nextShuffleOrder({ items: kept, ...meta });
   if (!r.items.length) return toast("Couldn't line up that part of the tour. Try again.");
   const ng = shuffleMaker([...kept, ...r.items], { ...meta, shufClock: r.clock, shufDir: r.dir, shufNight: r.night ?? 0 })(state.era);
-  swapShuffle(ng, false, () => retuneShuffle(mode, tries + 1, o), tries, `On Tour: now ${shuffleLabel(mode)}${o.shufWhole ? ', complete shows' : ''}${o.shufBetty ? ', Betty boards' : ''}, after this song`);
+  swapShuffle(ng, false, () => retuneShuffle(mode, tries + 1, o, now), tries, `On Tour: now ${shuffleLabel(mode)}${o.shufWhole ? ', complete shows' : ''}${o.shufBetty ? ', Betty boards' : ''}${now ? ', starting now' : ', after this song'}`, now);
 }
 
 /** The Shuffle tab: the start screen, or the card for the song playing (also Now playing while Shuffle plays). */
@@ -3463,7 +3482,7 @@ function shuffleStart(playing) {
     ${tourPick}
     ${switches}
     ${playing
-    ? `<p class="sh-note sh-after">Tap a choice above to change the tour; the song playing finishes first.</p>
+    ? `<p class="sh-note sh-after">Tap a choice above to change the tour; it starts right away.</p>
     <p class="loading-note wait-note" role="status" ${waiting() ? '' : 'hidden'}>${banterHtml()}</p>
     ${state.mix ? `<div class="sh-foot center">${backToShowButton()}</div>` : ''}`
     : `<button class="btn-play sh-start" data-action="shuffle-start">${icon('tour')}<span>Go on tour</span></button>`}
@@ -4182,7 +4201,7 @@ document.addEventListener('click', async (ev) => {
       if (touring) {
         retuneShuffle(el.dataset.mode);
         const md = el.dataset.mode;
-        toast(`After this song the tour ${md === 'up' ? `heads toward ${readyYears().at(-1)}` : md === 'down' ? `heads toward ${readyYears()[0]}` : `stays in ${shuffleLabel(md)}`}.`);
+        toast(`Now the tour ${md === 'up' ? `heads toward ${readyYears().at(-1)}` : md === 'down' ? `heads toward ${readyYears()[0]}` : `stays in ${shuffleLabel(md)}`}.`);
       }
       return render();
     }
@@ -4203,7 +4222,7 @@ document.addEventListener('click', async (ev) => {
       try { localStorage.setItem(LS_SHUF_TOUR, JSON.stringify(t)); } catch {}
       if (touring) {
         retuneShuffle(g.shufMode, 0, { ...shufOpts(g.shufMode, g.shufWhole, g.shufBetty, t) });
-        toast(t ? `After this song: the ${tourName(t)}, night by night.` : `After this song: all of ${shuffleLabel(g.shufMode)}.`);
+        toast(t ? `Now: the ${tourName(t)}, night by night.` : `Now: all of ${shuffleLabel(g.shufMode)}.`);
       } else prepShuffle().catch(() => {});
       return render();
     }

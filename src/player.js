@@ -874,7 +874,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
    * Falls back to a plain load if it can't.
    */
   let jumpToken = 0;
-  function jumpFromMemory(k) {
+  function jumpFromMemory(k, dur = SKIP_BLEND) {
     const s = segs[k];
     const u = s?.unit;
     const oa = s && !s.tail && u != null && openings.get(atKey(s.url));
@@ -894,7 +894,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       if (!resolved.has(s.url) && o.url) resolved.set(s.url, o.url);
       prep = { u, status: 'ready', ...ready };
       note(`${first ? 'first song' : "tapped song"}'s opening decoded from memory in ${Math.round(performance.now() - t0)} ms (${ready.buf.duration.toFixed(0)} s)`);
-      if (!skipFromMemory(k)) playSeg(k);
+      if (!skipFromMemory(k, dur)) playSeg(k);
     }, (e) => {
       note(`tapped song not playable from memory (${e?.message || e}): loading it`);
       if (token === jumpToken) playSeg(k);
@@ -1248,11 +1248,11 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
    * A skip to the very song whose opening is already in memory (Next, or tapping it in the setlist):
    * start it from memory at once instead of waiting seconds for the Archive.
    */
-  function skipFromMemory(k) {
+  function skipFromMemory(k, dur = SKIP_BLEND) {
     if (!prep || prep.status !== 'ready' || units[prep.u].segs[0] !== k || !canBridge()) return false;
     finishFade();
     transitioning = false;
-    startBridge('blend', 0, SKIP_BLEND, cur < 0 ? 'first song' : 'skipped ahead');
+    startBridge('blend', 0, dur, cur < 0 ? 'first song' : dur > SKIP_BLEND ? 'changed now' : 'skipped ahead');
     if (!playing) setPlaying(true);
     return true;
   }
@@ -1517,12 +1517,20 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       prefetcher.kick();
       return true;
     },
-    play(i, f = 0, at = null) {
+    /** Whether a song's opening is already in memory (On Tour changes start once it is, owner, Dec 31). */
+    openingReady(i) {
+      const k = segs.findIndex((s) => s.entry === i && s.file === 0);
+      const s = segs[k];
+      if (!s || s.unit == null) return false;
+      const oa = !s.tail && openings.get(atKey(s.url));
+      return !!((oa && Math.abs(oa.at - inFor(s.unit)) < 0.5) || openings.get(s.tail ? tailKey(s.url) : s.url));
+    },
+    play(i, f = 0, at = null, { blend = SKIP_BLEND } = {}) {
       ensureGraph();
       held = false;
       const k = segs.findIndex((s) => s.entry === i && s.file === f);
       if (k < 0) return;
-      if (at == null && (skipFromMemory(k) || jumpFromMemory(k))) return;
+      if (at == null && (skipFromMemory(k, blend) || jumpFromMemory(k, blend))) return;
       jumpToken++; // a plain play cancels a jump still decoding
       playSeg(k, at);
     },
