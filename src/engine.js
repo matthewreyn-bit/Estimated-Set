@@ -138,7 +138,7 @@ export function hasCrowd(show, p, trims) {
     const pt = r.tracks[ti - 1];
     if (!pt || tapeOf(show, ti - 1) !== tape || pt.f.length !== 1) return false;
     const end = trims[`${tape}/${pt.f[0]}`];
-    return end?.gap > 0 && !(end.cut > end.gap) && end.gap - 1 >= 4;
+    return end?.gap > 0 && !(end.cut > end.gap) && end.gap - 8 >= 4; // main.js withLeadIn borrows only from 8 s past that song's last note
   }
   return tape === r.id && !!(r.intro || []).length;
 }

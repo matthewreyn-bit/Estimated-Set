@@ -361,6 +361,7 @@ function withTuning(e) {
  */
 const LEAD_IN = 12; // owner, Dec 28 (tester marks: 7-9 s was "not enough crowd/tuning"); was 8
 const LEAD_DRY = 14; // was 11
+const BORROW_AFTER = 8;
 function withLeadIn(e, prev) {
   if (!player.joinsFiles || e.introAt != null || (!prev.first && (prev.run || prev.id) === (e.run || e.id))) return e;
   const rec = state.era?.byDate[e.date]?.rec;
@@ -378,7 +379,9 @@ function withLeadIn(e, prev) {
     const end = t[`${e.id}/${p?.f[p.f.length - 1]}`];
     // one file, and its end measured as crowd (cut over gap: the next song already starts on it)
     if (!p || (p.id || rec.id) !== e.id || p.f.length !== 1 || !(end?.gap > 0) || end.cut > end.gap) return e;
-    [file, len, room] = [p.f[0], p.len, end.gap - 1];
+    // only the calm end of that gap, never the cheer right after that song's last note (owner, Jan 2: "another song's
+    // ending, crowd noise, new song's crowd, then the beginning"): the piece starts BORROW_AFTER s past it
+    [file, len, room] = [p.f[0], p.len, end.gap - BORROW_AFTER];
   } else {
     const last = e.id === rec.id && rec.intro?.[rec.intro.length - 1]; // the tape's own tuning track
     if (!last) return e;

@@ -1706,6 +1706,14 @@ Done:
   load, ~0.3-2 s). Never from the lock screen or the car's own buttons (a new engine may not start without a tap there).
   Not covered: the car connecting while music already plays (pause and play once in the app). Fake-tape test
   (lead.cjs ROUTE=1): the same second after the fresh engine, then a skip and a join both from memory.
+- **Borrowed lead-ins skip the other song's cheer** (owner's log, Jan 2, On Tour: "2 song crowds put together", "2
+  beginnings", "another song's ending, crowd noise, new song's crowd, then the beginning"): now that lead-ins load (Dec 31
+  fix), every change played the old song's applause, then the last ~12-14 s of the track before the new song on its tape,
+  which started 1 s after that other song's last note (its ending cheer). `withLeadIn` now borrows only from
+  `BORROW_AFTER` 8 s past that note (room = gap - 8, at least 3 s, else no lead-in: the song starts on its own track);
+  engine `hasCrowd` matches (gap - 8 >= 4). And the 7 s fade of a song with no measured end (Jan 2) applies only when the
+  new song opens on 7+ s of crowd (He's Gone into The Other One overlapped as music on music); else 2 s.
+  Same log: Roses 10/29/77 (Betty) "much quieter than last"; 10/15/77 SMU tape poor sound and a drop after a seek.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

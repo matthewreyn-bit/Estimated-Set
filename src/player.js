@@ -455,7 +455,9 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   // a song with no measured end (it ran straight into the next song on its own night, so no applause to keep) fades out over
   // its last NO_CUT_FADE s under the new tape's crowd, not 2 s (owner, Dec 31: Bertha 5/9/77, which segues into Good Lovin'
   // there, into Me And My Uncle: "not enough tuning at end")
-  const outDur = (u) => (cutFor(u) ? (roomChange(u) ? ROOM_OUT : OUT_FADE) : units[u + 1] && units[u + 1].rec !== units[u].rec ? NO_CUT_FADE : CROSSFADE);
+  // ...but only when the new song opens on crowd: into a song that starts on the music, two songs' music would overlap
+  // (owner, Jan 2: He's Gone into The Other One "both songs still being played over top of each other")
+  const outDur = (u) => (cutFor(u) ? (roomChange(u) ? ROOM_OUT : OUT_FADE) : units[u + 1] && units[u + 1].rec !== units[u].rec && preroll(u + 1) >= NO_CUT_FADE ? NO_CUT_FADE : CROSSFADE);
   /** Unit u to the next is soundboard to audience tape or back (owner, Dec 28). */
   function roomChange(u) {
     const a = units[u], b = units[u + 1];
