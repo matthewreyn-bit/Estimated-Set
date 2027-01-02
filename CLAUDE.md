@@ -1697,6 +1697,15 @@ Done:
   segues into Good Lovin' on its tape, so its track has no measured end (no applause), and the change was a 2 s crossfade
   at the file's end. Now a song with no measured end fades out over its last 7 s (`NO_CUT_FADE`, `outDur` in player.js)
   when the next song is another tape; the new song's own 12 s of crowd is unchanged.
+- **Car static: a fresh audio engine** (owner, Jan 2: "constant static" in the car, great on headphones; the car test, closing
+  and reopening the app after connecting, removed it). On iPhone a Web Audio engine made for one output can crackle on
+  another. player.js `routeSuspect` is set when the engine goes 'interrupted', when the system pauses the song (car or
+  headphones), or on `mediaDevices` 'devicechange'; then the next Play tapped in the app while paused (`toggle({ tap })`,
+  main.js `togglePlay(true)` from the Play button and tapping the song you're on) runs `freshEngine()` (closes the old
+  AudioContext, new audio elements, no bridge or prepared opening) and plays on from 1 s before the same spot (a plain
+  load, ~0.3-2 s). Never from the lock screen or the car's own buttons (a new engine may not start without a tap there).
+  Not covered: the car connecting while music already plays (pause and play once in the app). Fake-tape test
+  (lead.cjs ROUTE=1): the same second after the fresh engine, then a skip and a join both from memory.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs

@@ -197,6 +197,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
           // hold the music in memory where it is (the audio engine stops with it), so Play carries on from the same spot
           // at once, with no load from the Archive
           note('paused by the system while playing from memory (car or headphones unplugged?): holding the place');
+          routeSuspect = true;
           held = true;
           ctx?.suspend().catch(() => {});
           setPlaying(false);
@@ -213,6 +214,7 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         });
       } else if (d.el === el && d === active && playing && !el.ended && !transitioning && !fading) {
         note('paused by the system or lock screen');
+        routeSuspect = true;
         setPlaying(false);
       } else if (d.el === el && fading && !el.ended) {
         note(`${d === active ? 'incoming' : 'outgoing'} song paused by the system during a crossfade`);
@@ -227,6 +229,30 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
     return tap;
   }
 
+  // The phone's sound may have moved (car, headphones, speaker) since the audio engine was made: on iPhone an engine made
+  // for one output can crackle on another (owner, Jan 2: static in the car, gone after reopening the app). Then the next
+  // Play, tapped while paused, makes a fresh engine first (`freshEngine`) and picks up at the same second.
+  let routeSuspect = false;
+  navigator.mediaDevices?.addEventListener?.('devicechange', () => { routeSuspect = true; note('the sound output changed'); });
+  function freshEngine() {
+    note('a fresh audio engine for where the sound goes now (car, headphones, speaker)');
+    routeSuspect = false;
+    held = false;
+    cancelBridge();
+    prep = null;
+    fading = null;
+    const old = ctx;
+    ctx = null;
+    tap = null;
+    for (const d of decks) {
+      release(d);
+      d.el.removeAttribute('src');
+      makeEl(d);
+      d.unit = -1;
+    }
+    old?.close?.().catch(() => {});
+  }
+
   /** Route both decks through Web Audio. Must run inside a tap (browsers require it). */
   function ensureGraph() {
     if (!graphWanted()) return;
@@ -236,7 +262,11 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
         // iOS: keep playing with the silent switch on and with the screen locked
         if (navigator.audioSession) navigator.audioSession.type = 'playback';
         note(`Web Audio on (${ctx.state})`);
-        ctx.addEventListener?.('statechange', () => note(`audio engine ${ctx.state}`));
+        const c = ctx;
+        c.addEventListener?.('statechange', () => {
+          note(`audio engine ${c.state}`);
+          if (c === ctx && c.state === 'interrupted') routeSuspect = true; // a call, the car connecting, a long sleep
+        });
       }
       for (const d of decks) {
         if (d.g) continue;
@@ -1550,7 +1580,15 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
       jumpToken++; // a plain play cancels a jump still decoding
       playSeg(k, at);
     },
-    toggle() {
+    toggle({ tap = false } = {}) {
+      if (tap && !playing && routeSuspect && ctx && cur >= 0) {
+        const k = cur;
+        const t = api.time().t;
+        freshEngine();
+        ensureGraph();
+        playSeg(k, Math.max(0, t - 1));
+        return;
+      }
       ensureGraph();
       if (cur < 0) { if (segs.length && !jumpFromMemory(0)) playSeg(0); return; }
       if (playing && br) {

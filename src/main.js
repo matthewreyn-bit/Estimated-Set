@@ -618,11 +618,12 @@ function stop() {
   document.body.classList.remove('music-on');
 }
 
-function togglePlay() {
+// tap: Play tapped in the app (not the lock screen or the car's buttons), the only time a fresh audio engine may be made
+function togglePlay(tap = false) {
   const r = state.resume;
   if (r) return playEntry(r.entry, r.file, r.t);
   if (state.cur < 0) return playEntry(0);
-  player.toggle();
+  player.toggle({ tap });
   render();
 }
 
@@ -4535,7 +4536,7 @@ document.addEventListener('click', async (ev) => {
     }
     case 'back-mix': return backToMix();
     case 'rebuild-this': return rebuildThis();
-    case 'toggle': return togglePlay();
+    case 'toggle': return togglePlay(true);
     case 'next': return next();
     case 'prev': return prev();
     case 'jump': {
@@ -4545,7 +4546,7 @@ document.addEventListener('click', async (ev) => {
         // the song you're on (paused, or saved from last time): carry on from where you left off, don't restart
         // it (owner, Dec 19); playing already: leave it playing
         const onIt = qi === (state.resume ? state.resume.entry : state.cur);
-        if (onIt && !state.playing) togglePlay();
+        if (onIt && !state.playing) togglePlay(true);
         else if (!onIt) playEntry(qi);
         if (state.view === 'playing') window.scrollTo({ top: 0, behavior: 'smooth' });
         else go('playing'); // tapped on the Tonight card: show what's playing
