@@ -22,6 +22,7 @@ import { leadFor } from './lead.js';
 import { createPrefetcher, levels, openings, resolved, midStart, TAIL, hasTapeLevel, gainForTape, fetchTailBytes } from './prefetch.js';
 import { locate, bytesFor } from './bridge.js';
 
+const NO_CUT_FADE = 7;
 const CROSSFADE = 2.0; // seconds, between different nights when nothing is known about where the music is
 // Changing nights like a live tape (owner, Dec 20: "a bit of crowd noise between... like a tape from a live show,
 // not a studio album"): the old song keeps more of its applause, the new one starts on the crowd before its first
@@ -421,7 +422,10 @@ export function createPlayer({ onTrack, onTime, onPlayState, onError, onEnd, onL
   /** How long the new song fades in: done before its first note; a click-free start when that isn't known. */
   const inDur = (u) => Math.max(0.05, Math.min(u === 0 ? 2.5 : roomChange(u - 1) ? ROOM_IN : 1.5, preroll(u) - 1));
   /** How long the old song fades out under the new one: longer over known applause, longest into another room. */
-  const outDur = (u) => (cutFor(u) ? (roomChange(u) ? ROOM_OUT : OUT_FADE) : CROSSFADE);
+  // a song with no measured end (it ran straight into the next song on its own night, so no applause to keep) fades out over
+  // its last NO_CUT_FADE s under the new tape's crowd, not 2 s (owner, Dec 31: Bertha 5/9/77, which segues into Good Lovin'
+  // there, into Me And My Uncle: "not enough tuning at end")
+  const outDur = (u) => (cutFor(u) ? (roomChange(u) ? ROOM_OUT : OUT_FADE) : units[u + 1] && units[u + 1].rec !== units[u].rec ? NO_CUT_FADE : CROSSFADE);
   /** Unit u to the next is soundboard to audience tape or back (owner, Dec 28). */
   function roomChange(u) {
     const a = units[u], b = units[u + 1];

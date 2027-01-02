@@ -1692,6 +1692,11 @@ Done:
   12, Smooth change 10, Poor sound 4, others 1-2): "No crowd/tuning on first song", "Not enough crowd/tuning" and
   "Crowd/tuning too quiet" are gone; "Not enough tuning at start" (`start`), "Not enough tuning at end" (`end`) and "Drop
   during song" (`drop`, typed three times under Something else) are in.
+- **Owner's log after the lead-in fix** (Jan 1-2): every change loaded from memory ("next song: blend/join, from memory"),
+  marks Great sound / Smooth change; one "Not enough tuning at end" on Bertha 5/9/77 into Me And My Uncle: that Bertha
+  segues into Good Lovin' on its tape, so its track has no measured end (no applause), and the change was a 2 s crossfade
+  at the file's end. Now a song with no measured end fades out over its last 7 s (`NO_CUT_FADE`, `outDur` in player.js)
+  when the next song is another tape; the new song's own 12 s of crowd is unchanged.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
