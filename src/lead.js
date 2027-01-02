@@ -3,7 +3,7 @@
 // two even draws). It's the head of the song's own track, so any tease in the tuning is for the song that's coming; the old
 // song still stops at its applause, so its tuning (teasing what followed it that night) stays out.
 // Fixed per file (a hash of its address), so the player, the early fetches and a queue rebuilt later all agree.
-export const LEAD_MIN = 10, LEAD_MAX = 25;
+export const LEAD_MIN = 12, LEAD_MAX = 28; // owner, Jan 2: "a bit more crowd before and after" (was 10-25)
 export function leadFor(key) {
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);

@@ -719,6 +719,7 @@ const BANTER = [
   "Give the Archive a second to find the right reel…",
   "Tuning up while the Archive catches up…",
   "It's not the band, it's the tape… the Archive's sending it now…",
+  "Everybody hang loose…", // the owner's, Jan 2
 ];
 const BANTER_EVERY = 15000; // ms between lines (owner: slower)
 const LS_BANTER_DAY = 'estimated-setlist:banter-day';

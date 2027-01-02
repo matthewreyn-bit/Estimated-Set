@@ -439,7 +439,7 @@ test('lead-ins vary between songs, longer on average, same for the same file', (
   const v = Array.from({ length: 2000 }, (_, i) => leadFor(`https://archive.org/download/gd77-05-08/t${i}.mp3`));
   assert.ok(v.every((x) => x >= LEAD_MIN && x <= LEAD_MAX));
   const mean = v.reduce((a, b) => a + b, 0) / v.length;
-  assert.ok(mean > 16 && mean < 19, `mean ${mean}`);
+  assert.ok(mean > 18.5 && mean < 21.5, `mean ${mean}`); // 12-28 s since Jan 2
   assert.ok(new Set(v).size > 15);
   assert.equal(leadFor('x/a.mp3'), leadFor('x/a.mp3'));
 });

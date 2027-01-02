@@ -31,8 +31,9 @@ const CROSSFADE = 2.0; // seconds, between different nights when nothing is know
 // seconds of applause kept on top of the analysis' 2 s after the last note (owner, Dec 28: songs "cut off before they are
 // actually finished"; at 1 the 3 s fade-out began right on the last note). Now the song rings out and about 4 s of its own
 // applause plays before the fade; when the next song has no crowd of its own, more of this one's (up to RING_DRY)
-const RING_MORE = 12; // owner, Dec 29: the old song's crowd "still a bit short" (was 5, then 8; Betty log: still cut short); applause comes first, the teasing tuning later
-const RING_DRY = 14; // was 8, then 11
+const RING_MORE = 16; // owner, Jan 2: a bit more (was 12); still never past the analysed gap less 3 s, so never into the tease of what followed
+const RING_MORE_WAS = 12; // owner, Dec 29: the old song's crowd "still a bit short" (was 5, then 8; Betty log: still cut short); applause comes first, the teasing tuning later
+const RING_DRY = 18; // was 8, then 11
 // before a set break or the encore the song's own tape runs on up to this long after the analysis' 2 s (owner, Dec 29:
 // the band's talk, "we're going to take a break...", was cut off), still never into what follows the gap
 const SET_RING = 30;

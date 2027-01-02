@@ -1714,6 +1714,12 @@ Done:
   engine `hasCrowd` matches (gap - 8 >= 4). And the 7 s fade of a song with no measured end (Jan 2) applies only when the
   new song opens on 7+ s of crowd (He's Gone into The Other One overlapped as music on music); else 2 s.
   Same log: Roses 10/29/77 (Betty) "much quieter than last"; 10/15/77 SMU tape poor sound and a drop after a seek.
+- **A bit more crowd before and after** (owner, Jan 2, "without getting into the tease of the next song"): the new song's
+  own crowd/tuning `LEAD_MIN`/`LEAD_MAX` 10-25 > 12-28 s (lead.js, mean ~20 s; test updated), the old song's applause
+  `RING_MORE` 12 > 16 s and `RING_DRY` 14 > 18 s (player.js), both still capped by the analysed gap less 3 s, so the old
+  song never runs into what followed it. Waiting line added (owner's): "Everybody hang loose…".
+  On Tour keeps every segue run whole (engine `shuffleOrder`), except around Drums and Space, which On Tour leaves out
+  (owner's rule, Dec 21): a run is split there, its songs kept.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
