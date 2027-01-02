@@ -315,6 +315,7 @@ async function loadEra(key) {
     eras[key] = prepareEra(await res.json());
     // where the music starts and ends in each track (optional: playback works without it)
     eras[key].trims = await fetch(`data/trims-${key}.json${v}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    applyFixes(eras[key].trims, await loadFixes(v));
     eras[key].recent = heardNights;
     eras[key].tourW = tourWeights(eras[key].shows);
   }
@@ -362,6 +363,21 @@ function withTuning(e) {
 const LEAD_IN = 12; // owner, Dec 28 (tester marks: 7-9 s was "not enough crowd/tuning"); was 8
 const LEAD_DRY = 14; // was 11
 const BORROW_AFTER = 8;
+
+// Hand fixes for single tracks (public/data/fixes.json, owner, Jan 2): a track whose analysis is off gets its values
+// replaced, or `noBorrow` (no crowd taken from its end for the song after it). Found from tester marks.
+let fixesP = null;
+function loadFixes(v = '') {
+  fixesP ||= fetch(`data/fixes.json${v}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  return fixesP;
+}
+function applyFixes(trims, fixes) {
+  for (const [k, f] of Object.entries(fixes || {})) {
+    if (k.startsWith('_') || !k.includes('/')) continue;
+    const { why, ...vals } = f;
+    trims[k] = { ...(trims[k] || {}), ...vals };
+  }
+}
 function withLeadIn(e, prev) {
   if (!player.joinsFiles || e.introAt != null || (!prev.first && (prev.run || prev.id) === (e.run || e.id))) return e;
   const rec = state.era?.byDate[e.date]?.rec;
@@ -378,7 +394,7 @@ function withLeadIn(e, prev) {
     const p = rec.tracks[e.track - 1];
     const end = t[`${e.id}/${p?.f[p.f.length - 1]}`];
     // one file, and its end measured as crowd (cut over gap: the next song already starts on it)
-    if (!p || (p.id || rec.id) !== e.id || p.f.length !== 1 || !(end?.gap > 0) || end.cut > end.gap) return e;
+    if (!p || (p.id || rec.id) !== e.id || p.f.length !== 1 || !(end?.gap > 0) || end.cut > end.gap || end.noBorrow) return e;
     // only the calm end of that gap, never the cheer right after that song's last note (owner, Jan 2: "another song's
     // ending, crowd noise, new song's crowd, then the beginning"): the piece starts BORROW_AFTER s past it
     [file, len, room] = [p.f[0], p.len, end.gap - BORROW_AFTER];

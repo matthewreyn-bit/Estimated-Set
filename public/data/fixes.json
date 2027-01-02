@@ -1,0 +1,5 @@
+{
+  "_about": "Hand fixes for single tracks whose automatic analysis is off, found from the owner's tester marks. Key: <tape id>/<file>. Any of: in, cut, gap, lead (seconds, replace the analysed values), noBorrow (never borrow crowd from the end of this track for the song after it), why (a note).",
+  "gd1978-04-11.141775.sbd.betty.dalton.miller.sirmick.flac1644/gd1978-04-11s111.mp3": { "noBorrow": true, "why": "Deal 4/11/78: talk at its end was borrowed before Samson And Delilah (owner, Dec 31)" },
+  "gd77-03-20.sbd.miller.25610.sbeok.shnf/gd77-03-20d1t08.mp3": { "noBorrow": true, "why": "Brown Eyed Women 3/20/77: its ending was borrowed before Estimated Prophet (owner, Dec 31)" }
+}

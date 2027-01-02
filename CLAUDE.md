@@ -1720,6 +1720,13 @@ Done:
   song never runs into what followed it. Waiting line added (owner's): "Everybody hang loose…".
   On Tour keeps every segue run whole (engine `shuffleOrder`), except around Drums and Space, which On Tour leaves out
   (owner's rule, Dec 21): a run is split there, its songs kept.
+- **Fix list for bad tracks** (owner, Jan 2): `public/data/fixes.json`, keyed `<tape id>/<file>` like the trims: `in`,
+  `cut`, `gap`, `lead` replace the analysed values; `noBorrow` stops `withLeadIn` (and engine `hasCrowd`) taking crowd from
+  the end of that track for the song after it; `why` is a note. main.js `loadFixes`/`applyFixes` merge it into each year's
+  trims on load (no rebuild, no analysis run). Workflow: a tester mark names the tape and file-time; find the track (the
+  previous track for a borrowed lead-in, e.g. a mark at 17:38 of a new song = the borrowed piece), add an entry with why.
+  First two: Deal 4/11/78 (talk borrowed before Samson), Brown Eyed Women 3/20/77 (its ending borrowed before Estimated
+  Prophet). Testing tip confirmed with the owner: moving the bar to ~30 s before a song's end is fine for hearing changes.
 - **PARKED: video on Ticket Stub** (owner, Dec 22: "let's table the video discussion"; nothing built). Idea: for 80s/90s
   stubs whose songs aren't in our years, a blue "Watch your night while you wait" button in the Sound check box: the
   night's full show on YouTube if filmed, else the closest full show of that tour, else clips of the night's own songs
